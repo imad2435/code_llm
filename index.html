@@ -4,17 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Updated Title and Meta Tags -->
     <title>Local Directory/Zip to Text Converter | Select Files for LLM Context</title>
     <meta name="description"
-        content="Convert local directories or zip files into a single formatted text file. Select specific files to include for LLM prompts or analysis.">
-    <meta name="keywords" content="local directory, zip file, code converter, plain text, file analysis, LLM context">
+        content="Convert local directories or zip files into a single formatted text file. Select specific files, customize output, and get size info.">
+    <meta name="keywords"
+        content="local directory, zip file, code converter, plain text, file analysis, LLM context, file size, output format">
     <meta name="author" content="abinthomasonline">
-    <link rel="canonical" href="https://repo2txt.simplebasedomain.com/"> <!-- Adjust if your canonical URL changes -->
+    <link rel="canonical" href="https://repo2txt.simplebasedomain.com/">
     <meta property="og:title" content="Local Directory/Zip to Text Converter">
-    <meta property="og:description" content="Convert local directories or zip files into a single formatted text file.">
+    <meta property="og:description"
+        content="Convert local directories or zip files into a single formatted text file with customization options.">
     <meta property="og:url" content="https://repo2txt.simplebasedomain.com/">
-    <!-- Adjust if your canonical URL changes -->
     <meta property="og:type" content="website">
     <link rel="icon" href="/favicon.ico" type="image/x-icon">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -43,21 +43,74 @@
         input[type=file]::file-selector-button:hover {
             background-color: rgb(37, 99, 235);
         }
+
+        /* Style for file size */
+        .file-size {
+            color: #888;
+            font-size: 0.8em;
+            margin-left: 8px;
+        }
+
+        /* Style for file count */
+        .file-count {
+            color: #666;
+            font-size: 0.9em;
+            margin-left: 4px;
+        }
+
+        /* Style for empty directory icon */
+        .empty-folder i[data-lucide="folder"] {
+            opacity: 0.6;
+        }
+
+        /* Spinner styles */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            width: 16px;
+            /* Adjust size as needed */
+            height: 16px;
+            /* Adjust size as needed */
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            /* Or 'block' if needed */
+            margin-right: 8px;
+            /* Spacing from text */
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Hide spinner by default */
+        .spinner.hidden {
+            display: none;
+        }
     </style>
 </head>
 
 <body class="bg-gray-100 min-h-screen p-4 md:p-8 text-gray-600">
     <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-md p-6 relative">
-        <!-- Link to the tool's source repository (Optional, keep if desired) -->
         <a href="https://github.com/abinthomasonline/repo2txt" target="_blank" class="absolute top-2 right-2">
             <i data-lucide="github" class="w-8 h-8 text-gray-600 hover:text-gray-800"></i>
         </a>
-        <!-- Updated Titles -->
         <h1 class="text-3xl font-bold mb-2 text-center text-gray-600">Local Directory / Zip to Text</h1>
         <p class="text-lg text-center text-gray-500 mb-6">Select a Local Directory or Upload a Zip File to Generate a
             Combined Text File</p>
 
-        <!-- Input Section (Unchanged, already correct for local) -->
+        <!-- Loading Indicator Area -->
+        <div id="loadingIndicator"
+            class="hidden absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-50 rounded-lg">
+            <div class="flex items-center text-lg text-blue-600">
+                <div class="spinner !border-blue-600 !border-t-transparent mr-3"></div>
+                <span id="loadingMessage">Processing...</span>
+            </div>
+        </div>
+
+        <!-- Input Section -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
                 <label for="directoryPicker" class="block text-sm font-medium text-gray-600">Select Directory:</label>
@@ -66,28 +119,77 @@
             <div>
                 <label for="zipPicker" class="block text-sm font-medium text-gray-600">Or Upload Zip File:</label>
                 <input type="file" id="zipPicker" accept=".zip" class="mt-1 block w-full">
-                <!-- Clarified accept to only .zip -->
-                <p class="text-xs text-gray-500 mt-1">Supported format: .zip</p> <!-- Clarified supported formats -->
+                <p class="text-xs text-gray-500 mt-1">Supported format: .zip</p>
+            </div>
+        </div>
+        <div id="inputMessage" class="text-sm text-blue-500 mb-4 h-5"></div> <!-- Placeholder for messages -->
+
+
+        <!-- Tree Controls -->
+        <div id="treeControls" class="mb-2 flex space-x-2 hidden">
+            <button id="expandAllBtn" title="Expand All Folders"
+                class="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-1 px-2 rounded inline-flex items-center">
+                <i data-lucide="chevron-down-square" class="w-4 h-4 mr-1"></i> Expand All
+            </button>
+            <button id="collapseAllBtn" title="Collapse All Folders"
+                class="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-1 px-2 rounded inline-flex items-center">
+                <i data-lucide="chevron-up-square" class="w-4 h-4 mr-1"></i> Collapse All
+            </button>
+            <button id="selectAllBtn" title="Select All Files"
+                class="text-xs bg-blue-200 hover:bg-blue-300 text-blue-800 font-semibold py-1 px-2 rounded inline-flex items-center">
+                <i data-lucide="check-square" class="w-4 h-4 mr-1"></i> Select All
+            </button>
+            <button id="deselectAllBtn" title="Deselect All Files"
+                class="text-xs bg-red-200 hover:bg-red-300 text-red-800 font-semibold py-1 px-2 rounded inline-flex items-center">
+                <i data-lucide="square" class="w-4 h-4 mr-1"></i> Deselect All
+            </button>
+        </div>
+
+        <div id="extentionCheckboxes" class="mt-4"></div>
+        <div id="directoryStructure" class="mt-6 max-h-96 overflow-y-auto border border-gray-200 rounded p-2"></div>
+
+        <!-- Output Options -->
+        <div id="outputOptions" class="mt-4 p-3 border border-gray-200 rounded bg-gray-50 hidden">
+            <h3 class="text-md font-semibold text-gray-700 mb-3">Output Formatting Options</h3>
+            <div class="space-y-3">
+                <div class="flex items-center">
+                    <input id="includeIndex" type="checkbox" checked
+                        class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                    <label for="includeIndex" class="ml-2 block text-sm text-gray-900">Include Directory Structure
+                        Index</label>
+                </div>
+                <div class="flex items-center">
+                    <input id="addLineNumbers" type="checkbox"
+                        class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                    <label for="addLineNumbers" class="ml-2 block text-sm text-gray-900">Add Line Numbers to
+                        Files</label>
+                </div>
+                <div>
+                    <label for="fileSeparator" class="block text-sm font-medium text-gray-700">File Separator
+                        Format:</label>
+                    <input type="text" id="fileSeparator" value="#--- File: {path} ---#"
+                        class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 h-8 px-2 text-sm">
+                    <p class="text-xs text-gray-500 mt-1">Use <code>{path}</code> as a placeholder for the file path.
+                    </p>
+                </div>
             </div>
         </div>
 
-        <!-- Removed "Convert from GitHub" link -->
 
-        <div id="extentionCheckboxes" class="mt-4"></div>
-        <div id="directoryStructure" class="mt-6"></div>
-
-        <!-- Generate Button (Unchanged) -->
+        <!-- Generate Button -->
         <button id="generateTextButton"
             class="w-full mt-4 bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline hidden flex items-center justify-center">
-            <i data-lucide="file-text" class="w-5 h-5 mr-2"></i>
-            Generate Text File
+            <span class="spinner hidden"></span> <!-- Spinner placeholder -->
+            <i data-lucide="file-text" class="w-5 h-5 mr-2 icon"></i>
+            <span class="button-text">Generate Text File</span>
         </button>
 
         <div id="tokenCount" class="mt-4 text-sm text-gray-500"></div>
 
-        <textarea id="outputText" rows="20" class="mt-4 w-full p-2 border rounded-md font-mono" readonly></textarea>
+        <textarea id="outputText" rows="20" class="mt-4 w-full p-2 border rounded-md font-mono text-sm"
+            readonly></textarea>
 
-        <!-- Action Buttons (Unchanged) -->
+        <!-- Action Buttons -->
         <div class="mt-4 flex space-x-4">
             <button id="copyButton"
                 class="flex-1 bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline hidden flex items-center justify-center">
@@ -107,7 +209,6 @@
                 href="https://github.com/abinthomasonline/repo2txt/issues" target="_blank"
                 class="text-blue-500 hover:text-blue-700">raise a GitHub issue</a>.</p>
     </footer>
-    <!-- Updated script reference -->
     <script type="module" src="js/index.js"></script>
 </body>
 
