@@ -4,20 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Local Directory/Zip to Text Converter | Select Files for LLM Context</title>
-    <meta name="description"
-        content="Convert local directories or zip files into a single formatted text file. Select specific files, customize output, and get size info.">
-    <meta name="keywords"
-        content="local directory, zip file, code converter, plain text, file analysis, LLM context, file size, output format">
-    <meta name="author" content="abinthomasonline">
-    <link rel="canonical" href="https://repo2txt.simplebasedomain.com/">
-    <meta property="og:title" content="Local Directory/Zip to Text Converter">
-    <meta property="og:description"
-        content="Convert local directories or zip files into a single formatted text file with customization options.">
-    <meta property="og:url" content="https://repo2txt.simplebasedomain.com/">
-    <meta property="og:type" content="website">
+    <!-- ... other meta tags, title, etc. ... -->
     <link rel="icon" href="/favicon.ico" type="image/x-icon">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com"></script> <!-- (Keep ignoring warning for now) -->
     <script src="js/lucide.min.js"></script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-CYF86LN5WM"></script>
@@ -28,18 +17,17 @@
         gtag('config', 'G-CYF86LN5WM');
     </script>
     <script src="js/jszip.min.js"></script>
+
+    <!-- Shim for UMD build of vendored 'ignore' library -->
     <script>
-        // Temporarily define module.exports to capture the UMD export
         window.module = { exports: {} };
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/ignore@5/index.min.js"></script>
+    <script src="js/vendor/ignore.min.js"></script> <!-- Load local ignore file -->
     <script>
-        // Assign the captured export to the global scope expected by our code
         window.ignore = window.module.exports;
-        // Clean up the temporary shim
         try { delete window.module; } catch (e) { window.module = undefined; }
     </script>
-    <script async src="https://unpkg.com/gpt-tokenizer"></script>
+
     <style>
         input[type=file]::file-selector-button {
             font-weight: 500;
@@ -223,6 +211,7 @@
                 href="https://github.com/abinthomasonline/repo2txt/issues" target="_blank"
                 class="text-blue-500 hover:text-blue-700">raise a GitHub issue</a>.</p>
     </footer>
+    <script src="js/vendor/cl100k_base.js"></script>
     <script type="module" src="js/index.js"></script>
 </body>
 
