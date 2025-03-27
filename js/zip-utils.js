@@ -11,37 +11,44 @@ async function extractZipContents(zipFile) {
         let pathZipMap = {}; // Map path -> JSZip File Object for content fetching
 
         for (const [relativePath, zipEntry] of Object.entries(zip.files)) {
+            // Normalize path separators and remove leading/trailing slashes
             const cleanPath = relativePath.replace(/\\/g, '/').replace(/^\/|\/$/g, '');
 
-            if (!zipEntry.dir && cleanPath) { // Process only files with valid paths
+            // Process only non-directory entries with valid, non-empty paths
+            if (!zipEntry.dir && cleanPath) {
                 // Attempt to get uncompressed size, fallback to compressed, then 0
                 const uncompressedSize = zipEntry._data?.uncompressedSize;
                 const compressedSize = zipEntry._data?.compressedSize;
-                const size = typeof uncompressedSize === 'number' ? uncompressedSize : (typeof compressedSize === 'number' ? compressedSize : 0);
+                // Ensure size is a non-negative number
+                const size = Math.max(0, typeof uncompressedSize === 'number' ? uncompressedSize : (typeof compressedSize === 'number' ? compressedSize : 0));
 
                 tree.push({
                     path: cleanPath,
                     type: 'blob',
                     urlType: 'zip',
-                    url: '',
+                    url: null, // No object URL needed for zip entries
                     size: size // Add size information
                 });
-                pathZipMap[cleanPath] = zipEntry;
+                pathZipMap[cleanPath] = zipEntry; // Store zip entry for later content extraction
 
                 // Asynchronously read .gitignore if found
                 if (cleanPath.endsWith('/.gitignore') || cleanPath === '.gitignore') {
                     try {
                         const content = await zipEntry.async('text');
                         const lines = content.split('\n');
-                        const gitignorePath = cleanPath.includes('/') ? cleanPath.split('/').slice(0, -1).join('/') : '';
+                        // Determine the base path for rules within this gitignore
+                        const gitignorePath = cleanPath.includes('/') ? cleanPath.substring(0, cleanPath.lastIndexOf('/')) : '';
                         lines.forEach(line => {
                             line = line.trim();
+                            // Add rule if it's not empty and not a comment
                             if (line && !line.startsWith('#')) {
+                                // Prepend the directory path if the rule is relative
                                 gitignoreContent.push(gitignorePath ? `${gitignorePath}/${line}` : line);
                             }
                         });
                     } catch (readError) {
-                        console.warn(`Error reading .gitignore from zip (${cleanPath}):`, readError);
+                        // Warn if a specific gitignore file fails, but don't stop processing
+                        console.warn(`Warning: Could not read .gitignore from zip (${cleanPath}):`, readError);
                     }
                 }
             }
@@ -49,13 +56,22 @@ async function extractZipContents(zipFile) {
         }
 
         return { tree, gitignoreContent, pathZipMap };
+
     } catch (error) {
         console.error("Failed to load or process zip file:", error);
-        if (error.message.includes("Corrupted zip") || error.message.includes("invalid signature")) {
-            throw new Error(`Failed to read zip: The file seems corrupted or is not a standard .zip format.`);
+        let userError;
+        // Check for common JSZip error messages indicating corruption
+        if (error.message.includes("Corrupted zip") || error.message.includes("invalid signature") || error.message.includes("End of central directory not found")) {
+            userError = new Error(`Failed to read zip: The file appears to be corrupted, incomplete, or is not a standard .zip format.`);
+            userError.code = 'ZIP_CORRUPTED'; // Add a code for potential specific handling
         } else {
-            throw new Error(`Failed to read zip: ${error.message}`);
+            // Generic error for other JSZip issues
+            userError = new Error(`Failed to read zip file. ${error.message}`);
+            userError.code = 'ZIP_GENERIC';
         }
+        // Attach original error if needed for deeper debugging, though console.error already logged it.
+        // userError.cause = error;
+        throw userError; // Throw the new, more user-friendly error
     }
 }
 

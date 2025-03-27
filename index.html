@@ -28,6 +28,17 @@
         gtag('config', 'G-CYF86LN5WM');
     </script>
     <script src="js/jszip.min.js"></script>
+    <script>
+        // Temporarily define module.exports to capture the UMD export
+        window.module = { exports: {} };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/ignore@5/index.min.js"></script>
+    <script>
+        // Assign the captured export to the global scope expected by our code
+        window.ignore = window.module.exports;
+        // Clean up the temporary shim
+        try { delete window.module; } catch (e) { window.module = undefined; }
+    </script>
     <script async src="https://unpkg.com/gpt-tokenizer"></script>
     <style>
         input[type=file]::file-selector-button {
@@ -147,6 +158,9 @@
 
         <div id="extentionCheckboxes" class="mt-4"></div>
         <div id="directoryStructure" class="mt-6 max-h-96 overflow-y-auto border border-gray-200 rounded p-2"></div>
+        <!-- Optional User Feedback about gitignore -->
+        <!-- <p class="text-xs text-gray-500 mt-1">.gitignore rules are processed for filtering using the 'ignore' library.</p> -->
+
 
         <!-- Output Options -->
         <div id="outputOptions" class="mt-4 p-3 border border-gray-200 rounded bg-gray-50 hidden">
