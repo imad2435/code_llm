@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 function setupEventListeners() {
     directoryPicker.addEventListener('change', handleDirectorySelection);
-    zipPicker.addEventListener('change', handleZipSelection);
+    zipPicker.addEventListener('change', (event) => handleZipSelection(event.target.files[0])); // Pass file directly
     generateTextButton.addEventListener('click', handleGenerateText);
     copyButton.addEventListener('click', handleCopyText);
     downloadButton.addEventListener('click', handleDownloadText);
@@ -467,10 +467,12 @@ async function handleGenerateText() {
             return;
         }
 
+        // Read options from the UI
         const options = {
             includeIndex: document.getElementById('includeIndex').checked,
             addLineNumbers: document.getElementById('addLineNumbers').checked,
-            fileSeparator: document.getElementById('fileSeparator').value || '#--- File: {path} ---#'
+            wrapCodeBlocks: document.getElementById('wrapCodeBlocks').checked, // <-- Read the new option
+            fileSeparator: document.getElementById('fileSeparator').value || '//--- File: {path} ---//' // <-- Updated default
         };
 
         await new Promise(resolve => setTimeout(resolve, 20)); // UI update chance

@@ -384,9 +384,14 @@ function addLineNumbersToText(text) {
  * @param {Function} [updateLoadingMessage] - Optional function to update loading message.
  * @returns {string} The final formatted text.
  */
-function formatRepoContents(contents, options, updateLoadingMessage = () => { }) { // Added update func param
+function formatRepoContents(contents, options, updateLoadingMessage = () => { }) {
     let outputText = ''; let indexText = '';
-    const { includeIndex = true, addLineNumbers = false, fileSeparator = '#--- File: {path} ---#' } = options || {};
+    const {
+        includeIndex = true,
+        addLineNumbers = false,
+        wrapCodeBlocks = false, // <-- Get the new option
+        fileSeparator = '//--- File: {path} ---//' // <-- Updated default
+    } = options || {};
     contents = Array.isArray(contents) ? contents.sort((a, b) => (a.path || '').localeCompare(b.path || '')) : [];
 
     // --- Build Directory Index ---
@@ -401,7 +406,7 @@ function formatRepoContents(contents, options, updateLoadingMessage = () => { })
                 if (typeof currentLevel[part] === 'object' && currentLevel[part] !== null) currentLevel = currentLevel[part];
             });
         });
-        function buildIndexString(node, prefix = '', level = 0) { /* ... index building logic ... */
+        function buildIndexString(node, prefix = '', level = 0) {
             let result = '';
             const entries = Object.entries(node).sort(([nameA, subNodeA], [nameB, subNodeB]) => {
                 const isDirA = subNodeA !== null; const isDirB = subNodeB !== null;
@@ -428,10 +433,23 @@ function formatRepoContents(contents, options, updateLoadingMessage = () => { })
     contents.forEach((item) => {
         if (item && item.path && typeof item.text === 'string') {
             const separator = fileSeparator.replace('{path}', item.path);
-            outputText += `\n\n${separator}\n\n`;
+            outputText += `\n\n${separator}\n`; // Separator always added
+
             let fileContent = item.text;
-            if (addLineNumbers) fileContent = addLineNumbersToText(fileContent);
-            outputText += fileContent.trimEnd() + '\n';
+            // Add line numbers *before* wrapping, if enabled
+            if (addLineNumbers) {
+                fileContent = addLineNumbersToText(fileContent);
+            }
+
+            // Wrap in code blocks, if enabled
+            if (wrapCodeBlocks) {
+                outputText += "\n```\n"; // Start code block
+                outputText += fileContent.trimEnd();
+                outputText += "\n```\n"; // End code block
+            } else {
+                // Add content directly if not wrapping
+                outputText += "\n" + fileContent.trimEnd() + "\n";
+            }
         }
     });
 
