@@ -86,85 +86,52 @@
         }
 
         /* --- Drag and Drop Visual Styles --- */
-
-        /* Default state for the dedicated drop indicator */
         #dropAreaIndicator {
             border: 2px dashed rgb(209, 213, 219);
-            /* gray-300 */
             border-radius: 0.5rem;
-            /* rounded-lg */
             padding: 1.5rem;
-            /* p-6 */
             text-align: center;
             color: rgb(107, 114, 128);
-            /* gray-500 */
             margin-top: 1.5rem;
-            /* Increased margin-top */
             margin-bottom: 1rem;
-            /* mb-4 */
             background-color: rgb(249, 250, 251);
-            /* gray-50 */
-            /* Smooth transitions for background, border, color, transform */
             transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out, color 0.2s ease-in-out, transform 0.2s ease-in-out;
         }
 
-        /* Style for the indicator icon in default state */
         #dropAreaIndicator i {
             width: 2rem;
-            /* w-8 - Made icon larger */
             height: 2rem;
-            /* h-8 */
             margin-bottom: 0.75rem;
-            /* mb-3 */
             display: inline-block;
             color: rgb(156, 163, 175);
-            /* gray-400 */
-            /* Transition for icon color and transform */
             transition: color 0.2s ease-in-out, transform 0.2s ease-in-out;
         }
 
-        /* Remove the border change from the main dropZone itself */
-        /* #dropZone.drag-over { border-style: none; } */
-        /* Optional: Keep a very subtle background change on main zone if desired */
         #dropZone.drag-over {
             background-color: rgba(249, 250, 251, 0.5);
-            /* gray-50 opacity 50% */
         }
 
-
-        /* Style for indicator when dragging IS active over the main container */
         #dropZone.drag-over #dropAreaIndicator {
             border-color: rgb(59, 130, 246);
-            /* blue-500 */
             border-style: solid;
-            /* Change to solid border */
             background-color: rgb(239, 246, 255);
-            /* blue-100 */
             color: rgb(37, 99, 235);
-            /* blue-700 */
             transform: scale(1.02);
-            /* Slightly lift/enlarge the indicator */
             box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-            /* Add subtle shadow */
         }
 
-        /* Style for the icon when dragging over */
         #dropZone.drag-over #dropAreaIndicator i {
             color: rgb(59, 130, 246);
-            /* blue-500 */
             transform: scale(1.1);
-            /* Slightly enlarge the icon */
         }
 
         /* --- Collapsible Section Styles --- */
         .section-toggle-button {
             cursor: pointer;
             user-select: none;
-            /* Prevent text selection on click */
             display: inline-flex;
             align-items: center;
             gap: 0.25rem;
-            /* space between icon and text */
         }
 
         .section-toggle-button i {
@@ -175,164 +142,168 @@
             transform: rotate(-90deg);
         }
 
-        /* Ensure consistent look for headers */
         .section-header {
             padding: 0.75rem;
-            /* p-3 */
             border-bottom-width: 1px;
             border-color: rgb(229 231 235);
-            /* border-gray-200 */
         }
 
         .section-content {
             padding: 0.75rem;
-            /* p-3 */
         }
 
         .section-container {
             margin-top: 1rem;
-            /* mt-4 */
             border-width: 1px;
             border-color: rgb(229 231 235);
-            /* border-gray-200 */
             border-radius: 0.375rem;
-            /* rounded */
             background-color: rgb(249 250 251);
-            /* bg-gray-50 */
+        }
+
+        /* --- Index Character Input Style --- */
+        .index-char-input {
+            font-family: monospace;
+            width: 4.5rem;
+            text-align: center;
+            padding: 0.25rem 0.5rem;
+            border: 1px solid rgb(209, 213, 219);
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+            box-shadow: inset 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        }
+
+        .index-char-input:focus {
+            border-color: rgb(96, 165, 250);
+            outline: 2px solid transparent;
+            outline-offset: 2px;
+            box-shadow: 0 0 0 2px rgb(191 219 254);
         }
     </style>
 </head>
 
 <body class="bg-gray-100 min-h-screen p-4 md:p-8 text-gray-600">
-    <!-- Main container remains the dropZone -->
     <div id="dropZone"
         class="max-w-4xl mx-auto bg-white rounded-lg shadow-md p-6 relative transition-colors duration-200 ease-in-out">
-        <!-- GitHub Link -->
-        <a href="https://github.com/abinthomasonline/repo2txt" target="_blank" class="absolute top-2 right-2 z-10">
-            <i data-lucide="github" class="w-8 h-8 text-gray-600 hover:text-gray-800"></i>
-        </a>
-
-        <!-- Header -->
+        <a href="https://github.com/abinthomasonline/repo2txt" target="_blank" class="absolute top-2 right-2 z-10"> <i
+                data-lucide="github" class="w-8 h-8 text-gray-600 hover:text-gray-800"></i> </a>
         <h1 class="text-3xl font-bold mb-2 text-center text-gray-600">Local Directory / Zip to Text</h1>
-        <p class="text-lg text-center text-gray-500 mb-6">
-            Use the buttons below to select a local folder or upload a zip file.
-            <br class="hidden sm:block" /> You can also <strong class="text-gray-600">drag & drop</strong> a folder or
-            zip file onto this area.
-        </p>
+        <p class="text-lg text-center text-gray-500 mb-6"> Select a folder or zip file using the buttons, or <strong
+                class="text-gray-600">drag & drop</strong> it onto this area. </p>
 
-        <!-- Loading Indicator Overlay -->
         <div id="loadingIndicator"
             class="hidden absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-50 rounded-lg">
             <div class="flex items-center text-lg text-blue-600">
-                <div class="spinner !border-blue-600 !border-t-transparent mr-3"></div>
-                <span id="loadingMessage">Processing...</span>
+                <div class="spinner !border-blue-600 !border-t-transparent mr-3"></div> <span
+                    id="loadingMessage">Processing...</span>
             </div>
         </div>
 
-        <!-- Input Buttons Section -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-                <label for="directoryPicker" class="block text-sm font-medium text-gray-600">Select Directory:</label>
+            <div> <label for="directoryPicker" class="block text-sm font-medium text-gray-600">Select Directory:</label>
                 <input type="file" id="directoryPicker" webkitdirectory directory multiple class="mt-1 block w-full">
             </div>
-            <div>
-                <label for="zipPicker" class="block text-sm font-medium text-gray-600">Or Upload Zip File:</label>
+            <div> <label for="zipPicker" class="block text-sm font-medium text-gray-600">Or Upload Zip File:</label>
                 <input type="file" id="zipPicker" accept=".zip" class="mt-1 block w-full">
                 <p class="text-xs text-gray-500 mt-1">Supported format: .zip</p>
             </div>
         </div>
 
-        <!-- Dedicated Drop Area Indicator -->
-        <div id="dropAreaIndicator">
-            <i data-lucide="upload-cloud"></i>
+        <div id="dropAreaIndicator"> <i data-lucide="upload-cloud"></i>
             <div>Drag & Drop Folder or Zip File Here</div>
         </div>
-
-        <!-- Input Status Message -->
         <div id="inputMessage" class="text-sm text-blue-500 mb-4 h-5"></div>
+
+        <!-- Common Folder Exclusions (Collapsible) -->
+        <div id="folderExclusionsSection" class="section-container hidden">
+            <h3 class="section-header text-md font-semibold text-gray-700">
+                <span id="toggleFolderExclusions" class="section-toggle-button"> <i data-lucide="chevron-down"
+                        class="w-4 h-4"></i> Common Folder Exclusions </span>
+            </h3>
+            <div id="folderExclusionsContent" class="section-content">
+                <p class="text-xs text-gray-500 mb-2">Quickly exclude common non-source directories.</p>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
+                    <div class="flex items-center"> <input id="excludeIdea" type="checkbox" checked
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
+                            for="excludeIdea" class="ml-2 block text-sm text-gray-900"><code>.idea/</code></label>
+                    </div>
+                    <div class="flex items-center"> <input id="excludeVscode" type="checkbox" checked
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
+                            for="excludeVscode" class="ml-2 block text-sm text-gray-900"><code>.vscode/</code></label>
+                    </div>
+                    <div class="flex items-center"> <input id="excludeNodeModules" type="checkbox" checked
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
+                            for="excludeNodeModules"
+                            class="ml-2 block text-sm text-gray-900"><code>node_modules/</code></label> </div>
+                    <div class="flex items-center"> <input id="excludeVendor" type="checkbox" checked
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
+                            for="excludeVendor" class="ml-2 block text-sm text-gray-900"><code>vendor/</code></label>
+                    </div>
+                    <div class="flex items-center"> <input id="excludePycache" type="checkbox" checked
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
+                            for="excludePycache"
+                            class="ml-2 block text-sm text-gray-900"><code>__pycache__/</code></label> </div>
+                    <div class="flex items-center"> <input id="excludeTarget" type="checkbox" checked
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
+                            for="excludeTarget" class="ml-2 block text-sm text-gray-900"><code>target/</code></label>
+                    </div>
+                    <div class="flex items-center"> <input id="excludeBuild" type="checkbox" checked
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
+                            for="excludeBuild" class="ml-2 block text-sm text-gray-900"><code>build/</code></label>
+                    </div>
+                    <div class="flex items-center"> <input id="excludeDist" type="checkbox" checked
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
+                            for="excludeDist" class="ml-2 block text-sm text-gray-900"><code>dist/</code></label> </div>
+                </div>
+            </div>
+        </div>
 
         <!-- Ignore File Options (Collapsible) -->
         <div id="ignoreFileOptionsSection" class="section-container hidden">
             <h3 class="section-header text-md font-semibold text-gray-700">
-                <span id="toggleIgnoreOptions" class="section-toggle-button">
-                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                    Ignore File Options
-                </span>
+                <span id="toggleIgnoreOptions" class="section-toggle-button"> <i data-lucide="chevron-down"
+                        class="w-4 h-4"></i> Ignore File Options </span>
             </h3>
             <div id="ignoreOptionsContent" class="section-content">
-                <p class="text-xs text-gray-500 mb-2">Apply rules from these common ignore files if found at the root of
-                    the project.</p>
+                <p class="text-xs text-gray-500 mb-2">Apply rules from these files if found at the root.</p>
                 <div class="space-y-2">
-                    <div class="flex items-center">
-                        <input id="useGitignore" type="checkbox" checked disabled
+                    <div class="flex items-center"> <input id="useGitignore" type="checkbox" checked disabled
                             class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded opacity-70">
                         <label for="useGitignore" class="ml-2 block text-sm text-gray-700 opacity-70">Always use
-                            <code>.gitignore</code> (if present)</label>
-                    </div>
-                    <div class="flex items-center">
-                        <input id="useDockerignore" type="checkbox"
-                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="useDockerignore" class="ml-2 block text-sm text-gray-900">Apply
-                            <code>.dockerignore</code> rules</label>
-                    </div>
-                    <div class="flex items-center">
-                        <input id="useNpmignore" type="checkbox"
-                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="useNpmignore" class="ml-2 block text-sm text-gray-900">Apply <code>.npmignore</code>
-                            rules</label>
-                    </div>
-                    <div class="flex items-center">
-                        <input id="useEslintignore" type="checkbox"
-                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="useEslintignore" class="ml-2 block text-sm text-gray-900">Apply
-                            <code>.eslintignore</code> rules</label>
-                    </div>
-                    <div class="flex items-center">
-                        <input id="usePrettierignore" type="checkbox"
-                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="usePrettierignore" class="ml-2 block text-sm text-gray-900">Apply
-                            <code>.prettierignore</code> rules</label>
-                    </div>
-                    <div class="flex items-center">
-                        <input id="useStylelintignore" type="checkbox"
-                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="useStylelintignore" class="ml-2 block text-sm text-gray-900">Apply
-                            <code>.stylelintignore</code> rules</label>
-                    </div>
+                            <code>.gitignore</code></label> </div>
+                    <div class="flex items-center"> <input id="useDockerignore" type="checkbox"
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
+                            for="useDockerignore" class="ml-2 block text-sm text-gray-900">Apply
+                            <code>.dockerignore</code></label> </div>
+                    <div class="flex items-center"> <input id="useNpmignore" type="checkbox"
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
+                            for="useNpmignore" class="ml-2 block text-sm text-gray-900">Apply
+                            <code>.npmignore</code></label> </div>
                 </div>
             </div>
         </div>
 
         <!-- Tree Controls -->
-        <div id="treeControls" class="mt-2 mb-2 flex flex-wrap gap-2 hidden"> <!-- Added mt-2 -->
+        <div id="treeControls" class="mt-2 mb-2 flex flex-wrap gap-2 hidden">
             <button id="expandAllBtn" title="Expand All Folders"
                 class="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-1 px-2 rounded inline-flex items-center">
-                <i data-lucide="chevron-down-square" class="w-4 h-4 mr-1"></i> Expand All
-            </button>
+                <i data-lucide="chevron-down-square" class="w-4 h-4 mr-1"></i> Expand All </button>
             <button id="collapseAllBtn" title="Collapse All Folders"
                 class="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-1 px-2 rounded inline-flex items-center">
-                <i data-lucide="chevron-up-square" class="w-4 h-4 mr-1"></i> Collapse All
-            </button>
+                <i data-lucide="chevron-up-square" class="w-4 h-4 mr-1"></i> Collapse All </button>
             <button id="selectAllBtn" title="Select All Files"
                 class="text-xs bg-blue-200 hover:bg-blue-300 text-blue-800 font-semibold py-1 px-2 rounded inline-flex items-center">
-                <i data-lucide="check-square" class="w-4 h-4 mr-1"></i> Select All
-            </button>
+                <i data-lucide="check-square" class="w-4 h-4 mr-1"></i> Select All </button>
             <button id="deselectAllBtn" title="Deselect All Files"
                 class="text-xs bg-red-200 hover:bg-red-300 text-red-800 font-semibold py-1 px-2 rounded inline-flex items-center">
-                <i data-lucide="square" class="w-4 h-4 mr-1"></i> Deselect All
-            </button>
+                <i data-lucide="square" class="w-4 h-4 mr-1"></i> Deselect All </button>
         </div>
 
         <!-- Extension Filters (Collapsible) -->
         <div id="extensionFiltersSection" class="section-container hidden">
-            <h3 class="section-header text-md font-semibold text-gray-700">
-                <span id="toggleExtensionFilters" class="section-toggle-button">
-                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                    Filter by Extension
-                </span>
-            </h3>
+            <h3 class="section-header text-md font-semibold text-gray-700"> <span id="toggleExtensionFilters"
+                    class="section-toggle-button"> <i data-lucide="chevron-down" class="w-4 h-4"></i> Filter by
+                    Extension </span> </h3>
             <div id="extensionFiltersContent" class="section-content">
-                <!-- Checkboxes will be populated here by JS -->
                 <p class="text-sm text-gray-500">No files loaded yet.</p>
             </div>
         </div>
@@ -343,89 +314,73 @@
 
         <!-- Output Options (Collapsible) -->
         <div id="outputOptionsSection" class="section-container hidden">
-            <h3 class="section-header text-md font-semibold text-gray-700">
-                <span id="toggleOutputOptions" class="section-toggle-button">
-                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                    Output Formatting Options
-                </span>
-            </h3>
+            <h3 class="section-header text-md font-semibold text-gray-700"> <span id="toggleOutputOptions"
+                    class="section-toggle-button"> <i data-lucide="chevron-down" class="w-4 h-4"></i> Output Formatting
+                    Options </span> </h3>
             <div id="outputOptionsContent" class="section-content">
                 <div class="space-y-3">
-                    <!-- Include Index Option -->
-                    <div class="flex items-center">
-                        <input id="includeIndex" type="checkbox" checked
-                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="includeIndex" class="ml-2 block text-sm text-gray-900">Include Directory Structure
-                            Index</label>
+                    <div class="flex items-center"> <input id="includeIndex" type="checkbox" checked
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
+                            for="includeIndex" class="ml-2 block text-sm text-gray-900">Include Directory Index</label>
                     </div>
-                    <!-- Add Line Numbers Option -->
-                    <div class="flex items-center">
-                        <input id="addLineNumbers" type="checkbox"
-                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="addLineNumbers" class="ml-2 block text-sm text-gray-900">Add Line Numbers to
-                            Files</label>
+                    <div class="flex items-center"> <input id="addLineNumbers" type="checkbox"
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
+                            for="addLineNumbers" class="ml-2 block text-sm text-gray-900">Add Line Numbers</label>
                     </div>
-                    <!-- Wrap Code Blocks Option -->
-                    <div class="flex items-center">
-                        <input id="wrapCodeBlocks" type="checkbox" checked
-                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="wrapCodeBlocks" class="ml-2 block text-sm text-gray-900">Wrap each file's content
-                            with ``` (Adds language hint)</label>
-                    </div>
-                    <!-- Exclude Skipped/Errors Option -->
-                    <div class="flex items-center">
-                        <input id="excludeSkipped" type="checkbox"
-                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="excludeSkipped" class="ml-2 block text-sm text-gray-900">Exclude Skipped/Error File
-                            messages from output</label>
-                    </div>
-                    <!-- File Separator Option -->
-                    <div class="pt-2">
-                        <label for="fileSeparator" class="block text-sm font-medium text-gray-700">File Separator
-                            Format:</label>
-                        <input type="text" id="fileSeparator" value="//--- File: {path} ---//"
+                    <div class="flex items-center"> <input id="wrapCodeBlocks" type="checkbox" checked
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
+                            for="wrapCodeBlocks" class="ml-2 block text-sm text-gray-900">Wrap file content with
+                            ```</label> </div>
+                    <div class="flex items-center"> <input id="excludeSkipped" type="checkbox"
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
+                            for="excludeSkipped" class="ml-2 block text-sm text-gray-900">Exclude Skipped/Error
+                            messages</label> </div>
+                    <div class="pt-2"> <label for="fileSeparator" class="block text-sm font-medium text-gray-700">File
+                            Separator Format:</label> <input type="text" id="fileSeparator"
+                            value="//--- File: {path} ---//"
                             class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 h-8 px-2 text-sm">
-                        <p class="text-xs text-gray-500 mt-1">Use <code>{path}</code> as a placeholder for the file
-                            path.</p>
+                        <p class="text-xs text-gray-500 mt-1">Use <code>{path}</code> placeholder.</p>
+                    </div>
+                    <div class="pt-3 border-t border-gray-200">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Directory Index Characters:</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 items-center">
+                            <div> <label for="indexBranch" class="block text-xs text-gray-600 mb-1">Branch:</label>
+                                <input type="text" id="indexBranch" value="├── " class="index-char-input"> </div>
+                            <div> <label for="indexEnd" class="block text-xs text-gray-600 mb-1">End:</label> <input
+                                    type="text" id="indexEnd" value="└── " class="index-char-input"> </div>
+                            <div> <label for="indexPipe" class="block text-xs text-gray-600 mb-1">Pipe:</label> <input
+                                    type="text" id="indexPipe" value="│   " class="index-char-input"> </div>
+                            <div> <label for="indexSpace" class="block text-xs text-gray-600 mb-1">Space:</label> <input
+                                    type="text" id="indexSpace" value="    " class="index-char-input"> </div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2">Customize the characters for the directory index.</p>
                     </div>
                 </div>
             </div>
         </div>
 
-
-        <!-- Generate Button -->
         <button id="generateTextButton"
             class="w-full mt-4 bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline hidden flex items-center justify-center">
             <span class="spinner hidden"></span> <i data-lucide="file-text" class="w-5 h-5 mr-2 icon"></i> <span
-                class="button-text">Generate Text File</span>
-        </button>
-
-        <!-- Token Count -->
+                class="button-text">Generate Text File</span> </button>
         <div id="tokenCount" class="mt-4 text-sm text-gray-500"></div>
-
-        <!-- Output Textarea -->
         <textarea id="outputText" rows="20" class="mt-4 w-full p-2 border rounded-md font-mono text-sm"
             readonly></textarea>
 
-        <!-- Action Buttons -->
-        <div class="mt-4 flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4"> <!-- Responsive flex layout -->
+        <div class="mt-4 flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
             <button id="copyButton"
-                class="flex-1 bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline hidden items-center justify-center">
-                <i data-lucide="copy" class="w-5 h-5 mr-2"></i> Copy to Clipboard
-            </button>
+                class="flex-1 bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled> <i data-lucide="copy" class="w-5 h-5 mr-2"></i> Copy </button>
             <button id="downloadButton"
-                class="flex-1 bg-purple-500 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline hidden items-center justify-center">
-                <i data-lucide="download" class="w-5 h-5 mr-2"></i> Download Text File
-            </button>
+                class="flex-1 bg-purple-500 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled> <i data-lucide="download" class="w-5 h-5 mr-2"></i> Download </button>
         </div>
     </div>
 
-    <!-- Footer -->
     <footer class="mt-8 text-center text-sm text-gray-500">
-        <p>If you encounter any errors, please email <a href="mailto:abinthomasonline@gmail.com"
-                class="text-blue-500 hover:text-blue-700">abinthomasonline@gmail.com</a> or <a
+        <p>Contact: <a href="mailto:abinthomasonline@gmail.com" class="text-blue-500 hover:text-blue-700">Email</a> | <a
                 href="https://github.com/abinthomasonline/repo2txt/issues" target="_blank"
-                class="text-blue-500 hover:text-blue-700">raise a GitHub issue</a>.</p>
+                class="text-blue-500 hover:text-blue-700">Report Issue</a></p>
     </footer>
 
     <script type="module" src="js/index.js"></script>
