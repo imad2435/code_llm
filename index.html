@@ -7,7 +7,7 @@
     <!-- ... other meta tags, title, etc. ... -->
     <link rel="icon" href="/favicon.ico" type="image/x-icon">
     <script src="https://cdn.tailwindcss.com"></script> <!-- (Keep ignoring warning for now) -->
-    <script src="js/lucide.min.js"></script>
+    <script src="js/lucide.min.js"></script> <!-- Library for icons -->
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-CYF86LN5WM"></script>
     <script>
@@ -16,17 +16,22 @@
         gtag('js', new Date());
         gtag('config', 'G-CYF86LN5WM');
     </script>
-    <script src="js/jszip.min.js"></script>
+    <script src="js/jszip.min.js"></script> <!-- Library for Zip handling -->
+    <script src="js/vendor/cl100k_base.js"></script> <!-- Library for token counting -->
 
-    <!-- Shim for UMD build of vendored 'ignore' library -->
+    <!-- Shim required for the UMD build of the vendored 'ignore' library -->
+    <!-- This specific ignore.min.js file expects 'module.exports' to exist -->
     <script>
         window.module = { exports: {} };
     </script>
     <script src="js/vendor/ignore.min.js"></script> <!-- Load local ignore file -->
     <script>
+        // Assign the exported functionality to the global 'ignore' variable
         window.ignore = window.module.exports;
+        // Clean up the temporary 'module' object
         try { delete window.module; } catch (e) { window.module = undefined; }
     </script>
+
 
     <style>
         input[type=file]::file-selector-button {
@@ -211,7 +216,8 @@
                 href="https://github.com/abinthomasonline/repo2txt/issues" target="_blank"
                 class="text-blue-500 hover:text-blue-700">raise a GitHub issue</a>.</p>
     </footer>
-    <script src="js/vendor/cl100k_base.js"></script>
+
+    <!-- Note: Type="module" ensures scripts run in strict mode and have module scope -->
     <script type="module" src="js/index.js"></script>
 </body>
 
