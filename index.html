@@ -85,87 +85,122 @@
             display: none;
         }
 
-        /* --- Drag and Drop Styles --- */
-        /* Style for the main container when dragging over */
-        #dropZone.drag-over {
-            border-style: dashed;
-            border-width: 3px;
-            /* Made border thicker */
-            border-color: rgb(37, 99, 235);
-            /* blue-700 - Darker blue */
-            background-color: rgba(219, 234, 254, 0.6);
-            /* blue-100 opacity 60% - Lighter bg */
-        }
+        /* --- Drag and Drop Visual Styles --- */
 
-        /* Style for the dedicated drop indicator area */
+        /* Default state for the dedicated drop indicator */
         #dropAreaIndicator {
             border: 2px dashed rgb(209, 213, 219);
             /* gray-300 */
-            border-radius: 0.375rem;
-            /* rounded-md */
+            border-radius: 0.5rem;
+            /* rounded-lg */
             padding: 1.5rem;
             /* p-6 */
             text-align: center;
             color: rgb(107, 114, 128);
             /* gray-500 */
-            margin-top: 1rem;
-            /* mt-4 */
+            margin-top: 1.5rem;
+            /* Increased margin-top */
             margin-bottom: 1rem;
             /* mb-4 */
             background-color: rgb(249, 250, 251);
             /* gray-50 */
-            transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+            /* Smooth transitions for background, border, color, transform */
+            transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out, color 0.2s ease-in-out, transform 0.2s ease-in-out;
         }
 
-        /* Style for indicator when dragging over the main container */
+        /* Style for the indicator icon in default state */
+        #dropAreaIndicator i {
+            width: 2rem;
+            /* w-8 - Made icon larger */
+            height: 2rem;
+            /* h-8 */
+            margin-bottom: 0.75rem;
+            /* mb-3 */
+            display: inline-block;
+            color: rgb(156, 163, 175);
+            /* gray-400 */
+            /* Transition for icon color and transform */
+            transition: color 0.2s ease-in-out, transform 0.2s ease-in-out;
+        }
+
+        /* Remove the border change from the main dropZone itself */
+        /* #dropZone.drag-over { border-style: none; } */
+        /* Optional: Keep a very subtle background change on main zone if desired */
+        #dropZone.drag-over {
+            background-color: rgba(249, 250, 251, 0.5);
+            /* gray-50 opacity 50% */
+        }
+
+
+        /* Style for indicator when dragging IS active over the main container */
         #dropZone.drag-over #dropAreaIndicator {
-            border-color: rgb(96, 165, 250);
-            /* blue-400 */
-            background-color: rgba(219, 234, 254, 0.8);
-            /* blue-100 opacity 80% */
+            border-color: rgb(59, 130, 246);
+            /* blue-500 */
+            border-style: solid;
+            /* Change to solid border */
+            background-color: rgb(239, 246, 255);
+            /* blue-100 */
             color: rgb(37, 99, 235);
             /* blue-700 */
+            transform: scale(1.02);
+            /* Slightly lift/enlarge the indicator */
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            /* Add subtle shadow */
         }
 
-        /* Make indicator icon slightly larger */
-        #dropAreaIndicator i {
-            width: 1.5rem;
-            /* w-6 */
-            height: 1.5rem;
-            /* h-6 */
-            margin-bottom: 0.5rem;
-            /* mb-2 */
-            display: inline-block;
-            /* Allows margin-bottom to work */
+        /* Style for the icon when dragging over */
+        #dropZone.drag-over #dropAreaIndicator i {
+            color: rgb(59, 130, 246);
+            /* blue-500 */
+            transform: scale(1.1);
+            /* Slightly enlarge the icon */
+            /* Optional: Add a subtle animation like a pulse */
+            /* animation: pulseIcon 1.5s infinite ease-in-out; */
+        }
+
+        /* Optional: Keyframes for a pulsing icon animation */
+        @keyframes pulseIcon {
+
+            0%,
+            100% {
+                transform: scale(1.1);
+            }
+
+            50% {
+                transform: scale(1.2);
+            }
         }
     </style>
 </head>
 
 <body class="bg-gray-100 min-h-screen p-4 md:p-8 text-gray-600">
-    <!-- Added id="dropZone" and relative positioning -->
+    <!-- Main container remains the dropZone -->
     <div id="dropZone"
         class="max-w-4xl mx-auto bg-white rounded-lg shadow-md p-6 relative transition-colors duration-200 ease-in-out">
+        <!-- GitHub Link -->
         <a href="https://github.com/abinthomasonline/repo2txt" target="_blank" class="absolute top-2 right-2 z-10">
             <i data-lucide="github" class="w-8 h-8 text-gray-600 hover:text-gray-800"></i>
         </a>
+
+        <!-- Header -->
         <h1 class="text-3xl font-bold mb-2 text-center text-gray-600">Local Directory / Zip to Text</h1>
-        <!-- Updated Instruction Text -->
         <p class="text-lg text-center text-gray-500 mb-6">
             Use the buttons below to select a local folder or upload a zip file.
             <br class="hidden sm:block" /> You can also <strong class="text-gray-600">drag & drop</strong> a folder or
             zip file onto this area.
         </p>
 
-        <!-- Loading Indicator Area -->
+        <!-- Loading Indicator Overlay -->
         <div id="loadingIndicator"
             class="hidden absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-50 rounded-lg">
+            <!-- ... spinner ... -->
             <div class="flex items-center text-lg text-blue-600">
                 <div class="spinner !border-blue-600 !border-t-transparent mr-3"></div>
                 <span id="loadingMessage">Processing...</span>
             </div>
         </div>
 
-        <!-- Input Section -->
+        <!-- Input Buttons Section -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
                 <label for="directoryPicker" class="block text-sm font-medium text-gray-600">Select Directory:</label>
@@ -178,17 +213,17 @@
             </div>
         </div>
 
-        <!-- Dedicated Drop Area Indicator -->
+        <!-- Dedicated Drop Area Indicator (Content unchanged, styling handled by CSS) -->
         <div id="dropAreaIndicator">
             <i data-lucide="upload-cloud"></i>
             <div>Drag & Drop Folder or Zip File Here</div>
         </div>
 
-        <div id="inputMessage" class="text-sm text-blue-500 mb-4 h-5"></div> <!-- Placeholder for messages -->
-
+        <!-- Input Status Message -->
+        <div id="inputMessage" class="text-sm text-blue-500 mb-4 h-5"></div>
 
         <!-- Tree Controls -->
-        <div id="treeControls" class="mb-2 flex space-x-2 hidden">
+        <div id="treeControls" class="mb-2 flex flex-wrap gap-2 hidden"> <!-- Added flex-wrap and gap -->
             <button id="expandAllBtn" title="Expand All Folders"
                 class="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-1 px-2 rounded inline-flex items-center">
                 <i data-lucide="chevron-down-square" class="w-4 h-4 mr-1"></i> Expand All
@@ -207,14 +242,15 @@
             </button>
         </div>
 
+        <!-- Extension Filters & Directory Tree -->
         <div id="extentionCheckboxes" class="mt-4"></div>
         <div id="directoryStructure" class="mt-6 max-h-96 overflow-y-auto border border-gray-200 rounded p-2"></div>
-
 
         <!-- Output Options -->
         <div id="outputOptions" class="mt-4 p-3 border border-gray-200 rounded bg-gray-50 hidden">
             <h3 class="text-md font-semibold text-gray-700 mb-3">Output Formatting Options</h3>
             <div class="space-y-3">
+                <!-- ... options ... -->
                 <div class="flex items-center">
                     <input id="includeIndex" type="checkbox" checked
                         class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
@@ -238,35 +274,37 @@
             </div>
         </div>
 
-
         <!-- Generate Button -->
         <button id="generateTextButton"
             class="w-full mt-4 bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline hidden flex items-center justify-center">
-            <span class="spinner hidden"></span> <!-- Spinner placeholder -->
-            <i data-lucide="file-text" class="w-5 h-5 mr-2 icon"></i>
-            <span class="button-text">Generate Text File</span>
+            <!-- ... spinner/icon ... -->
+            <span class="spinner hidden"></span> <i data-lucide="file-text" class="w-5 h-5 mr-2 icon"></i> <span
+                class="button-text">Generate Text File</span>
         </button>
 
+        <!-- Token Count -->
         <div id="tokenCount" class="mt-4 text-sm text-gray-500"></div>
 
+        <!-- Output Textarea -->
         <textarea id="outputText" rows="20" class="mt-4 w-full p-2 border rounded-md font-mono text-sm"
             readonly></textarea>
 
         <!-- Action Buttons -->
-        <div class="mt-4 flex space-x-4">
+        <div class="mt-4 flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4"> <!-- Responsive flex layout -->
             <button id="copyButton"
-                class="flex-1 bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline hidden flex items-center justify-center">
-                <i data-lucide="copy" class="w-5 h-5 mr-2"></i>
-                Copy to Clipboard
+                class="flex-1 bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline hidden items-center justify-center">
+                <i data-lucide="copy" class="w-5 h-5 mr-2"></i> Copy to Clipboard
             </button>
             <button id="downloadButton"
-                class="flex-1 bg-purple-500 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline hidden flex items-center justify-center">
-                <i data-lucide="download" class="w-5 h-5 mr-2"></i>
-                Download Text File
+                class="flex-1 bg-purple-500 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline hidden items-center justify-center">
+                <i data-lucide="download" class="w-5 h-5 mr-2"></i> Download Text File
             </button>
         </div>
     </div>
+
+    <!-- Footer -->
     <footer class="mt-8 text-center text-sm text-gray-500">
+        <!-- ... footer content ... -->
         <p>If you encounter any errors, please email <a href="mailto:abinthomasonline@gmail.com"
                 class="text-blue-500 hover:text-blue-700">abinthomasonline@gmail.com</a> or <a
                 href="https://github.com/abinthomasonline/repo2txt/issues" target="_blank"
