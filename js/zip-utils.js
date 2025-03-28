@@ -1,84 +1,91 @@
 /**
- * Extracts file information (path, type, size) and gitignore content from a zip archive.
+ * Extracts file information and ignore file content from a zip archive.
  * @param {File} zipFile - The zip file object.
+ * @param {object} options - Options { useDockerignore, useNpmignore }.
  * @param {Function} [updateLoadingMessage] - Optional function to update loading message.
- * @returns {Promise<object>} - Promise resolving to { tree, gitignoreContent, pathZipMap }.
+ * @returns {Promise<object>} - Promise resolving to { tree, ignoreFiles: {gitignore, dockerignore, npmignore}, pathZipMap }.
  */
-async function extractZipContents(zipFile, updateLoadingMessage = () => { }) { // Added update func param
+async function extractZipContents(zipFile, options = {}, updateLoadingMessage = () => { }) {
     if (typeof JSZip === 'undefined') {
-        console.error("JSZip library not loaded. Cannot process zip files.");
         throw new Error("JSZip library is required but not loaded.");
     }
 
-    try {
-        updateLoadingMessage("Loading zip archive..."); // Update message
-        const zip = await JSZip.loadAsync(zipFile); // This can take time
-        const tree = [];
-        const gitignoreContent = ['.git/**'];
-        let pathZipMap = {};
-        const gitignoreReadPromises = [];
+    const { useDockerignore = false, useNpmignore = false } = options;
 
-        updateLoadingMessage("Processing zip entries..."); // Update message
+    try {
+        updateLoadingMessage("Loading zip archive...");
+        const zip = await JSZip.loadAsync(zipFile);
+        const tree = [];
+        const pathZipMap = {};
+        const ignoreFiles = {
+            gitignore: ['.git/**'], // Always start with .git/**
+            dockerignore: [],
+            npmignore: []
+        };
+        const ignoreReadPromises = [];
+
+        updateLoadingMessage("Processing zip entries...");
         const zipFiles = Object.entries(zip.files);
         let processedCount = 0;
 
         for (const [relativePath, zipEntry] of zipFiles) {
-            // Optional: Update progress more frequently if needed
             processedCount++;
-            if (processedCount % 100 === 0) { // Example: Update every 100 files
+            if (processedCount % 100 === 0) {
                 updateLoadingMessage(`Processing zip entry ${processedCount}/${zipFiles.length}...`);
             }
 
             const cleanPath = relativePath.replace(/\\/g, '/').replace(/^\/|\/$/g, '');
 
             if (!zipEntry.dir && cleanPath) {
+                // --- File processing (unchanged) ---
                 const uncompressedSize = zipEntry._data?.uncompressedSize;
-                const compressedSize = zipEntry._data?.compressedSize;
-                const size = Math.max(0, typeof uncompressedSize === 'number' ? uncompressedSize : (typeof compressedSize === 'number' ? compressedSize : 0));
-
-                tree.push({
-                    path: cleanPath, type: 'blob', urlType: 'zip', url: null, size: size
-                });
+                const size = Math.max(0, typeof uncompressedSize === 'number' ? uncompressedSize : 0);
+                tree.push({ path: cleanPath, type: 'blob', urlType: 'zip', url: null, size: size });
                 pathZipMap[cleanPath] = zipEntry;
 
-                if (cleanPath.endsWith('/.gitignore') || cleanPath === '.gitignore') {
-                    // Read gitignore content asynchronously
+                // --- Ignore file reading ---
+                let ignoreFileType = null;
+                if (cleanPath === '.gitignore' || cleanPath.endsWith('/.gitignore')) {
+                    ignoreFileType = 'gitignore';
+                } else if (useDockerignore && cleanPath === '.dockerignore') {
+                    ignoreFileType = 'dockerignore';
+                } else if (useNpmignore && cleanPath === '.npmignore') {
+                    ignoreFileType = 'npmignore';
+                }
+
+                if (ignoreFileType) {
                     const promise = zipEntry.async('text').then(content => {
                         const lines = content.split('\n');
-                        const gitignorePath = cleanPath.includes('/') ? cleanPath.substring(0, cleanPath.lastIndexOf('/')) : '';
+                        const basePath = cleanPath.includes('/') ? cleanPath.substring(0, cleanPath.lastIndexOf('/')) : '';
                         lines.forEach(line => {
                             line = line.trim();
                             if (line && !line.startsWith('#')) {
-                                gitignoreContent.push(gitignorePath ? `${gitignorePath}/${line}` : line);
+                                const rule = (line.startsWith('/') || !basePath) ? line : `${basePath}/${line}`;
+                                ignoreFiles[ignoreFileType].push(rule);
                             }
                         });
                     }).catch(readError => {
-                        console.warn(`Warning: Could not read .gitignore from zip (${cleanPath}):`, readError);
-                        // Don't reject all, just log warning for this file
+                        console.warn(`Warning: Could not read ${ignoreFileType} file from zip (${cleanPath}):`, readError);
                     });
-                    gitignoreReadPromises.push(promise);
+                    ignoreReadPromises.push(promise);
                 }
             }
         }
 
-        // Wait for all gitignore files within the zip to be processed
-        if (gitignoreReadPromises.length > 0) {
-            updateLoadingMessage(`Reading .gitignore files (${gitignoreReadPromises.length} found in zip)...`);
-            await Promise.all(gitignoreReadPromises);
+        if (ignoreReadPromises.length > 0) {
+            updateLoadingMessage(`Reading ignore files (${ignoreReadPromises.length} found in zip)...`);
+            await Promise.all(ignoreReadPromises);
         }
 
-
-        return { tree, gitignoreContent, pathZipMap };
+        return { tree, ignoreFiles, pathZipMap };
 
     } catch (error) {
         console.error("Failed to load or process zip file:", error);
         let userError;
         if (error.message.includes("Corrupted zip") || error.message.includes("invalid signature") || error.message.includes("End of central directory not found")) {
             userError = new Error(`Failed to read zip: The file appears to be corrupted, incomplete, or is not a standard .zip format.`);
-            userError.code = 'ZIP_CORRUPTED';
         } else {
             userError = new Error(`Failed to read zip file. ${error.message}`);
-            userError.code = 'ZIP_GENERIC';
         }
         throw userError;
     }
