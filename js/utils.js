@@ -248,15 +248,8 @@ function displayDirectoryStructure(tree, container, extContainer) {
     }
     // --- Extension Checkbox Creation/Update --- (extContainer is now the content div)
     function createExtensionCheckboxesContainer() {
-        // extContainer is passed in, clear it directly
         extContainer.innerHTML = '';
-        // extContainer.className = 'p-3'; // Class is now on the parent section
-
-        if (Object.keys(extensionCheckboxes).length === 0) {
-            extContainer.innerHTML = '<p class="text-sm text-gray-500">No file extensions found for filtering.</p>'; return;
-        }
-        // No need for top-level label, it's in the section header
-        // const label = document.createElement('label'); ...
+        if (Object.keys(extensionCheckboxes).length === 0) { extContainer.innerHTML = '<p class="text-sm text-gray-500">No file extensions found for filtering.</p>'; return; }
         const ul = document.createElement('ul'); ul.className = 'list-none p-0 m-0 flex flex-wrap gap-x-4 gap-y-1'; extContainer.appendChild(ul);
         const sortedExtensions = Object.entries(extensionCheckboxes).sort(([extA, dataA], [extB, dataB]) => { const countDiff = dataB.children.length - dataA.children.length; if (countDiff !== 0) return countDiff; return extA.localeCompare(extB); });
         sortedExtensions.forEach(([extension, data]) => {
@@ -289,10 +282,7 @@ function displayDirectoryStructure(tree, container, extContainer) {
         if (isDirA && !isDirB) return -1; if (!isDirA && isDirB) return 1; return nameA.localeCompare(nameB);
     });
     rootEntries.forEach(([name, item]) => createTreeNode(name, item, rootUl, '', 0));
-
-    // Populate the extension filter container (which is now the passed extContainer)
-    createExtensionCheckboxesContainer();
-
+    createExtensionCheckboxesContainer(); // Populate the extension filter container
     if (typeof lucide !== 'undefined') lucide.createIcons(); // Render all icons
 }
 
@@ -348,7 +338,6 @@ function formatRepoContents(contents, options, updateLoadingMessage = () => { })
     // --- Build Directory Index (using filtered content if applicable) ---
     if (includeIndex) {
         const tree = {};
-        // Use processedContents for building the index if we filtered
         processedContents.forEach(item => {
             if (!item || !item.path) return; const parts = item.path.split('/'); let currentLevel = tree;
             parts.forEach((part, i) => {

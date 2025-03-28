@@ -174,6 +174,32 @@
         .section-toggle-button.collapsed i {
             transform: rotate(-90deg);
         }
+
+        /* Ensure consistent look for headers */
+        .section-header {
+            padding: 0.75rem;
+            /* p-3 */
+            border-bottom-width: 1px;
+            border-color: rgb(229 231 235);
+            /* border-gray-200 */
+        }
+
+        .section-content {
+            padding: 0.75rem;
+            /* p-3 */
+        }
+
+        .section-container {
+            margin-top: 1rem;
+            /* mt-4 */
+            border-width: 1px;
+            border-color: rgb(229 231 235);
+            /* border-gray-200 */
+            border-radius: 0.375rem;
+            /* rounded */
+            background-color: rgb(249 250 251);
+            /* bg-gray-50 */
+        }
     </style>
 </head>
 
@@ -225,29 +251,54 @@
         <!-- Input Status Message -->
         <div id="inputMessage" class="text-sm text-blue-500 mb-4 h-5"></div>
 
-        <!-- Ignore File Options (Added Section) -->
-        <div id="ignoreFileOptions" class="mt-4 p-3 border border-gray-200 rounded bg-gray-50 hidden">
-            <h3 class="text-md font-semibold text-gray-700 mb-3">Ignore File Options</h3>
-            <p class="text-xs text-gray-500 mb-2">Apply rules from these common ignore files if found at the root of the
-                project.</p>
-            <div class="space-y-2">
-                <div class="flex items-center">
-                    <input id="useGitignore" type="checkbox" checked disabled
-                        class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded opacity-70">
-                    <label for="useGitignore" class="ml-2 block text-sm text-gray-700 opacity-70">Always use
-                        <code>.gitignore</code> (if present)</label>
-                </div>
-                <div class="flex items-center">
-                    <input id="useDockerignore" type="checkbox"
-                        class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                    <label for="useDockerignore" class="ml-2 block text-sm text-gray-900">Apply
-                        <code>.dockerignore</code> rules</label>
-                </div>
-                <div class="flex items-center">
-                    <input id="useNpmignore" type="checkbox"
-                        class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                    <label for="useNpmignore" class="ml-2 block text-sm text-gray-900">Apply <code>.npmignore</code>
-                        rules</label>
+        <!-- Ignore File Options (Collapsible) -->
+        <div id="ignoreFileOptionsSection" class="section-container hidden">
+            <h3 class="section-header text-md font-semibold text-gray-700">
+                <span id="toggleIgnoreOptions" class="section-toggle-button">
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    Ignore File Options
+                </span>
+            </h3>
+            <div id="ignoreOptionsContent" class="section-content">
+                <p class="text-xs text-gray-500 mb-2">Apply rules from these common ignore files if found at the root of
+                    the project.</p>
+                <div class="space-y-2">
+                    <div class="flex items-center">
+                        <input id="useGitignore" type="checkbox" checked disabled
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded opacity-70">
+                        <label for="useGitignore" class="ml-2 block text-sm text-gray-700 opacity-70">Always use
+                            <code>.gitignore</code> (if present)</label>
+                    </div>
+                    <div class="flex items-center">
+                        <input id="useDockerignore" type="checkbox"
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                        <label for="useDockerignore" class="ml-2 block text-sm text-gray-900">Apply
+                            <code>.dockerignore</code> rules</label>
+                    </div>
+                    <div class="flex items-center">
+                        <input id="useNpmignore" type="checkbox"
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                        <label for="useNpmignore" class="ml-2 block text-sm text-gray-900">Apply <code>.npmignore</code>
+                            rules</label>
+                    </div>
+                    <div class="flex items-center">
+                        <input id="useEslintignore" type="checkbox"
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                        <label for="useEslintignore" class="ml-2 block text-sm text-gray-900">Apply
+                            <code>.eslintignore</code> rules</label>
+                    </div>
+                    <div class="flex items-center">
+                        <input id="usePrettierignore" type="checkbox"
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                        <label for="usePrettierignore" class="ml-2 block text-sm text-gray-900">Apply
+                            <code>.prettierignore</code> rules</label>
+                    </div>
+                    <div class="flex items-center">
+                        <input id="useStylelintignore" type="checkbox"
+                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                        <label for="useStylelintignore" class="ml-2 block text-sm text-gray-900">Apply
+                            <code>.stylelintignore</code> rules</label>
+                    </div>
                 </div>
             </div>
         </div>
@@ -273,14 +324,14 @@
         </div>
 
         <!-- Extension Filters (Collapsible) -->
-        <div id="extensionFiltersSection" class="mt-4 border border-gray-200 rounded bg-gray-50 hidden">
-            <h3 class="text-md font-semibold text-gray-700 p-3 border-b border-gray-200">
+        <div id="extensionFiltersSection" class="section-container hidden">
+            <h3 class="section-header text-md font-semibold text-gray-700">
                 <span id="toggleExtensionFilters" class="section-toggle-button">
                     <i data-lucide="chevron-down" class="w-4 h-4"></i>
                     Filter by Extension
                 </span>
             </h3>
-            <div id="extensionFiltersContent" class="p-3">
+            <div id="extensionFiltersContent" class="section-content">
                 <!-- Checkboxes will be populated here by JS -->
                 <p class="text-sm text-gray-500">No files loaded yet.</p>
             </div>
@@ -291,14 +342,14 @@
         </div>
 
         <!-- Output Options (Collapsible) -->
-        <div id="outputOptionsSection" class="mt-4 border border-gray-200 rounded bg-gray-50 hidden">
-            <h3 class="text-md font-semibold text-gray-700 p-3 border-b border-gray-200">
+        <div id="outputOptionsSection" class="section-container hidden">
+            <h3 class="section-header text-md font-semibold text-gray-700">
                 <span id="toggleOutputOptions" class="section-toggle-button">
                     <i data-lucide="chevron-down" class="w-4 h-4"></i>
                     Output Formatting Options
                 </span>
             </h3>
-            <div id="outputOptionsContent" class="p-3">
+            <div id="outputOptionsContent" class="section-content">
                 <div class="space-y-3">
                     <!-- Include Index Option -->
                     <div class="flex items-center">
