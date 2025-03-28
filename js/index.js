@@ -1,15 +1,9 @@
 import { displayDirectoryStructure, sortContents, getSelectedFiles, formatRepoContents, formatBytes } from './utils.js';
 import { extractZipContents } from './zip-utils.js';
 
-// Assume libraries loaded globally via <script> tags for now
-// If using a build tool, these would be proper imports:
-// import JSZip from 'jszip';
-// import ignore from 'ignore';
-// import * as lucide from 'lucide';
-// import { encode } from '@dqbd/tiktoken/encoders/cl100k_base.js' // or similar path
-
 let pathZipMap = {}; // Map path -> JSZip File Object
-let currentObjectUrls = new Set(); // Track Object URLs for memory management
+let currentObjectUrls = new Set(); // Track Object URLs for input[type=file]
+let droppedFileObjects = new Map(); // Map path -> File object for dropped folders/files
 
 // UI Elements Cache
 const directoryPicker = document.getElementById('directoryPicker');
@@ -30,6 +24,7 @@ const deselectAllBtn = document.getElementById('deselectAllBtn');
 const loadingIndicator = document.getElementById('loadingIndicator');
 const loadingMessage = document.getElementById('loadingMessage');
 const inputMessageDiv = document.getElementById('inputMessage');
+const dropZone = document.getElementById('dropZone'); // The main content div
 
 // Button state elements
 const generateBtnSpinner = generateTextButton.querySelector('.spinner');
@@ -38,20 +33,17 @@ const generateBtnText = generateTextButton.querySelector('.button-text');
 
 // --- Event Listeners ---
 document.addEventListener('DOMContentLoaded', function () {
-    // Check if the global 'ignore' function exists (loaded by vendor/ignore.min.js)
-    // This check remains useful even without the UMD shim.
     if (typeof ignore === 'undefined') {
         console.error("Error: 'ignore' library function not found. Gitignore filtering will not work. Ensure js/vendor/ignore.min.js is loaded correctly.");
         displayError("Initialization Error: Could not find the file filtering library ('ignore'). Please check the browser console.");
     }
-    // Check for Lucide (loaded globally)
-    if (typeof lucide === 'undefined') {
-        console.error("Error: 'lucide' library not found. Icons will not be rendered.");
-        // Optionally display an error or just proceed without icons
-    } else {
+    if (typeof lucide !== 'undefined') {
         lucide.createIcons(); // Initial icon rendering
+    } else {
+        console.warn("'lucide' library not found. Icons will not be rendered.");
     }
     setupEventListeners();
+    setupDragDropListeners(); // Setup drag and drop
 });
 
 function setupEventListeners() {
@@ -68,6 +60,28 @@ function setupEventListeners() {
     deselectAllBtn.addEventListener('click', () => toggleSelectAllFiles(false));
 }
 
+// --- Loading State Helpers ---
+function showLoading(initialMessage = "Processing...") {
+    updateLoadingMessage(initialMessage); // Set initial message
+    showElement(loadingIndicator, 'flex');
+    // Disable inputs during loading
+    directoryPicker.disabled = true;
+    zipPicker.disabled = true;
+    // Consider disabling dropzone interaction visually if needed
+}
+
+function updateLoadingMessage(message) {
+    if (loadingIndicator && loadingMessage) {
+        loadingMessage.textContent = message;
+    }
+}
+
+function hideLoading() {
+    hideElement(loadingIndicator);
+    directoryPicker.disabled = false;
+    zipPicker.disabled = false;
+}
+
 // --- Input Handlers ---
 
 /** Revokes previously created object URLs to free memory */
@@ -79,117 +93,94 @@ function cleanupObjectUrls() {
     }
 }
 
+/** Clears stored file objects from dropped folders */
+function cleanupDroppedFileObjects() {
+    droppedFileObjects.clear();
+}
+
 async function handleDirectorySelection(event) {
     const files = event.target.files;
-    if (files.length === 0) {
-        // User might have cancelled selection, don't reset aggressively
-        return;
-    }
+    if (files.length === 0) return;
 
-    showLoading("Reading directory...");
+    showLoading("Reading directory structure...");
     inputMessageDiv.textContent = 'Reading directory structure...';
+    cleanupObjectUrls(); // Clean up previous Object URLs if any
+    cleanupDroppedFileObjects(); // Clean up dropped file objects
 
-    // --- Memory Management: Clean up previous Object URLs ---
-    cleanupObjectUrls();
-    // ---
-
-    // Clear zip picker if directory is selected
+    // Clear zip picker
     if (zipPicker.value) {
         zipPicker.value = '';
-        pathZipMap = {}; // Clear zip map
+        pathZipMap = {};
         inputMessageDiv.textContent = 'Zip selection cleared. Reading directory...';
     }
 
-    const gitignoreContent = ['.git/**']; // Default ignore rule
+    const gitignoreContent = ['.git/**'];
     const tree = [];
     const gitignorePromises = [];
-    const fileMap = new Map(); // Used to access File objects for reading .gitignore
+    const fileMap = new Map(); // Only needed for reading .gitignore locally
 
+    updateLoadingMessage("Processing directory files...");
     for (let file of files) {
-        // Normalize path, remove leading slash if present
         const relativePath = file.webkitRelativePath.replace(/\\/g, '/');
         const cleanPath = relativePath.startsWith('/') ? relativePath.slice(1) : relativePath;
-
-        if (!cleanPath) continue; // Skip potentially invalid entries (e.g., root folder itself)
+        if (!cleanPath) continue;
 
         const objectUrl = URL.createObjectURL(file);
-        currentObjectUrls.add(objectUrl); // Track the created URL
+        currentObjectUrls.add(objectUrl); // Track for cleanup
 
         tree.push({
             path: cleanPath,
             type: 'blob',
-            urlType: 'directory',
-            url: objectUrl, // Use object URL for local file access
-            size: file.size // Get file size
+            urlType: 'directory', // Indicates source is webkitdirectory input
+            url: objectUrl,
+            size: file.size
         });
-        fileMap.set(cleanPath, file); // Store file object for potential gitignore reading
+        fileMap.set(cleanPath, file); // Store File object for gitignore reading
 
-        // Check if the file is a .gitignore file
         if (cleanPath.endsWith('/.gitignore') || cleanPath === '.gitignore') {
-            const gitignoreReader = new FileReader();
-            const promise = new Promise((resolve, reject) => {
-                gitignoreReader.onload = function (e) {
-                    try {
-                        const content = e.target.result;
-                        const lines = content.split('\n');
-                        const gitignorePath = cleanPath.includes('/') ? cleanPath.substring(0, cleanPath.lastIndexOf('/')) : '';
-                        lines.forEach(line => {
-                            line = line.trim();
-                            if (line && !line.startsWith('#')) {
-                                gitignoreContent.push(gitignorePath ? `${gitignorePath}/${line}` : line);
-                            }
-                        });
-                        resolve();
-                    } catch (readError) {
-                        reject(new Error(`Error processing content of ${cleanPath}: ${readError.message}`));
-                    }
-                };
-                gitignoreReader.onerror = (e) => reject(new Error(`Error reading file ${cleanPath}: ${e.target.error}`));
-                gitignoreReader.readAsText(file);
-            });
-            gitignorePromises.push(promise);
+            gitignorePromises.push(readGitignore(file, cleanPath));
         }
     }
 
     try {
-        await Promise.all(gitignorePromises);
+        updateLoadingMessage(`Reading .gitignore files (${gitignorePromises.length} found)...`);
+        await Promise.all(gitignorePromises.map(p => p.then(content => gitignoreContent.push(...content))));
+        updateLoadingMessage("Applying filters...");
         filterAndDisplayTree(tree, gitignoreContent);
-        inputMessageDiv.textContent = ''; // Clear message on success
+        inputMessageDiv.textContent = ''; // Clear message
     } catch (error) {
         console.error("Failed to process local gitignore files:", error);
-        // Display more specific user-friendly message for local gitignore errors
         displayError("Error processing one or more local .gitignore files. File filtering based on these rules may be incomplete.", error);
-        // Still attempt to display the tree, but filtering might be incomplete
-        filterAndDisplayTree(tree, gitignoreContent);
+        filterAndDisplayTree(tree, gitignoreContent); // Still display tree
         inputMessageDiv.textContent = 'Error processing .gitignore.';
     } finally {
         hideLoading();
-        fileMap.clear(); // Clean up map
+        fileMap.clear(); // Don't need these File objects anymore
     }
 }
 
-async function handleZipSelection(event) {
-    const file = event.target.files[0];
-    if (!file) {
-        return;
-    }
+// Modified to accept File object directly for reuse with drag/drop
+async function handleZipSelection(file) {
+    if (!file) return;
 
-    showLoading("Extracting zip file...");
+    showLoading("Processing zip file...");
     inputMessageDiv.textContent = 'Processing zip file...';
+    cleanupObjectUrls(); // Clean up Object URLs if switching from directory
+    cleanupDroppedFileObjects(); // Clean up dropped file objects
 
-    // --- Memory Management: Clean up Object URLs if switching from directory ---
-    cleanupObjectUrls();
-    // ---
-
-    // Clear the directory picker if zip is selected
-    if (directoryPicker.value) {
-        directoryPicker.value = '';
-        inputMessageDiv.textContent = 'Directory selection cleared. Processing zip...';
+    // Clear the other inputs
+    if (directoryPicker.value) directoryPicker.value = '';
+    // Ensure zipPicker value is cleared if triggered by drop, not change
+    if (zipPicker.files.length > 0 && zipPicker.files[0] !== file) {
+        zipPicker.value = '';
     }
+
 
     try {
-        const { tree, gitignoreContent, pathZipMap: extractedPathZipMap } = await extractZipContents(file);
-        pathZipMap = extractedPathZipMap; // Store the zip entry map
+        // Pass the updateLoadingMessage function to extractZipContents
+        const { tree, gitignoreContent, pathZipMap: extractedPathZipMap } = await extractZipContents(file, updateLoadingMessage);
+        pathZipMap = extractedPathZipMap;
+        updateLoadingMessage("Applying filters...");
         filterAndDisplayTree(tree, gitignoreContent);
         inputMessageDiv.textContent = ''; // Clear message
     } catch (error) {
@@ -202,21 +193,230 @@ async function handleZipSelection(event) {
     }
 }
 
+// Helper function to read gitignore content (used by directory and drop handlers)
+async function readGitignore(file, filePath) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const content = e.target.result;
+                const lines = content.split('\n');
+                const gitignorePath = filePath.includes('/') ? filePath.substring(0, filePath.lastIndexOf('/')) : '';
+                const rules = [];
+                lines.forEach(line => {
+                    line = line.trim();
+                    if (line && !line.startsWith('#')) {
+                        rules.push(gitignorePath ? `${gitignorePath}/${line}` : line);
+                    }
+                });
+                resolve(rules);
+            } catch (readError) {
+                reject(new Error(`Error processing content of ${filePath}: ${readError.message}`));
+            }
+        };
+        reader.onerror = (e) => reject(new Error(`Error reading file ${filePath}: ${e.target.error}`));
+        reader.readAsText(file);
+    });
+}
+
+
+// --- Drag and Drop ---
+
+function setupDragDropListeners() {
+    dropZone.addEventListener('dragenter', handleDragEnter, false);
+    dropZone.addEventListener('dragover', handleDragOver, false);
+    dropZone.addEventListener('dragleave', handleDragLeave, false);
+    dropZone.addEventListener('drop', handleDrop, false);
+}
+
+function handleDragEnter(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    dropZone.classList.add('drag-over');
+}
+
+function handleDragOver(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    // You can add visual cues here if needed while dragging over
+    dropZone.classList.add('drag-over'); // Keep class while over
+}
+
+function handleDragLeave(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    // Check if the leave target is outside the dropZone boundaries
+    if (e.relatedTarget && !dropZone.contains(e.relatedTarget)) {
+        dropZone.classList.remove('drag-over');
+    } else if (!e.relatedTarget) { // Handles leaving the browser window
+        dropZone.classList.remove('drag-over');
+    }
+}
+
+async function handleDrop(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    dropZone.classList.remove('drag-over');
+
+    const items = e.dataTransfer.items;
+    let droppedEntry = null;
+
+    if (items && items.length > 0) {
+        // Prefer webkitGetAsEntry for folder support
+        if (items[0].webkitGetAsEntry) {
+            droppedEntry = items[0].webkitGetAsEntry();
+        }
+    }
+
+    if (!droppedEntry) {
+        // Fallback or handle non-entry drops if necessary (e.g., maybe files directly)
+        const files = e.dataTransfer.files;
+        if (files && files.length > 0) {
+            const file = files[0];
+            if (file.name.toLowerCase().endsWith('.zip')) {
+                // Pass the File object to handleZipSelection
+                handleZipSelection(file);
+            } else {
+                inputMessageDiv.textContent = 'Dropped item is not a .zip file or folder.';
+                displayError('Invalid Drop: Please drop a single .zip file or a folder.');
+            }
+        } else {
+            inputMessageDiv.textContent = 'Could not process dropped item.';
+        }
+        return;
+    }
+
+
+    if (droppedEntry.isFile) {
+        droppedEntry.file(file => {
+            if (file.name.toLowerCase().endsWith('.zip')) {
+                // Pass the File object to handleZipSelection
+                handleZipSelection(file);
+            } else {
+                inputMessageDiv.textContent = 'Dropped file is not a .zip file.';
+                displayError('Invalid Drop: Please drop a single .zip file or a folder.');
+            }
+        }, err => {
+            console.error("Error accessing dropped file:", err);
+            displayError("Error accessing the dropped file.", err);
+        });
+    } else if (droppedEntry.isDirectory) {
+        handleDroppedDirectory(droppedEntry);
+    } else {
+        inputMessageDiv.textContent = 'Dropped item is not a file or folder.';
+    }
+}
+
+async function handleDroppedDirectory(directoryEntry) {
+    showLoading("Scanning dropped folder...");
+    inputMessageDiv.textContent = 'Scanning folder...';
+    cleanupObjectUrls(); // Clean up Object URLs if switching
+    cleanupDroppedFileObjects(); // Clear previous dropped files map
+
+    // Clear other inputs
+    if (directoryPicker.value) directoryPicker.value = '';
+    if (zipPicker.value) zipPicker.value = '';
+    pathZipMap = {};
+
+    const tree = [];
+    const gitignoreContent = ['.git/**'];
+    const gitignorePromises = [];
+
+    try {
+        // Recursively read directory contents
+        await readDirectoryEntriesRecursive(directoryEntry, '', tree, gitignorePromises);
+
+        updateLoadingMessage(`Reading .gitignore files (${gitignorePromises.length} found)...`);
+        // Wait for all gitignore reads triggered during traversal
+        await Promise.all(gitignorePromises.map(p => p.then(content => gitignoreContent.push(...content))));
+
+        updateLoadingMessage("Applying filters...");
+        filterAndDisplayTree(tree, gitignoreContent);
+        inputMessageDiv.textContent = '';
+    } catch (error) {
+        console.error("Error processing dropped directory:", error);
+        displayError("Failed to read or process the dropped folder.", error);
+        resetUI(); // Reset on major failure
+        inputMessageDiv.textContent = 'Error processing folder.';
+    } finally {
+        hideLoading();
+    }
+}
+
+// Recursive function to read FileSystemDirectoryEntry
+async function readDirectoryEntriesRecursive(directoryEntry, currentPath, tree, gitignorePromises) {
+    return new Promise(async (resolve, reject) => {
+        const directoryReader = directoryEntry.createReader();
+        let allEntries = [];
+
+        const readBatch = () => {
+            directoryReader.readEntries(async (entries) => {
+                if (!entries.length) {
+                    // No more entries, process accumulated batch
+                    try {
+                        for (const entry of allEntries) {
+                            updateLoadingMessage(`Scanning: ${entry.fullPath}`); // Provide feedback
+                            if (entry.isFile) {
+                                await processDroppedFileEntry(entry, currentPath, tree, gitignorePromises);
+                            } else if (entry.isDirectory) {
+                                // Recurse into subdirectory
+                                await readDirectoryEntriesRecursive(entry, `${currentPath}${entry.name}/`, tree, gitignorePromises);
+                            }
+                        }
+                        resolve(); // Finished processing this directory level
+                    } catch (error) {
+                        reject(error); // Propagate errors
+                    }
+                } else {
+                    allEntries = allEntries.concat(entries);
+                    readBatch(); // Read the next batch
+                }
+            }, reject); // Pass reject for readEntries errors
+        };
+
+        readBatch(); // Start reading
+    });
+}
+
+// Process a single FileSystemFileEntry obtained from directory drop
+async function processDroppedFileEntry(fileEntry, currentPath, tree, gitignorePromises) {
+    return new Promise((resolve, reject) => {
+        fileEntry.file(file => {
+            const cleanPath = `${currentPath}${file.name}`;
+            // Store the actual File object for later reading
+            droppedFileObjects.set(cleanPath, file);
+
+            tree.push({
+                path: cleanPath,
+                type: 'blob',
+                urlType: 'dropped', // Indicates source is drag-and-drop
+                url: null, // No object URL, will use FileReader based on path
+                size: file.size
+            });
+
+            // Check for gitignore and trigger async read
+            if (cleanPath.endsWith('/.gitignore') || cleanPath === '.gitignore') {
+                gitignorePromises.push(readGitignore(file, cleanPath));
+            }
+            resolve();
+        }, reject); // Pass reject for file reading errors
+    });
+}
+
+
 // --- Core Logic ---
 
 function filterAndDisplayTree(tree, gitignoreContent) {
-    resetOutputArea(); // Clear previous results before displaying new tree
+    resetOutputArea();
 
     let filteredTree = [];
-    // Check if the global 'ignore' function is available
     if (typeof ignore === 'undefined') {
         console.warn("'ignore' library function not available, skipping .gitignore filtering.");
         filteredTree = tree.filter(file => file.type === 'blob');
         displayError("Warning: File filtering library ('ignore') failed to load. .gitignore rules were not applied.", null);
     } else {
-        // Use the 'ignore' library for filtering
         try {
-            const ig = ignore().add(gitignoreContent); // Create instance and add rules
+            const ig = ignore().add(gitignoreContent);
             filteredTree = tree.filter(file => {
                 const normalizedPath = file.path.startsWith('/') ? file.path.slice(1) : file.path;
                 return file.type === 'blob' && !ig.ignores(normalizedPath);
@@ -239,7 +439,6 @@ function filterAndDisplayTree(tree, gitignoreContent) {
     }
 
     filteredTree.sort(sortContents);
-
     displayDirectoryStructure(filteredTree, directoryStructureDiv, extensionCheckboxesDiv);
 
     showElement(generateTextButton, 'flex');
@@ -247,7 +446,7 @@ function filterAndDisplayTree(tree, gitignoreContent) {
     showElement(outputOptionsDiv, 'block');
 
     if (typeof lucide !== 'undefined') {
-        lucide.createIcons(); // Ensure icons are rendered after structure changes
+        lucide.createIcons();
     }
 }
 
@@ -257,12 +456,14 @@ async function handleGenerateText() {
     hideElement(copyButton);
     hideElement(downloadButton);
     setGenerateButtonState(true, 'Generating...');
+    showLoading("Preparing files..."); // Show loading overlay
 
     try {
         const selectedFiles = getSelectedFiles();
         if (selectedFiles.length === 0) {
             displayError('No files selected. Please check the boxes next to the files you want to include.');
             setGenerateButtonState(false);
+            hideLoading(); // Hide loading on selection error
             return;
         }
 
@@ -274,12 +475,13 @@ async function handleGenerateText() {
 
         await new Promise(resolve => setTimeout(resolve, 20)); // UI update chance
 
-        setGenerateButtonState(true, 'Fetching...');
+        updateLoadingMessage(`Fetching content for ${selectedFiles.length} files...`);
         const fileContents = await fetchFileContents(selectedFiles);
 
-        setGenerateButtonState(true, 'Formatting...');
+        updateLoadingMessage("Formatting output...");
         await new Promise(resolve => setTimeout(resolve, 20)); // UI update chance
-        const formattedText = formatRepoContents(fileContents, options);
+        // Pass update message function to formatRepoContents
+        const formattedText = formatRepoContents(fileContents, options, updateLoadingMessage);
 
         outputText.value = formattedText;
 
@@ -293,6 +495,7 @@ async function handleGenerateText() {
         displayError("An error occurred while generating the text file. Please check file selections and accessibility.", error);
     } finally {
         setGenerateButtonState(false);
+        hideLoading(); // Hide loading overlay when done or on error
     }
 }
 
@@ -309,15 +512,21 @@ async function fetchFileContents(files) {
                 } else {
                     throw new Error(`Internal error: Zip entry not found for path "${path}"`);
                 }
-            } else if (file.urlType === 'directory' && file.url) {
+            } else if (file.urlType === 'directory' && file.url) { // From webkitdirectory input
                 const response = await fetch(file.url);
                 if (!response.ok) {
                     throw new Error(`HTTP error ${response.status} fetching local file "${path}"`);
                 }
                 text = await response.text();
-                // Object URL revocation is handled centrally in cleanupObjectUrls(), not here.
-                // URL.revokeObjectURL(file.url); // DO NOT REVOKE HERE
-            } else {
+            } else if (file.urlType === 'dropped') { // From dropped folder
+                const fileObject = droppedFileObjects.get(path);
+                if (fileObject) {
+                    text = await readFileAsText(fileObject); // Use FileReader helper
+                } else {
+                    throw new Error(`Internal error: Dropped file object not found for path "${path}"`);
+                }
+            }
+            else {
                 throw new Error(`Invalid file data or configuration for path "${path}"`);
             }
 
@@ -335,20 +544,17 @@ async function fetchFileContents(files) {
     return contents.filter(content => content != null);
 }
 
+// Helper to read File objects using FileReader (for dropped files)
+function readFileAsText(fileObject) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.onerror = (e) => reject(new Error(`Error reading file ${fileObject.name}: ${e.target.error}`));
+        reader.readAsText(fileObject);
+    });
+}
+
 // --- UI Helpers ---
-
-function showLoading(message = "Processing...") {
-    loadingMessage.textContent = message;
-    showElement(loadingIndicator, 'flex');
-    directoryPicker.disabled = true;
-    zipPicker.disabled = true;
-}
-
-function hideLoading() {
-    hideElement(loadingIndicator);
-    directoryPicker.disabled = false;
-    zipPicker.disabled = false;
-}
 
 function setGenerateButtonState(isLoading, message = "Generate Text File") {
     generateTextButton.disabled = isLoading;
@@ -395,9 +601,8 @@ function resetUI() {
     hideElement(downloadButton);
     hideElement(loadingIndicator);
 
-    // --- Memory Management: Clean up Object URLs on reset ---
-    cleanupObjectUrls();
-    // ---
+    cleanupObjectUrls(); // Clean up Object URLs
+    cleanupDroppedFileObjects(); // Clean up dropped file objects
 
     pathZipMap = {};
     setGenerateButtonState(false);
@@ -437,19 +642,17 @@ function toggleAllFolders(expand) {
         if (icon) icon.setAttribute('data-lucide', newIcon);
     });
     if (typeof lucide !== 'undefined') {
-        lucide.createIcons(); // Re-render icons
+        lucide.createIcons();
     }
 }
 
 function toggleSelectAllFiles(select) {
     const checkboxes = directoryStructureDiv.querySelectorAll('input.file-checkbox');
-    let changed = false;
     checkboxes.forEach(cb => {
         if (cb.checked !== select) {
             cb.checked = select;
             cb.indeterminate = false;
             cb.dispatchEvent(new Event('change', { bubbles: true }));
-            changed = true;
         }
     });
 }
@@ -510,27 +713,16 @@ function fallbackCopyToClipboard(text) {
     return new Promise((resolve, reject) => {
         const textArea = document.createElement('textarea');
         textArea.value = text;
-        textArea.style.position = 'fixed';
-        textArea.style.top = '-9999px';
-        textArea.style.left = '-9999px';
-        textArea.style.opacity = '0';
-        textArea.style.pointerEvents = 'none';
-
+        textArea.style.position = 'fixed'; textArea.style.top = '-9999px'; textArea.style.left = '-9999px';
+        textArea.style.opacity = '0'; textArea.style.pointerEvents = 'none';
         document.body.appendChild(textArea);
-        textArea.focus();
-        textArea.select();
-
+        textArea.focus(); textArea.select();
         try {
             const success = document.execCommand('copy');
             document.body.removeChild(textArea);
-            if (success) {
-                resolve();
-            } else {
-                reject(new Error('document.execCommand("copy") failed'));
-            }
+            if (success) resolve(); else reject(new Error('execCommand failed'));
         } catch (err) {
-            document.body.removeChild(textArea);
-            reject(err);
+            document.body.removeChild(textArea); reject(err);
         }
     });
 }
@@ -539,18 +731,11 @@ function showTemporaryFeedback(buttonElement, messageHtml, duration = 2000) {
     const originalHtml = buttonElement.innerHTML;
     const originalDisabled = buttonElement.disabled;
     buttonElement.innerHTML = messageHtml;
-    if (typeof lucide !== 'undefined') {
-        lucide.createIcons();
-    }
+    if (typeof lucide !== 'undefined') lucide.createIcons();
     buttonElement.disabled = true;
     setTimeout(() => {
         buttonElement.innerHTML = originalHtml;
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
-        }
+        if (typeof lucide !== 'undefined') lucide.createIcons();
         buttonElement.disabled = originalDisabled;
     }, duration);
 }
-
-// --- Gitignore Logic ---
-// (Now handled entirely by the 'ignore' library via filterAndDisplayTree)

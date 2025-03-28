@@ -20,15 +20,12 @@
     <script src="js/vendor/cl100k_base.js"></script> <!-- Library for token counting -->
 
     <!-- Shim required for the UMD build of the vendored 'ignore' library -->
-    <!-- This specific ignore.min.js file expects 'module.exports' to exist -->
     <script>
         window.module = { exports: {} };
     </script>
     <script src="js/vendor/ignore.min.js"></script> <!-- Load local ignore file -->
     <script>
-        // Assign the exported functionality to the global 'ignore' variable
         window.ignore = window.module.exports;
-        // Clean up the temporary 'module' object
         try { delete window.module; } catch (e) { window.module = undefined; }
     </script>
 
@@ -73,14 +70,10 @@
             border-radius: 50%;
             border-top-color: #fff;
             width: 16px;
-            /* Adjust size as needed */
             height: 16px;
-            /* Adjust size as needed */
             animation: spin 1s linear infinite;
             display: inline-block;
-            /* Or 'block' if needed */
             margin-right: 8px;
-            /* Spacing from text */
         }
 
         @keyframes spin {
@@ -93,17 +86,29 @@
         .spinner.hidden {
             display: none;
         }
+
+        /* Drag and Drop Styles */
+        #dropZone.drag-over {
+            border-style: dashed;
+            border-width: 2px;
+            border-color: rgb(59, 130, 246);
+            /* blue-500 */
+            background-color: rgba(239, 246, 255, 0.5);
+            /* blue-50 opacity 50% */
+        }
     </style>
 </head>
 
 <body class="bg-gray-100 min-h-screen p-4 md:p-8 text-gray-600">
-    <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-md p-6 relative">
-        <a href="https://github.com/abinthomasonline/repo2txt" target="_blank" class="absolute top-2 right-2">
+    <!-- Added id="dropZone" and relative positioning -->
+    <div id="dropZone"
+        class="max-w-4xl mx-auto bg-white rounded-lg shadow-md p-6 relative transition-colors duration-200 ease-in-out">
+        <a href="https://github.com/abinthomasonline/repo2txt" target="_blank" class="absolute top-2 right-2 z-10">
             <i data-lucide="github" class="w-8 h-8 text-gray-600 hover:text-gray-800"></i>
         </a>
         <h1 class="text-3xl font-bold mb-2 text-center text-gray-600">Local Directory / Zip to Text</h1>
-        <p class="text-lg text-center text-gray-500 mb-6">Select a Local Directory or Upload a Zip File to Generate a
-            Combined Text File</p>
+        <p class="text-lg text-center text-gray-500 mb-6">Select a Local Directory, Upload/Drop a Zip File, or Drop a
+            Folder</p>
 
         <!-- Loading Indicator Area -->
         <div id="loadingIndicator"
@@ -121,11 +126,12 @@
                 <input type="file" id="directoryPicker" webkitdirectory directory multiple class="mt-1 block w-full">
             </div>
             <div>
-                <label for="zipPicker" class="block text-sm font-medium text-gray-600">Or Upload Zip File:</label>
+                <label for="zipPicker" class="block text-sm font-medium text-gray-600">Or Upload/Drop Zip:</label>
                 <input type="file" id="zipPicker" accept=".zip" class="mt-1 block w-full">
                 <p class="text-xs text-gray-500 mt-1">Supported format: .zip</p>
             </div>
         </div>
+        <p class="text-center text-gray-500 text-sm mb-4">You can also drop a local folder onto this area.</p>
         <div id="inputMessage" class="text-sm text-blue-500 mb-4 h-5"></div> <!-- Placeholder for messages -->
 
 
@@ -217,7 +223,6 @@
                 class="text-blue-500 hover:text-blue-700">raise a GitHub issue</a>.</p>
     </footer>
 
-    <!-- Note: Type="module" ensures scripts run in strict mode and have module scope -->
     <script type="module" src="js/index.js"></script>
 </body>
 

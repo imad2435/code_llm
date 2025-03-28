@@ -1,45 +1,49 @@
-// Assume JSZip is loaded globally
-// import JSZip from 'jszip';
-
 /**
  * Extracts file information (path, type, size) and gitignore content from a zip archive.
  * @param {File} zipFile - The zip file object.
+ * @param {Function} [updateLoadingMessage] - Optional function to update loading message.
  * @returns {Promise<object>} - Promise resolving to { tree, gitignoreContent, pathZipMap }.
  */
-async function extractZipContents(zipFile) {
-    // Check if JSZip is available globally
+async function extractZipContents(zipFile, updateLoadingMessage = () => { }) { // Added update func param
     if (typeof JSZip === 'undefined') {
         console.error("JSZip library not loaded. Cannot process zip files.");
         throw new Error("JSZip library is required but not loaded.");
     }
 
     try {
-        const zip = await JSZip.loadAsync(zipFile); // Use global JSZip
+        updateLoadingMessage("Loading zip archive..."); // Update message
+        const zip = await JSZip.loadAsync(zipFile); // This can take time
         const tree = [];
         const gitignoreContent = ['.git/**'];
         let pathZipMap = {};
+        const gitignoreReadPromises = [];
 
-        for (const [relativePath, zipEntry] of Object.entries(zip.files)) {
+        updateLoadingMessage("Processing zip entries..."); // Update message
+        const zipFiles = Object.entries(zip.files);
+        let processedCount = 0;
+
+        for (const [relativePath, zipEntry] of zipFiles) {
+            // Optional: Update progress more frequently if needed
+            processedCount++;
+            if (processedCount % 100 === 0) { // Example: Update every 100 files
+                updateLoadingMessage(`Processing zip entry ${processedCount}/${zipFiles.length}...`);
+            }
+
             const cleanPath = relativePath.replace(/\\/g, '/').replace(/^\/|\/$/g, '');
 
             if (!zipEntry.dir && cleanPath) {
-                // Use internal property for size - acknowledge potential fragility
                 const uncompressedSize = zipEntry._data?.uncompressedSize;
                 const compressedSize = zipEntry._data?.compressedSize;
                 const size = Math.max(0, typeof uncompressedSize === 'number' ? uncompressedSize : (typeof compressedSize === 'number' ? compressedSize : 0));
 
                 tree.push({
-                    path: cleanPath,
-                    type: 'blob',
-                    urlType: 'zip',
-                    url: null, // No object URL for zip entries
-                    size: size
+                    path: cleanPath, type: 'blob', urlType: 'zip', url: null, size: size
                 });
                 pathZipMap[cleanPath] = zipEntry;
 
                 if (cleanPath.endsWith('/.gitignore') || cleanPath === '.gitignore') {
-                    try {
-                        const content = await zipEntry.async('text');
+                    // Read gitignore content asynchronously
+                    const promise = zipEntry.async('text').then(content => {
                         const lines = content.split('\n');
                         const gitignorePath = cleanPath.includes('/') ? cleanPath.substring(0, cleanPath.lastIndexOf('/')) : '';
                         lines.forEach(line => {
@@ -48,12 +52,21 @@ async function extractZipContents(zipFile) {
                                 gitignoreContent.push(gitignorePath ? `${gitignorePath}/${line}` : line);
                             }
                         });
-                    } catch (readError) {
+                    }).catch(readError => {
                         console.warn(`Warning: Could not read .gitignore from zip (${cleanPath}):`, readError);
-                    }
+                        // Don't reject all, just log warning for this file
+                    });
+                    gitignoreReadPromises.push(promise);
                 }
             }
         }
+
+        // Wait for all gitignore files within the zip to be processed
+        if (gitignoreReadPromises.length > 0) {
+            updateLoadingMessage(`Reading .gitignore files (${gitignoreReadPromises.length} found in zip)...`);
+            await Promise.all(gitignoreReadPromises);
+        }
+
 
         return { tree, gitignoreContent, pathZipMap };
 
