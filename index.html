@@ -31,6 +31,7 @@
 
 
     <style>
+        /* --- Input Button Styles --- */
         input[type=file]::file-selector-button {
             font-weight: 500;
             font-size: 14px;
@@ -45,26 +46,24 @@
             background-color: rgb(37, 99, 235);
         }
 
-        /* Style for file size */
+        /* --- Tree View Styles --- */
         .file-size {
             color: #888;
             font-size: 0.8em;
             margin-left: 8px;
         }
 
-        /* Style for file count */
         .file-count {
             color: #666;
             font-size: 0.9em;
             margin-left: 4px;
         }
 
-        /* Style for empty directory icon */
         .empty-folder i[data-lucide="folder"] {
             opacity: 0.6;
         }
 
-        /* Spinner styles */
+        /* --- Spinner Styles --- */
         .spinner {
             border: 3px solid rgba(255, 255, 255, 0.3);
             border-radius: 50%;
@@ -82,19 +81,62 @@
             }
         }
 
-        /* Hide spinner by default */
         .spinner.hidden {
             display: none;
         }
 
-        /* Drag and Drop Styles */
+        /* --- Drag and Drop Styles --- */
+        /* Style for the main container when dragging over */
         #dropZone.drag-over {
             border-style: dashed;
-            border-width: 2px;
-            border-color: rgb(59, 130, 246);
-            /* blue-500 */
-            background-color: rgba(239, 246, 255, 0.5);
-            /* blue-50 opacity 50% */
+            border-width: 3px;
+            /* Made border thicker */
+            border-color: rgb(37, 99, 235);
+            /* blue-700 - Darker blue */
+            background-color: rgba(219, 234, 254, 0.6);
+            /* blue-100 opacity 60% - Lighter bg */
+        }
+
+        /* Style for the dedicated drop indicator area */
+        #dropAreaIndicator {
+            border: 2px dashed rgb(209, 213, 219);
+            /* gray-300 */
+            border-radius: 0.375rem;
+            /* rounded-md */
+            padding: 1.5rem;
+            /* p-6 */
+            text-align: center;
+            color: rgb(107, 114, 128);
+            /* gray-500 */
+            margin-top: 1rem;
+            /* mt-4 */
+            margin-bottom: 1rem;
+            /* mb-4 */
+            background-color: rgb(249, 250, 251);
+            /* gray-50 */
+            transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+        }
+
+        /* Style for indicator when dragging over the main container */
+        #dropZone.drag-over #dropAreaIndicator {
+            border-color: rgb(96, 165, 250);
+            /* blue-400 */
+            background-color: rgba(219, 234, 254, 0.8);
+            /* blue-100 opacity 80% */
+            color: rgb(37, 99, 235);
+            /* blue-700 */
+        }
+
+        /* Make indicator icon slightly larger */
+        #dropAreaIndicator i {
+            width: 1.5rem;
+            /* w-6 */
+            height: 1.5rem;
+            /* h-6 */
+            margin-bottom: 0.5rem;
+            /* mb-2 */
+            display: inline-block;
+            /* Allows margin-bottom to work */
         }
     </style>
 </head>
@@ -107,8 +149,12 @@
             <i data-lucide="github" class="w-8 h-8 text-gray-600 hover:text-gray-800"></i>
         </a>
         <h1 class="text-3xl font-bold mb-2 text-center text-gray-600">Local Directory / Zip to Text</h1>
-        <p class="text-lg text-center text-gray-500 mb-6">Select a Local Directory, Upload/Drop a Zip File, or Drop a
-            Folder</p>
+        <!-- Updated Instruction Text -->
+        <p class="text-lg text-center text-gray-500 mb-6">
+            Use the buttons below to select a local folder or upload a zip file.
+            <br class="hidden sm:block" /> You can also <strong class="text-gray-600">drag & drop</strong> a folder or
+            zip file onto this area.
+        </p>
 
         <!-- Loading Indicator Area -->
         <div id="loadingIndicator"
@@ -120,18 +166,24 @@
         </div>
 
         <!-- Input Section -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
                 <label for="directoryPicker" class="block text-sm font-medium text-gray-600">Select Directory:</label>
                 <input type="file" id="directoryPicker" webkitdirectory directory multiple class="mt-1 block w-full">
             </div>
             <div>
-                <label for="zipPicker" class="block text-sm font-medium text-gray-600">Or Upload/Drop Zip:</label>
+                <label for="zipPicker" class="block text-sm font-medium text-gray-600">Or Upload Zip File:</label>
                 <input type="file" id="zipPicker" accept=".zip" class="mt-1 block w-full">
                 <p class="text-xs text-gray-500 mt-1">Supported format: .zip</p>
             </div>
         </div>
-        <p class="text-center text-gray-500 text-sm mb-4">You can also drop a local folder onto this area.</p>
+
+        <!-- Dedicated Drop Area Indicator -->
+        <div id="dropAreaIndicator">
+            <i data-lucide="upload-cloud"></i>
+            <div>Drag & Drop Folder or Zip File Here</div>
+        </div>
+
         <div id="inputMessage" class="text-sm text-blue-500 mb-4 h-5"></div> <!-- Placeholder for messages -->
 
 
@@ -157,8 +209,6 @@
 
         <div id="extentionCheckboxes" class="mt-4"></div>
         <div id="directoryStructure" class="mt-6 max-h-96 overflow-y-auto border border-gray-200 rounded p-2"></div>
-        <!-- Optional User Feedback about gitignore -->
-        <!-- <p class="text-xs text-gray-500 mt-1">.gitignore rules are processed for filtering using the 'ignore' library.</p> -->
 
 
         <!-- Output Options -->
