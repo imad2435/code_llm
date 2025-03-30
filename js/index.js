@@ -19,6 +19,7 @@ const expandAllBtn = document.getElementById('expandAllBtn');
 const collapseAllBtn = document.getElementById('collapseAllBtn');
 const selectAllBtn = document.getElementById('selectAllBtn');
 const deselectAllBtn = document.getElementById('deselectAllBtn');
+const resetSettingsBtn = document.getElementById('resetSettingsBtn'); // MODIFIED: Added Reset button
 const loadingIndicator = document.getElementById('loadingIndicator');
 const loadingMessage = document.getElementById('loadingMessage');
 const inputMessageDiv = document.getElementById('inputMessage');
@@ -35,7 +36,7 @@ const generateBtnText = generateTextButton.querySelector('.button-text');
 const folderExclusionsSection = document.getElementById('folderExclusionsSection');
 const folderExclusionsContent = document.getElementById('folderExclusionsContent');
 const toggleFolderExclusionsBtn = document.getElementById('toggleFolderExclusions');
-const folderExclusionCheckboxes = { // Map ID suffix to checkbox element
+const folderExclusionCheckboxes = {
     Idea: document.getElementById('excludeIdea'),
     Vscode: document.getElementById('excludeVscode'),
     NodeModules: document.getElementById('excludeNodeModules'),
@@ -52,11 +53,11 @@ const ignoreOptionsContent = document.getElementById('ignoreOptionsContent');
 const toggleIgnoreOptionsBtn = document.getElementById('toggleIgnoreOptions');
 const useDockerignoreCheckbox = document.getElementById('useDockerignore');
 const useNpmignoreCheckbox = document.getElementById('useNpmignore');
-const ignoreCheckboxes = { // Reduced
+const ignoreCheckboxes = {
     dockerignore: useDockerignoreCheckbox,
     npmignore: useNpmignoreCheckbox,
 };
-const ignoreFileNameToType = { // Reduced
+const ignoreFileNameToType = {
     '.dockerignore': 'dockerignore',
     '.npmignore': 'npmignore',
 };
@@ -70,9 +71,11 @@ const toggleExtensionFiltersBtn = document.getElementById('toggleExtensionFilter
 const outputOptionsSection = document.getElementById('outputOptionsSection');
 const outputOptionsContent = document.getElementById('outputOptionsContent');
 const toggleOutputOptionsBtn = document.getElementById('toggleOutputOptions');
-// MODIFIED: Updated checkbox reference
+const includeIndexCheckbox = document.getElementById('includeIndex'); // Added ref
+const addLineNumbersCheckbox = document.getElementById('addLineNumbers'); // Added ref
+const wrapCodeBlocksCheckbox = document.getElementById('wrapCodeBlocks'); // Added ref
 const skipBinaryContentCheckbox = document.getElementById('skipBinaryContent');
-// END MODIFICATION
+const fileSeparatorInput = document.getElementById('fileSeparator'); // Added ref
 const indexBranchInput = document.getElementById('indexBranch');
 const indexEndInput = document.getElementById('indexEnd');
 const indexPipeInput = document.getElementById('indexPipe');
@@ -101,6 +104,7 @@ function setupEventListeners() {
     collapseAllBtn.addEventListener('click', () => toggleAllFolders(false));
     selectAllBtn.addEventListener('click', () => toggleSelectAllFiles(true));
     deselectAllBtn.addEventListener('click', () => toggleSelectAllFiles(false));
+    resetSettingsBtn.addEventListener('click', handleResetSettings); // MODIFIED: Added listener for Reset
 
     // Re-filter when ignore file options change
     Object.values(ignoreCheckboxes).forEach(checkbox => {
@@ -125,7 +129,7 @@ function setupCollapsibleSections() {
     toggleSection(outputOptionsContent, toggleOutputOptionsBtn, false);
 }
 
-function toggleSection(contentElement, buttonElement, forceCollapse = null) { /* ... (no changes) ... */
+function toggleSection(contentElement, buttonElement, forceCollapse = null) {
     const icon = buttonElement.querySelector('i[data-lucide]'); const isCurrentlyCollapsed = contentElement.classList.contains('hidden');
     let collapse = forceCollapse ?? !isCurrentlyCollapsed;
     if (collapse) { contentElement.classList.add('hidden'); buttonElement.classList.add('collapsed'); if (icon) icon.setAttribute('data-lucide', 'chevron-right'); }
@@ -145,7 +149,6 @@ let currentIgnoreFilesContent = { gitignore: [], dockerignore: [], npmignore: []
 function cleanupObjectUrls() { currentObjectUrls.forEach(URL.revokeObjectURL); currentObjectUrls.clear(); }
 function cleanupDroppedFileObjects() { droppedFileObjects.clear(); }
 
-// Gets the current state of which ignore files are enabled (Reduced)
 function getEnabledIgnoreOptions() {
     const options = {}; for (const type in ignoreCheckboxes) { if (ignoreCheckboxes[type]) { options[`use${type.charAt(0).toUpperCase() + type.slice(1)}`] = ignoreCheckboxes[type].checked; } } return options;
 }
@@ -157,7 +160,6 @@ async function handleDirectorySelection(event) {
     cleanupObjectUrls(); cleanupDroppedFileObjects();
     if (zipPicker.value) { zipPicker.value = ''; pathZipMap = {}; }
 
-    // Prepare promise arrays (Reduced)
     const ignorePromises = { gitignore: [], dockerignore: [], npmignore: [] };
     currentRawTree = [];
     const fileMap = new Map();
@@ -173,11 +175,9 @@ async function handleDirectorySelection(event) {
         currentRawTree.push({ path: cleanPath, type: 'blob', urlType: 'directory', url: objectUrl, size: file.size });
         fileMap.set(cleanPath, file);
 
-        // Check for .gitignore (always)
         if (cleanPath === '.gitignore' || cleanPath.endsWith('/.gitignore')) {
             ignorePromises.gitignore.push(readIgnoreFile(file, cleanPath));
         } else {
-            // Check other ignore files only if enabled (Reduced check)
             const fileName = cleanPath.split('/').pop();
             const fileType = ignoreFileNameToType[fileName];
             const optionKey = fileType ? `use${fileType.charAt(0).toUpperCase() + fileType.slice(1)}` : null;
@@ -192,7 +192,6 @@ async function handleDirectorySelection(event) {
         currentIgnoreFilesContent = { gitignore: [], dockerignore: [], npmignore: [] }; // Reset
         const promiseResults = await Promise.all(Object.entries(ignorePromises).map(async ([type, promises]) => [type, (await Promise.all(promises)).flat()]));
         promiseResults.forEach(([type, rules]) => { currentIgnoreFilesContent[type] = rules; });
-        // Note: .git/** is added during filtering, not here
 
         updateLoadingMessage("Applying filters...");
         filterAndDisplayTree(currentRawTree, currentIgnoreFilesContent); // Filtering now also considers folder exclusions
@@ -216,17 +215,16 @@ async function handleZipSelection(file) {
     if (directoryPicker.value) directoryPicker.value = '';
     if (zipPicker.files.length > 0 && zipPicker.files[0] !== file) zipPicker.value = '';
 
-    const options = getEnabledIgnoreOptions(); // Get current state of ignore file checkboxes
+    const options = getEnabledIgnoreOptions();
 
     try {
-        // zip-utils now only handles ignore file reading based on options
         const { tree, ignoreFiles, pathZipMap: extractedPathZipMap } = await extractZipContents(file, options, updateLoadingMessage);
         pathZipMap = extractedPathZipMap;
         currentRawTree = tree;
-        currentIgnoreFilesContent = ignoreFiles; // Store rules read from zip
+        currentIgnoreFilesContent = ignoreFiles;
 
         updateLoadingMessage("Applying filters...");
-        filterAndDisplayTree(currentRawTree, currentIgnoreFilesContent); // Filtering applies folder exclusions + ignore file rules
+        filterAndDisplayTree(currentRawTree, currentIgnoreFilesContent);
         inputMessageDiv.textContent = '';
     } catch (error) {
         console.error("Error processing zip file:", error); resetUI();
@@ -254,7 +252,6 @@ async function handleDroppedDirectory(directoryEntry) {
     if (directoryPicker.value) directoryPicker.value = '';
     if (zipPicker.value) zipPicker.value = ''; pathZipMap = {};
 
-    // Reduced ignorePromises
     const ignorePromises = { gitignore: [], dockerignore: [], npmignore: [] };
     currentRawTree = [];
     const enabledOptions = getEnabledIgnoreOptions();
@@ -266,10 +263,9 @@ async function handleDroppedDirectory(directoryEntry) {
         currentIgnoreFilesContent = { gitignore: [], dockerignore: [], npmignore: [] }; // Reset
         const promiseResults = await Promise.all(Object.entries(ignorePromises).map(async ([type, promises]) => [type, (await Promise.all(promises)).flat()]));
         promiseResults.forEach(([type, rules]) => { currentIgnoreFilesContent[type] = rules; });
-        // Note: .git/** is added during filtering
 
         updateLoadingMessage("Applying filters...");
-        filterAndDisplayTree(currentRawTree, currentIgnoreFilesContent); // Applies folder exclusions + ignore file rules
+        filterAndDisplayTree(currentRawTree, currentIgnoreFilesContent);
         inputMessageDiv.textContent = '';
     } catch (error) {
         console.error("Error processing dropped directory:", error);
@@ -291,31 +287,22 @@ async function processDroppedFileEntry(fileEntry, currentPath, tree, ignorePromi
 function reFilterCurrentTree() {
     if (currentRawTree.length > 0) {
         console.log("Re-filtering tree...");
-        // Pass existing ignore file content, filtering will re-evaluate checkboxes
         filterAndDisplayTree(currentRawTree, currentIgnoreFilesContent);
     }
 }
 
-// Generate glob rules from folder exclusion checkboxes
 function getFolderExclusionRules() {
     const rules = [];
-    // Map checkbox ID suffix to glob pattern directory name
     const exclusionMap = {
-        Idea: '.idea',
-        Vscode: '.vscode',
-        NodeModules: 'node_modules',
-        Vendor: 'vendor',
-        Pycache: '__pycache__',
-        Target: 'target',
-        Build: 'build',
-        Dist: 'dist',
+        Idea: '.idea', Vscode: '.vscode', NodeModules: 'node_modules',
+        Vendor: 'vendor', Pycache: '__pycache__', Target: 'target',
+        Build: 'build', Dist: 'dist',
     };
-
     for (const key in folderExclusionCheckboxes) {
         const checkbox = folderExclusionCheckboxes[key];
         const dirName = exclusionMap[key];
         if (checkbox && checkbox.checked && dirName) {
-            rules.push(`**/${dirName}/**`); // Ignore folder anywhere in the tree
+            rules.push(`**/${dirName}/**`);
         }
     }
     return rules;
@@ -323,10 +310,8 @@ function getFolderExclusionRules() {
 
 
 function filterAndDisplayTree(rawTree, ignoreFiles) {
-    resetOutputArea(); // Disables Copy/Download buttons
+    resetOutputArea();
     directoryStructureDiv.innerHTML = '';
-
-    // Ensure ignoreFiles is an object and provide defaults (Reduced keys)
     const allIgnoreRules = { gitignore: [], dockerignore: [], npmignore: [], ...(ignoreFiles || {}) };
     let filteredTree = [];
 
@@ -334,41 +319,20 @@ function filterAndDisplayTree(rawTree, ignoreFiles) {
     else {
         try {
             const ig = ignore();
-
-            // 1. ALWAYS ignore .git
             ig.add('.git/**');
-
-            // 2. Add common folder exclusion rules from checkboxes
             const folderExclusionRules = getFolderExclusionRules();
-            if (folderExclusionRules.length > 0) {
-                console.log(`Applying common folder exclusions:`, folderExclusionRules);
-                ig.add(folderExclusionRules);
-            }
-
-            // 3. Add rules from .gitignore file content
+            if (folderExclusionRules.length > 0) ig.add(folderExclusionRules);
             if (allIgnoreRules.gitignore?.length > 0) {
-                // Don't log .git/** again if it came from the file
                 const gitRulesToAdd = allIgnoreRules.gitignore.filter(r => r !== '.git/**');
-                if (gitRulesToAdd.length > 0) {
-                    console.log(`Applying ${gitRulesToAdd.length} .gitignore rules.`);
-                    ig.add(gitRulesToAdd);
-                }
+                if (gitRulesToAdd.length > 0) ig.add(gitRulesToAdd);
             }
-
-            // 4. Conditionally add rules from other enabled ignore files
             for (const type in ignoreCheckboxes) {
-                if (ignoreCheckboxes[type]?.checked && allIgnoreRules[type]?.length > 0) {
-                    console.log(`Applying ${allIgnoreRules[type].length} .${type} rules.`);
-                    ig.add(allIgnoreRules[type]);
-                }
+                if (ignoreCheckboxes[type]?.checked && allIgnoreRules[type]?.length > 0) ig.add(allIgnoreRules[type]);
             }
-
-            // 5. Filter the raw tree
             filteredTree = rawTree.filter(file => {
                 const normalizedPath = file.path.startsWith('/') ? file.path.slice(1) : file.path;
                 return file.type === 'blob' && !ig.ignores(normalizedPath);
             });
-
         } catch (libError) { console.error("Error applying ignore rules:", libError); displayError("Error applying ignore rules.", libError); filteredTree = rawTree.filter(f => f.type === 'blob'); }
     }
 
@@ -376,11 +340,8 @@ function filterAndDisplayTree(rawTree, ignoreFiles) {
         directoryStructureDiv.innerHTML = '<p class="text-gray-500 p-4">No files found or all files were ignored.</p>';
         extensionFiltersContent.innerHTML = '<p class="text-sm text-gray-500">No extensions found.</p>';
         hideElement(generateTextButton); hideElement(treeControlsDiv); hideElement(directoryStructureDiv);
-        hideElement(folderExclusionsSection); // Hide sections if no files
-        hideElement(ignoreFileOptionsSection);
-        hideElement(extensionFiltersSection);
-        hideElement(outputOptionsSection);
-        // Buttons are already disabled by resetOutputArea
+        hideElement(folderExclusionsSection); hideElement(ignoreFileOptionsSection);
+        hideElement(extensionFiltersSection); hideElement(outputOptionsSection);
         return;
     }
 
@@ -389,61 +350,69 @@ function filterAndDisplayTree(rawTree, ignoreFiles) {
 
     showElement(generateTextButton, 'flex'); showElement(treeControlsDiv, 'flex');
     showElement(directoryStructureDiv);
-    showElement(folderExclusionsSection); // Show sections now
-    showElement(ignoreFileOptionsSection);
-    showElement(extensionFiltersSection);
-    showElement(outputOptionsSection);
+    showElement(folderExclusionsSection); showElement(ignoreFileOptionsSection);
+    showElement(extensionFiltersSection); showElement(outputOptionsSection);
 
-    // Restore visual state of collapsible sections
     toggleSection(folderExclusionsContent, toggleFolderExclusionsBtn, folderExclusionsContent.classList.contains('hidden'));
     toggleSection(ignoreOptionsContent, toggleIgnoreOptionsBtn, ignoreOptionsContent.classList.contains('hidden'));
     toggleSection(extensionFiltersContent, toggleExtensionFiltersBtn, extensionFiltersContent.classList.contains('hidden'));
     toggleSection(outputOptionsContent, toggleOutputOptionsBtn, outputOptionsContent.classList.contains('hidden'));
 
     if (typeof lucide !== 'undefined') lucide.createIcons();
-    // Buttons remain disabled until generation succeeds
 }
 
 async function handleGenerateText() {
     outputText.value = 'Generating output...';
     tokenCountDiv.innerHTML = '';
     setButtonDisabledState(copyButton, true); setButtonDisabledState(downloadButton, true);
-    setGenerateButtonState(true, 'Generating...');
-    showLoading("Preparing files...");
+    setGenerateButtonState(true, 'Starting...'); // Initial state for spinner
+    // MODIFIED: Use showLoading for initial progress message
+    showLoading("Starting generation...");
 
     try {
         const selectedFiles = getSelectedFiles();
         if (selectedFiles.length === 0) { displayError('No files selected.'); setGenerateButtonState(false); hideLoading(); return; }
 
-        // MODIFIED: Read new checkbox state and update options object
         const options = {
-            includeIndex: document.getElementById('includeIndex').checked,
-            addLineNumbers: document.getElementById('addLineNumbers').checked,
-            wrapCodeBlocks: document.getElementById('wrapCodeBlocks').checked,
-            skipBinaryContent: skipBinaryContentCheckbox.checked, // Updated option name
-            fileSeparator: document.getElementById('fileSeparator').value || '//--- File: {path} ---//',
+            includeIndex: includeIndexCheckbox.checked,
+            addLineNumbers: addLineNumbersCheckbox.checked,
+            wrapCodeBlocks: wrapCodeBlocksCheckbox.checked,
+            skipBinaryContent: skipBinaryContentCheckbox.checked,
+            fileSeparator: fileSeparatorInput.value || '//--- File: {path} ---//',
             indexBranch: indexBranchInput.value, indexEnd: indexEndInput.value,
             indexPipe: indexPipeInput.value, indexSpace: indexSpaceInput.value,
         };
-        // END MODIFICATION
 
-        await new Promise(resolve => setTimeout(resolve, 20));
-        updateLoadingMessage(`Fetching content for ${selectedFiles.length} files...`);
+        // Use a small delay to allow the UI to update with the initial message
+        await new Promise(resolve => setTimeout(resolve, 50));
+
+        // MODIFIED: Update progress before fetching
+        updateLoadingMessage(`Fetching content for ${selectedFiles.length} file(s)...`);
+        await new Promise(resolve => setTimeout(resolve, 50)); // Allow UI update
+
         const fileContents = await fetchFileContents(selectedFiles);
+
+        // MODIFIED: Update progress before formatting
         updateLoadingMessage("Formatting output...");
-        await new Promise(resolve => setTimeout(resolve, 20));
+        await new Promise(resolve => setTimeout(resolve, 50)); // Allow UI update
+
+        // formatRepoContents now also calls updateLoadingMessage for token counting
         const formattedText = formatRepoContents(fileContents, options, updateLoadingMessage);
         outputText.value = formattedText;
 
         if (formattedText && !outputText.value.startsWith("Error:")) {
             setButtonDisabledState(copyButton, false); setButtonDisabledState(downloadButton, false);
-        } else { // Keep disabled on error
+        } else {
             setButtonDisabledState(copyButton, true); setButtonDisabledState(downloadButton, true);
         }
 
     } catch (error) { console.error("Error generating text file:", error); displayError("Error during generation.", error); }
-    finally { setGenerateButtonState(false); hideLoading(); }
+    finally {
+        setGenerateButtonState(false); // Reset generate button text/icon
+        hideLoading(); // Hide the overlay spinner/message
+    }
 }
+
 
 async function fetchFileContents(files) {
     const contents = await Promise.all(files.map(async file => { try { let text = ''; let path = file.path; if (file.urlType === 'zip') { const zipEntry = pathZipMap[path]; if (!zipEntry) throw new Error(`Zip entry not found: ${path}`); text = await zipEntry.async('text'); } else if (file.urlType === 'directory' && file.url) { const response = await fetch(file.url); if (!response.ok) throw new Error(`HTTP ${response.status} fetching: ${path}`); text = await response.text(); } else if (file.urlType === 'dropped') { const fileObject = droppedFileObjects.get(path); if (!fileObject) throw new Error(`Dropped file object not found: ${path}`); text = await readFileAsText(fileObject); } else { throw new Error(`Invalid file data: ${path}`); } if (/[\x00-\x08\x0B\x0C\x0E-\x1F]{10,}/.test(text) || text.includes('\uFFFD')) { console.warn(`Potential binary/unreadable file: ${path}`); return { path: path, text: `### SKIPPED binary or unreadable file: ${path} ###` }; } return { path: path, text: text }; } catch (err) { console.error(`Error fetching ${file.path}:`, err); return { path: file.path, text: `### ERROR reading file "${file.path}": ${err.message} ###` }; } })); return contents.filter(Boolean);
@@ -453,7 +422,19 @@ function readFileAsText(fileObject) { return new Promise((resolve, reject) => { 
 // --- UI Helpers ---
 
 function setButtonDisabledState(button, isDisabled) { if (button) button.disabled = isDisabled; }
-function setGenerateButtonState(isLoading, message = "Generate Text File") { generateTextButton.disabled = isLoading; if (isLoading) { showElement(generateBtnSpinner); hideElement(generateBtnIcon); generateBtnText.textContent = message; } else { hideElement(generateBtnSpinner); showElement(generateBtnIcon); generateBtnText.textContent = "Generate Text File"; } }
+// MODIFIED: setGenerateButtonState no longer needs message, message handled by updateLoadingMessage
+function setGenerateButtonState(isLoading) {
+    generateTextButton.disabled = isLoading;
+    if (isLoading) {
+        showElement(generateBtnSpinner);
+        hideElement(generateBtnIcon);
+        generateBtnText.textContent = "Processing..."; // Generic spinner message
+    } else {
+        hideElement(generateBtnSpinner);
+        showElement(generateBtnIcon);
+        generateBtnText.textContent = "Generate Text File"; // Reset button text
+    }
+}
 
 function displayError(userMessage, error = null) {
     let fullMessage = `Error:\n------\n${userMessage}`; if (error) { fullMessage += `\n\nDetails: ${error.message || error}`; console.error("Error:", error); } outputText.value = fullMessage; tokenCountDiv.innerHTML = '<span class="text-red-600">An error occurred.</span>'; showElement(copyButton, 'flex'); showElement(downloadButton, 'flex'); setButtonDisabledState(copyButton, true); setButtonDisabledState(downloadButton, true);
@@ -464,28 +445,24 @@ function resetUI() {
     inputMessageDiv.textContent = '';
     directoryStructureDiv.innerHTML = '';
     extensionFiltersContent.innerHTML = '<p class="text-sm text-gray-500">No files loaded yet.</p>';
-    resetOutputArea(); // Disables buttons
+    resetOutputArea();
 
     hideElement(generateTextButton); hideElement(treeControlsDiv);
     hideElement(directoryStructureDiv);
-    hideElement(folderExclusionsSection); // Hide new section
-    hideElement(ignoreFileOptionsSection);
-    hideElement(extensionFiltersSection);
-    hideElement(outputOptionsSection);
+    hideElement(folderExclusionsSection); hideElement(ignoreFileOptionsSection);
+    hideElement(extensionFiltersSection); hideElement(outputOptionsSection);
     hideElement(loadingIndicator);
 
     cleanupObjectUrls(); cleanupDroppedFileObjects();
     pathZipMap = {}; currentRawTree = [];
-    currentIgnoreFilesContent = { gitignore: [], dockerignore: [], npmignore: [] }; // Reduced reset
+    currentIgnoreFilesContent = { gitignore: [], dockerignore: [], npmignore: [] };
     setGenerateButtonState(false);
 
-    // Reset collapsible sections visually
-    toggleSection(folderExclusionsContent, toggleFolderExclusionsBtn, false); // Expand folder exclusions
+    toggleSection(folderExclusionsContent, toggleFolderExclusionsBtn, false);
     toggleSection(ignoreOptionsContent, toggleIgnoreOptionsBtn, false);
     toggleSection(extensionFiltersContent, toggleExtensionFiltersBtn, true);
     toggleSection(outputOptionsContent, toggleOutputOptionsBtn, false);
 
-    // Ensure action buttons are visible but disabled
     showElement(copyButton, 'flex'); showElement(downloadButton, 'flex');
     setButtonDisabledState(copyButton, true); setButtonDisabledState(downloadButton, true);
 }
@@ -494,6 +471,48 @@ function resetOutputArea() {
     outputText.value = ''; tokenCountDiv.innerHTML = '';
     setButtonDisabledState(copyButton, true); setButtonDisabledState(downloadButton, true);
 }
+
+// MODIFIED: Added function to handle resetting settings to default
+function handleResetSettings() {
+    console.log('Resetting settings to default...');
+
+    // --- Reset Folder Exclusions ---
+    folderExclusionCheckboxes.Idea.checked = true;
+    folderExclusionCheckboxes.Vscode.checked = true;
+    folderExclusionCheckboxes.NodeModules.checked = true;
+    folderExclusionCheckboxes.Vendor.checked = true;
+    folderExclusionCheckboxes.Pycache.checked = true;
+    folderExclusionCheckboxes.Target.checked = true;
+    folderExclusionCheckboxes.Build.checked = true;
+    folderExclusionCheckboxes.Dist.checked = true;
+
+    // --- Reset Ignore File Options ---
+    // useGitignoreCheckbox is disabled, no need to reset
+    useDockerignoreCheckbox.checked = false;
+    useNpmignoreCheckbox.checked = false;
+
+    // --- Reset Output Formatting Options ---
+    includeIndexCheckbox.checked = true;
+    addLineNumbersCheckbox.checked = false;
+    wrapCodeBlocksCheckbox.checked = true;
+    skipBinaryContentCheckbox.checked = false; // Default for the new option
+    fileSeparatorInput.value = "//--- File: {path} ---//";
+
+    // --- Reset Directory Index Characters ---
+    indexBranchInput.value = "├── ";
+    indexEndInput.value = "└── ";
+    indexPipeInput.value = "│   ";
+    indexSpaceInput.value = "    ";
+
+    // Optionally re-filter if needed, but usually resetting options doesn't require immediate re-filtering
+    // reFilterCurrentTree();
+
+    // Provide feedback (optional)
+    showTemporaryFeedback(resetSettingsBtn, '<i data-lucide="check" class="w-4 h-4 mr-1"></i> Reset!', 1500);
+    if (typeof lucide !== 'undefined') lucide.createIcons(); // Refresh icons if feedback changed them
+}
+// END MODIFICATION
+
 
 function showElement(element, displayType = 'block') { if (element) { element.style.display = displayType; element.classList.remove('hidden'); } }
 function hideElement(element) { if (element) { element.style.display = 'none'; element.classList.add('hidden'); } }
@@ -507,4 +526,21 @@ function handleCopyText() { const textToCopy = outputText.value; if (copyButton.
 function handleDownloadText() { const textToDownload = outputText.value; if (downloadButton.disabled || !textToDownload.trim() || textToDownload.startsWith("Error:\n------")) { console.warn("Download attempted on disabled button or invalid content."); return; } try { const blob = new Blob([textToDownload], { type: 'text/plain;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'repo2txt_output.txt'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); } catch (error) { console.error("Error creating download:", error); displayError('Could not initiate download.', error); } }
 function copyToClipboard(text) { if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(err => fallbackCopyToClipboard(text)); else return fallbackCopyToClipboard(text); }
 function fallbackCopyToClipboard(text) { return new Promise((resolve, reject) => { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.focus(); ta.select(); try { const success = document.execCommand('copy'); if (success) resolve(); else reject(new Error('execCommand failed')); } catch (err) { reject(err); } finally { document.body.removeChild(ta); } }); }
-function showTemporaryFeedback(buttonElement, messageHtml, duration = 2000) { const originalHtml = buttonElement.innerHTML; const originalDisabled = buttonElement.disabled; buttonElement.innerHTML = messageHtml; if (typeof lucide !== 'undefined') lucide.createIcons(); buttonElement.disabled = true; setTimeout(() => { buttonElement.innerHTML = originalHtml; if (typeof lucide !== 'undefined') lucide.createIcons(); buttonElement.disabled = originalDisabled; }, duration); }
+// MODIFIED: Simplified showTemporaryFeedback
+function showTemporaryFeedback(buttonElement, messageHtml, duration = 2000) {
+    const originalHtml = buttonElement.innerHTML;
+    const originalDisabled = buttonElement.disabled;
+    buttonElement.innerHTML = messageHtml;
+    if (typeof lucide !== 'undefined') lucide.createIcons(); // Render icons in the temp message
+    buttonElement.disabled = true; // Temporarily disable during feedback
+
+    setTimeout(() => {
+        // Check if the button still exists and hasn't been replaced
+        if (document.body.contains(buttonElement)) {
+            buttonElement.innerHTML = originalHtml;
+            if (typeof lucide !== 'undefined') lucide.createIcons(); // Render original icons
+            buttonElement.disabled = originalDisabled; // Restore original disabled state
+        }
+    }, duration);
+}
+// END MODIFICATION
