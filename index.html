@@ -4,7 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- ... other meta tags, title, etc. ... -->
     <link rel="icon" href="/favicon.ico" type="image/x-icon">
     <script src="https://cdn.tailwindcss.com"></script> <!-- (Keep ignoring warning for now) -->
     <script src="js/lucide.min.js"></script> <!-- Library for icons -->
@@ -269,7 +268,8 @@
                     <div class="flex items-center"> <input id="useGitignore" type="checkbox" checked disabled
                             class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded opacity-70">
                         <label for="useGitignore" class="ml-2 block text-sm text-gray-700 opacity-70">Always use
-                            <code>.gitignore</code></label> </div>
+                            <code>.gitignore</code></label>
+                    </div>
                     <div class="flex items-center"> <input id="useDockerignore" type="checkbox"
                             class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
                             for="useDockerignore" class="ml-2 block text-sm text-gray-900">Apply
@@ -345,7 +345,8 @@
                         <label class="block text-sm font-medium text-gray-700 mb-2">Directory Index Characters:</label>
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 items-center">
                             <div> <label for="indexBranch" class="block text-xs text-gray-600 mb-1">Branch:</label>
-                                <input type="text" id="indexBranch" value="├── " class="index-char-input"> </div>
+                                <input type="text" id="indexBranch" value="├── " class="index-char-input">
+                            </div>
                             <div> <label for="indexEnd" class="block text-xs text-gray-600 mb-1">End:</label> <input
                                     type="text" id="indexEnd" value="└── " class="index-char-input"> </div>
                             <div> <label for="indexPipe" class="block text-xs text-gray-600 mb-1">Pipe:</label> <input

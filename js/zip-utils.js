@@ -45,7 +45,7 @@ async function extractZipContents(zipFile, options = {}, updateLoadingMessage = 
             const cleanPath = relativePath.replace(/\\/g, '/').replace(/^\/|\/$/g, '');
 
             if (!zipEntry.dir && cleanPath) {
-                // File processing (unchanged)
+                // File processing
                 const uncompressedSize = zipEntry._data?.uncompressedSize;
                 const size = Math.max(0, typeof uncompressedSize === 'number' ? uncompressedSize : 0);
                 tree.push({ path: cleanPath, type: 'blob', urlType: 'zip', url: null, size: size });
@@ -61,7 +61,7 @@ async function extractZipContents(zipFile, options = {}, updateLoadingMessage = 
                     const promise = zipEntry.async('text').then(content => { /* ... (read logic unchanged) ... */ const lines = content.split('\n'); lines.forEach(line => { line = line.trim(); if (line && !line.startsWith('#')) { ignoreFiles[ignoreFileType].push(line); } }); }).catch(readError => { console.warn(`Warning: Could not read ${ignoreFileType} from zip (${cleanPath}):`, readError); });
                     ignoreReadPromises.push(promise);
                 }
-                // Handle .gitignore in subdirs (unchanged)
+                // Handle .gitignore in subdirs
                 else if (cleanPath.endsWith('/.gitignore')) {
                     const ignoreFileType = 'gitignore';
                     const promise = zipEntry.async('text').then(content => { const lines = content.split('\n'); const basePath = cleanPath.substring(0, cleanPath.lastIndexOf('/')); lines.forEach(line => { line = line.trim(); if (line && !line.startsWith('#')) { const rule = (line.startsWith('/') || !basePath) ? line : `${basePath}/${line}`; ignoreFiles[ignoreFileType].push(rule); } }); }).catch(readError => { console.warn(`Warning: Could not read ${ignoreFileType} from zip (${cleanPath}):`, readError); });
@@ -73,7 +73,7 @@ async function extractZipContents(zipFile, options = {}, updateLoadingMessage = 
         if (ignoreReadPromises.length > 0) {
             updateLoadingMessage(`Reading ignore files (${ignoreReadPromises.length} found)...`);
             await Promise.all(ignoreReadPromises);
-            // Deduplicate rules (unchanged)
+            // Deduplicate rules
             for (const type in ignoreFiles) { ignoreFiles[type] = [...new Set(ignoreFiles[type])]; }
         }
 
