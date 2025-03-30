@@ -1,4 +1,4 @@
-// Simple map for common language hints (no changes here)
+// Simple map for common language hints
 const languageHints = { js: 'javascript', jsx: 'javascript', ts: 'typescript', tsx: 'typescript', py: 'python', java: 'java', c: 'c', h: 'c', cpp: 'cpp', hpp: 'cpp', cxx: 'cpp', cs: 'csharp', html: 'html', htm: 'html', css: 'css', scss: 'scss', sass: 'sass', rb: 'ruby', php: 'php', go: 'go', rs: 'rust', swift: 'swift', kt: 'kotlin', kts: 'kotlin', md: 'markdown', json: 'json', yaml: 'yaml', yml: 'yaml', xml: 'xml', sh: 'bash', bash: 'bash', zsh: 'bash', sql: 'sql', dockerfile: 'dockerfile', ps1: 'powershell', lua: 'lua', pl: 'perl', r: 'r', dart: 'dart', jl: 'julia' };
 
 function getLanguageHint(filePath) {
@@ -19,7 +19,7 @@ function addLineNumbersToText(text) { if (typeof text !== 'string' || text === '
 
 /**
  * Formats the collected file contents into a single string based on options.
- * Calculates approximate token count.
+ * Calculates approximate token count using the loaded tokenizer.
  * @param {Array} contents - Array of { path: string, text: string }.
  * @param {object} options - Formatting options including index characters.
  * @param {Function} [updateLoadingMessage] - Optional function to update loading message.
@@ -33,7 +33,6 @@ function formatRepoContents(contents, options, updateLoadingMessage = () => { })
         wrapCodeBlocks = false,
         excludeSkipped = false,
         fileSeparator = '//--- File: {path} ---//',
-        // Index character options with defaults
         indexBranch = '├── ',
         indexEnd = '└── ',
         indexPipe = '│   ',
@@ -50,7 +49,7 @@ function formatRepoContents(contents, options, updateLoadingMessage = () => { })
     if (includeIndex) {
         const tree = {};
         processedContents.forEach(item => { if (!item?.path) return; const parts = item.path.split('/'); let currentLevel = tree; parts.forEach((part, i) => { if (!part) return; const isLastPart = i === parts.length - 1; if (!currentLevel[part]) currentLevel[part] = isLastPart ? null : {}; else if (!isLastPart && currentLevel[part] === null) currentLevel[part] = {}; if (typeof currentLevel[part] === 'object' && currentLevel[part] !== null) currentLevel = currentLevel[part]; }); });
-        function buildIndexString(node, prefix = '', level = 0) { /* ... (uses index char options) ... */
+        function buildIndexString(node, prefix = '', level = 0) {
             let result = ''; const entries = Object.entries(node).sort(([nameA, subNodeA], [nameB, subNodeB]) => { const isDirA = subNodeA !== null; const isDirB = subNodeB !== null; if (isDirA && !isDirB) return -1; if (!isDirA && isDirB) return 1; return nameA.localeCompare(nameB); });
             entries.forEach(([name, subNode], idx) => { const isLastItem = idx === entries.length - 1; const connector = isLastItem ? indexEnd : indexBranch; const linePrefix = level > 0 ? prefix + connector : ''; const childPrefix = level > 0 ? prefix + (isLastItem ? indexSpace : indexPipe) : ''; result += `${linePrefix}${name}\n`; if (subNode !== null) result += buildIndexString(subNode, childPrefix, level + 1); }); return result;
         }
@@ -66,7 +65,25 @@ function formatRepoContents(contents, options, updateLoadingMessage = () => { })
     const finalFormattedText = includeIndex ? `${indexText}\n${outputText}` : outputText.trimStart();
 
     // --- Calculate Token Count ---
-    const tokenCountElement = document.getElementById('tokenCount'); try { if (typeof GPTTokenizer_cl100k_base !== 'undefined') { updateLoadingMessage("Counting tokens..."); const { encode } = GPTTokenizer_cl100k_base; const tokensCount = encode(finalFormattedText).length; tokenCountElement.innerHTML = `Approximate Token Count: ${tokensCount} <a href="https://github.com/niieani/gpt-tokenizer" target="_blank" class="text-blue-500 hover:text-blue-700 underline">(using cl100k_base)</a>`; } else { tokenCountElement.innerHTML = 'Token count unavailable (tokenizer not loaded).'; console.warn("GPTTokenizer_cl100k_base not found."); } } catch (error) { tokenCountElement.innerHTML = '<span class="text-red-500">Error calculating token count.</span>'; console.error("Error using tokenizer:", error); }
+    const tokenCountElement = document.getElementById('tokenCount');
+    try {
+        // MODIFIED: Check for o200k_base tokenizer
+        if (typeof GPTTokenizer_o200k_base !== 'undefined') {
+            updateLoadingMessage("Counting tokens...");
+            // MODIFIED: Use o200k_base encode function
+            const { encode } = GPTTokenizer_o200k_base;
+            const tokensCount = encode(finalFormattedText).length;
+            // MODIFIED: Update text to mention o200k_base
+            tokenCountElement.innerHTML = `Approximate Token Count: ${tokensCount} <a href="https://github.com/niieani/gpt-tokenizer" target="_blank" class="text-blue-500 hover:text-blue-700 underline">(using o200k_base)</a>`;
+        } else {
+            // MODIFIED: Update warning message
+            tokenCountElement.innerHTML = 'Token count unavailable (o200k_base tokenizer not loaded).';
+            console.warn("GPTTokenizer_o200k_base not found.");
+        }
+    } catch (error) {
+        tokenCountElement.innerHTML = '<span class="text-red-500">Error calculating token count.</span>';
+        console.error("Error using tokenizer:", error);
+    }
 
     return finalFormattedText;
 }

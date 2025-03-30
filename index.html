@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="/favicon.ico" type="image/x-icon">
-    <script src="https://cdn.tailwindcss.com"></script> <!-- (Keep ignoring warning for now) -->
+    <script src="https://cdn.tailwindcss.com"></script>
     <script src="js/lucide.min.js"></script> <!-- Library for icons -->
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-CYF86LN5WM"></script>
@@ -16,7 +16,8 @@
         gtag('config', 'G-CYF86LN5WM');
     </script>
     <script src="js/jszip.min.js"></script> <!-- Library for Zip handling -->
-    <script src="js/vendor/cl100k_base.js"></script> <!-- Library for token counting -->
+    <!-- MODIFIED: Changed tokenizer library -->
+    <script src="js/vendor/o200k_base.js"></script> <!-- Library for token counting (o200k_base) -->
 
     <!-- Shim required for the UMD build of the vendored 'ignore' library -->
     <script>
