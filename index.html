@@ -332,10 +332,13 @@
                             class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
                             for="wrapCodeBlocks" class="ml-2 block text-sm text-gray-900">Wrap file content with
                             ```</label> </div>
-                    <div class="flex items-center"> <input id="excludeSkipped" type="checkbox"
+                    <!-- MODIFIED: Checkbox for skipping binary content -->
+                    <div class="flex items-center"> <input id="skipBinaryContent" type="checkbox" checked
                             class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
-                            for="excludeSkipped" class="ml-2 block text-sm text-gray-900">Exclude Skipped/Error
-                            messages</label> </div>
+                            for="skipBinaryContent" class="ml-2 block text-sm text-gray-900">Skip binary/unreadable file
+                            content in output</label>
+                    </div>
+                    <!-- END MODIFICATION -->
                     <div class="pt-2"> <label for="fileSeparator" class="block text-sm font-medium text-gray-700">File
                             Separator Format:</label> <input type="text" id="fileSeparator"
                             value="//--- File: {path} ---//"

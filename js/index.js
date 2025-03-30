@@ -70,7 +70,9 @@ const toggleExtensionFiltersBtn = document.getElementById('toggleExtensionFilter
 const outputOptionsSection = document.getElementById('outputOptionsSection');
 const outputOptionsContent = document.getElementById('outputOptionsContent');
 const toggleOutputOptionsBtn = document.getElementById('toggleOutputOptions');
-const excludeSkippedCheckbox = document.getElementById('excludeSkipped');
+// MODIFIED: Updated checkbox reference
+const skipBinaryContentCheckbox = document.getElementById('skipBinaryContent');
+// END MODIFICATION
 const indexBranchInput = document.getElementById('indexBranch');
 const indexEndInput = document.getElementById('indexEnd');
 const indexPipeInput = document.getElementById('indexPipe');
@@ -132,20 +134,19 @@ function toggleSection(contentElement, buttonElement, forceCollapse = null) { /*
 }
 
 // --- Loading State Helpers ---
-// showLoading, updateLoadingMessage, hideLoading (no changes)
-function showLoading(initialMessage = "Processing...") { /* ... */ updateLoadingMessage(initialMessage); showElement(loadingIndicator, 'flex'); directoryPicker.disabled = true; zipPicker.disabled = true; }
-function updateLoadingMessage(message) { /* ... */ if (loadingIndicator && loadingMessage) { loadingMessage.textContent = message; } }
-function hideLoading() { /* ... */ hideElement(loadingIndicator); directoryPicker.disabled = false; zipPicker.disabled = false; }
+function showLoading(initialMessage = "Processing...") { updateLoadingMessage(initialMessage); showElement(loadingIndicator, 'flex'); directoryPicker.disabled = true; zipPicker.disabled = true; }
+function updateLoadingMessage(message) { if (loadingIndicator && loadingMessage) { loadingMessage.textContent = message; } }
+function hideLoading() { hideElement(loadingIndicator); directoryPicker.disabled = false; zipPicker.disabled = false; }
 
 // --- Input Handlers ---
 let currentRawTree = []; // Store the unfiltered tree
 let currentIgnoreFilesContent = { gitignore: [], dockerignore: [], npmignore: [] }; // Reduced
 
-function cleanupObjectUrls() { /* ... (no changes) ... */ currentObjectUrls.forEach(URL.revokeObjectURL); currentObjectUrls.clear(); }
-function cleanupDroppedFileObjects() { /* ... (no changes) ... */ droppedFileObjects.clear(); }
+function cleanupObjectUrls() { currentObjectUrls.forEach(URL.revokeObjectURL); currentObjectUrls.clear(); }
+function cleanupDroppedFileObjects() { droppedFileObjects.clear(); }
 
 // Gets the current state of which ignore files are enabled (Reduced)
-function getEnabledIgnoreOptions() { /* ... (no changes) ... */
+function getEnabledIgnoreOptions() {
     const options = {}; for (const type in ignoreCheckboxes) { if (ignoreCheckboxes[type]) { options[`use${type.charAt(0).toUpperCase() + type.slice(1)}`] = ignoreCheckboxes[type].checked; } } return options;
 }
 
@@ -234,17 +235,17 @@ async function handleZipSelection(file) {
     } finally { hideLoading(); }
 }
 
-async function readIgnoreFile(file, filePath) { /* ... (no changes needed) ... */
+async function readIgnoreFile(file, filePath) {
     return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = (e) => { try { const content = e.target.result; const lines = content.split('\n'); const basePath = filePath.includes('/') ? filePath.substring(0, filePath.lastIndexOf('/')) : ''; const rules = []; lines.forEach(line => { line = line.trim(); if (line && !line.startsWith('#')) { const rule = (line.startsWith('/') || !basePath) ? line : `${basePath}/${line}`; rules.push(rule); } }); resolve(rules); } catch (readError) { reject(new Error(`Error processing ${filePath}: ${readError.message}`)); } }; reader.onerror = (e) => reject(new Error(`Error reading ${filePath}: ${e.target.error}`)); reader.readAsText(file); });
 }
 
 
-// --- Drag and Drop --- (Handlers remain the same, they call the updated selection/zip handlers)
-function setupDragDropListeners() { /* ... (no changes) ... */ dropZone.addEventListener('dragenter', handleDragEnter, false); dropZone.addEventListener('dragover', handleDragOver, false); dropZone.addEventListener('dragleave', handleDragLeave, false); dropZone.addEventListener('drop', handleDrop, false); }
-function handleDragEnter(e) { /* ... (no changes) ... */ e.preventDefault(); e.stopPropagation(); dropZone.classList.add('drag-over'); }
-function handleDragOver(e) { /* ... (no changes) ... */ e.preventDefault(); e.stopPropagation(); dropZone.classList.add('drag-over'); }
-function handleDragLeave(e) { /* ... (no changes) ... */ e.preventDefault(); e.stopPropagation(); if ((e.relatedTarget && !dropZone.contains(e.relatedTarget)) || !e.relatedTarget) dropZone.classList.remove('drag-over'); }
-async function handleDrop(e) { /* ... (no changes) ... */ e.preventDefault(); e.stopPropagation(); dropZone.classList.remove('drag-over'); const items = e.dataTransfer.items; let droppedEntry = null; if (items?.length > 0 && items[0].webkitGetAsEntry) droppedEntry = items[0].webkitGetAsEntry(); if (!droppedEntry) { const files = e.dataTransfer.files; if (files?.length > 0 && files[0].name.toLowerCase().endsWith('.zip')) handleZipSelection(files[0]); else displayError('Invalid Drop: Please drop a single .zip file or a folder.'); return; } if (droppedEntry.isFile) droppedEntry.file(file => { if (file.name.toLowerCase().endsWith('.zip')) handleZipSelection(file); else displayError('Invalid Drop: Please drop a single .zip file or a folder.'); }, err => displayError("Error accessing dropped file.", err)); else if (droppedEntry.isDirectory) handleDroppedDirectory(droppedEntry); else inputMessageDiv.textContent = 'Dropped item is not a file or folder.'; }
+// --- Drag and Drop ---
+function setupDragDropListeners() { dropZone.addEventListener('dragenter', handleDragEnter, false); dropZone.addEventListener('dragover', handleDragOver, false); dropZone.addEventListener('dragleave', handleDragLeave, false); dropZone.addEventListener('drop', handleDrop, false); }
+function handleDragEnter(e) { e.preventDefault(); e.stopPropagation(); dropZone.classList.add('drag-over'); }
+function handleDragOver(e) { e.preventDefault(); e.stopPropagation(); dropZone.classList.add('drag-over'); }
+function handleDragLeave(e) { e.preventDefault(); e.stopPropagation(); if ((e.relatedTarget && !dropZone.contains(e.relatedTarget)) || !e.relatedTarget) dropZone.classList.remove('drag-over'); }
+async function handleDrop(e) { e.preventDefault(); e.stopPropagation(); dropZone.classList.remove('drag-over'); const items = e.dataTransfer.items; let droppedEntry = null; if (items?.length > 0 && items[0].webkitGetAsEntry) droppedEntry = items[0].webkitGetAsEntry(); if (!droppedEntry) { const files = e.dataTransfer.files; if (files?.length > 0 && files[0].name.toLowerCase().endsWith('.zip')) handleZipSelection(files[0]); else displayError('Invalid Drop: Please drop a single .zip file or a folder.'); return; } if (droppedEntry.isFile) droppedEntry.file(file => { if (file.name.toLowerCase().endsWith('.zip')) handleZipSelection(file); else displayError('Invalid Drop: Please drop a single .zip file or a folder.'); }, err => displayError("Error accessing dropped file.", err)); else if (droppedEntry.isDirectory) handleDroppedDirectory(droppedEntry); else inputMessageDiv.textContent = 'Dropped item is not a file or folder.'; }
 
 async function handleDroppedDirectory(directoryEntry) {
     showLoading("Scanning dropped folder...");
@@ -277,10 +278,10 @@ async function handleDroppedDirectory(directoryEntry) {
     } finally { hideLoading(); }
 }
 
-async function readDirectoryEntriesRecursive(directoryEntry, currentPath, tree, ignorePromises, enabledOptions) { /* ... (pass enabledOptions down) ... */
+async function readDirectoryEntriesRecursive(directoryEntry, currentPath, tree, ignorePromises, enabledOptions) {
     return new Promise(async (resolve, reject) => { const directoryReader = directoryEntry.createReader(); let allEntries = []; const readBatch = () => { directoryReader.readEntries(async (entries) => { if (!entries.length) { try { for (const entry of allEntries) { updateLoadingMessage(`Scanning: ${entry.fullPath}`); if (entry.isFile) await processDroppedFileEntry(entry, currentPath, tree, ignorePromises, enabledOptions); else if (entry.isDirectory) await readDirectoryEntriesRecursive(entry, `${currentPath}${entry.name}/`, tree, ignorePromises, enabledOptions); } resolve(); } catch (error) { reject(error); } } else { allEntries = allEntries.concat(entries); readBatch(); } }, reject); }; readBatch(); });
 }
-async function processDroppedFileEntry(fileEntry, currentPath, tree, ignorePromises, enabledOptions) { /* ... (pass enabledOptions down) ... */
+async function processDroppedFileEntry(fileEntry, currentPath, tree, ignorePromises, enabledOptions) {
     return new Promise((resolve, reject) => { fileEntry.file(file => { const cleanPath = `${currentPath}${file.name}`; droppedFileObjects.set(cleanPath, file); tree.push({ path: cleanPath, type: 'blob', urlType: 'dropped', url: null, size: file.size }); if (cleanPath === '.gitignore' || cleanPath.endsWith('/.gitignore')) { ignorePromises.gitignore.push(readIgnoreFile(file, cleanPath)); } else { const fileName = cleanPath.split('/').pop(); const fileType = ignoreFileNameToType[fileName]; const optionKey = fileType ? `use${fileType.charAt(0).toUpperCase() + fileType.slice(1)}` : null; if (fileType && enabledOptions[optionKey] && !cleanPath.includes('/')) { ignorePromises[fileType].push(readIgnoreFile(file, cleanPath)); } } resolve(); }, reject); });
 }
 
@@ -295,7 +296,7 @@ function reFilterCurrentTree() {
     }
 }
 
-// NEW: Generate glob rules from folder exclusion checkboxes
+// Generate glob rules from folder exclusion checkboxes
 function getFolderExclusionRules() {
     const rules = [];
     // Map checkbox ID suffix to glob pattern directory name
@@ -413,15 +414,19 @@ async function handleGenerateText() {
     try {
         const selectedFiles = getSelectedFiles();
         if (selectedFiles.length === 0) { displayError('No files selected.'); setGenerateButtonState(false); hideLoading(); return; }
+
+        // MODIFIED: Read new checkbox state and update options object
         const options = {
             includeIndex: document.getElementById('includeIndex').checked,
             addLineNumbers: document.getElementById('addLineNumbers').checked,
             wrapCodeBlocks: document.getElementById('wrapCodeBlocks').checked,
-            excludeSkipped: excludeSkippedCheckbox.checked,
+            skipBinaryContent: skipBinaryContentCheckbox.checked, // Updated option name
             fileSeparator: document.getElementById('fileSeparator').value || '//--- File: {path} ---//',
             indexBranch: indexBranchInput.value, indexEnd: indexEndInput.value,
             indexPipe: indexPipeInput.value, indexSpace: indexSpaceInput.value,
         };
+        // END MODIFICATION
+
         await new Promise(resolve => setTimeout(resolve, 20));
         updateLoadingMessage(`Fetching content for ${selectedFiles.length} files...`);
         const fileContents = await fetchFileContents(selectedFiles);
@@ -440,17 +445,17 @@ async function handleGenerateText() {
     finally { setGenerateButtonState(false); hideLoading(); }
 }
 
-async function fetchFileContents(files) { /* ... (no changes needed) ... */
+async function fetchFileContents(files) {
     const contents = await Promise.all(files.map(async file => { try { let text = ''; let path = file.path; if (file.urlType === 'zip') { const zipEntry = pathZipMap[path]; if (!zipEntry) throw new Error(`Zip entry not found: ${path}`); text = await zipEntry.async('text'); } else if (file.urlType === 'directory' && file.url) { const response = await fetch(file.url); if (!response.ok) throw new Error(`HTTP ${response.status} fetching: ${path}`); text = await response.text(); } else if (file.urlType === 'dropped') { const fileObject = droppedFileObjects.get(path); if (!fileObject) throw new Error(`Dropped file object not found: ${path}`); text = await readFileAsText(fileObject); } else { throw new Error(`Invalid file data: ${path}`); } if (/[\x00-\x08\x0B\x0C\x0E-\x1F]{10,}/.test(text) || text.includes('\uFFFD')) { console.warn(`Potential binary/unreadable file: ${path}`); return { path: path, text: `### SKIPPED binary or unreadable file: ${path} ###` }; } return { path: path, text: text }; } catch (err) { console.error(`Error fetching ${file.path}:`, err); return { path: file.path, text: `### ERROR reading file "${file.path}": ${err.message} ###` }; } })); return contents.filter(Boolean);
 }
-function readFileAsText(fileObject) { /* ... (no changes needed) ... */ return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = (e) => resolve(e.target.result); reader.onerror = (e) => reject(new Error(`Error reading file ${fileObject.name}: ${e.target.error}`)); reader.readAsText(fileObject); }); }
+function readFileAsText(fileObject) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = (e) => resolve(e.target.result); reader.onerror = (e) => reject(new Error(`Error reading file ${fileObject.name}: ${e.target.error}`)); reader.readAsText(fileObject); }); }
 
 // --- UI Helpers ---
 
-function setButtonDisabledState(button, isDisabled) { /* ... (no changes needed) ... */ if (button) button.disabled = isDisabled; }
-function setGenerateButtonState(isLoading, message = "Generate Text File") { /* ... (no changes needed) ... */ generateTextButton.disabled = isLoading; if (isLoading) { showElement(generateBtnSpinner); hideElement(generateBtnIcon); generateBtnText.textContent = message; } else { hideElement(generateBtnSpinner); showElement(generateBtnIcon); generateBtnText.textContent = "Generate Text File"; } }
+function setButtonDisabledState(button, isDisabled) { if (button) button.disabled = isDisabled; }
+function setGenerateButtonState(isLoading, message = "Generate Text File") { generateTextButton.disabled = isLoading; if (isLoading) { showElement(generateBtnSpinner); hideElement(generateBtnIcon); generateBtnText.textContent = message; } else { hideElement(generateBtnSpinner); showElement(generateBtnIcon); generateBtnText.textContent = "Generate Text File"; } }
 
-function displayError(userMessage, error = null) { /* ... (no changes needed) ... */
+function displayError(userMessage, error = null) {
     let fullMessage = `Error:\n------\n${userMessage}`; if (error) { fullMessage += `\n\nDetails: ${error.message || error}`; console.error("Error:", error); } outputText.value = fullMessage; tokenCountDiv.innerHTML = '<span class="text-red-600">An error occurred.</span>'; showElement(copyButton, 'flex'); showElement(downloadButton, 'flex'); setButtonDisabledState(copyButton, true); setButtonDisabledState(downloadButton, true);
 }
 
@@ -485,21 +490,21 @@ function resetUI() {
     setButtonDisabledState(copyButton, true); setButtonDisabledState(downloadButton, true);
 }
 
-function resetOutputArea() { /* ... (no changes needed) ... */
+function resetOutputArea() {
     outputText.value = ''; tokenCountDiv.innerHTML = '';
     setButtonDisabledState(copyButton, true); setButtonDisabledState(downloadButton, true);
 }
 
-function showElement(element, displayType = 'block') { /* ... (no changes needed) ... */ if (element) { element.style.display = displayType; element.classList.remove('hidden'); } }
-function hideElement(element) { /* ... (no changes needed) ... */ if (element) { element.style.display = 'none'; element.classList.add('hidden'); } }
+function showElement(element, displayType = 'block') { if (element) { element.style.display = displayType; element.classList.remove('hidden'); } }
+function hideElement(element) { if (element) { element.style.display = 'none'; element.classList.add('hidden'); } }
 
 // --- Tree View Actions ---
-function toggleAllFolders(expand) { /* ... (no changes needed) ... */ const uls = directoryStructureDiv.querySelectorAll('ul.tree-folder-ul'); const buttons = directoryStructureDiv.querySelectorAll('button.tree-collapse-btn'); const newIcon = expand ? 'chevron-down' : 'chevron-right'; uls.forEach(ul => ul.classList.toggle('hidden', !expand)); buttons.forEach(button => { const icon = button.querySelector('i[data-lucide]'); if (icon) icon.setAttribute('data-lucide', newIcon); }); if (typeof lucide !== 'undefined') lucide.createIcons(); }
-function toggleSelectAllFiles(select) { /* ... (no changes needed) ... */ const checkboxes = directoryStructureDiv.querySelectorAll('input.file-checkbox'); checkboxes.forEach(cb => { if (cb.checked !== select) { cb.checked = select; cb.indeterminate = false; cb.dispatchEvent(new Event('change', { bubbles: true })); } }); }
+function toggleAllFolders(expand) { const uls = directoryStructureDiv.querySelectorAll('ul.tree-folder-ul'); const buttons = directoryStructureDiv.querySelectorAll('button.tree-collapse-btn'); const newIcon = expand ? 'chevron-down' : 'chevron-right'; uls.forEach(ul => ul.classList.toggle('hidden', !expand)); buttons.forEach(button => { const icon = button.querySelector('i[data-lucide]'); if (icon) icon.setAttribute('data-lucide', newIcon); }); if (typeof lucide !== 'undefined') lucide.createIcons(); }
+function toggleSelectAllFiles(select) { const checkboxes = directoryStructureDiv.querySelectorAll('input.file-checkbox'); checkboxes.forEach(cb => { if (cb.checked !== select) { cb.checked = select; cb.indeterminate = false; cb.dispatchEvent(new Event('change', { bubbles: true })); } }); }
 
-// --- Clipboard & Download --- (No changes needed in core logic)
-function handleCopyText() { /* ... */ const textToCopy = outputText.value; if (copyButton.disabled || !textToCopy.trim() || textToCopy.startsWith("Error:\n------")) { console.warn("Copy attempted on disabled button or invalid content."); return; } copyToClipboard(textToCopy).then(() => showTemporaryFeedback(copyButton, '<i data-lucide="check" class="w-5 h-5 mr-2"></i> Copied!')).catch(err => { alert('Failed to copy automatically.'); console.error('Failed to copy: ', err); }); }
-function handleDownloadText() { /* ... */ const textToDownload = outputText.value; if (downloadButton.disabled || !textToDownload.trim() || textToDownload.startsWith("Error:\n------")) { console.warn("Download attempted on disabled button or invalid content."); return; } try { const blob = new Blob([textToDownload], { type: 'text/plain;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'repo2txt_output.txt'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); } catch (error) { console.error("Error creating download:", error); displayError('Could not initiate download.', error); } }
-function copyToClipboard(text) { /* ... */ if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(err => fallbackCopyToClipboard(text)); else return fallbackCopyToClipboard(text); }
-function fallbackCopyToClipboard(text) { /* ... */ return new Promise((resolve, reject) => { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.focus(); ta.select(); try { const success = document.execCommand('copy'); if (success) resolve(); else reject(new Error('execCommand failed')); } catch (err) { reject(err); } finally { document.body.removeChild(ta); } }); }
-function showTemporaryFeedback(buttonElement, messageHtml, duration = 2000) { /* ... */ const originalHtml = buttonElement.innerHTML; const originalDisabled = buttonElement.disabled; buttonElement.innerHTML = messageHtml; if (typeof lucide !== 'undefined') lucide.createIcons(); buttonElement.disabled = true; setTimeout(() => { buttonElement.innerHTML = originalHtml; if (typeof lucide !== 'undefined') lucide.createIcons(); buttonElement.disabled = originalDisabled; }, duration); }
+// --- Clipboard & Download ---
+function handleCopyText() { const textToCopy = outputText.value; if (copyButton.disabled || !textToCopy.trim() || textToCopy.startsWith("Error:\n------")) { console.warn("Copy attempted on disabled button or invalid content."); return; } copyToClipboard(textToCopy).then(() => showTemporaryFeedback(copyButton, '<i data-lucide="check" class="w-5 h-5 mr-2"></i> Copied!')).catch(err => { alert('Failed to copy automatically.'); console.error('Failed to copy: ', err); }); }
+function handleDownloadText() { const textToDownload = outputText.value; if (downloadButton.disabled || !textToDownload.trim() || textToDownload.startsWith("Error:\n------")) { console.warn("Download attempted on disabled button or invalid content."); return; } try { const blob = new Blob([textToDownload], { type: 'text/plain;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'repo2txt_output.txt'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); } catch (error) { console.error("Error creating download:", error); displayError('Could not initiate download.', error); } }
+function copyToClipboard(text) { if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(err => fallbackCopyToClipboard(text)); else return fallbackCopyToClipboard(text); }
+function fallbackCopyToClipboard(text) { return new Promise((resolve, reject) => { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.focus(); ta.select(); try { const success = document.execCommand('copy'); if (success) resolve(); else reject(new Error('execCommand failed')); } catch (err) { reject(err); } finally { document.body.removeChild(ta); } }); }
+function showTemporaryFeedback(buttonElement, messageHtml, duration = 2000) { const originalHtml = buttonElement.innerHTML; const originalDisabled = buttonElement.disabled; buttonElement.innerHTML = messageHtml; if (typeof lucide !== 'undefined') lucide.createIcons(); buttonElement.disabled = true; setTimeout(() => { buttonElement.innerHTML = originalHtml; if (typeof lucide !== 'undefined') lucide.createIcons(); buttonElement.disabled = originalDisabled; }, duration); }

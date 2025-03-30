@@ -27,25 +27,27 @@ function addLineNumbersToText(text) { if (typeof text !== 'string' || text === '
  */
 function formatRepoContents(contents, options, updateLoadingMessage = () => { }) {
     let outputText = ''; let indexText = '';
+    // MODIFIED: Updated option name and default
     const {
         includeIndex = true,
         addLineNumbers = false,
         wrapCodeBlocks = false,
-        excludeSkipped = false,
+        skipBinaryContent = false, // Updated option name
         fileSeparator = '//--- File: {path} ---//',
         indexBranch = '├── ',
         indexEnd = '└── ',
         indexPipe = '│   ',
         indexSpace = '    '
     } = options || {};
+    // END MODIFICATION
 
     let processedContents = Array.isArray(contents) ? contents.sort((a, b) => (a.path || '').localeCompare(b.path || '')) : [];
 
-    if (excludeSkipped) {
-        processedContents = processedContents.filter(item => !(item.text.startsWith('### SKIPPED') || item.text.startsWith('### ERROR')));
-    }
+    // MODIFIED: Removed the filtering step that used excludeSkipped
+    // All files (including skipped/error ones) will now proceed to index/content generation
 
     // --- Build Directory Index ---
+    // Index generation now includes all selected files, regardless of whether they are binary/error
     if (includeIndex) {
         const tree = {};
         processedContents.forEach(item => { if (!item?.path) return; const parts = item.path.split('/'); let currentLevel = tree; parts.forEach((part, i) => { if (!part) return; const isLastPart = i === parts.length - 1; if (!currentLevel[part]) currentLevel[part] = isLastPart ? null : {}; else if (!isLastPart && currentLevel[part] === null) currentLevel[part] = {}; if (typeof currentLevel[part] === 'object' && currentLevel[part] !== null) currentLevel = currentLevel[part]; }); });
@@ -60,7 +62,37 @@ function formatRepoContents(contents, options, updateLoadingMessage = () => { })
     }
 
     // --- Append File Contents ---
-    processedContents.forEach((item) => { if (item?.path && typeof item.text === 'string') { const separator = fileSeparator.replace('{path}', item.path); outputText += `\n\n${separator}\n`; let fileContent = item.text; if (addLineNumbers) fileContent = addLineNumbersToText(fileContent); if (wrapCodeBlocks) { const langHint = getLanguageHint(item.path); outputText += `\n\`\`\`${langHint}\n${fileContent.trimEnd()}\n\`\`\`\n`; } else { outputText += `\n${fileContent.trimEnd()}\n`; } } });
+    // MODIFIED: Logic to conditionally skip content based on skipBinaryContent option
+    processedContents.forEach((item) => {
+        if (item?.path && typeof item.text === 'string') {
+            const isSkippedOrError = item.text.startsWith('### SKIPPED') || item.text.startsWith('### ERROR');
+
+            // If the option is checked AND it's a skipped/error file, skip content block entirely
+            if (skipBinaryContent && isSkippedOrError) {
+                return; // Skip adding separator and content for this file
+            }
+
+            // Otherwise, proceed to add separator and content
+            const separator = fileSeparator.replace('{path}', item.path);
+            outputText += `\n\n${separator}\n`;
+            let fileContent = item.text;
+
+            // Only add line numbers if it's *not* a skipped/error message
+            if (addLineNumbers && !isSkippedOrError) {
+                fileContent = addLineNumbersToText(fileContent);
+            }
+
+            // Wrap content (including skipped/error messages if skipBinaryContent is false)
+            if (wrapCodeBlocks) {
+                // Don't add language hint for skipped/error messages
+                const langHint = isSkippedOrError ? '' : getLanguageHint(item.path);
+                outputText += `\n\`\`\`${langHint}\n${fileContent.trimEnd()}\n\`\`\`\n`;
+            } else {
+                outputText += `\n${fileContent.trimEnd()}\n`;
+            }
+        }
+    });
+    // END MODIFICATION
 
     const finalFormattedText = includeIndex ? `${indexText}\n${outputText}` : outputText.trimStart();
 
