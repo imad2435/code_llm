@@ -18,7 +18,6 @@
     </script>
     <script src="js/jszip.min.js"></script> <!-- Library for Zip handling -->
     <script src="js/vendor/o200k_base.js"></script> <!-- Library for token counting (o200k_base) -->
-    <!-- REMOVED: Ignore library script tags -->
 
     <style>
         /* --- Input Button Styles --- */
@@ -173,6 +172,41 @@
             outline-offset: 2px;
             box-shadow: 0 0 0 2px rgb(191 219 254);
         }
+
+        /* MODIFIED: Added styles for custom exclusions */
+        .custom-exclusion-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.25rem 0.5rem;
+            background-color: rgb(229 231 235);
+            /* bg-gray-200 */
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+        }
+
+        .custom-exclusion-item code {
+            font-family: monospace;
+            color: rgb(55 65 81);
+            /* text-gray-700 */
+            margin-right: 0.5rem;
+            word-break: break-all;
+            /* Prevent long patterns from overflowing */
+        }
+
+        .remove-exclusion-btn {
+            cursor: pointer;
+            color: rgb(220 38 38);
+            /* text-red-600 */
+            opacity: 0.7;
+            transition: opacity 0.2s ease-in-out;
+        }
+
+        .remove-exclusion-btn:hover {
+            opacity: 1;
+        }
+
+        /* END MODIFICATION */
     </style>
 </head>
 
@@ -212,7 +246,7 @@
         <div id="folderExclusionsSection" class="section-container hidden">
             <h3 class="section-header text-md font-semibold text-gray-700">
                 <span id="toggleFolderExclusions" class="section-toggle-button"> <i data-lucide="chevron-down"
-                        class="w-4 h-4"></i> Common Folder Exclusions </span>
+                        class="w-4 h-4"></i> Folder & File Exclusions </span>
             </h3>
             <div id="folderExclusionsContent" class="section-content">
                 <p class="text-xs text-gray-500 mb-2">Quickly exclude common non-source directories.</p>
@@ -249,10 +283,31 @@
                             class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
                             for="excludeDist" class="ml-2 block text-sm text-gray-900"><code>dist/</code></label> </div>
                 </div>
+
+                <!-- MODIFIED: Add custom exclusion input and list -->
+                <div class="mt-4 pt-3 border-t border-gray-200">
+                    <label for="customExclusionInput" class="block text-sm font-medium text-gray-700 mb-1">Add Custom
+                        Exclusion:</label>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="customExclusionInput"
+                            placeholder="e.g., temp/ or *.log or config.dev.json"
+                            class="flex-grow block w-full rounded-md border border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 h-8 px-2 text-sm">
+                        <button id="addCustomExclusionBtn" title="Add Exclusion"
+                            class="p-1 bg-blue-500 hover:bg-blue-600 text-white rounded focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500">
+                            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Enter a folder name (e.g., <code>logs/</code>), file name
+                        (e.g., <code>temp.txt</code>), or simple pattern. Press Enter or click Add.</p>
+
+                    <div id="customExclusionsList" class="mt-3 space-y-1">
+                        <!-- Custom exclusions will be added here by JS -->
+                    </div>
+                </div>
+                <!-- END MODIFICATION -->
+
             </div>
         </div>
-
-        <!-- REMOVED: Ignore File Options Section -->
 
         <!-- Tree Controls -->
         <div id="treeControls" class="mt-2 mb-2 flex flex-wrap gap-2 hidden">
@@ -355,9 +410,9 @@
     </div>
 
     <footer class="mt-8 text-center text-sm text-gray-500">
-        <p>Contact: <a href="mailto:abinthomasonline@gmail.com" class="text-blue-500 hover:text-blue-700">Email</a> | <a
-                href="https://github.com/abinthomasonline/repo2txt/issues" target="_blank"
-                class="text-blue-500 hover:text-blue-700">Report Issue</a></p>
+        <p>Contact: <a href="mailto:assabtigle@gmail.com" class="text-blue-500 hover:text-blue-700">Email</a> | <a
+                href="https://github.com/AssabTigleG" target="_blank"
+                class="text-blue-500 hover:text-blue-700">Github</a></p>
     </footer>
 
     <script type="module" src="js/index.js"></script>

@@ -5,6 +5,8 @@ import { extractZipContents } from './zip-utils.js';
 let pathZipMap = {}; // Map path -> JSZip File Object
 let currentObjectUrls = new Set(); // Track Object URLs for input[type=file]
 let droppedFileObjects = new Map(); // Map path -> File object for dropped folders/files
+let currentRawTree = []; // Store the unfiltered tree
+let customExclusionPatterns = []; // Store user-added exclusion patterns
 
 // --- UI Elements Cache ---
 const directoryPicker = document.getElementById('directoryPicker');
@@ -47,8 +49,11 @@ const folderExclusionCheckboxes = {
     Build: document.getElementById('excludeBuild'),
     Dist: document.getElementById('excludeDist'),
 };
-
-// REMOVED: Ignore Files related UI elements
+// MODIFIED: Added custom exclusion elements
+const customExclusionInput = document.getElementById('customExclusionInput');
+const addCustomExclusionBtn = document.getElementById('addCustomExclusionBtn');
+const customExclusionsListDiv = document.getElementById('customExclusionsList');
+// END MODIFICATION
 
 // Extensions
 const extensionFiltersSection = document.getElementById('extensionFiltersSection');
@@ -72,11 +77,11 @@ const indexSpaceInput = document.getElementById('indexSpace');
 
 // --- Event Listeners ---
 document.addEventListener('DOMContentLoaded', function () {
-    // REMOVED: Check for 'ignore' library
     if (typeof lucide !== 'undefined') { lucide.createIcons(); } else { console.warn("'lucide' library not found."); }
     setupEventListeners();
     setupDragDropListeners();
     setupCollapsibleSections();
+    renderCustomExclusions(); // Render any initial (potentially loaded) custom exclusions
     resetOutputArea();
 });
 
@@ -94,22 +99,28 @@ function setupEventListeners() {
     deselectAllBtn.addEventListener('click', () => toggleSelectAllFiles(false));
     resetSettingsBtn.addEventListener('click', handleResetSettings);
 
-    // REMOVED: Event listeners for ignore checkboxes
-
     // Re-filter when folder exclusion options change
     Object.values(folderExclusionCheckboxes).forEach(checkbox => {
         if (checkbox) checkbox.addEventListener('change', reFilterCurrentTree);
     });
+
+    // MODIFIED: Add listeners for custom exclusions
+    addCustomExclusionBtn.addEventListener('click', handleAddCustomExclusion);
+    customExclusionInput.addEventListener('keypress', (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault(); // Prevent form submission if inside a form
+            handleAddCustomExclusion();
+        }
+    });
+    // END MODIFICATION
 }
 
 function setupCollapsibleSections() {
     toggleFolderExclusionsBtn.addEventListener('click', () => toggleSection(folderExclusionsContent, toggleFolderExclusionsBtn));
-    // REMOVED: Listener for ignore options toggle
     toggleExtensionFiltersBtn.addEventListener('click', () => toggleSection(extensionFiltersContent, toggleExtensionFiltersBtn));
     toggleOutputOptionsBtn.addEventListener('click', () => toggleSection(outputOptionsContent, toggleOutputOptionsBtn));
     // Initial states
     toggleSection(folderExclusionsContent, toggleFolderExclusionsBtn, false);
-    // REMOVED: Initial state for ignore options
     toggleSection(extensionFiltersContent, toggleExtensionFiltersBtn, true);
     toggleSection(outputOptionsContent, toggleOutputOptionsBtn, false);
 }
@@ -128,13 +139,8 @@ function updateLoadingMessage(message) { if (loadingIndicator && loadingMessage)
 function hideLoading() { hideElement(loadingIndicator); directoryPicker.disabled = false; zipPicker.disabled = false; }
 
 // --- Input Handlers ---
-let currentRawTree = []; // Store the unfiltered tree
-// REMOVED: currentIgnoreFilesContent variable
-
 function cleanupObjectUrls() { currentObjectUrls.forEach(URL.revokeObjectURL); currentObjectUrls.clear(); }
 function cleanupDroppedFileObjects() { droppedFileObjects.clear(); }
-
-// REMOVED: getEnabledIgnoreOptions function
 
 async function handleDirectorySelection(event) {
     const files = event.target.files; if (files.length === 0) return;
@@ -143,10 +149,8 @@ async function handleDirectorySelection(event) {
     cleanupObjectUrls(); cleanupDroppedFileObjects();
     if (zipPicker.value) { zipPicker.value = ''; pathZipMap = {}; }
 
-    // REMOVED: ignorePromises related code
     currentRawTree = [];
     const fileMap = new Map();
-    // REMOVED: enabledOptions variable
 
     updateLoadingMessage("Scanning directory files...");
     for (let file of files) {
@@ -157,19 +161,16 @@ async function handleDirectorySelection(event) {
         const objectUrl = URL.createObjectURL(file); currentObjectUrls.add(objectUrl);
         currentRawTree.push({ path: cleanPath, type: 'blob', urlType: 'directory', url: objectUrl, size: file.size });
         fileMap.set(cleanPath, file);
-
-        // REMOVED: Ignore file reading logic
     }
 
     try {
-        // REMOVED: Processing of ignore files
         updateLoadingMessage("Applying filters...");
-        filterAndDisplayTree(currentRawTree); // Filter only based on folder exclusions now
+        filterAndDisplayTree(currentRawTree);
         inputMessageDiv.textContent = '';
     } catch (error) {
         console.error("Failed to process directory:", error);
         displayError("Error processing directory.", error);
-        filterAndDisplayTree(currentRawTree); // Display whatever was read
+        filterAndDisplayTree(currentRawTree);
         inputMessageDiv.textContent = 'Error processing directory.';
     } finally {
         hideLoading(); fileMap.clear();
@@ -184,15 +185,10 @@ async function handleZipSelection(file) {
     if (directoryPicker.value) directoryPicker.value = '';
     if (zipPicker.files.length > 0 && zipPicker.files[0] !== file) zipPicker.value = '';
 
-    // REMOVED: options variable
-
     try {
-        // REMOVED: Passing options to extractZipContents
-        // REMOVED: ignoreFiles from the returned object
         const { tree, pathZipMap: extractedPathZipMap } = await extractZipContents(file, updateLoadingMessage);
         pathZipMap = extractedPathZipMap;
         currentRawTree = tree;
-        // REMOVED: Assignment to currentIgnoreFilesContent
 
         updateLoadingMessage("Applying filters...");
         filterAndDisplayTree(currentRawTree);
@@ -203,8 +199,6 @@ async function handleZipSelection(file) {
         inputMessageDiv.textContent = 'Error processing zip.';
     } finally { hideLoading(); }
 }
-
-// REMOVED: readIgnoreFile function
 
 // --- Drag and Drop ---
 function setupDragDropListeners() { dropZone.addEventListener('dragenter', handleDragEnter, false); dropZone.addEventListener('dragover', handleDragOver, false); dropZone.addEventListener('dragleave', handleDragLeave, false); dropZone.addEventListener('drop', handleDrop, false); }
@@ -220,16 +214,10 @@ async function handleDroppedDirectory(directoryEntry) {
     if (directoryPicker.value) directoryPicker.value = '';
     if (zipPicker.value) zipPicker.value = ''; pathZipMap = {};
 
-    // REMOVED: ignorePromises variable
     currentRawTree = [];
-    // REMOVED: enabledOptions variable
 
     try {
-        // REMOVED: Passing ignorePromises and enabledOptions to recursive function
         await readDirectoryEntriesRecursive(directoryEntry, '', currentRawTree);
-
-        // REMOVED: Reading and processing ignore files content
-
         updateLoadingMessage("Applying filters...");
         filterAndDisplayTree(currentRawTree);
         inputMessageDiv.textContent = '';
@@ -240,43 +228,73 @@ async function handleDroppedDirectory(directoryEntry) {
     } finally { hideLoading(); }
 }
 
-// REMOVED: ignorePromises and enabledOptions parameters
 async function readDirectoryEntriesRecursive(directoryEntry, currentPath, tree) {
-    return new Promise(async (resolve, reject) => {
-        const directoryReader = directoryEntry.createReader(); let allEntries = []; const readBatch = () => {
-            directoryReader.readEntries(async (entries) => {
-                if (!entries.length) {
-                    try {
-                        for (const entry of allEntries) {
-                            updateLoadingMessage(`Scanning: ${entry.fullPath}`); if (entry.isFile) await processDroppedFileEntry(entry, currentPath, tree); // REMOVED: ignorePromises, enabledOptions
-                            else if (entry.isDirectory) await readDirectoryEntriesRecursive(entry, `${currentPath}${entry.name}/`, tree); // REMOVED: ignorePromises, enabledOptions
-                        } resolve();
-                    } catch (error) { reject(error); }
-                } else { allEntries = allEntries.concat(entries); readBatch(); }
-            }, reject);
-        }; readBatch();
-    });
+    return new Promise(async (resolve, reject) => { const directoryReader = directoryEntry.createReader(); let allEntries = []; const readBatch = () => { directoryReader.readEntries(async (entries) => { if (!entries.length) { try { for (const entry of allEntries) { updateLoadingMessage(`Scanning: ${entry.fullPath}`); if (entry.isFile) await processDroppedFileEntry(entry, currentPath, tree); else if (entry.isDirectory) await readDirectoryEntriesRecursive(entry, `${currentPath}${entry.name}/`, tree); } resolve(); } catch (error) { reject(error); } } else { allEntries = allEntries.concat(entries); readBatch(); } }, reject); }; readBatch(); });
 }
-// REMOVED: ignorePromises and enabledOptions parameters
 async function processDroppedFileEntry(fileEntry, currentPath, tree) {
-    return new Promise((resolve, reject) => {
-        fileEntry.file(file => {
-            const cleanPath = `${currentPath}${file.name}`; droppedFileObjects.set(cleanPath, file); tree.push({ path: cleanPath, type: 'blob', urlType: 'dropped', url: null, size: file.size }); // REMOVED: Ignore file check and reading
-            resolve();
-        }, reject);
-    });
+    return new Promise((resolve, reject) => { fileEntry.file(file => { const cleanPath = `${currentPath}${file.name}`; droppedFileObjects.set(cleanPath, file); tree.push({ path: cleanPath, type: 'blob', urlType: 'dropped', url: null, size: file.size }); resolve(); }, reject); });
 }
 
 
-// --- Core Logic ---
+// --- Core Logic & Filtering ---
 
 function reFilterCurrentTree() {
     if (currentRawTree.length > 0) {
-        console.log("Re-filtering tree based on folder exclusions...");
+        console.log("Re-filtering tree based on exclusions...");
         filterAndDisplayTree(currentRawTree);
     }
 }
 
+// MODIFIED: Added functions for custom exclusions
+function handleAddCustomExclusion() {
+    const pattern = customExclusionInput.value.trim();
+    if (!pattern) return; // Ignore empty input
+    addCustomExclusion(pattern);
+    customExclusionInput.value = ''; // Clear input field
+}
+
+function addCustomExclusion(pattern) {
+    if (customExclusionPatterns.includes(pattern)) return; // Prevent duplicates
+    customExclusionPatterns.push(pattern);
+    customExclusionPatterns.sort(); // Keep the list sorted
+    renderCustomExclusions();
+    reFilterCurrentTree(); // Update the displayed tree
+}
+
+function removeCustomExclusion(patternToRemove) {
+    customExclusionPatterns = customExclusionPatterns.filter(p => p !== patternToRemove);
+    renderCustomExclusions();
+    reFilterCurrentTree(); // Update the displayed tree
+}
+
+function renderCustomExclusions() {
+    customExclusionsListDiv.innerHTML = ''; // Clear existing list
+    if (customExclusionPatterns.length > 0) {
+        customExclusionPatterns.forEach(pattern => {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'custom-exclusion-item';
+
+            const patternCode = document.createElement('code');
+            patternCode.textContent = pattern;
+            itemDiv.appendChild(patternCode);
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.title = `Remove exclusion: ${pattern}`;
+            removeBtn.className = 'remove-exclusion-btn';
+            removeBtn.innerHTML = '<i data-lucide="x-circle" class="w-4 h-4"></i>';
+            removeBtn.onclick = () => removeCustomExclusion(pattern);
+            itemDiv.appendChild(removeBtn);
+
+            customExclusionsListDiv.appendChild(itemDiv);
+        });
+    }
+    if (typeof lucide !== 'undefined') lucide.createIcons(); // Render icons
+}
+// END MODIFICATION
+
+
+// MODIFIED: getFolderExclusionRules includes custom patterns
 function getFolderExclusionRules() {
     const rules = [];
     const exclusionMap = {
@@ -284,22 +302,48 @@ function getFolderExclusionRules() {
         Vendor: 'vendor', Pycache: '__pycache__', Target: 'target',
         Build: 'build', Dist: 'dist',
     };
+
+    // Predefined folder rules (match if path is exactly the name, starts with name/, or contains /name/)
     for (const key in folderExclusionCheckboxes) {
         const checkbox = folderExclusionCheckboxes[key];
         const dirName = exclusionMap[key];
         if (checkbox && checkbox.checked && dirName) {
-            // Simple check: path includes `/dirName/` or starts with `dirName/`
-            // Or is exactly the dirName (for root level)
-            rules.push(path => path.includes(`/${dirName}/`) || path.startsWith(`${dirName}/`) || path === dirName);
+            const pattern = dirName.endsWith('/') ? dirName.slice(0, -1) : dirName; // Normalize
+            rules.push(path => path === pattern || path.startsWith(`${pattern}/`) || path.includes(`/${pattern}/`));
         }
     }
+
+    // Custom exclusion rules (simple matching for now)
+    // Match if path is exactly the pattern, starts with pattern/, contains /pattern/, or ends with /pattern
+    customExclusionPatterns.forEach(pattern => {
+        // Normalize: remove leading/trailing slashes for comparison flexibility
+        const cleanPattern = pattern.replace(/^\/+|\/+$/g, '');
+        if (!cleanPattern) return; // Skip empty patterns after cleaning
+
+        rules.push(path => {
+            // Exact match
+            if (path === cleanPattern) return true;
+            // Starts with directory pattern
+            if (path.startsWith(`${cleanPattern}/`)) return true;
+            // Contains directory pattern
+            if (path.includes(`/${cleanPattern}/`)) return true;
+            // Ends with file pattern (check last segment)
+            const lastSegment = path.substring(path.lastIndexOf('/') + 1);
+            if (lastSegment === cleanPattern) return true;
+            // Ends with folder pattern (if pattern itself ends with /) - check path ending
+            if (pattern.endsWith('/') && path.endsWith(`/${cleanPattern}`)) return true;
+
+            return false;
+        });
+    });
+
+
     // Always exclude .git directory contents
     rules.push(path => path.includes('/.git/') || path.startsWith('.git/'));
     return rules;
 }
 
 
-// REMOVED: ignoreFiles parameter
 function filterAndDisplayTree(rawTree) {
     resetOutputArea();
     directoryStructureDiv.innerHTML = '';
@@ -312,18 +356,18 @@ function filterAndDisplayTree(rawTree) {
             const normalizedPath = file.path.startsWith('/') ? file.path.slice(1) : file.path;
             if (file.type !== 'blob') return false; // Only include files
 
-            // Check against folder exclusion rules
+            // Check against all exclusion rules (predefined + custom)
             for (const test of folderExclusionTests) {
                 if (test(normalizedPath)) {
-                    // console.log(`Excluding '${normalizedPath}' due to folder rule.`);
+                    // console.log(`Excluding '${normalizedPath}' due to rule.`);
                     return false; // Exclude if any rule matches
                 }
             }
             return true; // Include if no rules match
         });
     } catch (filterError) {
-        console.error("Error applying folder exclusion filters:", filterError);
-        displayError("Error applying folder filters.", filterError);
+        console.error("Error applying exclusion filters:", filterError);
+        displayError("Error applying filters.", filterError);
         filteredTree = rawTree.filter(f => f.type === 'blob'); // Fallback to no filtering
     }
 
@@ -333,7 +377,6 @@ function filterAndDisplayTree(rawTree) {
         extensionFiltersContent.innerHTML = '<p class="text-sm text-gray-500">No extensions found.</p>';
         hideElement(generateTextButton); hideElement(treeControlsDiv); hideElement(directoryStructureDiv);
         hideElement(folderExclusionsSection);
-        // REMOVED: Hiding ignoreFileOptionsSection
         hideElement(extensionFiltersSection); hideElement(outputOptionsSection);
         return;
     }
@@ -344,12 +387,10 @@ function filterAndDisplayTree(rawTree) {
     showElement(generateTextButton, 'flex'); showElement(treeControlsDiv, 'flex');
     showElement(directoryStructureDiv);
     showElement(folderExclusionsSection);
-    // REMOVED: Showing ignoreFileOptionsSection
     showElement(extensionFiltersSection); showElement(outputOptionsSection);
 
     // Toggle sections based on their last state (or default)
     toggleSection(folderExclusionsContent, toggleFolderExclusionsBtn, folderExclusionsContent.classList.contains('hidden'));
-    // REMOVED: Toggling ignoreOptionsContent
     toggleSection(extensionFiltersContent, toggleExtensionFiltersBtn, extensionFiltersContent.classList.contains('hidden'));
     toggleSection(outputOptionsContent, toggleOutputOptionsBtn, outputOptionsContent.classList.contains('hidden'));
 
@@ -439,18 +480,15 @@ function resetUI() {
     hideElement(generateTextButton); hideElement(treeControlsDiv);
     hideElement(directoryStructureDiv);
     hideElement(folderExclusionsSection);
-    // REMOVED: Hiding ignoreFileOptionsSection
     hideElement(extensionFiltersSection); hideElement(outputOptionsSection);
     hideElement(loadingIndicator);
 
     cleanupObjectUrls(); cleanupDroppedFileObjects();
     pathZipMap = {}; currentRawTree = [];
-    // REMOVED: Resetting currentIgnoreFilesContent
     setGenerateButtonState(false);
 
     // Ensure sections are reset to their default visibility states
     toggleSection(folderExclusionsContent, toggleFolderExclusionsBtn, false); // Expanded by default
-    // REMOVED: Toggling ignoreOptionsContent
     toggleSection(extensionFiltersContent, toggleExtensionFiltersBtn, true); // Collapsed by default
     toggleSection(outputOptionsContent, toggleOutputOptionsBtn, false); // Expanded by default
 
@@ -464,6 +502,7 @@ function resetOutputArea() {
     setButtonDisabledState(copyButton, true); setButtonDisabledState(downloadButton, true);
 }
 
+// MODIFIED: handleResetSettings clears custom exclusions
 function handleResetSettings() {
     console.log('Resetting settings to default...');
 
@@ -477,7 +516,9 @@ function handleResetSettings() {
     folderExclusionCheckboxes.Build.checked = true;
     folderExclusionCheckboxes.Dist.checked = true;
 
-    // REMOVED: Reset Ignore File Options
+    // --- Reset Custom Exclusions ---
+    customExclusionPatterns = [];
+    renderCustomExclusions(); // Clear the UI list
 
     // --- Reset Output Formatting Options ---
     includeIndexCheckbox.checked = true;
@@ -498,6 +539,8 @@ function handleResetSettings() {
     showTemporaryFeedback(resetSettingsBtn, '<i data-lucide="check" class="w-4 h-4 mr-1"></i> Reset!', 1500);
     if (typeof lucide !== 'undefined') lucide.createIcons();
 }
+// END MODIFICATION
+
 
 function showElement(element, displayType = 'block') { if (element) { element.style.display = displayType; element.classList.remove('hidden'); } }
 function hideElement(element) { if (element) { element.style.display = 'none'; element.classList.add('hidden'); } }
