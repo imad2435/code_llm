@@ -7,6 +7,7 @@ let currentObjectUrls = new Set(); // Track Object URLs for input[type=file]
 let droppedFileObjects = new Map(); // Map path -> File object for dropped folders/files
 let currentRawTree = []; // Store the unfiltered tree
 let customExclusionPatterns = []; // Store user-added exclusion patterns
+let customIncludePatterns = []; // Store user-added inclusion patterns
 
 // --- UI Elements Cache ---
 const directoryPicker = document.getElementById('directoryPicker');
@@ -33,27 +34,32 @@ const generateBtnSpinner = generateTextButton.querySelector('.spinner');
 const generateBtnIcon = generateTextButton.querySelector('.icon');
 const generateBtnText = generateTextButton.querySelector('.button-text');
 
-// --- Collapsible Sections & Options ---
+// --- Config & Presets Elements ---
+const presetsSection = document.getElementById('presetsSection');
+const presetsContent = document.getElementById('presetsContent');
+const togglePresetsBtn = document.getElementById('togglePresets');
+const filterPresetsSelect = document.getElementById('filterPresets');
+const saveConfigBtn = document.getElementById('saveConfigBtn');
+const loadConfigBtn = document.getElementById('loadConfigBtn');
+const loadConfigFileInput = document.getElementById('loadConfigFileInput');
 
-// Folder Exclusions
-const folderExclusionsSection = document.getElementById('folderExclusionsSection');
-const folderExclusionsContent = document.getElementById('folderExclusionsContent');
-const toggleFolderExclusionsBtn = document.getElementById('toggleFolderExclusions');
-const folderExclusionCheckboxes = {
-    Idea: document.getElementById('excludeIdea'),
-    Vscode: document.getElementById('excludeVscode'),
-    NodeModules: document.getElementById('excludeNodeModules'),
-    Vendor: document.getElementById('excludeVendor'),
-    Pycache: document.getElementById('excludePycache'),
-    Target: document.getElementById('excludeTarget'),
-    Build: document.getElementById('excludeBuild'),
-    Dist: document.getElementById('excludeDist'),
-};
-// MODIFIED: Added custom exclusion elements
+// --- Include/Exclude Pattern Elements ---
+const filterPatternsSection = document.getElementById('filterPatternsSection');
+const filterPatternsContent = document.getElementById('filterPatternsContent');
+const toggleFilterPatternsBtn = document.getElementById('toggleFilterPatterns');
 const customExclusionInput = document.getElementById('customExclusionInput');
 const addCustomExclusionBtn = document.getElementById('addCustomExclusionBtn');
 const customExclusionsListDiv = document.getElementById('customExclusionsList');
-// END MODIFICATION
+const customIncludeInput = document.getElementById('customIncludeInput');
+const addCustomIncludeBtn = document.getElementById('addCustomIncludeBtn');
+const customInclusionsListDiv = document.getElementById('customInclusionsList');
+
+// --- Common Folder Exclusion Elements ---
+const commonExclusionsSection = document.getElementById('commonExclusionsSection');
+const commonExclusionsContent = document.getElementById('commonExclusionsContent');
+const toggleCommonExclusionsBtn = document.getElementById('toggleCommonExclusions');
+const commonExclusionCheckboxes = Array.from(document.querySelectorAll('.common-exclusion-checkbox')); // Get all checkboxes with this class
+
 
 // Extensions
 const extensionFiltersSection = document.getElementById('extensionFiltersSection');
@@ -75,13 +81,38 @@ const indexPipeInput = document.getElementById('indexPipe');
 const indexSpaceInput = document.getElementById('indexSpace');
 
 
+// --- Filter Presets Definition ---
+const filterPresets = {
+    python_backend: {
+        exclusions: [".venv/", "__pycache__/", "*.pyc", ".pytest_cache/", "instance/", ".git/", ".vscode/", ".idea/"],
+        inclusions: ["*.py", "*.json", "*.yaml", "*.yml", "*.toml", "requirements*.txt", "Dockerfile", ".dockerignore", "README*"],
+        commonExclusions: { Idea: true, Vscode: true, NodeModules: false, Vendor: false, Pycache: true, Target: false, Build: false, Dist: false }
+    },
+    react_frontend: {
+        exclusions: ["node_modules/", "build/", "dist/", "coverage/", "*.log", ".git/", ".vscode/", ".idea/"],
+        inclusions: ["src/**/*.js", "src/**/*.jsx", "src/**/*.ts", "src/**/*.tsx", "src/**/*.css", "src/**/*.scss", "*.json", "*.html", "public/", "README*"],
+        commonExclusions: { Idea: true, Vscode: true, NodeModules: true, Vendor: false, Pycache: false, Target: false, Build: true, Dist: true }
+    },
+    node_api: {
+        exclusions: ["node_modules/", "dist/", "coverage/", "*.log", ".git/", ".vscode/", ".idea/"],
+        inclusions: ["src/**/*.js", "src/**/*.ts", "*.json", "*.yaml", "*.yml", "Dockerfile", ".dockerignore", "README*"],
+        commonExclusions: { Idea: true, Vscode: true, NodeModules: true, Vendor: false, Pycache: false, Target: false, Build: false, Dist: true }
+    },
+    docs_only: {
+        exclusions: [".*", "node_modules/", "vendor/", "build/", "dist/", "target/", "__pycache__/"],
+        inclusions: ["*.md", "*.rst", "*.txt", "docs/", "README*"],
+        commonExclusions: { Idea: true, Vscode: true, NodeModules: true, Vendor: true, Pycache: true, Target: true, Build: true, Dist: true }
+    }
+};
+
+
 // --- Event Listeners ---
 document.addEventListener('DOMContentLoaded', function () {
     if (typeof lucide !== 'undefined') { lucide.createIcons(); } else { console.warn("'lucide' library not found."); }
     setupEventListeners();
     setupDragDropListeners();
     setupCollapsibleSections();
-    renderCustomExclusions(); // Render any initial (potentially loaded) custom exclusions
+    renderCustomPatterns(); // Render both include/exclude lists
     resetOutputArea();
 });
 
@@ -99,30 +130,43 @@ function setupEventListeners() {
     deselectAllBtn.addEventListener('click', () => toggleSelectAllFiles(false));
     resetSettingsBtn.addEventListener('click', handleResetSettings);
 
-    // Re-filter when folder exclusion options change
-    Object.values(folderExclusionCheckboxes).forEach(checkbox => {
-        if (checkbox) checkbox.addEventListener('change', reFilterCurrentTree);
+    // Config & Presets
+    filterPresetsSelect.addEventListener('change', handlePresetChange);
+    saveConfigBtn.addEventListener('click', handleSaveConfig);
+    loadConfigBtn.addEventListener('click', handleLoadConfigClick);
+    loadConfigFileInput.addEventListener('change', handleLoadConfigFile);
+
+    // Common folder exclusion checkboxes
+    commonExclusionCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', reFilterCurrentTree);
     });
 
-    // MODIFIED: Add listeners for custom exclusions
+    // Custom Exclusions
     addCustomExclusionBtn.addEventListener('click', handleAddCustomExclusion);
     customExclusionInput.addEventListener('keypress', (event) => {
-        if (event.key === 'Enter') {
-            event.preventDefault(); // Prevent form submission if inside a form
-            handleAddCustomExclusion();
-        }
+        if (event.key === 'Enter') { event.preventDefault(); handleAddCustomExclusion(); }
     });
-    // END MODIFICATION
+
+    // Custom Inclusions
+    addCustomIncludeBtn.addEventListener('click', handleAddCustomInclude);
+    customIncludeInput.addEventListener('keypress', (event) => {
+        if (event.key === 'Enter') { event.preventDefault(); handleAddCustomInclude(); }
+    });
 }
 
 function setupCollapsibleSections() {
-    toggleFolderExclusionsBtn.addEventListener('click', () => toggleSection(folderExclusionsContent, toggleFolderExclusionsBtn));
+    togglePresetsBtn.addEventListener('click', () => toggleSection(presetsContent, togglePresetsBtn));
+    toggleFilterPatternsBtn.addEventListener('click', () => toggleSection(filterPatternsContent, toggleFilterPatternsBtn));
+    toggleCommonExclusionsBtn.addEventListener('click', () => toggleSection(commonExclusionsContent, toggleCommonExclusionsBtn));
     toggleExtensionFiltersBtn.addEventListener('click', () => toggleSection(extensionFiltersContent, toggleExtensionFiltersBtn));
     toggleOutputOptionsBtn.addEventListener('click', () => toggleSection(outputOptionsContent, toggleOutputOptionsBtn));
+
     // Initial states
-    toggleSection(folderExclusionsContent, toggleFolderExclusionsBtn, false);
-    toggleSection(extensionFiltersContent, toggleExtensionFiltersBtn, true);
-    toggleSection(outputOptionsContent, toggleOutputOptionsBtn, false);
+    toggleSection(presetsContent, togglePresetsBtn, false); // Start expanded
+    toggleSection(filterPatternsContent, toggleFilterPatternsBtn, false); // Start expanded
+    toggleSection(commonExclusionsContent, toggleCommonExclusionsBtn, false); // Start expanded
+    toggleSection(extensionFiltersContent, toggleExtensionFiltersBtn, true); // Start collapsed
+    toggleSection(outputOptionsContent, toggleOutputOptionsBtn, false); // Start expanded
 }
 
 function toggleSection(contentElement, buttonElement, forceCollapse = null) {
@@ -240,106 +284,277 @@ async function processDroppedFileEntry(fileEntry, currentPath, tree) {
 
 function reFilterCurrentTree() {
     if (currentRawTree.length > 0) {
-        console.log("Re-filtering tree based on exclusions...");
+        console.log("Re-filtering tree based on patterns...");
         filterAndDisplayTree(currentRawTree);
     }
 }
 
-// MODIFIED: Added functions for custom exclusions
+// --- Custom Patterns (Include/Exclude) ---
 function handleAddCustomExclusion() {
     const pattern = customExclusionInput.value.trim();
-    if (!pattern) return; // Ignore empty input
-    addCustomExclusion(pattern);
-    customExclusionInput.value = ''; // Clear input field
+    if (!pattern) return;
+    addCustomPattern(pattern, 'exclude');
+    customExclusionInput.value = '';
 }
 
-function addCustomExclusion(pattern) {
-    if (customExclusionPatterns.includes(pattern)) return; // Prevent duplicates
-    customExclusionPatterns.push(pattern);
-    customExclusionPatterns.sort(); // Keep the list sorted
-    renderCustomExclusions();
-    reFilterCurrentTree(); // Update the displayed tree
+function handleAddCustomInclude() {
+    const pattern = customIncludeInput.value.trim();
+    if (!pattern) return;
+    addCustomPattern(pattern, 'include');
+    customIncludeInput.value = '';
 }
 
-function removeCustomExclusion(patternToRemove) {
-    customExclusionPatterns = customExclusionPatterns.filter(p => p !== patternToRemove);
-    renderCustomExclusions();
-    reFilterCurrentTree(); // Update the displayed tree
-}
-
-function renderCustomExclusions() {
-    customExclusionsListDiv.innerHTML = ''; // Clear existing list
-    if (customExclusionPatterns.length > 0) {
-        customExclusionPatterns.forEach(pattern => {
-            const itemDiv = document.createElement('div');
-            itemDiv.className = 'custom-exclusion-item';
-
-            const patternCode = document.createElement('code');
-            patternCode.textContent = pattern;
-            itemDiv.appendChild(patternCode);
-
-            const removeBtn = document.createElement('button');
-            removeBtn.type = 'button';
-            removeBtn.title = `Remove exclusion: ${pattern}`;
-            removeBtn.className = 'remove-exclusion-btn';
-            removeBtn.innerHTML = '<i data-lucide="x-circle" class="w-4 h-4"></i>';
-            removeBtn.onclick = () => removeCustomExclusion(pattern);
-            itemDiv.appendChild(removeBtn);
-
-            customExclusionsListDiv.appendChild(itemDiv);
-        });
+function addCustomPattern(pattern, type) {
+    const list = type === 'include' ? customIncludePatterns : customExclusionPatterns;
+    if (!list.includes(pattern)) {
+        list.push(pattern);
+        list.sort();
+        renderCustomPatterns();
+        reFilterCurrentTree();
     }
-    if (typeof lucide !== 'undefined') lucide.createIcons(); // Render icons
 }
-// END MODIFICATION
+
+function removeCustomPattern(patternToRemove, type) {
+    if (type === 'include') {
+        customIncludePatterns = customIncludePatterns.filter(p => p !== patternToRemove);
+    } else {
+        customExclusionPatterns = customExclusionPatterns.filter(p => p !== patternToRemove);
+    }
+    renderCustomPatterns();
+    reFilterCurrentTree();
+}
+
+function renderCustomPatterns() {
+    renderPatternList(customExclusionsListDiv, customExclusionPatterns, 'exclude');
+    renderPatternList(customInclusionsListDiv, customIncludePatterns, 'include');
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function renderPatternList(listDiv, patterns, type) {
+    listDiv.innerHTML = '';
+    patterns.forEach(pattern => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'custom-pattern-item';
+
+        const patternCode = document.createElement('code');
+        patternCode.textContent = pattern;
+        itemDiv.appendChild(patternCode);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.title = `Remove ${type}: ${pattern}`;
+        removeBtn.className = `remove-pattern-btn ${type}`; // Add type class for styling
+        removeBtn.innerHTML = '<i data-lucide="x-circle" class="w-4 h-4"></i>';
+        removeBtn.onclick = () => removeCustomPattern(pattern, type);
+        itemDiv.appendChild(removeBtn);
+
+        listDiv.appendChild(itemDiv);
+    });
+}
+// --- End Custom Patterns ---
 
 
-// MODIFIED: getFolderExclusionRules includes custom patterns
-function getFolderExclusionRules() {
-    const rules = [];
-    const exclusionMap = {
-        Idea: '.idea', Vscode: '.vscode', NodeModules: 'node_modules',
-        Vendor: 'vendor', Pycache: '__pycache__', Target: 'target',
-        Build: 'build', Dist: 'dist',
+// --- Presets & Config ---
+function handlePresetChange(event) {
+    const presetName = event.target.value;
+    if (presetName && filterPresets[presetName]) {
+        applyPreset(filterPresets[presetName]);
+    }
+}
+
+function applyPreset(preset) {
+    console.log("Applying preset:", preset);
+    // Reset custom lists
+    customExclusionPatterns = Array.isArray(preset.exclusions) ? [...preset.exclusions] : [];
+    customIncludePatterns = Array.isArray(preset.inclusions) ? [...preset.inclusions] : [];
+    customExclusionPatterns.sort();
+    customIncludePatterns.sort();
+
+    // Set common exclusion checkboxes
+    commonExclusionCheckboxes.forEach(cb => {
+        const cbId = cb.id.replace('exclude', ''); // e.g., "Idea" from "excludeIdea"
+        const shouldCheck = preset.commonExclusions?.[cbId] ?? false; // Default to false if not specified
+        cb.checked = shouldCheck;
+    });
+
+    // Re-render custom lists and re-filter
+    renderCustomPatterns();
+    reFilterCurrentTree();
+    // Maybe show feedback?
+    showTemporaryFeedback(filterPresetsSelect, 'Preset Applied!', 1500);
+}
+
+function handleSaveConfig() {
+    const config = {
+        version: 1,
+        commonExclusions: {},
+        customExclusions: [...customExclusionPatterns],
+        customInclusions: [...customIncludePatterns],
+        outputOptions: {
+            includeIndex: includeIndexCheckbox.checked,
+            addLineNumbers: addLineNumbersCheckbox.checked,
+            wrapCodeBlocks: wrapCodeBlocksCheckbox.checked,
+            skipBinaryContent: skipBinaryContentCheckbox.checked,
+            fileSeparator: fileSeparatorInput.value,
+            indexBranch: indexBranchInput.value,
+            indexEnd: indexEndInput.value,
+            indexPipe: indexPipeInput.value,
+            indexSpace: indexSpaceInput.value,
+        }
     };
 
-    // Predefined folder rules (match if path is exactly the name, starts with name/, or contains /name/)
-    for (const key in folderExclusionCheckboxes) {
-        const checkbox = folderExclusionCheckboxes[key];
-        const dirName = exclusionMap[key];
-        if (checkbox && checkbox.checked && dirName) {
-            const pattern = dirName.endsWith('/') ? dirName.slice(0, -1) : dirName; // Normalize
-            rules.push(path => path === pattern || path.startsWith(`${pattern}/`) || path.includes(`/${pattern}/`));
+    commonExclusionCheckboxes.forEach(cb => {
+        config.commonExclusions[cb.id] = cb.checked;
+    });
+
+    try {
+        const configString = JSON.stringify(config, null, 2);
+        const blob = new Blob([configString], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'repo2txt_config.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showTemporaryFeedback(saveConfigBtn, '<i data-lucide="check" class="w-4 h-4 mr-1"></i> Saved!', 1500);
+    } catch (error) {
+        console.error("Error saving config:", error);
+        displayError("Could not save configuration.", error);
+    } finally {
+        if (typeof lucide !== 'undefined') lucide.createIcons(); // Refresh icon if changed by feedback
+    }
+}
+
+function handleLoadConfigClick() {
+    loadConfigFileInput.click(); // Open file dialog
+}
+
+function handleLoadConfigFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const config = JSON.parse(e.target.result);
+            if (config && typeof config === 'object' && config.version === 1) {
+                applyLoadedConfig(config);
+                showTemporaryFeedback(loadConfigBtn, '<i data-lucide="check" class="w-4 h-4 mr-1"></i> Loaded!', 1500);
+            } else {
+                throw new Error("Invalid or unsupported configuration file format.");
+            }
+        } catch (error) {
+            console.error("Error loading config:", error);
+            displayError(`Failed to load configuration: ${error.message}`, error);
+        } finally {
+            if (typeof lucide !== 'undefined') lucide.createIcons(); // Refresh icon if changed by feedback
+            loadConfigFileInput.value = ''; // Reset file input
+        }
+    };
+    reader.onerror = (e) => {
+        displayError("Error reading configuration file.", e.target.error);
+        loadConfigFileInput.value = ''; // Reset file input
+    };
+    reader.readAsText(file);
+}
+
+function applyLoadedConfig(config) {
+    // Apply common exclusions
+    commonExclusionCheckboxes.forEach(cb => {
+        cb.checked = config.commonExclusions?.[cb.id] ?? false; // Use saved state or default to false
+    });
+
+    // Apply custom patterns
+    customExclusionPatterns = Array.isArray(config.customExclusions) ? [...config.customExclusions] : [];
+    customIncludePatterns = Array.isArray(config.customInclusions) ? [...config.customInclusions] : [];
+    customExclusionPatterns.sort();
+    customIncludePatterns.sort();
+    renderCustomPatterns();
+
+    // Apply output options
+    if (config.outputOptions) {
+        includeIndexCheckbox.checked = config.outputOptions.includeIndex ?? true;
+        addLineNumbersCheckbox.checked = config.outputOptions.addLineNumbers ?? false;
+        wrapCodeBlocksCheckbox.checked = config.outputOptions.wrapCodeBlocks ?? true;
+        skipBinaryContentCheckbox.checked = config.outputOptions.skipBinaryContent ?? false;
+        fileSeparatorInput.value = config.outputOptions.fileSeparator ?? "//--- File: {path} ---//";
+        indexBranchInput.value = config.outputOptions.indexBranch ?? "├── ";
+        indexEndInput.value = config.outputOptions.indexEnd ?? "└── ";
+        indexPipeInput.value = config.outputOptions.indexPipe ?? "│   ";
+        indexSpaceInput.value = config.outputOptions.indexSpace ?? "    ";
+    }
+
+    filterPresetsSelect.value = ""; // Reset preset dropdown as config is custom now
+
+    // Re-filter the tree with new settings
+    reFilterCurrentTree();
+}
+// --- End Presets & Config ---
+
+
+// --- Filtering Logic ---
+
+// Simple glob-like matching (supports * and basic directory matching)
+function matchesPattern(path, pattern) {
+    // Normalize pattern: remove leading/trailing slashes unless it's just "/"
+    const isRootPattern = pattern === '/';
+    const cleanPattern = isRootPattern ? '/' : pattern.replace(/^\/+|\/+$/g, '');
+    if (!cleanPattern) return false;
+
+    // Handle wildcard (*) matching - very basic for now
+    if (cleanPattern.includes('*')) {
+        const regexPattern = cleanPattern
+            .replace(/[.+?^${}()|[\]\\]/g, '\\$&') // Escape regex chars
+            .replace(/\*/g, '.*'); // Replace * with .*
+        try {
+            const regex = new RegExp(`^${regexPattern}$`);
+            return regex.test(path) || regex.test(path.substring(path.lastIndexOf('/') + 1)); // Match full path or just filename
+        } catch (e) {
+            console.warn(`Invalid regex pattern derived from glob: ${pattern}`, e);
+            return false; // Treat invalid patterns as non-matching
         }
     }
 
-    // Custom exclusion rules (simple matching for now)
-    // Match if path is exactly the pattern, starts with pattern/, contains /pattern/, or ends with /pattern
-    customExclusionPatterns.forEach(pattern => {
-        // Normalize: remove leading/trailing slashes for comparison flexibility
-        const cleanPattern = pattern.replace(/^\/+|\/+$/g, '');
-        if (!cleanPattern) return; // Skip empty patterns after cleaning
+    // Exact match
+    if (path === cleanPattern) return true;
+    // Starts with directory pattern
+    if (path.startsWith(`${cleanPattern}/`)) return true;
+    // Contains directory pattern (check segments)
+    if (path.includes(`/${cleanPattern}/`)) return true;
+    // Ends with pattern (likely a file or specific folder)
+    if (path.endsWith(`/${cleanPattern}`)) return true;
 
-        rules.push(path => {
-            // Exact match
-            if (path === cleanPattern) return true;
-            // Starts with directory pattern
-            if (path.startsWith(`${cleanPattern}/`)) return true;
-            // Contains directory pattern
-            if (path.includes(`/${cleanPattern}/`)) return true;
-            // Ends with file pattern (check last segment)
-            const lastSegment = path.substring(path.lastIndexOf('/') + 1);
-            if (lastSegment === cleanPattern) return true;
-            // Ends with folder pattern (if pattern itself ends with /) - check path ending
-            if (pattern.endsWith('/') && path.endsWith(`/${cleanPattern}`)) return true;
+    return false;
+}
 
-            return false;
-        });
+
+function getExclusionRules() {
+    const rules = [];
+    // Common exclusions
+    commonExclusionCheckboxes.forEach(checkbox => {
+        if (checkbox.checked && checkbox.dataset.pattern) {
+            const pattern = checkbox.dataset.pattern;
+            rules.push(path => matchesPattern(path, pattern));
+        }
     });
 
+    // Custom exclusions
+    customExclusionPatterns.forEach(pattern => {
+        rules.push(path => matchesPattern(path, pattern));
+    });
 
-    // Always exclude .git directory contents
-    rules.push(path => path.includes('/.git/') || path.startsWith('.git/'));
+    // Always exclude .git
+    rules.push(path => matchesPattern(path, '.git/'));
+    return rules;
+}
+
+function getInclusionRules() {
+    const rules = [];
+    customIncludePatterns.forEach(pattern => {
+        rules.push(path => matchesPattern(path, pattern));
+    });
     return rules;
 }
 
@@ -347,55 +562,88 @@ function getFolderExclusionRules() {
 function filterAndDisplayTree(rawTree) {
     resetOutputArea();
     directoryStructureDiv.innerHTML = '';
-    let filteredTree = [];
+    let finalFilteredTree = [];
 
-    const folderExclusionTests = getFolderExclusionRules();
+    const exclusionTests = getExclusionRules();
+    const inclusionTests = getInclusionRules();
 
     try {
-        filteredTree = rawTree.filter(file => {
+        // 1. Apply exclusions
+        let afterExclusions = rawTree.filter(file => {
             const normalizedPath = file.path.startsWith('/') ? file.path.slice(1) : file.path;
-            if (file.type !== 'blob') return false; // Only include files
+            if (file.type !== 'blob') return false; // Ensure it's a file
 
-            // Check against all exclusion rules (predefined + custom)
-            for (const test of folderExclusionTests) {
+            for (const test of exclusionTests) {
                 if (test(normalizedPath)) {
-                    // console.log(`Excluding '${normalizedPath}' due to rule.`);
+                    // console.log(`Excluding '${normalizedPath}'`);
                     return false; // Exclude if any rule matches
                 }
             }
-            return true; // Include if no rules match
+            return true; // Keep if no exclusion rules match
         });
+
+        // 2. Apply inclusions (only if inclusion rules exist)
+        if (inclusionTests.length > 0) {
+            finalFilteredTree = afterExclusions.filter(file => {
+                const normalizedPath = file.path.startsWith('/') ? file.path.slice(1) : file.path;
+                for (const test of inclusionTests) {
+                    if (test(normalizedPath)) {
+                        // console.log(`Including '${normalizedPath}'`);
+                        return true; // Keep if at least one include rule matches
+                    }
+                }
+                // console.log(`Dropping '${normalizedPath}' (failed include check)`);
+                return false; // Drop if no include rules match (and include rules exist)
+            });
+        } else {
+            // If no inclusion rules, keep everything that passed exclusions
+            finalFilteredTree = afterExclusions;
+        }
+
     } catch (filterError) {
-        console.error("Error applying exclusion filters:", filterError);
+        console.error("Error applying filters:", filterError);
         displayError("Error applying filters.", filterError);
-        filteredTree = rawTree.filter(f => f.type === 'blob'); // Fallback to no filtering
+        finalFilteredTree = rawTree.filter(f => f.type === 'blob'); // Fallback
     }
 
 
-    if (filteredTree.length === 0) {
-        directoryStructureDiv.innerHTML = '<p class="text-gray-500 p-4">No files found or all files were excluded.</p>';
+    if (finalFilteredTree.length === 0) {
+        directoryStructureDiv.innerHTML = '<p class="text-gray-500 p-4">No files remaining after filtering.</p>';
         extensionFiltersContent.innerHTML = '<p class="text-sm text-gray-500">No extensions found.</p>';
         hideElement(generateTextButton); hideElement(treeControlsDiv); hideElement(directoryStructureDiv);
-        hideElement(folderExclusionsSection);
+        // Hide sections that control filtering/display if nothing is shown
+        hideElement(presetsSection);
+        hideElement(filterPatternsSection);
+        hideElement(commonExclusionsSection);
         hideElement(extensionFiltersSection); hideElement(outputOptionsSection);
         return;
     }
 
-    filteredTree.sort(sortContents);
-    displayDirectoryStructure(filteredTree, directoryStructureDiv, extensionFiltersContent);
+    // Show relevant sections only if there's a tree to display
+    showElement(presetsSection);
+    showElement(filterPatternsSection);
+    showElement(commonExclusionsSection);
+    showElement(extensionFiltersSection);
+    showElement(outputOptionsSection);
+
+    finalFilteredTree.sort(sortContents);
+    displayDirectoryStructure(finalFilteredTree, directoryStructureDiv, extensionFiltersContent);
 
     showElement(generateTextButton, 'flex'); showElement(treeControlsDiv, 'flex');
     showElement(directoryStructureDiv);
-    showElement(folderExclusionsSection);
-    showElement(extensionFiltersSection); showElement(outputOptionsSection);
 
-    // Toggle sections based on their last state (or default)
-    toggleSection(folderExclusionsContent, toggleFolderExclusionsBtn, folderExclusionsContent.classList.contains('hidden'));
+    // Restore section visibility based on current state
+    toggleSection(presetsContent, togglePresetsBtn, presetsContent.classList.contains('hidden'));
+    toggleSection(filterPatternsContent, toggleFilterPatternsBtn, filterPatternsContent.classList.contains('hidden'));
+    toggleSection(commonExclusionsContent, toggleCommonExclusionsBtn, commonExclusionsContent.classList.contains('hidden'));
     toggleSection(extensionFiltersContent, toggleExtensionFiltersBtn, extensionFiltersContent.classList.contains('hidden'));
     toggleSection(outputOptionsContent, toggleOutputOptionsBtn, outputOptionsContent.classList.contains('hidden'));
 
+
     if (typeof lucide !== 'undefined') lucide.createIcons();
 }
+// --- End Filtering Logic ---
+
 
 async function handleGenerateText() {
     outputText.value = 'Generating output...';
@@ -479,7 +727,9 @@ function resetUI() {
 
     hideElement(generateTextButton); hideElement(treeControlsDiv);
     hideElement(directoryStructureDiv);
-    hideElement(folderExclusionsSection);
+    hideElement(presetsSection);
+    hideElement(filterPatternsSection);
+    hideElement(commonExclusionsSection);
     hideElement(extensionFiltersSection); hideElement(outputOptionsSection);
     hideElement(loadingIndicator);
 
@@ -487,10 +737,15 @@ function resetUI() {
     pathZipMap = {}; currentRawTree = [];
     setGenerateButtonState(false);
 
-    // Ensure sections are reset to their default visibility states
-    toggleSection(folderExclusionsContent, toggleFolderExclusionsBtn, false); // Expanded by default
-    toggleSection(extensionFiltersContent, toggleExtensionFiltersBtn, true); // Collapsed by default
-    toggleSection(outputOptionsContent, toggleOutputOptionsBtn, false); // Expanded by default
+    // Reset settings to default (which includes clearing custom patterns etc.)
+    handleResetSettings();
+
+    // Ensure sections are reset to their default visibility states AFTER reset
+    toggleSection(presetsContent, togglePresetsBtn, false); // Expanded
+    toggleSection(filterPatternsContent, toggleFilterPatternsBtn, false); // Expanded
+    toggleSection(commonExclusionsContent, toggleCommonExclusionsBtn, false); // Expanded
+    toggleSection(extensionFiltersContent, toggleExtensionFiltersBtn, true); // Collapsed
+    toggleSection(outputOptionsContent, toggleOutputOptionsBtn, false); // Expanded
 
 
     showElement(copyButton, 'flex'); showElement(downloadButton, 'flex');
@@ -502,23 +757,21 @@ function resetOutputArea() {
     setButtonDisabledState(copyButton, true); setButtonDisabledState(downloadButton, true);
 }
 
-// MODIFIED: handleResetSettings clears custom exclusions
 function handleResetSettings() {
     console.log('Resetting settings to default...');
 
-    // --- Reset Folder Exclusions ---
-    folderExclusionCheckboxes.Idea.checked = true;
-    folderExclusionCheckboxes.Vscode.checked = true;
-    folderExclusionCheckboxes.NodeModules.checked = true;
-    folderExclusionCheckboxes.Vendor.checked = true;
-    folderExclusionCheckboxes.Pycache.checked = true;
-    folderExclusionCheckboxes.Target.checked = true;
-    folderExclusionCheckboxes.Build.checked = true;
-    folderExclusionCheckboxes.Dist.checked = true;
+    // --- Reset Common Exclusions ---
+    commonExclusionCheckboxes.forEach(cb => {
+        cb.checked = true; // Reset all common ones to checked
+    });
 
-    // --- Reset Custom Exclusions ---
+    // --- Reset Custom Patterns ---
     customExclusionPatterns = [];
-    renderCustomExclusions(); // Clear the UI list
+    customIncludePatterns = [];
+    renderCustomPatterns(); // Clear the UI lists
+
+    // --- Reset Preset Dropdown ---
+    filterPresetsSelect.value = "";
 
     // --- Reset Output Formatting Options ---
     includeIndexCheckbox.checked = true;
@@ -539,7 +792,6 @@ function handleResetSettings() {
     showTemporaryFeedback(resetSettingsBtn, '<i data-lucide="check" class="w-4 h-4 mr-1"></i> Reset!', 1500);
     if (typeof lucide !== 'undefined') lucide.createIcons();
 }
-// END MODIFICATION
 
 
 function showElement(element, displayType = 'block') { if (element) { element.style.display = displayType; element.classList.remove('hidden'); } }
@@ -555,17 +807,32 @@ function handleDownloadText() { const textToDownload = outputText.value; if (dow
 function copyToClipboard(text) { if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(err => fallbackCopyToClipboard(text)); else return fallbackCopyToClipboard(text); }
 function fallbackCopyToClipboard(text) { return new Promise((resolve, reject) => { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.focus(); ta.select(); try { const success = document.execCommand('copy'); if (success) resolve(); else reject(new Error('execCommand failed')); } catch (err) { reject(err); } finally { document.body.removeChild(ta); } }); }
 function showTemporaryFeedback(buttonElement, messageHtml, duration = 2000) {
+    // For select elements, we might just add a temporary class or message nearby
+    if (buttonElement.tagName.toLowerCase() === 'select') {
+        // Simple approach: disable and maybe add a sibling message
+        buttonElement.disabled = true;
+        // Could add a temporary adjacent message here if needed
+        console.log("Feedback for select:", messageHtml.replace(/<[^>]*>/g, '')); // Log feedback
+        setTimeout(() => {
+            if (document.body.contains(buttonElement)) {
+                buttonElement.disabled = false;
+            }
+        }, duration);
+        return;
+    }
+
+    // Original button feedback logic
     const originalHtml = buttonElement.innerHTML;
     const originalDisabled = buttonElement.disabled;
     buttonElement.innerHTML = messageHtml;
-    if (typeof lucide !== 'undefined') lucide.createIcons(); // Render icons in the temp message
-    buttonElement.disabled = true; // Temporarily disable during feedback
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+    buttonElement.disabled = true;
 
     setTimeout(() => {
         if (document.body.contains(buttonElement)) {
             buttonElement.innerHTML = originalHtml;
-            if (typeof lucide !== 'undefined') lucide.createIcons(); // Render original icons
-            buttonElement.disabled = originalDisabled; // Restore original disabled state
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            buttonElement.disabled = originalDisabled;
         }
     }, duration);
 }
