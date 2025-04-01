@@ -1,3 +1,4 @@
+<!-- File: code_llm/index.html -->
 <!DOCTYPE html>
 <html lang="en">
 
@@ -17,15 +18,7 @@
     </script>
     <script src="js/jszip.min.js"></script> <!-- Library for Zip handling -->
     <script src="js/vendor/o200k_base.js"></script> <!-- Library for token counting (o200k_base) -->
-    <script>
-        window.module = { exports: {} };
-    </script>
-    <script src="js/vendor/ignore.min.js"></script> <!-- Load local ignore file -->
-    <script>
-        window.ignore = window.module.exports;
-        try { delete window.module; } catch (e) { window.module = undefined; }
-    </script>
-
+    <!-- REMOVED: Ignore library script tags -->
 
     <style>
         /* --- Input Button Styles --- */
@@ -60,15 +53,10 @@
             opacity: 0.6;
         }
 
-        /* MODIFIED: Added style for selected file visual feedback */
         .file-node.file-selected {
             background-color: rgba(239, 246, 255, 0.6);
-            /* Light blue background */
             border-radius: 3px;
         }
-
-        /* END MODIFICATION */
-
 
         /* --- Spinner Styles --- */
         .spinner {
@@ -197,16 +185,13 @@
         <p class="text-lg text-center text-gray-500 mb-6"> Select a folder or zip file using the buttons, or <strong
                 class="text-gray-600">drag & drop</strong> it onto this area. </p>
 
-        <!-- MODIFIED: Reusing loadingMessage for progress -->
         <div id="loadingIndicator"
             class="hidden absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-50 rounded-lg">
             <div class="flex items-center text-lg text-blue-600">
                 <div class="spinner !border-blue-600 !border-t-transparent mr-3"></div>
-                <span id="loadingMessage">Processing...</span> <!-- This span will show detailed progress -->
+                <span id="loadingMessage">Processing...</span>
             </div>
         </div>
-        <!-- END MODIFICATION -->
-
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div> <label for="directoryPicker" class="block text-sm font-medium text-gray-600">Select Directory:</label>
@@ -267,31 +252,7 @@
             </div>
         </div>
 
-        <!-- Ignore File Options (Collapsible) -->
-        <div id="ignoreFileOptionsSection" class="section-container hidden">
-            <h3 class="section-header text-md font-semibold text-gray-700">
-                <span id="toggleIgnoreOptions" class="section-toggle-button"> <i data-lucide="chevron-down"
-                        class="w-4 h-4"></i> Ignore File Options </span>
-            </h3>
-            <div id="ignoreOptionsContent" class="section-content">
-                <p class="text-xs text-gray-500 mb-2">Apply rules from these files if found at the root.</p>
-                <div class="space-y-2">
-                    <div class="flex items-center"> <input id="useGitignore" type="checkbox" checked disabled
-                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded opacity-70">
-                        <label for="useGitignore" class="ml-2 block text-sm text-gray-700 opacity-70">Always use
-                            <code>.gitignore</code></label>
-                    </div>
-                    <div class="flex items-center"> <input id="useDockerignore" type="checkbox"
-                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
-                            for="useDockerignore" class="ml-2 block text-sm text-gray-900">Apply
-                            <code>.dockerignore</code></label> </div>
-                    <div class="flex items-center"> <input id="useNpmignore" type="checkbox"
-                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
-                            for="useNpmignore" class="ml-2 block text-sm text-gray-900">Apply
-                            <code>.npmignore</code></label> </div>
-                </div>
-            </div>
-        </div>
+        <!-- REMOVED: Ignore File Options Section -->
 
         <!-- Tree Controls -->
         <div id="treeControls" class="mt-2 mb-2 flex flex-wrap gap-2 hidden">
@@ -307,11 +268,9 @@
             <button id="deselectAllBtn" title="Deselect All Files"
                 class="text-xs bg-red-200 hover:bg-red-300 text-red-800 font-semibold py-1 px-2 rounded inline-flex items-center">
                 <i data-lucide="square" class="w-4 h-4 mr-1"></i> Deselect All </button>
-            <!-- MODIFIED: Added Reset Settings button -->
             <button id="resetSettingsBtn" title="Reset All Options to Default"
                 class="text-xs bg-yellow-200 hover:bg-yellow-300 text-yellow-800 font-semibold py-1 px-2 rounded inline-flex items-center">
                 <i data-lucide="rotate-ccw" class="w-4 h-4 mr-1"></i> Reset Settings </button>
-            <!-- END MODIFICATION -->
         </div>
 
         <!-- Extension Filters (Collapsible) -->

@@ -1,3 +1,4 @@
+//--- File: code_llm/js/utils.js ---//
 // Simple map for common language hints
 const languageHints = { js: 'javascript', jsx: 'javascript', ts: 'typescript', tsx: 'typescript', py: 'python', java: 'java', c: 'c', h: 'c', cpp: 'cpp', hpp: 'cpp', cxx: 'cpp', cs: 'csharp', html: 'html', htm: 'html', css: 'css', scss: 'scss', sass: 'sass', rb: 'ruby', php: 'php', go: 'go', rs: 'rust', swift: 'swift', kt: 'kotlin', kts: 'kotlin', md: 'markdown', json: 'json', yaml: 'yaml', yml: 'yaml', xml: 'xml', sh: 'bash', bash: 'bash', zsh: 'bash', sql: 'sql', dockerfile: 'dockerfile', ps1: 'powershell', lua: 'lua', pl: 'perl', r: 'r', dart: 'dart', jl: 'julia' };
 
@@ -12,9 +13,8 @@ function buildStructureAndCounts(flatTree) {
 }
 function displayDirectoryStructure(tree, container, extContainer) {
     tree = Array.isArray(tree) ? tree : []; container.innerHTML = ''; extContainer.innerHTML = ''; if (tree.length === 0) { container.innerHTML = '<p class="text-gray-500 p-4">No files to display.</p>'; extContainer.innerHTML = '<p class="text-sm text-gray-500">No extensions.</p>'; return; } const rootUl = document.createElement('ul'); rootUl.className = 'list-none p-0 m-0'; container.appendChild(rootUl); const commonExtensions = ['.js', '.py', '.java', '.c', '.cpp', '.h', '.hpp', '.cs', '.html', '.css', '.scss', '.ts', '.tsx', '.jsx', '.rb', '.php', '.go', '.rs', '.swift', '.kt', '.md', '.json', '.yaml', '.yml', '.xml', '.sh', '.txt']; const extensionCheckboxes = {}; const { structure: directoryStructure, counts: dirCounts } = buildStructureAndCounts(tree); function createTreeNode(name, item, parentUl, currentPath = '', level = 0) { const li = document.createElement('li'); li.className = 'my-1'; const fullPath = currentPath ? `${currentPath}/${name}` : name; const isDirectory = typeof item === 'object' && item !== null && (!item.type || item.type !== 'blob'); if (isDirectory) createDirectoryNode(li, name, item, parentUl, fullPath, level); else if (item?.type === 'blob') createFileNode(li, name, item, level); else console.warn(`Skipping invalid item: ${name} at ${currentPath}`); if (li.hasChildNodes()) parentUl.appendChild(li); } function createDirectoryNode(li, name, item, parentUl, fullPath, level) { const dirInfo = dirCounts[fullPath] || { files: 0, totalSize: 0 }; const isEmpty = dirInfo.files === 0; li.classList.add('directory-node'); if (isEmpty) li.classList.add('empty-folder'); const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.className = 'mr-2 directory-checkbox align-middle'; checkbox.checked = false; checkbox.indeterminate = false; li.appendChild(checkbox); const collapseButton = createCollapseButton(); collapseButton.classList.add('tree-collapse-btn'); li.appendChild(collapseButton); appendIcon(li, 'folder', isEmpty ? 'text-yellow-400 opacity-60' : 'text-yellow-600'); const nameSpan = document.createElement('span'); nameSpan.textContent = name; nameSpan.className = 'font-medium text-gray-700 align-middle'; li.appendChild(nameSpan); const countSpan = document.createElement('span'); countSpan.textContent = `(${dirInfo.files} file${dirInfo.files !== 1 ? 's' : ''}, ${formatBytes(dirInfo.totalSize)})`; countSpan.className = 'file-count align-middle'; li.appendChild(countSpan); const ul = document.createElement('ul'); ul.className = 'ml-6 mt-1 pl-2 border-l border-gray-300 tree-folder-ul'; li.appendChild(ul); const entries = Object.entries(item).sort(([nameA, itemA], [nameB, itemB]) => { const isDirA = typeof itemA === 'object' && itemA !== null && (!itemA.type || itemA.type !== 'blob'); const isDirB = typeof itemB === 'object' && itemB !== null && (!itemB.type || itemB.type !== 'blob'); if (isDirA && !isDirB) return -1; if (!isDirA && isDirB) return 1; return nameA.localeCompare(nameB); }); for (const [childName, childItem] of entries) createTreeNode(childName, childItem, ul, fullPath, level + 1); addDirectoryCheckboxListener(checkbox, li); addCollapseButtonListener(collapseButton, ul); if (level > 1) { ul.classList.add('hidden'); updateCollapseIcon(collapseButton, true); } }
-    // MODIFIED: Updated createFileNode for visual feedback
     function createFileNode(li, name, item, level) {
-        li.classList.add('file-node'); // Base class for file list items
+        li.classList.add('file-node');
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
         checkbox.className = 'mr-2 file-checkbox align-middle';
@@ -25,7 +25,6 @@ function displayDirectoryStructure(tree, container, extContainer) {
         const dotExtension = extension ? '.' + extension : '';
         checkbox.checked = commonExtensions.includes(dotExtension);
 
-        // Add to extension filter map
         if (extension) {
             if (!(extension in extensionCheckboxes)) extensionCheckboxes[extension] = { checkbox: null, children: [] };
             extensionCheckboxes[extension].children.push(checkbox);
@@ -42,22 +41,17 @@ function displayDirectoryStructure(tree, container, extContainer) {
         sizeSpan.className = 'file-size align-middle';
         li.appendChild(sizeSpan);
 
-        // Function to update visual state based on checkbox
         const updateVisualState = () => {
             li.classList.toggle('file-selected', checkbox.checked);
         };
-
-        // Set initial visual state
         updateVisualState();
 
-        // Listener for checkbox changes
         checkbox.addEventListener('change', function () {
-            updateVisualState(); // Update background highlight
+            updateVisualState();
             updateParentCheckboxState(this);
             updateExtensionCheckboxState(extension);
         });
 
-        // Trigger parent/extension updates after initial setup if checked by default
         if (checkbox.checked) {
             setTimeout(() => {
                 updateParentCheckboxState(checkbox);
@@ -65,21 +59,12 @@ function displayDirectoryStructure(tree, container, extContainer) {
             }, 0);
         }
     }
-    // END MODIFICATION
     function createCollapseButton() { const button = document.createElement('button'); button.type = 'button'; button.innerHTML = '<i data-lucide="chevron-down" class="w-4 h-4 align-middle"></i>'; button.className = 'mr-1 text-gray-500 hover:text-gray-700 focus:outline-none align-middle'; return button; } function appendIcon(element, iconName, colorClass = '') { const icon = document.createElement('i'); icon.setAttribute('data-lucide', iconName); icon.className = `inline-block w-4 h-4 mr-1 align-middle ${colorClass}`; element.appendChild(icon); } function addDirectoryCheckboxListener(checkbox, li) { checkbox.addEventListener('change', function (event) { if (event.isTrigger) return; const isChecked = this.checked; const childCheckboxes = li.querySelectorAll(':scope > ul input[type="checkbox"]'); let stateChanged = false; childCheckboxes.forEach(childBox => { if (childBox.checked !== isChecked || childBox.indeterminate) { childBox.checked = isChecked; childBox.indeterminate = false; const changeEvent = new Event('change', { bubbles: true }); childBox.dispatchEvent(changeEvent); stateChanged = true; } }); if (stateChanged) { updateParentCheckboxState(this); updateAllExtensionCheckboxesStates(); } else if (!this.indeterminate) { updateParentCheckboxState(this); } }); } function addCollapseButtonListener(collapseButton, ul) { collapseButton.addEventListener('click', function () { const isHidden = ul.classList.toggle('hidden'); updateCollapseIcon(this, isHidden); if (typeof lucide !== 'undefined') lucide.createIcons(); }); } function updateCollapseIcon(button, isHidden) { const icon = button.querySelector('[data-lucide]'); if (icon) icon.setAttribute('data-lucide', isHidden ? 'chevron-right' : 'chevron-down'); } function updateParentCheckboxState(childCheckbox) { if (!childCheckbox) return; const li = childCheckbox.closest('li'); if (!li) return; const parentUl = li.parentElement; if (!parentUl?.classList.contains('tree-folder-ul')) return; const parentLi = parentUl.closest('li.directory-node'); if (!parentLi) return; const parentCheckbox = parentLi.querySelector(':scope > input.directory-checkbox'); if (!parentCheckbox) return; const siblingCheckboxes = Array.from(parentUl.querySelectorAll(':scope > li > input[type="checkbox"]')); if (siblingCheckboxes.length === 0) { parentCheckbox.checked = false; parentCheckbox.indeterminate = false; updateParentCheckboxState(parentCheckbox); return; } const checkedCount = siblingCheckboxes.filter(cb => cb.checked).length; const indeterminateCount = siblingCheckboxes.filter(cb => cb.indeterminate).length; const totalCount = siblingCheckboxes.length; let newCheckedState = false; let newIndeterminateState = false; if (indeterminateCount > 0) newIndeterminateState = true; else if (checkedCount === 0) newCheckedState = false; else if (checkedCount === totalCount) newCheckedState = true; else newIndeterminateState = true; if (parentCheckbox.checked !== newCheckedState || parentCheckbox.indeterminate !== newIndeterminateState) { parentCheckbox.checked = newCheckedState; parentCheckbox.indeterminate = newIndeterminateState; updateParentCheckboxState(parentCheckbox); } } function createExtensionCheckboxesContainer() { extContainer.innerHTML = ''; if (Object.keys(extensionCheckboxes).length === 0) { extContainer.innerHTML = '<p class="text-sm text-gray-500">No extensions found.</p>'; return; } const ul = document.createElement('ul'); ul.className = 'list-none p-0 m-0 flex flex-wrap gap-x-4 gap-y-1'; extContainer.appendChild(ul); const sortedExtensions = Object.entries(extensionCheckboxes).sort(([extA, dataA], [extB, dataB]) => { const countDiff = dataB.children.length - dataA.children.length; if (countDiff !== 0) return countDiff; return extA.localeCompare(extB); }); sortedExtensions.forEach(([extension, data]) => { const li = document.createElement('li'); li.className = 'inline-flex items-center'; const extCheckbox = document.createElement('input'); extCheckbox.type = 'checkbox'; extCheckbox.className = 'mr-1 extension-filter-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded'; extCheckbox.value = extension; data.checkbox = extCheckbox; li.appendChild(extCheckbox); const extLabel = document.createElement('span'); extLabel.textContent = `.${extension} (${data.children.length})`; extLabel.className = 'text-sm text-gray-600 cursor-pointer'; extLabel.onclick = () => extCheckbox.click(); li.appendChild(extLabel); ul.appendChild(li); extCheckbox.addEventListener('change', function () { const isChecked = this.checked; data.children.forEach(childFileCheckbox => { if (childFileCheckbox.checked !== isChecked || childFileCheckbox.indeterminate) { childFileCheckbox.checked = isChecked; childFileCheckbox.indeterminate = false; childFileCheckbox.dispatchEvent(new Event('change', { bubbles: true })); } }); }); updateExtensionCheckboxState(extension); }); } function updateExtensionCheckboxState(extension) { if (!extension || !extensionCheckboxes[extension]?.checkbox) return; const data = extensionCheckboxes[extension]; const checkbox = data.checkbox; const children = data.children; if (children.length === 0) { checkbox.checked = false; checkbox.indeterminate = false; return; } const checkedCount = children.filter(cb => cb.checked).length; const totalCount = children.length; let newCheckedState = false; let newIndeterminateState = false; if (checkedCount === 0) { } else if (checkedCount === totalCount) newCheckedState = true; else newIndeterminateState = true; if (checkbox.checked !== newCheckedState || checkbox.indeterminate !== newIndeterminateState) { checkbox.checked = newCheckedState; checkbox.indeterminate = newIndeterminateState; } } function updateAllExtensionCheckboxesStates() { Object.keys(extensionCheckboxes).forEach(updateExtensionCheckboxState); } const rootEntries = Object.entries(directoryStructure).sort(([nameA, itemA], [nameB, itemB]) => { const isDirA = typeof itemA === 'object' && itemA !== null && (!itemA.type || itemA.type !== 'blob'); const isDirB = typeof itemB === 'object' && itemB !== null && (!itemB.type || itemB.type !== 'blob'); if (isDirA && !isDirB) return -1; if (!isDirA && isDirB) return 1; return nameA.localeCompare(nameB); }); rootEntries.forEach(([name, item]) => createTreeNode(name, item, rootUl, '', 0)); createExtensionCheckboxesContainer(); if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 function sortContents(a, b) { if (!a?.path || !b?.path) return 0; const aPath = a.path.replace(/\\/g, '/'); const bPath = b.path.replace(/\\/g, '/'); return aPath.localeCompare(bPath); }
 function getSelectedFiles() { const checkboxes = document.querySelectorAll('#directoryStructure input.file-checkbox:checked'); return Array.from(checkboxes).map(checkbox => { try { return JSON.parse(checkbox.value); } catch (e) { console.error("Failed to parse checkbox value:", checkbox.value, e); return null; } }).filter(Boolean); }
 function addLineNumbersToText(text) { if (typeof text !== 'string' || text === '') return text; const lines = text.split('\n'); const maxLineNum = lines.length; const padding = String(maxLineNum).length; return lines.map((line, index) => `${String(index + 1).padStart(padding, ' ')}: ${line}`).join('\n'); }
 
-/**
- * Formats the collected file contents into a single string based on options.
- * Calculates approximate token count using the loaded tokenizer.
- * @param {Array} contents - Array of { path: string, text: string }.
- * @param {object} options - Formatting options including index characters.
- * @param {Function} [updateLoadingMessage] - Optional function to update loading message.
- * @returns {string} The final formatted text.
- */
 function formatRepoContents(contents, options, updateLoadingMessage = () => { }) {
     let outputText = ''; let indexText = '';
     const {
@@ -96,7 +81,6 @@ function formatRepoContents(contents, options, updateLoadingMessage = () => { })
 
     let processedContents = Array.isArray(contents) ? contents.sort((a, b) => (a.path || '').localeCompare(b.path || '')) : [];
 
-    // --- Build Directory Index ---
     if (includeIndex) {
         const tree = {};
         processedContents.forEach(item => { if (!item?.path) return; const parts = item.path.split('/'); let currentLevel = tree; parts.forEach((part, i) => { if (!part) return; const isLastPart = i === parts.length - 1; if (!currentLevel[part]) currentLevel[part] = isLastPart ? null : {}; else if (!isLastPart && currentLevel[part] === null) currentLevel[part] = {}; if (typeof currentLevel[part] === 'object' && currentLevel[part] !== null) currentLevel = currentLevel[part]; }); });
@@ -110,11 +94,10 @@ function formatRepoContents(contents, options, updateLoadingMessage = () => { })
         indexText = `Selected Files Directory Structure:\n\n${indexText}\n`;
     }
 
-    // --- Append File Contents ---
     processedContents.forEach((item) => {
         if (item?.path && typeof item.text === 'string') {
             const isSkippedOrError = item.text.startsWith('### SKIPPED') || item.text.startsWith('### ERROR');
-            if (skipBinaryContent && isSkippedOrError) return; // Skip content block if option checked
+            if (skipBinaryContent && isSkippedOrError) return;
 
             const separator = fileSeparator.replace('{path}', item.path);
             outputText += `\n\n${separator}\n`;
@@ -132,16 +115,10 @@ function formatRepoContents(contents, options, updateLoadingMessage = () => { })
 
     const finalFormattedText = includeIndex ? `${indexText}\n${outputText}` : outputText.trimStart();
 
-    // --- Calculate Token Count ---
     const tokenCountElement = document.getElementById('tokenCount');
     try {
         if (typeof GPTTokenizer_o200k_base !== 'undefined') {
-            // MODIFIED: Use provided update function for token counting progress
             updateLoadingMessage("Counting tokens...");
-            // Allow UI to potentially update before intensive encode call
-            // await new Promise(resolve => setTimeout(resolve, 10));
-            // END MODIFICATION
-
             const { encode } = GPTTokenizer_o200k_base;
             const tokensCount = encode(finalFormattedText).length;
             tokenCountElement.innerHTML = `Approximate Token Count: ${tokensCount} <a href="https://github.com/niieani/gpt-tokenizer" target="_blank" class="text-blue-500 hover:text-blue-700 underline">(using o200k_base)</a>`;
