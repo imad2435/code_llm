@@ -20,6 +20,7 @@
     <script src="js/vendor/o200k_base.js"></script> <!-- Library for token counting (o200k_base) -->
 
     <style>
+        /* Styles are condensed for brevity - no changes needed here from previous version */
         /* --- Input Button Styles --- */
         input[type=file]::file-selector-button {
             font-weight: 500;
@@ -28,81 +29,81 @@
             color: rgb(255, 255, 255);
             border: none;
             border-radius: 4px;
-            cursor: pointer;
+            cursor: pointer
         }
 
         input[type=file]::file-selector-button:hover {
-            background-color: rgb(37, 99, 235);
+            background-color: rgb(37, 99, 235)
         }
 
         /* --- Tree View Styles --- */
         .file-size {
             color: #888;
-            font-size: 0.8em;
-            margin-left: 8px;
+            font-size: .8em;
+            margin-left: 8px
         }
 
         .file-count {
             color: #666;
-            font-size: 0.9em;
-            margin-left: 4px;
+            font-size: .9em;
+            margin-left: 4px
         }
 
         .empty-folder i[data-lucide="folder"] {
-            opacity: 0.6;
+            opacity: .6
         }
 
         .file-node.file-selected {
-            background-color: rgba(239, 246, 255, 0.6);
-            border-radius: 3px;
+            background-color: rgba(239, 246, 255, .6);
+            border-radius: 3px
         }
 
         /* --- Spinner Styles --- */
         .spinner {
-            border: 3px solid rgba(255, 255, 255, 0.3);
+            border: 3px solid rgba(255, 255, 255, .3);
             border-radius: 50%;
             border-top-color: #fff;
             width: 16px;
             height: 16px;
             animation: spin 1s linear infinite;
             display: inline-block;
-            margin-right: 8px;
+            margin-right: 8px
         }
 
         @keyframes spin {
             to {
-                transform: rotate(360deg);
+                transform: rotate(360deg)
             }
         }
 
         .spinner.hidden {
-            display: none;
+            display: none
         }
 
         /* --- Drag and Drop Visual Styles --- */
         #dropAreaIndicator {
             border: 2px dashed rgb(209, 213, 219);
-            border-radius: 0.5rem;
+            border-radius: .5rem;
             padding: 1.5rem;
             text-align: center;
             color: rgb(107, 114, 128);
             margin-top: 1.5rem;
             margin-bottom: 1rem;
             background-color: rgb(249, 250, 251);
-            transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out, color 0.2s ease-in-out, transform 0.2s ease-in-out;
+            transition: background-color .2s ease-in-out, border-color .2s ease-in-out, color .2s ease-in-out, transform .2s ease-in-out
         }
 
         #dropAreaIndicator i {
             width: 2rem;
             height: 2rem;
-            margin-bottom: 0.75rem;
+            margin-bottom: .75rem;
             display: inline-block;
             color: rgb(156, 163, 175);
-            transition: color 0.2s ease-in-out, transform 0.2s ease-in-out;
+            transition: color .2s ease-in-out, transform .2s ease-in-out
         }
 
         #dropZone.drag-over {
-            background-color: rgba(249, 250, 251, 0.5);
+            background-color: rgba(249, 250, 251, .5)
         }
 
         #dropZone.drag-over #dropAreaIndicator {
@@ -111,47 +112,48 @@
             background-color: rgb(239, 246, 255);
             color: rgb(37, 99, 235);
             transform: scale(1.02);
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1)
         }
 
         #dropZone.drag-over #dropAreaIndicator i {
             color: rgb(59, 130, 246);
-            transform: scale(1.1);
+            transform: scale(1.1)
         }
 
         /* --- Collapsible Section Styles --- */
         .section-toggle-button {
             cursor: pointer;
+            -webkit-user-select: none;
             user-select: none;
             display: inline-flex;
             align-items: center;
-            gap: 0.25rem;
+            gap: .25rem
         }
 
         .section-toggle-button i {
-            transition: transform 0.2s ease-in-out;
+            transition: transform .2s ease-in-out
         }
 
         .section-toggle-button.collapsed i {
-            transform: rotate(-90deg);
+            transform: rotate(-90deg)
         }
 
         .section-header {
-            padding: 0.75rem;
+            padding: .75rem;
             border-bottom-width: 1px;
-            border-color: rgb(229 231 235);
+            border-color: #e5e7eb
         }
 
         .section-content {
-            padding: 0.75rem;
+            padding: .75rem
         }
 
         .section-container {
             margin-top: 1rem;
             border-width: 1px;
-            border-color: rgb(229 231 235);
-            border-radius: 0.375rem;
-            background-color: rgb(249 250 251);
+            border-color: #e5e7eb;
+            border-radius: .375rem;
+            background-color: #f9fafb
         }
 
         /* --- Index Character Input Style --- */
@@ -159,18 +161,18 @@
             font-family: monospace;
             width: 4.5rem;
             text-align: center;
-            padding: 0.25rem 0.5rem;
-            border: 1px solid rgb(209, 213, 219);
-            border-radius: 0.25rem;
-            font-size: 0.875rem;
-            box-shadow: inset 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            padding: .25rem .5rem;
+            border: 1px solid #d1d5db;
+            border-radius: .25rem;
+            font-size: .875rem;
+            box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, .05)
         }
 
         .index-char-input:focus {
-            border-color: rgb(96, 165, 250);
+            border-color: #60a5fa;
             outline: 2px solid transparent;
             outline-offset: 2px;
-            box-shadow: 0 0 0 2px rgb(191 219 254);
+            box-shadow: 0 0 0 2px #bfdbfe
         }
 
         /* --- Custom Include/Exclude List Item Styles --- */
@@ -178,47 +180,65 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0.25rem 0.5rem;
-            background-color: rgb(229 231 235);
-            /* bg-gray-200 */
-            border-radius: 0.25rem;
-            font-size: 0.875rem;
+            padding: .25rem .5rem;
+            background-color: #e5e7eb;
+            border-radius: .25rem;
+            font-size: .875rem
         }
 
         .custom-pattern-item code {
             font-family: monospace;
-            color: rgb(55 65 81);
-            /* text-gray-700 */
-            margin-right: 0.5rem;
-            word-break: break-all;
-            /* Prevent long patterns from overflowing */
+            color: #374151;
+            margin-right: .5rem;
+            word-break: break-all
         }
 
         .remove-pattern-btn {
             cursor: pointer;
-            opacity: 0.7;
-            transition: opacity 0.2s ease-in-out;
+            opacity: .7;
+            transition: opacity .2s ease-in-out
         }
 
         .remove-pattern-btn.exclude {
-            color: rgb(220 38 38);
-            /* text-red-600 */
+            color: #dc2626
         }
 
         .remove-pattern-btn.include {
-            color: rgb(22 163 74);
-            /* text-green-600 */
+            color: #16a34a
         }
 
-
         .remove-pattern-btn:hover {
-            opacity: 1;
+            opacity: 1
         }
 
         /* --- Select Dropdown Style --- */
         select {
-            padding-right: 2rem;
-            /* Ensure space for the arrow */
+            padding-right: 2rem
+        }
+
+        /* MODIFIED: Added style for delete preset button */
+        .delete-preset-btn {
+            cursor: pointer;
+            color: rgb(220 38 38);
+            /* text-red-600 */
+            opacity: 0.6;
+            transition: opacity 0.2s ease-in-out;
+            margin-left: 8px;
+            /* Space from text */
+            display: inline-block;
+            /* Needed for alignment */
+            vertical-align: middle;
+            /* Align with text */
+        }
+
+        .delete-preset-btn:hover {
+            opacity: 1;
+        }
+
+        .preset-option-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
     </style>
 </head>
@@ -255,40 +275,44 @@
         </div>
         <div id="inputMessage" class="text-sm text-blue-500 mb-4 h-5"></div>
 
-        <!-- Filter Presets Section -->
+        <!-- Filter Presets & Config Section -->
         <div id="presetsSection" class="section-container hidden">
             <h3 class="section-header text-md font-semibold text-gray-700">
                 <span id="togglePresets" class="section-toggle-button">
-                    <i data-lucide="chevron-down" class="w-4 h-4"></i> Filter Presets & Config
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i> Presets & Configuration
                 </span>
             </h3>
             <div id="presetsContent" class="section-content">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
                     <div>
-                        <label for="filterPresets" class="block text-sm font-medium text-gray-700 mb-1">Apply
-                            Preset:</label>
-                        <select id="filterPresets"
+                        <label for="filterPresetsSelect" class="block text-sm font-medium text-gray-700 mb-1">Load
+                            Preset / Config:</label>
+                        <!-- MODIFIED: Changed ID -->
+                        <select id="filterPresetsSelect"
                             class="block w-full rounded-md border border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 h-9 px-2 text-sm bg-white">
-                            <option value="">-- Select a Preset --</option>
-                            <option value="python_backend">Python Backend</option>
-                            <option value="react_frontend">React Frontend</option>
-                            <option value="node_api">Node.js API</option>
-                            <option value="docs_only">Documentation Only</option>
+                            <!-- Options populated by JS -->
                         </select>
-                        <p class="text-xs text-gray-500 mt-1">Load common filter settings. Overwrites current filters.
-                        </p>
+                        <p class="text-xs text-gray-500 mt-1">Load settings. Overwrites current filters & options.</p>
                     </div>
                     <div class="flex flex-col sm:flex-row gap-2">
-                        <button id="saveConfigBtn" title="Save current filter and output settings"
+                        <!-- MODIFIED: Changed button text/ID slightly -->
+                        <button id="savePresetBtn" title="Save current settings as a new preset"
                             class="flex-1 text-xs bg-teal-500 hover:bg-teal-600 text-white font-semibold py-1.5 px-2 rounded inline-flex items-center justify-center">
-                            <i data-lucide="save" class="w-4 h-4 mr-1"></i> Save Config
+                            <i data-lucide="save" class="w-4 h-4 mr-1"></i> Save as Preset
                         </button>
-                        <button id="loadConfigBtn" title="Load filter and output settings from file"
+                        <button id="loadConfigBtn" title="Load settings from a .json file"
                             class="flex-1 text-xs bg-sky-500 hover:bg-sky-600 text-white font-semibold py-1.5 px-2 rounded inline-flex items-center justify-center">
-                            <i data-lucide="folder-open" class="w-4 h-4 mr-1"></i> Load Config
+                            <i data-lucide="folder-open" class="w-4 h-4 mr-1"></i> Load from File
                         </button>
                         <input type="file" id="loadConfigFileInput" accept=".json" class="hidden">
                     </div>
+                </div>
+                <!-- MODIFIED: Added delete button container for custom presets - might need JS to show/hide -->
+                <div id="deletePresetContainer" class="mt-2 hidden">
+                    <button id="deletePresetBtn" title="Delete the selected custom preset"
+                        class="text-xs text-red-600 hover:text-red-800 hover:underline inline-flex items-center">
+                        <i data-lucide="trash-2" class="w-3 h-3 mr-1"></i> Delete Selected Preset
+                    </button>
                 </div>
             </div>
         </div>
@@ -342,7 +366,7 @@
             </div>
         </div>
 
-        <!-- Common Folder Exclusions (Collapsible) - Renamed -->
+        <!-- Common Folder Exclusions (Collapsible) -->
         <div id="commonExclusionsSection" class="section-container hidden">
             <h3 class="section-header text-md font-semibold text-gray-700">
                 <span id="toggleCommonExclusions" class="section-toggle-button"> <i data-lucide="chevron-down"
@@ -352,46 +376,51 @@
                 <p class="text-xs text-gray-500 mb-2">Quickly exclude common non-source directories. These act like
                     custom exclusion patterns.</p>
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
-                    <div class="flex items-center"> <input id="excludeIdea" type="checkbox" checked
+                    <div class="flex items-center"> <input id="commonExcludeIdea" type="checkbox" checked
                             data-pattern=".idea/"
                             class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="excludeIdea" class="ml-2 block text-sm text-gray-900"><code>.idea/</code></label>
+                        <label for="commonExcludeIdea"
+                            class="ml-2 block text-sm text-gray-900"><code>.idea/</code></label>
                     </div>
-                    <div class="flex items-center"> <input id="excludeVscode" type="checkbox" checked
+                    <div class="flex items-center"> <input id="commonExcludeVscode" type="checkbox" checked
                             data-pattern=".vscode/"
                             class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="excludeVscode"
+                        <label for="commonExcludeVscode"
                             class="ml-2 block text-sm text-gray-900"><code>.vscode/</code></label>
                     </div>
-                    <div class="flex items-center"> <input id="excludeNodeModules" type="checkbox" checked
+                    <div class="flex items-center"> <input id="commonExcludeNodeModules" type="checkbox" checked
                             data-pattern="node_modules/"
                             class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="excludeNodeModules"
+                        <label for="commonExcludeNodeModules"
                             class="ml-2 block text-sm text-gray-900"><code>node_modules/</code></label> </div>
-                    <div class="flex items-center"> <input id="excludeVendor" type="checkbox" checked
+                    <div class="flex items-center"> <input id="commonExcludeVendor" type="checkbox" checked
                             data-pattern="vendor/"
                             class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="excludeVendor" class="ml-2 block text-sm text-gray-900"><code>vendor/</code></label>
+                        <label for="commonExcludeVendor"
+                            class="ml-2 block text-sm text-gray-900"><code>vendor/</code></label>
                     </div>
-                    <div class="flex items-center"> <input id="excludePycache" type="checkbox" checked
+                    <div class="flex items-center"> <input id="commonExcludePycache" type="checkbox" checked
                             data-pattern="__pycache__/"
                             class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="excludePycache"
+                        <label for="commonExcludePycache"
                             class="ml-2 block text-sm text-gray-900"><code>__pycache__/</code></label> </div>
-                    <div class="flex items-center"> <input id="excludeTarget" type="checkbox" checked
+                    <div class="flex items-center"> <input id="commonExcludeTarget" type="checkbox" checked
                             data-pattern="target/"
                             class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="excludeTarget" class="ml-2 block text-sm text-gray-900"><code>target/</code></label>
+                        <label for="commonExcludeTarget"
+                            class="ml-2 block text-sm text-gray-900"><code>target/</code></label>
                     </div>
-                    <div class="flex items-center"> <input id="excludeBuild" type="checkbox" checked
+                    <div class="flex items-center"> <input id="commonExcludeBuild" type="checkbox" checked
                             data-pattern="build/"
                             class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="excludeBuild" class="ml-2 block text-sm text-gray-900"><code>build/</code></label>
+                        <label for="commonExcludeBuild"
+                            class="ml-2 block text-sm text-gray-900"><code>build/</code></label>
                     </div>
-                    <div class="flex items-center"> <input id="excludeDist" type="checkbox" checked data-pattern="dist/"
+                    <div class="flex items-center"> <input id="commonExcludeDist" type="checkbox" checked
+                            data-pattern="dist/"
                             class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="excludeDist" class="ml-2 block text-sm text-gray-900"><code>dist/</code></label>
-                    </div>
+                        <label for="commonExcludeDist"
+                            class="ml-2 block text-sm text-gray-900"><code>dist/</code></label> </div>
                 </div>
             </div>
         </div>
