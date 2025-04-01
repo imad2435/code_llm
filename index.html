@@ -20,8 +20,7 @@
     <script src="js/vendor/o200k_base.js"></script> <!-- Library for token counting (o200k_base) -->
 
     <style>
-        /* Styles are condensed for brevity - no changes needed here from previous version */
-        /* --- Input Button Styles --- */
+        /* Styles are condensed for brevity - no significant changes needed here from previous version */
         input[type=file]::file-selector-button {
             font-weight: 500;
             font-size: 14px;
@@ -36,7 +35,6 @@
             background-color: rgb(37, 99, 235)
         }
 
-        /* --- Tree View Styles --- */
         .file-size {
             color: #888;
             font-size: .8em;
@@ -58,7 +56,6 @@
             border-radius: 3px
         }
 
-        /* --- Spinner Styles --- */
         .spinner {
             border: 3px solid rgba(255, 255, 255, .3);
             border-radius: 50%;
@@ -80,7 +77,6 @@
             display: none
         }
 
-        /* --- Drag and Drop Visual Styles --- */
         #dropAreaIndicator {
             border: 2px dashed rgb(209, 213, 219);
             border-radius: .5rem;
@@ -120,7 +116,6 @@
             transform: scale(1.1)
         }
 
-        /* --- Collapsible Section Styles --- */
         .section-toggle-button {
             cursor: pointer;
             -webkit-user-select: none;
@@ -156,7 +151,6 @@
             background-color: #f9fafb
         }
 
-        /* --- Index Character Input Style --- */
         .index-char-input {
             font-family: monospace;
             width: 4.5rem;
@@ -175,7 +169,6 @@
             box-shadow: 0 0 0 2px #bfdbfe
         }
 
-        /* --- Custom Include/Exclude List Item Styles --- */
         .custom-pattern-item {
             display: flex;
             align-items: center;
@@ -211,34 +204,43 @@
             opacity: 1
         }
 
-        /* --- Select Dropdown Style --- */
         select {
             padding-right: 2rem
         }
 
-        /* MODIFIED: Added style for delete preset button */
         .delete-preset-btn {
             cursor: pointer;
-            color: rgb(220 38 38);
-            /* text-red-600 */
-            opacity: 0.6;
-            transition: opacity 0.2s ease-in-out;
+            color: #dc2626;
+            opacity: .6;
+            transition: opacity .2s ease-in-out;
             margin-left: 8px;
-            /* Space from text */
             display: inline-block;
-            /* Needed for alignment */
-            vertical-align: middle;
-            /* Align with text */
+            vertical-align: middle
         }
 
         .delete-preset-btn:hover {
-            opacity: 1;
+            opacity: 1
         }
 
         .preset-option-container {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: center
+        }
+
+        /* MODIFIED: Styles for counts and warning */
+        .counts-container span {
+            margin-right: 1rem;
+        }
+
+        .token-warning {
+            color: rgb(220 38 38);
+            font-weight: 500;
+            margin-left: 0.5rem;
+        }
+
+        .token-limit-input {
+            width: 6rem;
         }
     </style>
 </head>
@@ -287,7 +289,6 @@
                     <div>
                         <label for="filterPresetsSelect" class="block text-sm font-medium text-gray-700 mb-1">Load
                             Preset / Config:</label>
-                        <!-- MODIFIED: Changed ID -->
                         <select id="filterPresetsSelect"
                             class="block w-full rounded-md border border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 h-9 px-2 text-sm bg-white">
                             <!-- Options populated by JS -->
@@ -295,7 +296,6 @@
                         <p class="text-xs text-gray-500 mt-1">Load settings. Overwrites current filters & options.</p>
                     </div>
                     <div class="flex flex-col sm:flex-row gap-2">
-                        <!-- MODIFIED: Changed button text/ID slightly -->
                         <button id="savePresetBtn" title="Save current settings as a new preset"
                             class="flex-1 text-xs bg-teal-500 hover:bg-teal-600 text-white font-semibold py-1.5 px-2 rounded inline-flex items-center justify-center">
                             <i data-lucide="save" class="w-4 h-4 mr-1"></i> Save as Preset
@@ -307,7 +307,6 @@
                         <input type="file" id="loadConfigFileInput" accept=".json" class="hidden">
                     </div>
                 </div>
-                <!-- MODIFIED: Added delete button container for custom presets - might need JS to show/hide -->
                 <div id="deletePresetContainer" class="mt-2 hidden">
                     <button id="deletePresetBtn" title="Delete the selected custom preset"
                         class="text-xs text-red-600 hover:text-red-800 hover:underline inline-flex items-center">
@@ -327,7 +326,6 @@
                 <p class="text-xs text-gray-500 mb-3">Define specific files or folders to always include or exclude.
                     Exclusions run first, then inclusions apply to the remaining files (if any inclusions are defined).
                 </p>
-
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
                     <!-- Exclusions Column -->
                     <div>
@@ -341,11 +339,8 @@
                                 <i data-lucide="plus-circle" class="w-5 h-5"></i>
                             </button>
                         </div>
-                        <div id="customExclusionsList" class="mt-2 space-y-1 max-h-32 overflow-y-auto">
-                            <!-- Custom exclusions will be added here -->
-                        </div>
+                        <div id="customExclusionsList" class="mt-2 space-y-1 max-h-32 overflow-y-auto"></div>
                     </div>
-
                     <!-- Inclusions Column -->
                     <div>
                         <label for="customIncludeInput" class="block text-sm font-medium text-gray-700 mb-1">Add
@@ -358,9 +353,7 @@
                                 <i data-lucide="plus-circle" class="w-5 h-5"></i>
                             </button>
                         </div>
-                        <div id="customInclusionsList" class="mt-2 space-y-1 max-h-32 overflow-y-auto">
-                            <!-- Custom inclusions will be added here -->
-                        </div>
+                        <div id="customInclusionsList" class="mt-2 space-y-1 max-h-32 overflow-y-auto"></div>
                     </div>
                 </div>
             </div>
@@ -380,14 +373,12 @@
                             data-pattern=".idea/"
                             class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
                         <label for="commonExcludeIdea"
-                            class="ml-2 block text-sm text-gray-900"><code>.idea/</code></label>
-                    </div>
+                            class="ml-2 block text-sm text-gray-900"><code>.idea/</code></label> </div>
                     <div class="flex items-center"> <input id="commonExcludeVscode" type="checkbox" checked
                             data-pattern=".vscode/"
                             class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
                         <label for="commonExcludeVscode"
-                            class="ml-2 block text-sm text-gray-900"><code>.vscode/</code></label>
-                    </div>
+                            class="ml-2 block text-sm text-gray-900"><code>.vscode/</code></label> </div>
                     <div class="flex items-center"> <input id="commonExcludeNodeModules" type="checkbox" checked
                             data-pattern="node_modules/"
                             class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
@@ -397,8 +388,7 @@
                             data-pattern="vendor/"
                             class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
                         <label for="commonExcludeVendor"
-                            class="ml-2 block text-sm text-gray-900"><code>vendor/</code></label>
-                    </div>
+                            class="ml-2 block text-sm text-gray-900"><code>vendor/</code></label> </div>
                     <div class="flex items-center"> <input id="commonExcludePycache" type="checkbox" checked
                             data-pattern="__pycache__/"
                             class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
@@ -408,14 +398,12 @@
                             data-pattern="target/"
                             class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
                         <label for="commonExcludeTarget"
-                            class="ml-2 block text-sm text-gray-900"><code>target/</code></label>
-                    </div>
+                            class="ml-2 block text-sm text-gray-900"><code>target/</code></label> </div>
                     <div class="flex items-center"> <input id="commonExcludeBuild" type="checkbox" checked
                             data-pattern="build/"
                             class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
                         <label for="commonExcludeBuild"
-                            class="ml-2 block text-sm text-gray-900"><code>build/</code></label>
-                    </div>
+                            class="ml-2 block text-sm text-gray-900"><code>build/</code></label> </div>
                     <div class="flex items-center"> <input id="commonExcludeDist" type="checkbox" checked
                             data-pattern="dist/"
                             class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
@@ -424,7 +412,6 @@
                 </div>
             </div>
         </div>
-
 
         <!-- Tree Controls -->
         <div id="treeControls" class="mt-2 mb-2 flex flex-wrap gap-2 hidden">
@@ -481,20 +468,38 @@
                     <div class="flex items-center"> <input id="skipBinaryContent" type="checkbox"
                             class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
                             for="skipBinaryContent" class="ml-2 block text-sm text-gray-900">Skip binary/unreadable file
-                            content in output</label>
-                    </div>
-                    <div class="pt-2"> <label for="fileSeparator" class="block text-sm font-medium text-gray-700">File
-                            Separator Format:</label> <input type="text" id="fileSeparator"
-                            value="//--- File: {path} ---//"
+                            content</label> </div>
+
+                    <!-- File Separator -->
+                    <div class="pt-2">
+                        <label for="fileSeparator" class="block text-sm font-medium text-gray-700">File Separator
+                            Format:</label>
+                        <input type="text" id="fileSeparator" value="//--- File: {path} ---//"
                             class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 h-8 px-2 text-sm">
-                        <p class="text-xs text-gray-500 mt-1">Use <code>{path}</code> placeholder.</p>
+                        <p class="text-xs text-gray-500 mt-1">Use <code>{path}</code> placeholder. Available metadata:
+                            <code>{size}</code>.</p>
+                        <!-- Metadata Inclusion Options -->
+                        <div class="mt-2 space-x-4">
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" id="includeSizeMetadata"
+                                    class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                                <span class="ml-2 text-sm text-gray-900">Include Size (<code>{size}</code>)</span>
+                            </label>
+                            <!-- Token metadata per file might be too slow, omitting for now
+                             <label class="inline-flex items-center">
+                                 <input type="checkbox" id="includeTokenMetadata" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                                 <span class="ml-2 text-sm text-gray-900">Include Tokens (<code>{tokens}</code>)</span>
+                             </label>
+                             -->
+                        </div>
                     </div>
+
+                    <!-- Index Characters -->
                     <div class="pt-3 border-t border-gray-200">
                         <label class="block text-sm font-medium text-gray-700 mb-2">Directory Index Characters:</label>
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 items-center">
                             <div> <label for="indexBranch" class="block text-xs text-gray-600 mb-1">Branch:</label>
-                                <input type="text" id="indexBranch" value="├── " class="index-char-input">
-                            </div>
+                                <input type="text" id="indexBranch" value="├── " class="index-char-input"> </div>
                             <div> <label for="indexEnd" class="block text-xs text-gray-600 mb-1">End:</label> <input
                                     type="text" id="indexEnd" value="└── " class="index-char-input"> </div>
                             <div> <label for="indexPipe" class="block text-xs text-gray-600 mb-1">Pipe:</label> <input
@@ -502,8 +507,18 @@
                             <div> <label for="indexSpace" class="block text-xs text-gray-600 mb-1">Space:</label> <input
                                     type="text" id="indexSpace" value="    " class="index-char-input"> </div>
                         </div>
-                        <p class="text-xs text-gray-500 mt-2">Customize the characters for the directory index.</p>
                     </div>
+
+                    <!-- Token Limit -->
+                    <div class="pt-3 border-t border-gray-200">
+                        <label for="tokenLimitInput" class="block text-sm font-medium text-gray-700">Token Limit
+                            Warning:</label>
+                        <input type="number" id="tokenLimitInput" min="0" step="1000" placeholder="e.g., 100000"
+                            class="token-limit-input mt-1 rounded-md border border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 h-8 px-2 text-sm">
+                        <p class="text-xs text-gray-500 mt-1">Set a limit to get a warning if the estimated token count
+                            exceeds it. Leave blank to disable.</p>
+                    </div>
+
                 </div>
             </div>
         </div>
@@ -512,7 +527,16 @@
             class="w-full mt-4 bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline hidden flex items-center justify-center">
             <span class="spinner hidden"></span> <i data-lucide="file-text" class="w-5 h-5 mr-2 icon"></i> <span
                 class="button-text">Generate Text File</span> </button>
-        <div id="tokenCount" class="mt-4 text-sm text-gray-500"></div>
+
+        <!-- MODIFIED: Counts Container -->
+        <div id="countsContainer" class="mt-4 text-sm text-gray-500 h-5 flex items-center">
+            <span id="tokenCount"></span>
+            <span id="lineCount"></span>
+            <span id="charCount"></span>
+            <span id="tokenLimitWarning" class="token-warning hidden"></span>
+        </div>
+        <!-- END MODIFICATION -->
+
         <textarea id="outputText" rows="20" class="mt-4 w-full p-2 border rounded-md font-mono text-sm"
             readonly></textarea>
 
