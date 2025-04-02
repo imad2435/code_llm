@@ -65,7 +65,7 @@ const commonExclusionsContent = document.getElementById('commonExclusionsContent
 const toggleCommonExclusionsBtn = document.getElementById('toggleCommonExclusions');
 const commonExclusionCheckboxes = Array.from(document.querySelectorAll('.common-exclusion-checkbox'));
 
-// --- ADDED: Size Filter Elements ---
+// --- Size Filter Elements ---
 const sizeFiltersSection = document.getElementById('sizeFiltersSection');
 const sizeFiltersContent = document.getElementById('sizeFiltersContent');
 const toggleSizeFiltersBtn = document.getElementById('toggleSizeFilters');
@@ -92,7 +92,6 @@ const indexSpaceInput = document.getElementById('indexSpace');
 const tokenLimitInput = document.getElementById('tokenLimitInput');
 
 // --- Built-in Filter Presets Definition ---
-// ADDED filterOptions to preset config
 const builtInPresets = {
     python_backend: {
         name: "Python Backend",
@@ -143,7 +142,6 @@ document.addEventListener('DOMContentLoaded', function () {
     resetOutputArea();
 });
 
-// --- Event Listeners Setup ---
 function setupEventListeners() {
     directoryPicker.addEventListener('change', handleDirectorySelection);
     zipPicker.addEventListener('change', (event) => handleZipSelection(event.target.files[0]));
@@ -171,7 +169,7 @@ function setupEventListeners() {
     customExclusionInput.addEventListener('keypress', (event) => { if (event.key === 'Enter') { event.preventDefault(); invalidatePresetSelection(); handleAddCustomExclusion(); } });
     addCustomIncludeBtn.addEventListener('click', () => { invalidatePresetSelection(); handleAddCustomInclude(); });
     customIncludeInput.addEventListener('keypress', (event) => { if (event.key === 'Enter') { event.preventDefault(); invalidatePresetSelection(); handleAddCustomInclude(); } });
-    // ADDED: Size filter inputs
+    // Size filter inputs
     minSizeInput.addEventListener('change', () => { invalidatePresetSelection(); reFilterCurrentTree(); });
     maxSizeInput.addEventListener('change', () => { invalidatePresetSelection(); reFilterCurrentTree(); });
 
@@ -211,12 +209,12 @@ function toggleSection(contentElement, buttonElement, forceCollapse = null) {
     if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 
-// --- Loading State --- (No changes needed)
+// --- Loading State --- 
 function showLoading(initialMessage = "Processing...") { updateLoadingMessage(initialMessage); showElement(loadingIndicator, 'flex'); directoryPicker.disabled = true; zipPicker.disabled = true; }
 function updateLoadingMessage(message) { if (loadingIndicator && loadingMessage) { loadingMessage.textContent = message; } }
 function hideLoading() { hideElement(loadingIndicator); directoryPicker.disabled = false; zipPicker.disabled = false; }
 
-// --- Input Handlers (Directory/Zip/Drop) --- (No changes needed)
+// --- Input Handlers (Directory/Zip/Drop) --- 
 function cleanupObjectUrls() { currentObjectUrls.forEach(URL.revokeObjectURL); currentObjectUrls.clear(); }
 function cleanupDroppedFileObjects() { droppedFileObjects.clear(); }
 async function handleDirectorySelection(event) {
@@ -250,7 +248,7 @@ async function processDroppedFileEntry(fileEntry, currentPath, tree) { return ne
 
 function reFilterCurrentTree() { if (currentRawTree.length > 0) { filterAndDisplayTree(currentRawTree); } }
 
-// --- Custom Patterns (Include/Exclude) --- (No changes needed)
+// --- Custom Patterns (Include/Exclude) --- 
 function handleAddCustomExclusion() { const pattern = customExclusionInput.value.trim(); if (!pattern) return; addCustomPattern(pattern, 'exclude'); customExclusionInput.value = ''; }
 function handleAddCustomInclude() { const pattern = customIncludeInput.value.trim(); if (!pattern) return; addCustomPattern(pattern, 'include'); customIncludeInput.value = ''; }
 function addCustomPattern(pattern, type) { const list = type === 'include' ? customIncludePatterns : customExclusionPatterns; if (!list.includes(pattern)) { list.push(pattern); list.sort(); renderCustomPatterns(); reFilterCurrentTree(); } }
@@ -265,7 +263,7 @@ function renderPatternList(listDiv, patterns, type) {
         listDiv.appendChild(itemDiv);
     });
 }
-// --- End Custom Patterns ---
+
 
 // --- Presets & Config ---
 function populatePresetDropdown() {
@@ -287,14 +285,14 @@ function handlePresetChange(event) {
     if (presetType === 'builtin') { configToLoad = builtInPresets[selectedValue]?.config; } else if (presetType === 'custom') { const savedPresets = getSavedPresets(); configToLoad = savedPresets[selectedValue]; showElement(deletePresetContainer); } // Show delete only for custom
     if (configToLoad) { applyLoadedConfig(configToLoad); console.log(`Applied ${presetType} preset: ${selectedValue}`); } else { console.error(`Could not find config for preset: ${selectedValue}`); displayError(`Could not load preset: ${selectedValue}`); }
 }
-// MODIFIED: Added filterOptions to getCurrentConfig
+
 function getCurrentConfig() {
     const config = {
         version: 1,
         commonExclusions: {},
         customExclusions: [...customExclusionPatterns],
         customInclusions: [...customIncludePatterns],
-        filterOptions: { // Added section for non-output filters
+        filterOptions: {
             minSizeKB: minSizeInput.value ? parseInt(minSizeInput.value, 10) : null,
             maxSizeKB: maxSizeInput.value ? parseInt(maxSizeInput.value, 10) : null,
         },
@@ -335,7 +333,6 @@ function handleLoadConfigFile(event) {
     reader.onload = (e) => { try { const config = JSON.parse(e.target.result); if (config?.version === 1) { applyLoadedConfig(config); invalidatePresetSelection(); showTemporaryFeedback(loadConfigBtn, '<i data-lucide="check" class="w-4 h-4 mr-1"></i> Loaded!', 1500); } else { throw new Error("Invalid format."); } } catch (error) { console.error("Error loading config:", error); displayError(`Failed to load: ${error.message}`, error); } finally { if (typeof lucide !== 'undefined') lucide.createIcons(); loadConfigFileInput.value = ''; } };
     reader.onerror = (e) => { displayError("Error reading file.", e.target.error); loadConfigFileInput.value = ''; }; reader.readAsText(file);
 }
-// MODIFIED: Apply filterOptions from loaded config
 function applyLoadedConfig(config) {
     // Apply existing common/custom exclusions
     commonExclusionCheckboxes.forEach(cb => { cb.checked = config.commonExclusions?.[cb.id] ?? false; });
@@ -346,7 +343,7 @@ function applyLoadedConfig(config) {
         minSizeInput.value = config.filterOptions.minSizeKB ?? "";
         maxSizeInput.value = config.filterOptions.maxSizeKB ?? "";
     } else {
-        minSizeInput.value = ""; // Default if filterOptions missing
+        minSizeInput.value = "";
         maxSizeInput.value = "";
     }
 
@@ -369,14 +366,12 @@ function applyLoadedConfig(config) {
     }
     reFilterCurrentTree(); checkTokenLimit();
 }
-// --- End Presets & Config ---
 
 // --- Filtering Logic ---
 function matchesPattern(path, pattern) { const cleanPattern = pattern.replace(/^\/+|\/+$/g, ''); if (!cleanPattern) return false; if (cleanPattern.includes('*')) { const regexPattern = cleanPattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*'); try { const regex = new RegExp(`^${regexPattern}`); return regex.test(path); } catch (e) { console.warn(`Invalid regex: ${pattern}`, e); return false; } } if (path === cleanPattern) return true; if (path.startsWith(`${cleanPattern}/`)) return true; if (path.includes(`/${cleanPattern}/`)) return true; if (path.endsWith(`/${cleanPattern}`)) return true; return false; }
 function getExclusionRules() { const rules = []; commonExclusionCheckboxes.forEach(checkbox => { if (checkbox.checked && checkbox.dataset.pattern) { const pattern = checkbox.dataset.pattern; rules.push(path => matchesPattern(path, pattern)); } }); customExclusionPatterns.forEach(pattern => { rules.push(path => matchesPattern(path, pattern)); }); rules.push(path => matchesPattern(path, '.git/')); return rules; }
 function getInclusionRules() { const rules = []; customIncludePatterns.forEach(pattern => { rules.push(path => matchesPattern(path, pattern)); }); return rules; }
 
-// MODIFIED: Added size filtering logic to filterAndDisplayTree
 function filterAndDisplayTree(rawTree) {
     resetOutputArea(); directoryStructureDiv.innerHTML = ''; let finalFilteredTree = [];
     const exclusionTests = getExclusionRules();
@@ -409,7 +404,7 @@ function filterAndDisplayTree(rawTree) {
                 return false;
             }
 
-            return true; // Keep if not excluded by patterns or size
+            return true;
         });
 
         // Apply inclusion patterns (if any)
@@ -417,17 +412,17 @@ function filterAndDisplayTree(rawTree) {
             finalFilteredTree = afterExclusions.filter(file => {
                 const normalizedPath = file.path.startsWith('/') ? file.path.slice(1) : file.path;
                 for (const test of inclusionTests) {
-                    if (test(normalizedPath)) return true; // Keep if it matches any inclusion pattern
+                    if (test(normalizedPath)) return true;
                 }
-                return false; // Discard if no inclusion patterns matched
+                return false;
             });
         } else {
-            finalFilteredTree = afterExclusions; // Keep all if no inclusion patterns defined
+            finalFilteredTree = afterExclusions;
         }
     }
     catch (filterError) {
         console.error("Error applying filters:", filterError); displayError("Error applying filters.", filterError);
-        finalFilteredTree = rawTree.filter(f => f.type === 'blob'); // Fallback to basic type filter
+        finalFilteredTree = rawTree.filter(f => f.type === 'blob');
     }
 
     if (finalFilteredTree.length === 0) {
@@ -457,9 +452,8 @@ function filterAndDisplayTree(rawTree) {
 
     if (typeof lucide !== 'undefined') lucide.createIcons();
 }
-// --- End Filtering Logic ---
 
-// --- Text Generation --- (No changes needed in this section for size filtering)
+// --- Text Generation --- 
 async function handleGenerateText() {
     outputText.value = 'Generating output...'; resetCountsAndWarning();
     setButtonDisabledState(copyButton, true); setButtonDisabledState(downloadButton, true); setGenerateButtonState(true); showLoading("Starting generation...");
@@ -505,21 +499,19 @@ function checkTokenLimit() {
 }
 async function fetchFileContents(files) { const contents = await Promise.all(files.map(async file => { try { let text = ''; let path = file.path; let size = file.size; if (file.urlType === 'zip') { const zipEntry = pathZipMap[path]; if (!zipEntry) throw new Error(`Zip entry not found: ${path}`); text = await zipEntry.async('text'); size = zipEntry._data?.uncompressedSize ?? size; } else if (file.urlType === 'directory' && file.url) { const response = await fetch(file.url); if (!response.ok) throw new Error(`HTTP ${response.status} fetching: ${path}`); text = await response.text(); } else if (file.urlType === 'dropped') { const fileObject = droppedFileObjects.get(path); if (!fileObject) throw new Error(`Dropped file object not found: ${path}`); text = await readFileAsText(fileObject); size = fileObject.size; } else { throw new Error(`Invalid file data: ${path}`); } if (/[\x00-\x08\x0B\x0C\x0E-\x1F]{10,}/.test(text) || text.includes('\uFFFD')) { console.warn(`Potential binary/unreadable file: ${path}`); return { path: path, text: `### SKIPPED binary or unreadable file: ${path} ###`, size: size }; } return { path: path, text: text, size: size }; } catch (err) { console.error(`Error fetching ${file.path}:`, err); return { path: file.path, text: `### ERROR reading file "${file.path}": ${err.message} ###`, size: 0 }; } })); return contents.filter(Boolean); }
 function readFileAsText(fileObject) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = (e) => resolve(e.target.result); reader.onerror = (e) => reject(new Error(`Error reading file ${fileObject.name}: ${e.target.error}`)); reader.readAsText(fileObject); }); }
-// --- End Text Generation ---
 
 // --- UI Helpers ---
 function setButtonDisabledState(button, isDisabled) { if (button) button.disabled = isDisabled; }
 function setGenerateButtonState(isLoading) { generateTextButton.disabled = isLoading; if (isLoading) { showElement(generateBtnSpinner); hideElement(generateBtnIcon); generateBtnText.textContent = "Processing..."; } else { hideElement(generateBtnSpinner); showElement(generateBtnIcon); generateBtnText.textContent = "Generate Text File"; } }
 function displayError(userMessage, error = null) { let fullMessage = `Error:\n------\n${userMessage}`; if (error) { fullMessage += `\n\nDetails: ${error.message || error}`; console.error("Error:", error); } outputText.value = fullMessage; resetCountsAndWarning(); tokenCountDiv.innerHTML = '<span class="text-red-600">An error occurred.</span>'; showElement(copyButton, 'flex'); showElement(downloadButton, 'flex'); setButtonDisabledState(copyButton, true); setButtonDisabledState(downloadButton, true); }
 
-// MODIFIED: resetUI includes new size filter section/inputs
 function resetUI() {
     directoryPicker.value = ''; zipPicker.value = ''; inputMessageDiv.textContent = ''; directoryStructureDiv.innerHTML = ''; extensionFiltersContent.innerHTML = '<p class="text-sm text-gray-500">No files loaded yet.</p>'; resetOutputArea();
     hideElement(generateTextButton); hideElement(treeControlsDiv); hideElement(directoryStructureDiv);
     hideElement(presetsSection); hideElement(commonExclusionsSection); hideElement(filterPatternsSection); hideElement(sizeFiltersSection); hideElement(extensionFiltersSection); hideElement(outputOptionsSection);
     hideElement(loadingIndicator);
     cleanupObjectUrls(); cleanupDroppedFileObjects(); pathZipMap = {}; currentRawTree = []; setGenerateButtonState(false);
-    handleResetSettings(); // Reset all settings to default
+    handleResetSettings();
     toggleSection(presetsContent, togglePresetsBtn, false);
     toggleSection(commonExclusionsContent, toggleCommonExclusionsBtn, false);
     toggleSection(filterPatternsContent, toggleFilterPatternsBtn, false);
@@ -538,7 +530,6 @@ function resetCountsAndWarning() {
     hideElement(tokenLimitWarningDiv); tokenLimitWarningDiv.textContent = '';
 }
 
-// MODIFIED: handleResetSettings includes new size filter inputs
 function handleResetSettings() {
     console.log('Resetting settings to default...');
     commonExclusionCheckboxes.forEach(cb => { cb.checked = true; }); customExclusionPatterns = []; customIncludePatterns = []; renderCustomPatterns();
@@ -559,10 +550,10 @@ function handleResetSettings() {
 }
 function showElement(element, displayType = 'block') { if (element) { element.style.display = displayType; element.classList.remove('hidden'); } }
 function hideElement(element) { if (element) { element.style.display = 'none'; element.classList.add('hidden'); } }
-// --- Tree View Actions --- (No changes needed)
+// --- Tree View Actions --- 
 function toggleAllFolders(expand) { const uls = directoryStructureDiv.querySelectorAll('ul.tree-folder-ul'); const buttons = directoryStructureDiv.querySelectorAll('button.tree-collapse-btn'); const newIcon = expand ? 'chevron-down' : 'chevron-right'; uls.forEach(ul => ul.classList.toggle('hidden', !expand)); buttons.forEach(button => { const icon = button.querySelector('i[data-lucide]'); if (icon) icon.setAttribute('data-lucide', newIcon); }); if (typeof lucide !== 'undefined') lucide.createIcons(); }
 function toggleSelectAllFiles(select) { const checkboxes = directoryStructureDiv.querySelectorAll('input.file-checkbox'); checkboxes.forEach(cb => { if (cb.checked !== select) { cb.checked = select; cb.indeterminate = false; cb.dispatchEvent(new Event('change', { bubbles: true })); } }); }
-// --- Clipboard & Download --- (No changes needed)
+// --- Clipboard & Download --- 
 function handleCopyText() { const textToCopy = outputText.value; if (copyButton.disabled || !textToCopy.trim() || textToCopy.startsWith("Error:\n------")) { console.warn("Copy attempted on disabled button or invalid content."); return; } copyToClipboard(textToCopy).then(() => showTemporaryFeedback(copyButton, '<i data-lucide="check" class="w-5 h-5 mr-2"></i> Copied!')).catch(err => { alert('Failed to copy automatically.'); console.error('Failed to copy: ', err); }); }
 function handleDownloadText() { const textToDownload = outputText.value; if (downloadButton.disabled || !textToDownload.trim() || textToDownload.startsWith("Error:\n------")) { console.warn("Download attempted on disabled button or invalid content."); return; } try { const blob = new Blob([textToDownload], { type: 'text/plain;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'repo2txt_output.txt'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); } catch (error) { console.error("Error creating download:", error); displayError('Could not initiate download.', error); } }
 function copyToClipboard(text) { if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(err => fallbackCopyToClipboard(text)); else return fallbackCopyToClipboard(text); }

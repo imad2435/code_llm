@@ -5,22 +5,17 @@
  * @param {Function} [updateLoadingMessage] - Optional function to update loading message.
  * @returns {Promise<object>} - Promise resolving to { tree, pathZipMap }.
  */
-// REMOVED: options parameter
 async function extractZipContents(zipFile, updateLoadingMessage = () => { }) {
     if (typeof JSZip === 'undefined') {
         throw new Error("JSZip library is required but not loaded.");
     }
 
-    // REMOVED: options destructuring
-    // REMOVED: ignoreFileConfig
 
     try {
         updateLoadingMessage("Loading zip archive...");
         const zip = await JSZip.loadAsync(zipFile);
         const tree = [];
         const pathZipMap = {};
-        // REMOVED: ignoreFiles variable
-        // REMOVED: ignoreReadPromises array
 
         updateLoadingMessage("Processing zip entries...");
         const zipFiles = Object.entries(zip.files);
@@ -38,14 +33,8 @@ async function extractZipContents(zipFile, updateLoadingMessage = () => { }) {
                 const size = Math.max(0, typeof uncompressedSize === 'number' ? uncompressedSize : 0);
                 tree.push({ path: cleanPath, type: 'blob', urlType: 'zip', url: null, size: size });
                 pathZipMap[cleanPath] = zipEntry;
-
-                // REMOVED: Ignore file reading logic entirely
             }
         }
-
-        // REMOVED: Waiting for and processing ignoreReadPromises
-
-        // REMOVED: ignoreFiles from return value
         return { tree, pathZipMap };
 
     } catch (error) {
