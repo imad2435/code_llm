@@ -20,7 +20,7 @@
     <script src="js/vendor/o200k_base.js"></script> <!-- Library for token counting (o200k_base) -->
 
     <style>
-        /* Styles are condensed for brevity - no significant changes needed here from previous version */
+        /* Styles are condensed for brevity - existing styles remain */
         input[type=file]::file-selector-button {
             font-weight: 500;
             font-size: 14px;
@@ -228,7 +228,6 @@
             align-items: center
         }
 
-        /* MODIFIED: Styles for counts and warning */
         .counts-container span {
             margin-right: 1rem;
         }
@@ -241,6 +240,24 @@
 
         .token-limit-input {
             width: 6rem;
+        }
+
+        /* Added: Styles for size filter inputs */
+        .size-filter-input {
+            width: 6rem;
+            /* Consistent width */
+            padding: .25rem .5rem;
+            border: 1px solid #d1d5db;
+            border-radius: .25rem;
+            font-size: .875rem;
+            box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, .05);
+        }
+
+        .size-filter-input:focus {
+            border-color: #60a5fa;
+            outline: 2px solid transparent;
+            outline-offset: 2px;
+            box-shadow: 0 0 0 2px #bfdbfe;
         }
     </style>
 </head>
@@ -316,6 +333,68 @@
             </div>
         </div>
 
+        <!-- Common Folder Exclusions (Collapsible) -->
+        <div id="commonExclusionsSection" class="section-container hidden">
+            <h3 class="section-header text-md font-semibold text-gray-700">
+                <span id="toggleCommonExclusions" class="section-toggle-button"> <i data-lucide="chevron-down"
+                        class="w-4 h-4"></i> Common Folder Exclusions </span>
+            </h3>
+            <div id="commonExclusionsContent" class="section-content">
+                <p class="text-xs text-gray-500 mb-2">Quickly exclude common non-source directories. These act like
+                    custom exclusion patterns.</p>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
+                    <div class="flex items-center"> <input id="commonExcludeIdea" type="checkbox" checked
+                            data-pattern=".idea/"
+                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                        <label for="commonExcludeIdea"
+                            class="ml-2 block text-sm text-gray-900"><code>.idea/</code></label>
+                    </div>
+                    <div class="flex items-center"> <input id="commonExcludeVscode" type="checkbox" checked
+                            data-pattern=".vscode/"
+                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                        <label for="commonExcludeVscode"
+                            class="ml-2 block text-sm text-gray-900"><code>.vscode/</code></label>
+                    </div>
+                    <div class="flex items-center"> <input id="commonExcludeNodeModules" type="checkbox" checked
+                            data-pattern="node_modules/"
+                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                        <label for="commonExcludeNodeModules"
+                            class="ml-2 block text-sm text-gray-900"><code>node_modules/</code></label>
+                    </div>
+                    <div class="flex items-center"> <input id="commonExcludeVendor" type="checkbox" checked
+                            data-pattern="vendor/"
+                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                        <label for="commonExcludeVendor"
+                            class="ml-2 block text-sm text-gray-900"><code>vendor/</code></label>
+                    </div>
+                    <div class="flex items-center"> <input id="commonExcludePycache" type="checkbox" checked
+                            data-pattern="__pycache__/"
+                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                        <label for="commonExcludePycache"
+                            class="ml-2 block text-sm text-gray-900"><code>__pycache__/</code></label>
+                    </div>
+                    <div class="flex items-center"> <input id="commonExcludeTarget" type="checkbox" checked
+                            data-pattern="target/"
+                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                        <label for="commonExcludeTarget"
+                            class="ml-2 block text-sm text-gray-900"><code>target/</code></label>
+                    </div>
+                    <div class="flex items-center"> <input id="commonExcludeBuild" type="checkbox" checked
+                            data-pattern="build/"
+                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                        <label for="commonExcludeBuild"
+                            class="ml-2 block text-sm text-gray-900"><code>build/</code></label>
+                    </div>
+                    <div class="flex items-center"> <input id="commonExcludeDist" type="checkbox" checked
+                            data-pattern="dist/"
+                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                        <label for="commonExcludeDist"
+                            class="ml-2 block text-sm text-gray-900"><code>dist/</code></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Include/Exclude Patterns Section (Collapsible) -->
         <div id="filterPatternsSection" class="section-container hidden">
             <h3 class="section-header text-md font-semibold text-gray-700">
@@ -329,6 +408,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
                     <!-- Exclusions Column -->
                     <div>
+                        <!-- REMOVED: Unwanted literal text {* */} -->
                         <label for="customExclusionInput" class="block text-sm font-medium text-gray-700 mb-1">Add
                             Exclusion Pattern:</label>
                         <div class="flex items-center gap-2">
@@ -343,6 +423,7 @@
                     </div>
                     <!-- Inclusions Column -->
                     <div>
+                        <!-- REMOVED: Unwanted literal text {* */} -->
                         <label for="customIncludeInput" class="block text-sm font-medium text-gray-700 mb-1">Add
                             Inclusion Pattern:</label>
                         <div class="flex items-center gap-2">
@@ -359,59 +440,34 @@
             </div>
         </div>
 
-        <!-- Common Folder Exclusions (Collapsible) -->
-        <div id="commonExclusionsSection" class="section-container hidden">
+        <!-- ADDED: Size Filters Section (Collapsible) -->
+        <div id="sizeFiltersSection" class="section-container hidden">
             <h3 class="section-header text-md font-semibold text-gray-700">
-                <span id="toggleCommonExclusions" class="section-toggle-button"> <i data-lucide="chevron-down"
-                        class="w-4 h-4"></i> Common Folder Exclusions </span>
+                <span id="toggleSizeFilters" class="section-toggle-button">
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i> Filter by File Size
+                </span>
             </h3>
-            <div id="commonExclusionsContent" class="section-content">
-                <p class="text-xs text-gray-500 mb-2">Quickly exclude common non-source directories. These act like
-                    custom exclusion patterns.</p>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
-                    <div class="flex items-center"> <input id="commonExcludeIdea" type="checkbox" checked
-                            data-pattern=".idea/"
-                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="commonExcludeIdea"
-                            class="ml-2 block text-sm text-gray-900"><code>.idea/</code></label> </div>
-                    <div class="flex items-center"> <input id="commonExcludeVscode" type="checkbox" checked
-                            data-pattern=".vscode/"
-                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="commonExcludeVscode"
-                            class="ml-2 block text-sm text-gray-900"><code>.vscode/</code></label> </div>
-                    <div class="flex items-center"> <input id="commonExcludeNodeModules" type="checkbox" checked
-                            data-pattern="node_modules/"
-                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="commonExcludeNodeModules"
-                            class="ml-2 block text-sm text-gray-900"><code>node_modules/</code></label> </div>
-                    <div class="flex items-center"> <input id="commonExcludeVendor" type="checkbox" checked
-                            data-pattern="vendor/"
-                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="commonExcludeVendor"
-                            class="ml-2 block text-sm text-gray-900"><code>vendor/</code></label> </div>
-                    <div class="flex items-center"> <input id="commonExcludePycache" type="checkbox" checked
-                            data-pattern="__pycache__/"
-                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="commonExcludePycache"
-                            class="ml-2 block text-sm text-gray-900"><code>__pycache__/</code></label> </div>
-                    <div class="flex items-center"> <input id="commonExcludeTarget" type="checkbox" checked
-                            data-pattern="target/"
-                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="commonExcludeTarget"
-                            class="ml-2 block text-sm text-gray-900"><code>target/</code></label> </div>
-                    <div class="flex items-center"> <input id="commonExcludeBuild" type="checkbox" checked
-                            data-pattern="build/"
-                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="commonExcludeBuild"
-                            class="ml-2 block text-sm text-gray-900"><code>build/</code></label> </div>
-                    <div class="flex items-center"> <input id="commonExcludeDist" type="checkbox" checked
-                            data-pattern="dist/"
-                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="commonExcludeDist"
-                            class="ml-2 block text-sm text-gray-900"><code>dist/</code></label> </div>
+            <div id="sizeFiltersContent" class="section-content">
+                <p class="text-xs text-gray-500 mb-3">Exclude files based on their size. Leave fields blank for no
+                    limit.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="minSizeInput" class="block text-sm font-medium text-gray-700">Exclude files smaller
+                            than (KB):</label>
+                        <input type="number" id="minSizeInput" min="0" step="1" placeholder="e.g., 10"
+                            class="size-filter-input mt-1 rounded-md border border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 h-8 px-2 text-sm">
+                    </div>
+                    <div>
+                        <label for="maxSizeInput" class="block text-sm font-medium text-gray-700">Exclude files larger
+                            than (KB):</label>
+                        <input type="number" id="maxSizeInput" min="0" step="100" placeholder="e.g., 1024"
+                            class="size-filter-input mt-1 rounded-md border border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 h-8 px-2 text-sm">
+                        <p class="text-xs text-gray-500 mt-1">1024 KB = 1 MB</p>
+                    </div>
                 </div>
             </div>
         </div>
+        <!-- END ADDED SECTION -->
 
         <!-- Tree Controls -->
         <div id="treeControls" class="mt-2 mb-2 flex flex-wrap gap-2 hidden">
@@ -453,6 +509,7 @@
                     Options </span> </h3>
             <div id="outputOptionsContent" class="section-content">
                 <div class="space-y-3">
+                    <!-- REMOVED: Unwanted literal text {* */} -->
                     <div class="flex items-center"> <input id="includeIndex" type="checkbox" checked
                             class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
                             for="includeIndex" class="ml-2 block text-sm text-gray-900">Include Directory Index</label>
@@ -469,6 +526,7 @@
                             class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
                             for="skipBinaryContent" class="ml-2 block text-sm text-gray-900">Skip binary/unreadable file
                             content</label> </div>
+                    <!-- REMOVED: Unwanted literal text {* */} -->
 
                     <!-- File Separator -->
                     <div class="pt-2">
@@ -477,20 +535,17 @@
                         <input type="text" id="fileSeparator" value="//--- File: {path} ---//"
                             class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 h-8 px-2 text-sm">
                         <p class="text-xs text-gray-500 mt-1">Use <code>{path}</code> placeholder. Available metadata:
-                            <code>{size}</code>.</p>
+                            <code>{size}</code>.
+                        </p>
                         <!-- Metadata Inclusion Options -->
+                        <!-- REMOVED: Unwanted literal text {* */} -->
                         <div class="mt-2 space-x-4">
                             <label class="inline-flex items-center">
                                 <input type="checkbox" id="includeSizeMetadata"
                                     class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
                                 <span class="ml-2 text-sm text-gray-900">Include Size (<code>{size}</code>)</span>
                             </label>
-                            <!-- Token metadata per file might be too slow, omitting for now
-                             <label class="inline-flex items-center">
-                                 <input type="checkbox" id="includeTokenMetadata" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                                 <span class="ml-2 text-sm text-gray-900">Include Tokens (<code>{tokens}</code>)</span>
-                             </label>
-                             -->
+                            <!-- REMOVED: Unwanted literal text {* */} -->
                         </div>
                     </div>
 
@@ -499,13 +554,15 @@
                         <label class="block text-sm font-medium text-gray-700 mb-2">Directory Index Characters:</label>
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 items-center">
                             <div> <label for="indexBranch" class="block text-xs text-gray-600 mb-1">Branch:</label>
-                                <input type="text" id="indexBranch" value="├── " class="index-char-input"> </div>
+                                <input type="text" id="indexBranch" value="├── " class="index-char-input">
+                            </div>
                             <div> <label for="indexEnd" class="block text-xs text-gray-600 mb-1">End:</label> <input
                                     type="text" id="indexEnd" value="└── " class="index-char-input"> </div>
                             <div> <label for="indexPipe" class="block text-xs text-gray-600 mb-1">Pipe:</label> <input
                                     type="text" id="indexPipe" value="│   " class="index-char-input"> </div>
                             <div> <label for="indexSpace" class="block text-xs text-gray-600 mb-1">Space:</label> <input
                                     type="text" id="indexSpace" value="    " class="index-char-input"> </div>
+                            <!-- REMOVED: Unwanted literal text {* */} -->
                         </div>
                     </div>
 
@@ -528,14 +585,12 @@
             <span class="spinner hidden"></span> <i data-lucide="file-text" class="w-5 h-5 mr-2 icon"></i> <span
                 class="button-text">Generate Text File</span> </button>
 
-        <!-- MODIFIED: Counts Container -->
         <div id="countsContainer" class="mt-4 text-sm text-gray-500 h-5 flex items-center">
             <span id="tokenCount"></span>
             <span id="lineCount"></span>
             <span id="charCount"></span>
             <span id="tokenLimitWarning" class="token-warning hidden"></span>
         </div>
-        <!-- END MODIFICATION -->
 
         <textarea id="outputText" rows="20" class="mt-4 w-full p-2 border rounded-md font-mono text-sm"
             readonly></textarea>
