@@ -66,7 +66,7 @@ export function populatePresetDropdown() {
 export function handlePresetChange(event) {
     const selectedValue = event.target.value;
     const selectedOption = event.target.selectedOptions[0];
-    hideElement(ui.deletePresetContainer); // Hide delete by default
+    hideElement(ui.deletePresetContainer);
 
     if (!selectedValue) return;
 
@@ -78,7 +78,7 @@ export function handlePresetChange(event) {
     } else if (presetType === 'custom') {
         const savedPresets = getSavedPresets();
         configToLoad = savedPresets[selectedValue];
-        showElement(ui.deletePresetContainer); // Show delete only for custom
+        showElement(ui.deletePresetContainer);
     }
 
     if (configToLoad) {
@@ -170,7 +170,7 @@ export function handleLoadConfigFile(event) {
             displayError(`Failed to load: ${error.message}`, error);
         } finally {
             if (typeof lucide !== 'undefined') lucide.createIcons();
-            ui.loadConfigFileInput.value = ''; // Reset file input
+            ui.loadConfigFileInput.value = '';
         }
     };
     reader.onerror = (e) => {

@@ -49,7 +49,7 @@ export function displayError(userMessage, error = null) {
 
     showElement(ui.copyButton, 'flex');
     showElement(ui.downloadButton, 'flex');
-    setButtonDisabledState(ui.copyButton, true); // Disable copy/download on error
+    setButtonDisabledState(ui.copyButton, true);
     setButtonDisabledState(ui.downloadButton, true);
 }
 
@@ -77,7 +77,7 @@ export function resetUI() {
     setState({ pathZipMap: {}, currentRawTree: [] });
     setGenerateButtonState(false);
 
-    handleResetSettings(); // Resets filters, options, and patterns
+    handleResetSettings();
 
     toggleSection(ui.presetsContent, ui.togglePresetsBtn, false);
     toggleSection(ui.commonExclusionsContent, ui.toggleCommonExclusionsBtn, false);
@@ -104,11 +104,9 @@ export function resetOutputArea() {
 export function showTemporaryFeedback(buttonElement, messageHtml, duration = 2000) {
     if (!buttonElement) return;
 
-    // Handle select element differently
     if (buttonElement.tagName.toLowerCase() === 'select') {
         buttonElement.disabled = true;
         setTimeout(() => {
-            // Check if the element still exists before re-enabling
             if (document.body.contains(buttonElement)) {
                 buttonElement.disabled = false;
             }

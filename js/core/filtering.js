@@ -4,37 +4,28 @@ import * as ui from '../uiElements.js';
 import { displayFilteredTree } from '../ui/treeView.js';
 import { resetOutputArea, displayError } from '../ui/helpers.js';
 
-// Moved matchesPattern outside for broader use if needed
 function matchesPattern(path, pattern) {
     // Normalize pattern: remove leading/trailing slashes
     const cleanPattern = pattern.replace(/^\/+|\/+$/g, '');
-    if (!cleanPattern) return false; // Empty pattern matches nothing
+    if (!cleanPattern) return false;
 
-    // Handle wildcard matching
     if (cleanPattern.includes('*')) {
-        // Escape regex special characters, then replace * with .*
         const regexPattern = cleanPattern
-            .replace(/[.+?^${}()|[\]\\]/g, '\\$&') // Escape standard regex chars
-            .replace(/\*/g, '.*'); // Replace * with .* (match zero or more chars)
+            .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+            .replace(/\*/g, '.*');
         try {
-            // Match against the whole path or path segments
             const regex = new RegExp(`(^${regexPattern}$)|(^${regexPattern}/)|(/${regexPattern}/)|(/${regexPattern}$)`);
             return regex.test(path);
         } catch (e) {
             console.warn(`Invalid regex pattern created from wildcard: ${pattern}`, e);
-            return false; // Treat invalid patterns as non-matching
+            return false;
         }
     }
 
-    // Exact match
     if (path === cleanPattern) return true;
-    // Starts with directory pattern (e.g., "src/" matches "src/file.js")
     if (path.startsWith(`${cleanPattern}/`)) return true;
-    // Contains directory pattern (e.g., "/vendor/" matches "path/vendor/file")
     if (path.includes(`/${cleanPattern}/`)) return true;
-    // Ends with file/directory name (e.g., "file.log" matches "path/file.log")
     if (path.endsWith(`/${cleanPattern}`)) return true;
-    // Matches exactly if it's a filename at the root level
     if (!path.includes('/') && path === cleanPattern) return true;
 
     return false;
@@ -50,14 +41,12 @@ export function reFilterCurrentTree() {
 
 function getExclusionRules() {
     const rules = [];
-    // Common exclusions from checkboxes
     ui.commonExclusionCheckboxes.forEach(checkbox => {
         if (checkbox.checked && checkbox.dataset.pattern) {
             const pattern = checkbox.dataset.pattern;
             rules.push(path => matchesPattern(path, pattern));
         }
     });
-    // Custom exclusion patterns
     getCustomExclusionPatterns().forEach(pattern => {
         rules.push(path => matchesPattern(path, pattern));
     });
@@ -126,19 +115,17 @@ export function filterAndDisplayTree() {
                     }
                 }
                 if (!includedByRule) {
-                    isExcluded = true; // Exclude if not matched by any inclusion rule
+                    isExcluded = true;
                 }
             }
 
-            // Skip the file entirely if we're not showing excluded files
             if (isExcluded && !showExcludedFiles) {
                 return null; // Remove from tree
             }
 
-            // Otherwise, return the file with its exclusion status
             return { ...file, isExcluded };
 
-        }).filter(Boolean); // Remove null entries
+        }).filter(Boolean);
 
     } catch (filterError) {
         console.error("Error applying filters:", filterError);

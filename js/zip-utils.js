@@ -28,7 +28,6 @@ async function extractZipContents(zipFile, updateLoadingMessage = () => { }) {
             const cleanPath = relativePath.replace(/\\/g, '/').replace(/^\/|\/$/g, '');
 
             if (!zipEntry.dir && cleanPath) {
-                // File processing remains the same
                 const uncompressedSize = zipEntry._data?.uncompressedSize;
                 const size = Math.max(0, typeof uncompressedSize === 'number' ? uncompressedSize : 0);
                 tree.push({ path: cleanPath, type: 'blob', urlType: 'zip', url: null, size: size });

@@ -5,7 +5,6 @@ import { showTemporaryFeedback, displayError } from '../ui/helpers.js';
 
 export function handleCopyText() {
     const textToCopy = ui.outputText.value;
-    // Prevent copy if button is disabled, text is empty, or it's an error message
     if (ui.copyButton.disabled || !textToCopy.trim() || textToCopy.startsWith("Error:\n------")) {
         console.warn("Copy attempted on disabled button or invalid content.");
         return;
@@ -21,7 +20,6 @@ export function handleCopyText() {
 
 export function handleDownloadText() {
     const textToDownload = ui.outputText.value;
-    // Prevent download if button is disabled, text is empty, or it's an error message
     if (ui.downloadButton.disabled || !textToDownload.trim() || textToDownload.startsWith("Error:\n------")) {
         console.warn("Download attempted on disabled button or invalid content.");
         return;
@@ -32,8 +30,8 @@ export function handleDownloadText() {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'repo2txt_output.txt'; // Default filename
-        document.body.appendChild(a); // Required for Firefox
+        a.download = 'repo2txt_output.txt';
+        document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
@@ -44,26 +42,22 @@ export function handleDownloadText() {
 }
 
 function copyToClipboard(text) {
-    // Use Clipboard API if available and in a secure context
     if (navigator.clipboard && window.isSecureContext) {
         return navigator.clipboard.writeText(text).catch(err => {
-            // Fallback if Clipboard API fails (e.g., permission denied)
             console.warn("Clipboard API failed, attempting fallback:", err);
             return fallbackCopyToClipboard(text);
         });
     } else {
-        // Fallback for insecure contexts or older browsers
         return fallbackCopyToClipboard(text);
     }
 }
 
-// Fallback using execCommand (less reliable and might be deprecated)
 function fallbackCopyToClipboard(text) {
     return new Promise((resolve, reject) => {
         const ta = document.createElement('textarea');
         ta.value = text;
-        ta.style.position = 'fixed'; // Prevent scrolling to bottom
-        ta.style.opacity = '0'; // Make it invisible
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.focus();
         ta.select();

@@ -10,24 +10,22 @@ export async function fetchFileContents(files) {
         try {
             let text = '';
             let path = file.path;
-            let size = file.size; // Use the size from the file object initially
+            let size = file.size;
 
             if (file.urlType === 'zip') {
                 const zipEntry = pathZipMap[path];
                 if (!zipEntry) throw new Error(`Zip entry not found: ${path}`);
                 text = await zipEntry.async('text');
-                // Update size with uncompressed size if available
                 size = zipEntry._data?.uncompressedSize ?? size;
             } else if (file.urlType === 'directory' && file.url) {
                 const response = await fetch(file.url);
                 if (!response.ok) throw new Error(`HTTP ${response.status} fetching: ${path}`);
                 text = await response.text();
-                // Size is already correct from the initial File object
             } else if (file.urlType === 'dropped') {
                 const fileObject = droppedFileObjects.get(path);
                 if (!fileObject) throw new Error(`Dropped file object not found: ${path}`);
                 text = await readFileAsText(fileObject);
-                size = fileObject.size; // Ensure size matches the actual File object
+                size = fileObject.size;
             } else {
                 throw new Error(`Invalid file data source: ${path}`);
             }
@@ -44,7 +42,6 @@ export async function fetchFileContents(files) {
 
         } catch (err) {
             console.error(`Error fetching content for ${file.path}:`, err);
-            // Return an error structure
             return { path: file.path, text: `### ERROR reading file "${file.path}": ${err.message} ###`, size: 0, isError: true };
         }
     }));

@@ -102,7 +102,7 @@ export function handleResetSettings() {
 
     ui.filterPresetsSelect.value = "";
     hideElement(ui.deletePresetContainer);
-    populatePresetDropdown(); // Repopulate to remove potential user preset selection highlight
+    populatePresetDropdown();
 
     ui.minSizeInput.value = "";
     ui.maxSizeInput.value = "";

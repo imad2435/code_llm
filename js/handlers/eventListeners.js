@@ -28,7 +28,7 @@ export function setupEventListeners() {
     ui.resetSettingsBtn.addEventListener('click', handleResetSettings);
     ui.showExcludedFilesCheckbox.addEventListener('change', (event) => {
         setState({ showExcludedFiles: event.target.checked });
-        reFilterCurrentTree(); // Re-filter and display the tree
+        reFilterCurrentTree();
     });
 
     // Pattern Selection Controls
@@ -37,7 +37,7 @@ export function setupEventListeners() {
     ui.patternInput.addEventListener('keypress', (event) => {
         if (event.key === 'Enter') {
             event.preventDefault();
-            handleSelectByPattern(true); // Default to select on Enter
+            handleSelectByPattern(true);
         }
     });
 
@@ -82,5 +82,5 @@ export function setupEventListeners() {
         el.addEventListener(eventType, invalidatePresetSelection);
     });
 
-    ui.tokenLimitInput.addEventListener('input', checkTokenLimit); // Specific listener for immediate token check
+    ui.tokenLimitInput.addEventListener('input', checkTokenLimit);
 }

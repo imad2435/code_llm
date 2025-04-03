@@ -17,23 +17,23 @@ export async function handleDirectorySelection(event) {
     cleanupObjectUrls();
     cleanupDroppedFileObjects();
     if (ui.zipPicker.value) {
-        ui.zipPicker.value = ''; // Clear zip picker if directory is selected
+        ui.zipPicker.value = '';
         setState({ pathZipMap: {} });
     }
 
     let rawTree = [];
-    const fileMap = new Map(); // Only used during processing, not stored in state
+    const fileMap = new Map();
     updateLoadingMessage("Scanning directory files...");
 
     for (let file of files) {
         const relativePath = file.webkitRelativePath.replace(/\\/g, '/');
         const cleanPath = relativePath.startsWith('/') ? relativePath.slice(1) : relativePath;
-        if (!cleanPath) continue; // Skip root folder entry if present
+        if (!cleanPath) continue;
 
         const objectUrl = URL.createObjectURL(file);
-        addObjectUrl(objectUrl); // Add to state for later cleanup
+        addObjectUrl(objectUrl);
         rawTree.push({ path: cleanPath, type: 'blob', urlType: 'directory', url: objectUrl, size: file.size });
-        fileMap.set(cleanPath, file); // Temporarily map path to file object
+        fileMap.set(cleanPath, file);
     }
 
     setState({ currentRawTree: rawTree });
@@ -45,11 +45,11 @@ export async function handleDirectorySelection(event) {
     } catch (error) {
         console.error("Failed to process directory:", error);
         displayError("Error processing directory.", error);
-        filterAndDisplayTree(); // Still try to display whatever was processed
+        filterAndDisplayTree();
         ui.inputMessageDiv.textContent = 'Error processing directory.';
     } finally {
         hideLoading();
-        fileMap.clear(); // Clean up temporary map
+        fileMap.clear();
     }
 }
 

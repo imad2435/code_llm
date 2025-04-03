@@ -54,24 +54,20 @@ export function sortContents(a, b) {
     if (isDirA && !isDirB) return -1;
     if (!isDirA && isDirB) return 1;
 
-    // If both are same type or we don't have type info, sort by path
     return aPath.localeCompare(bPath);
 }
 
 
 export function matchesPattern(path, pattern) {
-    // Normalize path separators for consistency
     const normalizedPath = path.replace(/\\/g, '/');
-    // Normalize pattern: remove leading/trailing slashes, treat ** like * for simplicity here
     const cleanPattern = pattern.replace(/^\/+|\/+$/g, '').replace(/\*\*/g, '*');
-    if (!cleanPattern) return false; // Empty pattern matches nothing
+    if (!cleanPattern) return false;
 
     // Handle wildcard matching
     if (cleanPattern.includes('*')) {
-        // Escape regex special characters, then replace * with .*? (non-greedy) or .*
         const regexPattern = cleanPattern
-            .replace(/[.+?^${}()|[\]\\]/g, '\\$&') // Escape standard regex chars
-            .replace(/\*/g, '.*'); // Replace * with .* (match zero or more chars)
+            .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+            .replace(/\*/g, '.*');
         try {
             // Match against the whole path or segments delimited by /
             // Matches:
@@ -84,19 +80,14 @@ export function matchesPattern(path, pattern) {
             return regex.test(normalizedPath);
         } catch (e) {
             console.warn(`Invalid regex pattern created from wildcard: ${pattern}`, e);
-            return false; // Treat invalid patterns as non-matching
+            return false;
         }
     }
 
-    // Exact match
     if (normalizedPath === cleanPattern) return true;
-    // Starts with directory pattern (e.g., "src/" matches "src/file.js")
     if (normalizedPath.startsWith(`${cleanPattern}/`)) return true;
-    // Contains directory pattern (e.g., "/vendor/" matches "path/vendor/file")
     if (normalizedPath.includes(`/${cleanPattern}/`)) return true;
-    // Ends with file/directory name (e.g., "file.log" matches "path/file.log")
     if (normalizedPath.endsWith(`/${cleanPattern}`)) return true;
-    // Is exactly the filename/dirname when path has no slashes
     if (!normalizedPath.includes('/') && normalizedPath === cleanPattern) return true;
 
 
