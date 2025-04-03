@@ -146,8 +146,37 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
 
         const nameSpan = document.createElement('span'); nameSpan.textContent = name; nameSpan.className = 'text-gray-600 align-middle'; li.appendChild(nameSpan);
         const sizeSpan = document.createElement('span'); sizeSpan.textContent = formatBytes(item.size); sizeSpan.className = 'file-size align-middle'; li.appendChild(sizeSpan);
-        const updateVisualState = () => { li.classList.toggle('file-selected', checkbox.checked); }; updateVisualState();
-        checkbox.addEventListener('change', function () { updateVisualState(); updateParentCheckboxState(this); updateExtensionCheckboxState(extension); });
+
+        // Add "Index Only" checkbox and label
+        const indexOnlyControl = document.createElement('span');
+        indexOnlyControl.className = 'index-only-control';
+        const indexOnlyCheckbox = document.createElement('input');
+        indexOnlyCheckbox.type = 'checkbox';
+        indexOnlyCheckbox.className = 'index-only-checkbox align-middle';
+        indexOnlyCheckbox.id = `index-only-${cleanPath.replace(/[^a-zA-Z0-9]/g, '-')}`; // Create a unique ID
+        indexOnlyCheckbox.disabled = !checkbox.checked; // Disable if main checkbox is not checked
+        indexOnlyControl.appendChild(indexOnlyCheckbox);
+        const indexOnlyLabel = document.createElement('label');
+        indexOnlyLabel.textContent = 'Index Only';
+        indexOnlyLabel.className = 'align-middle cursor-pointer';
+        indexOnlyLabel.htmlFor = indexOnlyCheckbox.id; // Associate label with checkbox
+        indexOnlyControl.appendChild(indexOnlyLabel);
+        li.appendChild(indexOnlyControl);
+
+        const updateVisualState = () => {
+            li.classList.toggle('file-selected', checkbox.checked);
+            indexOnlyCheckbox.disabled = !checkbox.checked;
+            if (!checkbox.checked) {
+                indexOnlyCheckbox.checked = false; // Uncheck index-only if file is deselected
+            }
+        };
+        updateVisualState();
+
+        checkbox.addEventListener('change', function () {
+            updateVisualState();
+            updateParentCheckboxState(this);
+            updateExtensionCheckboxState(extension);
+        });
         if (checkbox.checked) { setTimeout(() => { updateParentCheckboxState(checkbox); updateExtensionCheckboxState(extension); }, 0); }
     }
     function createCollapseButton() { const button = document.createElement('button'); button.type = 'button'; button.innerHTML = '<i data-lucide="chevron-down" class="w-4 h-4 align-middle"></i>'; button.className = 'mr-1 text-gray-500 hover:text-gray-700 focus:outline-none align-middle'; return button; } function appendIcon(element, iconName, colorClass = '') { const icon = document.createElement('i'); icon.setAttribute('data-lucide', iconName); icon.className = `inline-block w-4 h-4 mr-1 align-middle ${colorClass}`; element.appendChild(icon); } function addDirectoryCheckboxListener(checkbox, li) { checkbox.addEventListener('change', function (event) { if (event.isTrigger) return; const isChecked = this.checked; const childCheckboxes = li.querySelectorAll(':scope > ul input[type="checkbox"]'); let stateChanged = false; childCheckboxes.forEach(childBox => { if (childBox.checked !== isChecked || childBox.indeterminate) { childBox.checked = isChecked; childBox.indeterminate = false; const changeEvent = new Event('change', { bubbles: true }); childBox.dispatchEvent(changeEvent); stateChanged = true; } }); if (stateChanged) { updateParentCheckboxState(this); updateAllExtensionCheckboxesStates(); } else if (!this.indeterminate) { updateParentCheckboxState(this); } }); } function addCollapseButtonListener(collapseButton, ul) { collapseButton.addEventListener('click', function () { const isHidden = ul.classList.toggle('hidden'); updateCollapseIcon(this, isHidden); if (typeof lucide !== 'undefined') lucide.createIcons(); }); } function updateCollapseIcon(button, isHidden) { const icon = button.querySelector('[data-lucide]'); if (icon) icon.setAttribute('data-lucide', isHidden ? 'chevron-right' : 'chevron-down'); } function updateParentCheckboxState(childCheckbox) { if (!childCheckbox) return; const li = childCheckbox.closest('li'); if (!li) return; const parentUl = li.parentElement; if (!parentUl?.classList.contains('tree-folder-ul')) return; const parentLi = parentUl.closest('li.directory-node'); if (!parentLi) return; const parentCheckbox = parentLi.querySelector(':scope > input.directory-checkbox'); if (!parentCheckbox) return; const siblingCheckboxes = Array.from(parentUl.querySelectorAll(':scope > li > input[type="checkbox"]')); if (siblingCheckboxes.length === 0) { parentCheckbox.checked = false; parentCheckbox.indeterminate = false; updateParentCheckboxState(parentCheckbox); return; } const checkedCount = siblingCheckboxes.filter(cb => cb.checked).length; const indeterminateCount = siblingCheckboxes.filter(cb => cb.indeterminate).length; const totalCount = siblingCheckboxes.length; let newCheckedState = false; let newIndeterminateState = false; if (indeterminateCount > 0) newIndeterminateState = true; else if (checkedCount === 0) newCheckedState = false; else if (checkedCount === totalCount) newCheckedState = true; else newIndeterminateState = true; if (parentCheckbox.checked !== newCheckedState || parentCheckbox.indeterminate !== newIndeterminateState) { parentCheckbox.checked = newCheckedState; parentCheckbox.indeterminate = newIndeterminateState; updateParentCheckboxState(parentCheckbox); } } function createExtensionCheckboxesContainer() { extContainer.innerHTML = ''; if (Object.keys(extensionCheckboxes).length === 0) { extContainer.innerHTML = '<p class="text-sm text-gray-500">No extensions found.</p>'; return; } const ul = document.createElement('ul'); ul.className = 'list-none p-0 m-0 flex flex-wrap gap-x-4 gap-y-1'; extContainer.appendChild(ul); const sortedExtensions = Object.entries(extensionCheckboxes).sort(([extA, dataA], [extB, dataB]) => { const countDiff = dataB.children.length - dataA.children.length; if (countDiff !== 0) return countDiff; return extA.localeCompare(extB); }); sortedExtensions.forEach(([extension, data]) => { const li = document.createElement('li'); li.className = 'inline-flex items-center'; const extCheckbox = document.createElement('input'); extCheckbox.type = 'checkbox'; extCheckbox.className = 'mr-1 extension-filter-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded'; extCheckbox.value = extension; data.checkbox = extCheckbox; li.appendChild(extCheckbox); const extLabel = document.createElement('span'); extLabel.textContent = `.${extension} (${data.children.length})`; extLabel.className = 'text-sm text-gray-600 cursor-pointer'; extLabel.onclick = () => extCheckbox.click(); li.appendChild(extLabel); ul.appendChild(li); extCheckbox.addEventListener('change', function () { const isChecked = this.checked; data.children.forEach(childFileCheckbox => { if (childFileCheckbox.checked !== isChecked || childFileCheckbox.indeterminate) { childFileCheckbox.checked = isChecked; childFileCheckbox.indeterminate = false; childFileCheckbox.dispatchEvent(new Event('change', { bubbles: true })); } }); }); updateExtensionCheckboxState(extension); }); } function updateExtensionCheckboxState(extension) { if (!extension || !extensionCheckboxes[extension]?.checkbox) return; const data = extensionCheckboxes[extension]; const checkbox = data.checkbox; const children = data.children; if (children.length === 0) { checkbox.checked = false; checkbox.indeterminate = false; return; } const checkedCount = children.filter(cb => cb.checked).length; const totalCount = children.length; let newCheckedState = false; let newIndeterminateState = false; if (checkedCount === 0) { } else if (checkedCount === totalCount) newCheckedState = true; else newIndeterminateState = true; if (checkbox.checked !== newCheckedState || checkbox.indeterminate !== newIndeterminateState) { checkbox.checked = newCheckedState; checkbox.indeterminate = newIndeterminateState; } } function updateAllExtensionCheckboxesStates() { Object.keys(extensionCheckboxes).forEach(updateExtensionCheckboxState); }
@@ -203,9 +232,14 @@ export function getSelectedFiles() {
     const checkboxes = document.querySelectorAll('#directoryStructure input.file-checkbox:checked');
     return Array.from(checkboxes).map(checkbox => {
         try {
-            return JSON.parse(checkbox.value);
+            const fileData = JSON.parse(checkbox.value);
+            // Find the corresponding index-only checkbox
+            const li = checkbox.closest('li.file-node');
+            const indexOnlyCheckbox = li ? li.querySelector('input.index-only-checkbox') : null;
+            fileData.indexOnly = indexOnlyCheckbox ? indexOnlyCheckbox.checked : false;
+            return fileData;
         } catch (e) {
-            console.error("Failed to parse checkbox value:", checkbox.value, e);
+            console.error("Failed to parse checkbox value or find index-only checkbox:", checkbox.value, e);
             return null;
         }
     }).filter(Boolean);
@@ -233,4 +267,8 @@ export function toggleSelectAllFiles(select) {
             cb.dispatchEvent(new Event('change', { bubbles: true }));
         }
     });
+    // Note: This doesn't automatically check/uncheck the "Index Only" checkboxes.
+    // Their state is managed primarily by the main checkbox change event.
+    // If selecting all, index-only remains unchecked by default.
+    // If deselecting all, index-only becomes unchecked and disabled.
 }

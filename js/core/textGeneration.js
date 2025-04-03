@@ -33,6 +33,11 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
     }
 
     processedContents.forEach((item) => {
+        // If indexOnly is true, skip adding content and separator for this file
+        if (item?.indexOnly) {
+            return;
+        }
+
         if (item?.path && typeof item.text === 'string') {
             const isSkippedOrError = item.text.startsWith('### SKIPPED') || item.text.startsWith('### ERROR');
             if (skipBinaryContent && isSkippedOrError && item.isBinary) return; // Skip binary only if skipBinaryContent is true
@@ -64,8 +69,8 @@ export async function handleGenerateText() {
     showLoading("Starting generation...");
 
     try {
-        const selectedFiles = getSelectedFiles();
-        if (selectedFiles.length === 0) {
+        const selectedFilesData = getSelectedFiles(); // Now includes indexOnly flag
+        if (selectedFilesData.length === 0) {
             displayError('No files selected.');
             setGenerateButtonState(false);
             hideLoading();
@@ -87,15 +92,27 @@ export async function handleGenerateText() {
 
         await new Promise(resolve => setTimeout(resolve, 50));
 
-        updateLoadingMessage(`Fetching content for ${selectedFiles.length} file(s)...`);
+        updateLoadingMessage(`Fetching content for ${selectedFilesData.length} file(s)...`);
         await new Promise(resolve => setTimeout(resolve, 50));
 
-        const fileContents = await fetchFileContents(selectedFiles);
+        // Pass the full selectedFilesData (including indexOnly flags)
+        const fileContents = await fetchFileContents(selectedFilesData);
+
+        // Augment fileContents with the indexOnly flag from selectedFilesData
+        const contentsWithFlags = fileContents.map(content => {
+            const matchingSelection = selectedFilesData.find(sel => sel.path === content.path);
+            return {
+                ...content,
+                indexOnly: matchingSelection ? matchingSelection.indexOnly : false
+            };
+        });
+
 
         updateLoadingMessage("Formatting output...");
         await new Promise(resolve => setTimeout(resolve, 50));
 
-        const formattedText = formatRepoContents(fileContents, options, updateTokenCountUI);
+        // Pass the augmented contents to formatRepoContents
+        const formattedText = formatRepoContents(contentsWithFlags, options, updateTokenCountUI);
 
         ui.outputText.value = formattedText;
 
