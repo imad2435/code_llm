@@ -283,6 +283,70 @@
             outline-offset: 2px;
             box-shadow: 0 0 0 2px #bfdbfe;
         }
+
+        /* Styles for excluded nodes */
+        .excluded-node>* {
+            opacity: 0.5;
+            pointer-events: none;
+            /* Prevent interaction with controls */
+        }
+
+        .excluded-node>input[type="checkbox"] {
+            cursor: not-allowed;
+        }
+
+        .excluded-node>span,
+        .excluded-node>.file-size,
+        .excluded-node>.file-count {
+            color: #9ca3af;
+            /* gray-400 */
+            text-decoration: line-through;
+        }
+
+        /* Style adjustments for pattern input */
+        #patternInput {
+            height: 26px;
+            /* Match button height */
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+            border-radius: 0.25rem;
+            border: 1px solid #d1d5db;
+            /* gray-300 */
+            box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, .05);
+        }
+
+        #patternInput:focus {
+            border-color: #60a5fa;
+            /* blue-400 */
+            outline: 2px solid transparent;
+            outline-offset: 2px;
+            box-shadow: 0 0 0 2px #bfdbfe;
+            /* blue-200 */
+        }
+
+        .pattern-select-btn {
+            padding-top: 2px;
+            padding-bottom: 2px;
+        }
+
+        #showExcludedFilesContainer label {
+            vertical-align: middle;
+            margin-left: 0.25rem;
+            /* ml-1 */
+            font-size: 0.875rem;
+            /* text-sm */
+            color: #4b5563;
+            /* gray-600 */
+            cursor: pointer;
+        }
+
+        #showExcludedFilesContainer input {
+            vertical-align: middle;
+            height: 0.875rem;
+            /* h-3.5 */
+            width: 0.875rem;
+            /* w-3.5 */
+        }
     </style>
 </head>
 
@@ -464,7 +528,7 @@
             </div>
         </div>
 
-        <!-- ADDED: Size Filters Section (Collapsible) -->
+        <!-- Size Filters Section (Collapsible) -->
         <div id="sizeFiltersSection" class="section-container hidden">
             <h3 class="section-header text-md font-semibold text-gray-700">
                 <span id="toggleSizeFilters" class="section-toggle-button">
@@ -493,22 +557,40 @@
         </div>
 
         <!-- Tree Controls -->
-        <div id="treeControls" class="mt-2 mb-2 flex flex-wrap gap-2 hidden">
-            <button id="expandAllBtn" title="Expand All Folders"
-                class="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-1 px-2 rounded inline-flex items-center">
-                <i data-lucide="chevron-down-square" class="w-4 h-4 mr-1"></i> Expand All </button>
-            <button id="collapseAllBtn" title="Collapse All Folders"
-                class="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-1 px-2 rounded inline-flex items-center">
-                <i data-lucide="chevron-up-square" class="w-4 h-4 mr-1"></i> Collapse All </button>
-            <button id="selectAllBtn" title="Select All Files"
-                class="text-xs bg-blue-200 hover:bg-blue-300 text-blue-800 font-semibold py-1 px-2 rounded inline-flex items-center">
-                <i data-lucide="check-square" class="w-4 h-4 mr-1"></i> Select All </button>
-            <button id="deselectAllBtn" title="Deselect All Files"
-                class="text-xs bg-red-200 hover:bg-red-300 text-red-800 font-semibold py-1 px-2 rounded inline-flex items-center">
-                <i data-lucide="square" class="w-4 h-4 mr-1"></i> Deselect All </button>
-            <button id="resetSettingsBtn" title="Reset All Options to Default"
-                class="text-xs bg-yellow-200 hover:bg-yellow-300 text-yellow-800 font-semibold py-1 px-2 rounded inline-flex items-center">
-                <i data-lucide="rotate-ccw" class="w-4 h-4 mr-1"></i> Reset Settings </button>
+        <div id="treeControls" class="mt-4 mb-2 flex flex-col gap-y-3 hidden">
+            <!-- Row 1: Basic Controls -->
+            <div class="flex flex-wrap gap-2">
+                <button id="expandAllBtn" title="Expand All Folders"
+                    class="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-1 px-2 rounded inline-flex items-center">
+                    <i data-lucide="chevron-down-square" class="w-4 h-4 mr-1"></i> Expand All </button>
+                <button id="collapseAllBtn" title="Collapse All Folders"
+                    class="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-1 px-2 rounded inline-flex items-center">
+                    <i data-lucide="chevron-up-square" class="w-4 h-4 mr-1"></i> Collapse All </button>
+                <button id="selectAllBtn" title="Select All Files"
+                    class="text-xs bg-blue-200 hover:bg-blue-300 text-blue-800 font-semibold py-1 px-2 rounded inline-flex items-center">
+                    <i data-lucide="check-square" class="w-4 h-4 mr-1"></i> Select All </button>
+                <button id="deselectAllBtn" title="Deselect All Files"
+                    class="text-xs bg-red-200 hover:bg-red-300 text-red-800 font-semibold py-1 px-2 rounded inline-flex items-center">
+                    <i data-lucide="square" class="w-4 h-4 mr-1"></i> Deselect All </button>
+                <button id="resetSettingsBtn" title="Reset All Options to Default"
+                    class="text-xs bg-yellow-200 hover:bg-yellow-300 text-yellow-800 font-semibold py-1 px-2 rounded inline-flex items-center">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4 mr-1"></i> Reset Settings </button>
+                <div id="showExcludedFilesContainer" class="inline-flex items-center ml-auto pl-4">
+                    <input type="checkbox" id="showExcludedFilesCheckbox">
+                    <label for="showExcludedFilesCheckbox">Show Excluded</label>
+                </div>
+            </div>
+            <!-- Row 2: Pattern Selection -->
+            <div class="flex flex-wrap gap-2 items-center">
+                <input type="text" id="patternInput" placeholder="Enter pattern (e.g., *.js)"
+                    class="flex-grow sm:flex-grow-0 sm:w-48">
+                <button id="selectPatternBtn" title="Select files matching pattern"
+                    class="text-xs bg-green-200 hover:bg-green-300 text-green-800 font-semibold py-1 px-2 rounded inline-flex items-center pattern-select-btn">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 mr-1"></i> Select </button>
+                <button id="deselectPatternBtn" title="Deselect files matching pattern"
+                    class="text-xs bg-orange-200 hover:bg-orange-300 text-orange-800 font-semibold py-1 px-2 rounded inline-flex items-center pattern-select-btn">
+                    <i data-lucide="x-circle" class="w-4 h-4 mr-1"></i> Deselect </button>
+            </div>
         </div>
 
         <!-- Extension Filters (Collapsible) -->

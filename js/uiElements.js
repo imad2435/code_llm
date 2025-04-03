@@ -24,6 +24,13 @@ export const generateBtnSpinner = generateTextButton.querySelector('.spinner');
 export const generateBtnIcon = generateTextButton.querySelector('.icon');
 export const generateBtnText = generateTextButton.querySelector('.button-text');
 
+// Tree Control Additions
+export const showExcludedFilesCheckbox = document.getElementById('showExcludedFilesCheckbox');
+export const patternInput = document.getElementById('patternInput');
+export const selectPatternBtn = document.getElementById('selectPatternBtn');
+export const deselectPatternBtn = document.getElementById('deselectPatternBtn');
+
+
 export const presetsSection = document.getElementById('presetsSection');
 export const presetsContent = document.getElementById('presetsContent');
 export const togglePresetsBtn = document.getElementById('togglePresets');
