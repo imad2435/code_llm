@@ -1,0 +1,71 @@
+/* eslint-disable no-undef */
+// File: code_llm/js/state.js
+let pathZipMap = {};
+let currentObjectUrls = new Set();
+let droppedFileObjects = new Map();
+let currentRawTree = [];
+let customExclusionPatterns = [];
+let customIncludePatterns = [];
+const USER_PRESET_PREFIX = 'repo2txt_preset_';
+
+export function getState() {
+    return {
+        pathZipMap,
+        currentObjectUrls,
+        droppedFileObjects,
+        currentRawTree,
+        customExclusionPatterns,
+        customIncludePatterns,
+        USER_PRESET_PREFIX,
+    };
+}
+
+export function setState(newState) {
+    if (newState.pathZipMap !== undefined) pathZipMap = newState.pathZipMap;
+    if (newState.currentObjectUrls !== undefined) currentObjectUrls = newState.currentObjectUrls;
+    if (newState.droppedFileObjects !== undefined) droppedFileObjects = newState.droppedFileObjects;
+    if (newState.currentRawTree !== undefined) currentRawTree = newState.currentRawTree;
+    if (newState.customExclusionPatterns !== undefined) customExclusionPatterns = newState.customExclusionPatterns;
+    if (newState.customIncludePatterns !== undefined) customIncludePatterns = newState.customIncludePatterns;
+}
+
+export function getPathZipMap() {
+    return pathZipMap;
+}
+
+export function getDroppedFileObjects() {
+    return droppedFileObjects;
+}
+
+export function getCurrentRawTree() {
+    return currentRawTree;
+}
+
+export function getCustomExclusionPatterns() {
+    return customExclusionPatterns;
+}
+
+export function getCustomIncludePatterns() {
+    return customIncludePatterns;
+}
+
+export function cleanupObjectUrls() {
+    currentObjectUrls.forEach(URL.revokeObjectURL);
+    currentObjectUrls.clear();
+    setState({ currentObjectUrls });
+}
+
+export function addObjectUrl(url) {
+    currentObjectUrls.add(url);
+    setState({ currentObjectUrls });
+}
+
+export function cleanupDroppedFileObjects() {
+    droppedFileObjects.clear();
+    setState({ droppedFileObjects });
+}
+
+export function addDroppedFileObject(path, file) {
+    droppedFileObjects.set(path, file);
+    setState({ droppedFileObjects });
+}
