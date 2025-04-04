@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <title>Repo2Text Quantum Flow</title> <!-- Added Title -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="js/lucide.min.js"></script> <!-- Library for icons -->
     <!-- Google tag (gtag.js) - Kept from original -->
@@ -56,7 +57,7 @@
             /* Modern monospace - Requires import or fallback */
         }
 
-        /* Basic Reset & Font Setup (Assuming font isn't explicitly imported) */
+        /* Basic Reset & Font Setup */
         html {
             scroll-behavior: smooth;
         }
@@ -73,6 +74,28 @@
             /* Prevent body scroll */
             display: flex;
             flex-direction: column;
+        }
+
+        /* Scrollbar styling (optional, for aesthetics) */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background-color: var(--bg-tertiary);
+            border-radius: 4px;
+            border: 2px solid transparent;
+            background-clip: content-box;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: var(--border-secondary);
         }
 
         /* Input Portal Styling */
@@ -109,6 +132,13 @@
             box-shadow: 0 0 30px rgba(0, 0, 0, 0.3), 0 0 60px var(--accent-glow);
         }
 
+        #inputPortal.dragging-over {
+            transform: scale(1.05);
+            box-shadow: 0 0 35px rgba(0, 0, 0, 0.4), 0 0 70px var(--accent-glow);
+            border-color: var(--accent-primary);
+        }
+
+        /* Added drag style */
         #inputPortal i {
             width: 60px;
             height: 60px;
@@ -120,6 +150,7 @@
         #inputPortal p {
             font-size: 1.1rem;
             color: var(--text-secondary);
+            margin-top: 0.5rem;
         }
 
         #inputPortal strong {
@@ -136,11 +167,8 @@
             /* Start hidden */
             transition: opacity 0.5s ease-in;
             position: relative;
-            /* For contextual panels */
             padding: 1rem;
-            /* Add some padding around the panes */
             gap: 1rem;
-            /* Space between panes */
         }
 
         #appContainer.visible {
@@ -155,7 +183,6 @@
             border-radius: 12px;
             border: 1px solid var(--border-primary);
             overflow: hidden;
-            /* Important for child scrolling */
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
             transition: all 0.3s ease;
         }
@@ -182,32 +209,34 @@
             align-items: center;
             gap: 0.5rem;
             flex-shrink: 0;
-            /* Prevent header shrinking */
         }
 
         .pane-content {
-            padding: 1rem;
+            /* padding: 1rem; */
+            /* Removed default padding here, apply where needed */
             overflow-y: auto;
-            /* Enable scrolling within content */
             flex-grow: 1;
-            /* Allow content to take available space */
         }
 
+        /* Enable scrolling within content */
         .pane-content-padded {
             padding: 1rem;
         }
 
-        /* Alias for consistency */
+        /* Use this class for padded content areas */
         .pane-footer {
             padding: 0.75rem 1rem;
             border-top: 1px solid var(--border-primary);
             flex-shrink: 0;
-            /* Prevent footer shrinking */
             background-color: rgba(0, 0, 0, 0.1);
-            /* Slightly darker footer */
         }
 
         /* Navigator Pane Styling */
+        #pane-navigator .pane-content {
+            padding: 1rem;
+        }
+
+        /* Add padding back to navigator content */
         #navigatorQuickFilter {
             width: 100%;
             background-color: var(--bg-primary);
@@ -216,8 +245,7 @@
             padding: 0.5rem 0.75rem;
             border-radius: 6px;
             font-size: 0.85rem;
-            margin-bottom: 0.75rem;
-            /* Space below filter */
+            /* Removed margin-bottom, handle spacing via parent flex gap */
         }
 
         #navigatorQuickFilter:focus {
@@ -227,27 +255,42 @@
         }
 
         #directoryStructure {
-            /* Basic placeholder style */
             min-height: 100px;
+            /* Basic placeholder style */
         }
 
-        /* Specific Tree View Styling (Minimalist) - Needs JS implementation */
+        /* Tree View Styling */
         #directoryStructure ul {
             list-style: none;
-            padding-left: 1rem;
+            padding-left: 1.25rem;
             margin: 0;
         }
 
+        /* Increased padding */
         #directoryStructure li {
-            padding: 0.2rem 0;
+            padding: 0.15rem 0;
             position: relative;
+            font-size: 0.9rem;
         }
 
+        /* Adjusted padding/font */
         #directoryStructure li::before {
-            /* Subtle indentation lines (optional) */
-            /* content: ''; position: absolute; left: -0.75rem; top: 0; bottom: 0; width: 1px; background-color: var(--border-primary); */
+            /* Subtle indentation lines */
+            content: '';
+            position: absolute;
+            left: -0.75rem;
+            top: 0.1em;
+            bottom: 0.1em;
+            width: 1px;
+            background-color: var(--border-primary);
+            opacity: 0.5;
         }
 
+        #directoryStructure ul:first-child>li::before {
+            display: none;
+        }
+
+        /* Hide line for root items */
         #directoryStructure .file-node.file-selected {
             background-color: rgba(0, 191, 255, 0.1);
             border-radius: 4px;
@@ -255,12 +298,17 @@
 
         #directoryStructure .excluded-node {
             opacity: 0.5;
-            font-style: italic;
+        }
+
+        #directoryStructure .excluded-node>span:not(.file-size),
+        #directoryStructure .excluded-node>code {
+            text-decoration: line-through;
             color: var(--text-tertiary);
         }
 
         #directoryStructure .excluded-node>* {
             pointer-events: none;
+            cursor: not-allowed;
         }
 
         /* Prevent interaction */
@@ -268,7 +316,8 @@
             width: 1rem;
             height: 1rem;
             margin-right: 0.4rem;
-            vertical-align: middle;
+            vertical-align: -0.15em;
+            /* Better alignment */
             color: var(--accent-secondary);
         }
 
@@ -276,14 +325,31 @@
             color: var(--accent-primary);
         }
 
-        #directoryStructure .index-only-indicator {
-            /* Example for 'eye' icon */
-            display: inline-block;
+        #directoryStructure .index-only-control {
+            margin-left: 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            vertical-align: middle;
+        }
+
+        #directoryStructure .index-only-checkbox {
             width: 0.8rem;
             height: 0.8rem;
-            margin-left: 0.4rem;
-            color: var(--warning-color);
+            accent-color: var(--success-color);
             vertical-align: middle;
+            margin-right: 0.25rem;
+        }
+
+        #directoryStructure .index-only-control label {
+            font-size: 0.75rem;
+            color: var(--success-color);
+            opacity: 0.8;
+            cursor: pointer;
+        }
+
+        #directoryStructure .index-only-checkbox:disabled+label {
+            opacity: 0.4;
+            cursor: not-allowed;
         }
 
         #directoryStructure .tree-collapse-btn {
@@ -293,14 +359,20 @@
             color: var(--text-secondary);
             cursor: pointer;
             vertical-align: middle;
+            display: inline-flex;
+            align-items: center;
         }
 
         #directoryStructure .tree-collapse-btn:hover {
             color: var(--text-primary);
         }
 
-
         /* Command Center Styling */
+        #pane-command-center .pane-content {
+            padding: 1rem;
+        }
+
+        /* Add padding */
         #commandActions {
             display: flex;
             gap: 0.75rem;
@@ -320,6 +392,7 @@
             transition: all 0.2s ease;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 0.4rem;
         }
 
@@ -359,12 +432,12 @@
         #configModules {
             display: flex;
             gap: 0.75rem;
-            margin-bottom: 1rem;
+            margin-bottom: 1.5rem;
             flex-wrap: wrap;
         }
 
+        /* Increased bottom margin */
         .module-button {
-            /* Similar to apex-button but distinct */
             background-color: transparent;
             border: 1px dashed var(--border-secondary);
             color: var(--text-secondary);
@@ -376,6 +449,7 @@
             color: var(--text-primary);
         }
 
+        /* Counts Display */
         #countsDisplay {
             margin-top: 1.5rem;
             padding-top: 0.75rem;
@@ -403,13 +477,6 @@
             text-decoration: underline;
         }
 
-        /* #pane-command-center .pane-content {
-            padding: 1rem;
-            overflow-y: auto;
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-        } */
 
         /* Contextual Config Panels */
         .contextual-config-panel {
@@ -417,7 +484,8 @@
             top: 1rem;
             right: 1rem;
             bottom: 1rem;
-            width: 350px;
+            width: clamp(320px, 25vw, 400px);
+            /* Responsive width */
             background-color: var(--bg-glass);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
@@ -478,6 +546,11 @@
             margin-bottom: 1.5rem;
         }
 
+        .config-section:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Remove margin on last section */
         .config-section h4 {
             font-size: 0.9rem;
             font-weight: 600;
@@ -505,7 +578,6 @@
             border-radius: 6px;
             font-size: 0.9rem;
             margin-bottom: 0.5rem;
-            /* Space below input */
             transition: all 0.2s ease;
         }
 
@@ -520,8 +592,10 @@
         .apex-textarea {
             min-height: 80px;
             font-family: var(--font-mono);
+            resize: vertical;
         }
 
+        /* Allow vertical resize */
         .apex-checkbox-label {
             display: flex;
             align-items: center;
@@ -530,12 +604,16 @@
             color: var(--text-primary);
             cursor: pointer;
             margin-bottom: 0.5rem;
+            user-select: none;
         }
 
         .apex-checkbox {
             accent-color: var(--accent-primary);
             width: 1rem;
             height: 1rem;
+            vertical-align: middle;
+            margin-right: 0.25rem;
+            /* Ensure consistent spacing */
         }
 
         /* Pattern Pills/Tags */
@@ -544,8 +622,14 @@
             flex-wrap: wrap;
             gap: 0.5rem;
             margin-top: 0.5rem;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 0.25rem;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
         }
 
+        /* Added max-height and scroll */
         .pattern-pill {
             background-color: var(--bg-tertiary);
             color: var(--text-secondary);
@@ -573,6 +657,7 @@
             background: none;
             border: none;
             padding: 0;
+            margin-left: 0.2rem;
             color: inherit;
             cursor: pointer;
             opacity: 0.7;
@@ -586,15 +671,19 @@
         .remove-pattern-btn i {
             width: 0.8rem;
             height: 0.8rem;
+            vertical-align: middle;
         }
 
         /* Preview Pane Styling */
+        #pane-preview .pane-content {
+            padding: 0;
+        }
+
+        /* Ensure no padding for textarea */
         #outputText {
             flex-grow: 1;
-            /* Take available space */
             background-color: var(--bg-primary);
             border: none;
-            /* Remove default border */
             color: var(--text-primary);
             font-family: var(--font-mono);
             font-size: 0.8rem;
@@ -603,30 +692,23 @@
             resize: none;
             white-space: pre;
             overflow-wrap: normal;
-            /* Prevent wrapping */
-            overflow-x: auto;
-            /* Allow horizontal scroll */
-            border-radius: 8px;
-            /* Subtle rounding */
+            overflow: auto;
+            border-radius: 0 0 8px 8px;
+            /* Round bottom corners only */
         }
 
         #outputText:focus {
             outline: none;
         }
 
-        /* Remove focus ring */
-
         #previewActions {
             display: flex;
             gap: 0.75rem;
-            padding: 0.75rem 1rem;
-            border-top: 1px solid var(--border-primary);
-            background-color: rgba(0, 0, 0, 0.1);
         }
 
+        /* Footer handles padding */
         #previewActions .apex-button {
             flex: 1;
-            /* Make buttons share space */
             justify-content: center;
         }
 
@@ -635,12 +717,10 @@
             position: fixed;
             inset: 0;
             background-color: rgba(10, 15, 26, 0.8);
-            /* Darker overlay */
             backdrop-filter: blur(5px);
             -webkit-backdrop-filter: blur(5px);
             z-index: 200;
             display: none;
-            /* Initially hidden */
             align-items: center;
             justify-content: center;
             color: var(--text-primary);
@@ -656,11 +736,9 @@
 
         .spinner {
             border: 3px solid rgba(224, 225, 230, .3);
-            /* Lighter border */
             border-radius: 50%;
             border-top-color: var(--accent-primary);
             width: 32px;
-            /* Larger spinner */
             height: 32px;
             animation: spin 1s linear infinite;
         }
@@ -678,7 +756,6 @@
             right: 1rem;
             color: var(--text-tertiary);
             z-index: 10;
-            /* Below portal, above content initially */
             transition: color 0.3s ease;
         }
 
@@ -701,6 +778,35 @@
         /* Helper class */
         .hidden {
             display: none !important;
+        }
+
+        /* Styling for Show Excluded Toggle Button */
+        #toggleShowExcludedBtn {
+            background-color: var(--bg-tertiary);
+            border-color: var(--border-primary);
+            color: var(--text-secondary);
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+        #toggleShowExcludedBtn.active {
+            background-color: var(--accent-secondary);
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        #toggleShowExcludedBtn:hover:not(.active) {
+            background-color: var(--bg-primary);
+            border-color: var(--accent-secondary);
+            color: var(--text-primary);
+        }
+
+        #toggleShowExcludedBtn:hover.active {
+            background-color: var(--accent-primary);
+        }
+
+        #toggleShowExcludedBtn i {
+            transition: transform 0.2s ease;
         }
     </style>
 </head>
@@ -728,16 +834,17 @@
                 <i data-lucide="folder-tree"></i>
                 <span>Project Navigator</span>
             </div>
-            <div class="pane-content flex flex-col">
+            <div class="pane-content flex flex-col"> <!-- Added flex flex-col -->
                 <input type="text" id="navigatorQuickFilter" placeholder="Filter tree (e.g., *.js, src/)..."
-                    class="apex-input mb-4 flex-shrink-0">
-                <div id="directoryStructure" class="overflow-y-auto flex-grow mb-4">
+                    class="apex-input mb-4 flex-shrink-0"> <!-- Added flex-shrink-0 -->
+                <div id="directoryStructure" class="overflow-y-auto flex-grow mb-4"> <!-- Added flex-grow mb-4 -->
                     <!-- Directory tree will be rendered here by JS -->
                     <p class="text-sm text-center text-gray-500 p-4">Load a project to see the file tree.</p>
                 </div>
-                <!-- Tree Controls -->
-                <div id="treeControls" class="pt-4 border-t border-gray-700 flex-shrink-0">
+                <!-- Tree Controls integrated here -->
+                <div id="treeControls" class="pt-4 border-t border-gray-700 flex-shrink-0"> <!-- Added flex-shrink-0 -->
                     <h4 class="text-xs font-semibold text-gray-400 uppercase mb-2">Tree Actions</h4>
+                    <!-- Row 1: Expand/Collapse/Select/Deselect -->
                     <div class="flex flex-wrap gap-2">
                         <button id="expandAllBtn" title="Expand All Folders" class="apex-button text-xs"><i
                                 data-lucide="chevron-down-square"></i> Expand</button>
@@ -747,9 +854,9 @@
                                 data-lucide="check-square"></i> Select All</button>
                         <button id="deselectAllBtn" title="Deselect All Files" class="apex-button text-xs"><i
                                 data-lucide="square"></i> Deselect All</button>
-                        <!-- Show Excluded Checkbox Removed From Here -->
                     </div>
-                    <div class="flex flex-wrap gap-2 mt-2">
+                    <!-- Row 2: Pattern -->
+                    <div class="flex flex-wrap gap-2 mt-2 items-center">
                         <input type="text" id="patternInput" placeholder="Pattern (e.g. *.ts)"
                             class="apex-input flex-grow text-xs h-8">
                         <button id="selectPatternBtn" title="Select files matching pattern"
@@ -759,7 +866,15 @@
                     </div>
                 </div>
             </div>
-        </div>
+            <!-- Footer for Navigator Pane -->
+            <div class="pane-footer">
+                <button id="toggleShowExcludedBtn" class="apex-button text-xs w-full justify-start"
+                    title="Toggle visibility of excluded files/folders">
+                    <i data-lucide="eye-off" class="w-4 h-4 mr-1"></i> <!-- Default Icon -->
+                    <span>Show Excluded</span> <!-- Default Text -->
+                </button>
+            </div>
+        </div> <!-- End #pane-navigator -->
 
         <!-- Pane 2: Command & Configuration Center -->
         <div id="pane-command-center" class="pane">
@@ -767,9 +882,9 @@
                 <i data-lucide="sliders-horizontal"></i>
                 <span>Controls & Configuration</span>
             </div>
-            <div class="pane-content flex flex-col">
+            <div class="pane-content flex flex-col"> <!-- Added flex flex-col -->
                 <!-- Primary Actions -->
-                <div id="commandActions">
+                <div id="commandActions" class="flex-shrink-0"> <!-- Added flex-shrink-0 -->
                     <button id="generateTextButton" class="apex-button apex-button-primary flex-grow justify-center">
                         <span class="spinner hidden w-4 h-4 mr-2"></span>
                         <i data-lucide="file-text" class="icon w-4 h-4 mr-1"></i>
@@ -786,12 +901,12 @@
                 </div>
 
                 <!-- Configuration Modules Trigger Buttons -->
-                <div id="configModules">
+                <div id="configModules" class="flex-shrink-0"> <!-- Added flex-shrink-0 -->
                     <button id="commonExclusionsBtn" class="apex-button module-button">
                         <i data-lucide="list-minus"></i> Common Exclusions
                     </button>
                     <button id="customPatternsBtn" class="apex-button module-button">
-                        <i data-lucide="filter"></i> Custom Patterns & View
+                        <i data-lucide="filter"></i> Custom Patterns
                     </button>
                     <button id="sizeFiltersBtn" class="apex-button module-button">
                         <i data-lucide="ruler"></i> Size Filters
@@ -802,26 +917,24 @@
                     <button id="extensionFiltersBtn" class="apex-button module-button">
                         <i data-lucide="list-filter"></i> Extensions
                     </button>
-                    <button id="defaultSelectionBtn" class="apex-button module-button"> <!-- New Button -->
+                    <button id="defaultSelectionBtn" class="apex-button module-button">
                         <i data-lucide="check-check"></i> Initial Selection
                     </button>
                 </div>
 
-                <!-- Placeholder for dynamically added content if needed -->
-                <div id="commandCenterDynamicContent" class="flex-grow">
-                    <!-- Content could potentially be added here by JS if needed -->
-                </div>
+                <!-- Placeholder for dynamic content if needed -->
+                <div class="flex-grow"></div> <!-- Takes up remaining space -->
 
 
-                <!-- Counts Display (No longer mt-auto) -->
-                <div id="countsDisplay" class="text-xs flex-shrink-0"> <!-- Added flex-shrink-0 -->
+                <!-- Counts Display -->
+                <div id="countsDisplay" class="flex-shrink-0"> <!-- Added flex-shrink-0 -->
                     <span id="tokenCount" class="whitespace-nowrap">Tokens: --</span>
                     <span id="lineCount" class="whitespace-nowrap">Lines: --</span>
                     <span id="charCount" class="whitespace-nowrap">Chars: --</span>
                     <span id="tokenLimitWarning" class="token-warning hidden whitespace-nowrap">⚠️ Limit Exceeded</span>
                 </div>
             </div>
-        </div>
+        </div> <!-- End #pane-command-center -->
 
         <!-- Pane 3: Preview & Output -->
         <div id="pane-preview" class="pane">
@@ -829,7 +942,7 @@
                 <i data-lucide="monitor"></i>
                 <span>Output Preview</span>
             </div>
-            <div class="pane-content p-0 flex flex-col">
+            <div class="pane-content p-0 flex flex-col"> <!-- Remove padding -->
                 <textarea id="outputText" readonly class="flex-grow w-full h-full bg-transparent focus:outline-none"
                     placeholder="Generated text will appear here..."></textarea>
             </div>
@@ -841,7 +954,7 @@
                     <i data-lucide="download"></i> Download
                 </button>
             </div>
-        </div>
+        </div> <!-- End #pane-preview -->
 
     </div><!-- /#appContainer -->
 
@@ -923,25 +1036,14 @@
             </div>
         </div>
 
-        <!-- Panel: Custom Patterns & View -->
+        <!-- Panel: Custom Patterns -->
         <div id="panelCustomPatterns" class="contextual-config-panel">
             <div class="config-panel-header">
-                <span>Custom Patterns & View</span> <!-- Updated Title -->
+                <span>Custom Patterns</span>
                 <button class="config-panel-close-btn" data-panel-id="panelCustomPatterns"><i
                         data-lucide="x"></i></button>
             </div>
             <div class="config-panel-content">
-                <!-- Moved Show Excluded Checkbox Here -->
-                <div class="config-section mb-4 border-b border-gray-700 pb-4">
-                    <h4>View Options</h4>
-                    <label class="apex-checkbox-label"
-                        title="Display files and folders currently hidden by exclusion filters">
-                        <input type="checkbox" id="showExcludedFilesCheckbox" class="apex-checkbox">
-                        Show Excluded Files/Folders in Tree
-                    </label>
-                </div>
-                <!-- End Moved Checkbox -->
-
                 <p class="text-xs text-gray-400 mb-4">Define specific patterns to always exclude or include. Exclusions
                     run first.</p>
                 <div class="config-section">
@@ -1041,7 +1143,6 @@
                         class="apex-input w-32">
                     <p class="text-xs text-gray-400 mt-1">Uses o200k_base encoding. Leave blank to disable warning.</p>
                 </div>
-                <!-- Default Extensions Section Removed From Here -->
             </div>
         </div>
 
