@@ -72,7 +72,6 @@ export const panelExtensionFilters = document.getElementById('panelExtensionFilt
 // General Panel Elements (often selected within context)
 // e.g., configPanelsContainer.querySelectorAll('.config-panel-close-btn')
 
-// --- Elements INSIDE Config Panels ---
 
 // Presets Panel
 export const filterPresetsSelect = document.getElementById('filterPresetsSelect');
@@ -116,6 +115,9 @@ export const extensionFiltersContent = document.getElementById('extensionFilters
 export const defaultExtensionsTextarea = document.getElementById('defaultExtensionsTextarea');
 export const saveDefaultExtensionsBtn = document.getElementById('saveDefaultExtensionsBtn');
 export const resetDefaultExtensionsBtn = document.getElementById('resetDefaultExtensionsBtn');
+
+export const defaultSelectionBtn = document.getElementById('defaultSelectionBtn'); // New Button
+export const panelDefaultSelection = document.getElementById('panelDefaultSelection'); // New Panel
 
 // --- Removed Elements (Previously Sections) ---
 // togglePresets, presetsContent, toggleCommonExclusions, commonExclusionsContent, etc. are gone.
