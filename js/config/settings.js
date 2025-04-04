@@ -117,12 +117,27 @@ export function invalidatePresetSelection() {
 export function handleResetSettings() {
     console.log('Resetting settings to default...');
 
-    // Reset Common Exclusions (assuming default is checked based on original code)
+    // Reset Common Exclusions
+    const defaultCommonChecked = {
+        commonExcludeIdea: true,
+        commonExcludeVscode: true,
+        commonExcludeNodeModules: true,
+        commonExcludeVendor: false,
+        commonExcludePycache: true,
+        commonExcludeTarget: true,
+        commonExcludeBuild: true,
+        commonExcludeDist: true,
+    };
     const commonExclusionPanel = ui.panelCommonExclusions;
     if (commonExclusionPanel) {
-        commonExclusionPanel.querySelectorAll('.common-exclusion-checkbox').forEach(cb => { cb.checked = true; });
+        commonExclusionPanel.querySelectorAll('.common-exclusion-checkbox').forEach(cb => {
+            cb.checked = defaultCommonChecked[cb.id] ?? false; // Set based on defaults map
+        });
     } else {
-        ui.commonExclusionCheckboxes.forEach(cb => { cb.checked = true; }); // Fallback
+        // Fallback - Less reliable if panel structure changes
+        ui.commonExclusionCheckboxes.forEach(cb => {
+            cb.checked = defaultCommonChecked[cb.id] ?? false;
+        });
     }
 
 
@@ -161,4 +176,5 @@ export function handleResetSettings() {
     // closeCurrentlyOpenPanel();
 
     if (typeof lucide !== 'undefined') lucide.createIcons(); // Refresh icons if needed
+    console.log('Settings reset complete.');
 }

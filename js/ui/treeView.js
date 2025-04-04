@@ -267,18 +267,57 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
     }
 
     function createFileNode(li, name, item, level) {
-        const isNodeExcluded = item?.isExcluded || false; // Check exclusion status
+        const isNodeExcluded = item?.isExcluded || false;
         li.classList.add('file-node');
-        if (isNodeExcluded) li.classList.add('excluded-node'); // Add class if excluded
+        if (isNodeExcluded) li.classList.add('excluded-node');
 
         // --- Checkbox ---
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
-        checkbox.className = 'mr-1.5 file-checkbox align-middle accent-blue-500 h-3.5 w-3.5'; // Adjusted style
+        checkbox.className = 'mr-1.5 file-checkbox align-middle accent-blue-500 h-3.5 w-3.5';
         const cleanPath = (item.path || '').replace(/\\/g, '/').replace(/^\//, '');
-        // Store essential data for regeneration
         checkbox.value = JSON.stringify({ path: cleanPath, urlType: item.urlType, url: item.url, size: item.size });
-        checkbox.checked = !isNodeExcluded; // Default files to checked if not excluded
+
+        // --- !!! SMART SELECTION LOGIC !!! ---
+        // Define extensions commonly considered source/config/text files
+        const defaultSelectedExtensions = [
+            '.js', '.ts', '.jsx', '.tsx', '.mjs', '.cjs', // JavaScript/TypeScript
+            '.py', '.pyw', // Python
+            '.java', '.kt', '.kts', '.scala', // JVM Languages
+            '.cs', // C#
+            '.go', // Go
+            '.rs', // Rust
+            '.c', '.h', '.cpp', '.hpp', '.cxx', // C/C++
+            '.swift', // Swift
+            '.rb', // Ruby
+            '.php', // PHP
+            '.html', '.htm', '.xhtml', // HTML
+            '.css', '.scss', '.sass', '.less', // CSS Preprocessors
+            '.json', '.yaml', '.yml', '.toml', '.xml', // Config/Data
+            '.md', '.txt', '.rst', // Text/Markdown
+            'dockerfile', '.dockerignore', // Docker related (treat filename 'dockerfile' as extension)
+            '.gitignore', '.npmignore', // Ignore files
+            '.sh', '.bash', '.zsh', // Shell scripts
+            '.sql', // SQL
+            '.lua', // Lua
+            '.pl', // Perl
+            '.r', // R
+            '.dart', // Dart
+            '.vue', // Vue
+            '.svelte', // Svelte
+            // Add other common types as needed
+        ];
+        const nameLower = name.toLowerCase();
+        const nameParts = nameLower.split('.');
+        let fileExtension = '';
+        if (nameLower === 'dockerfile') {
+            fileExtension = 'dockerfile'; // Treat filename as extension
+        } else if (nameParts.length > 1) {
+            fileExtension = '.' + nameParts.pop();
+        }
+        // Check if the file is NOT excluded AND its extension is in the default list
+        checkbox.checked = !isNodeExcluded && defaultSelectedExtensions.includes(fileExtension);
+
         checkbox.disabled = isNodeExcluded; // Disable if excluded
         li.appendChild(checkbox);
 
@@ -351,8 +390,8 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
 
         // --- Track Extension for Filtering ---
         if (!isNodeExcluded) {
-            const nameParts = name.split('.');
-            const extension = nameParts.length > 1 ? nameParts.pop().toLowerCase() : '[no extension]';
+            const extParts = name.split('.');
+            const extension = extParts.length > 1 ? extParts.pop().toLowerCase() : '[no extension]';
             if (!currentExtensionData[extension]) {
                 currentExtensionData[extension] = { count: 0, checkbox: null, fileCheckboxes: [] };
             }

@@ -5,37 +5,47 @@ import { setupEventListeners } from './handlers/eventListeners.js';
 import { setupPanelControls } from './ui/panels.js';
 import { populatePresetDropdown } from './config/presets.js';
 import { renderCustomPatterns } from './config/patterns.js';
-import { resetOutputArea, hideElement } from './ui/helpers.js'; // <--- Added hideElement
+import { resetOutputArea, hideElement } from './ui/helpers.js';
 import { hideAppUI } from './ui/loading.js';
 import * as ui from './uiElements.js';
+import { handleResetSettings } from './config/settings.js'; // <<<--- IMPORT handleResetSettings
 
 document.addEventListener('DOMContentLoaded', function () {
     console.log("ApexUI Initializing...");
 
     // Initial State: Ensure App is hidden, Portal is visible
-    hideAppUI(); // Set the initial visual state
+    hideAppUI();
 
     // Setup core functionalities
-    setupEventListeners();   // Sets up input, core actions, tree controls, config listeners
-    setupPanelControls();    // Sets up listeners for opening/closing config panels
-    populatePresetDropdown(); // Populate the preset dropdown in its panel
-    renderCustomPatterns();  // Render any initially loaded custom patterns (likely none)
+    setupEventListeners();
+    setupPanelControls();
+    populatePresetDropdown(); // Populate BEFORE resetting might be better
+    renderCustomPatterns();  // Render empty pattern lists
 
-    // Initial state setup for output area
-    resetOutputArea(); // Ensures output area is clear and buttons disabled initially
+    // --- !!! SET DEFAULTS ON LOAD !!! ---
+    try {
+        console.log("Applying default settings on load...");
+        handleResetSettings(); // Call reset to apply default values to inputs
+        console.log("Default settings applied.");
+    } catch (e) {
+        console.error("Error applying default settings on load:", e);
+        // Potentially add fallback UI state handling here if reset fails critically
+    }
+    // --- !!! END SET DEFAULTS !!! ---
+
+
+    // Initial state setup for output area (Reset again AFTER setting defaults might be redundant but safe)
+    resetOutputArea();
 
     // Hide elements that should only appear after loading files
-    // Now hideElement will be defined
     hideElement(ui.generateTextButton);
     hideElement(ui.treeControlsDiv);
-    // Panel trigger buttons are handled by displayFilteredTree logic
+    // Panel trigger buttons visibility handled by displayFilteredTree
 
-    // Initialize Lucide icons AFTER the DOM is ready and elements exist
-    // Moved initial render here, subsequent renders handled by specific functions
+    // Initialize Lucide icons
     if (typeof lucide !== 'undefined') {
         try {
             console.log("Rendering initial Lucide icons...");
-            // Render all initially present icons
             lucide.createIcons({ attrs: { 'stroke-width': 1.5 } });
         } catch (error) {
             console.error("Error creating initial Lucide icons:", error);
