@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="/favicon.ico" type="image/x-icon">
-    <title>Repo2Text Quantum Flow</title> <!-- Added Title -->
+    <title>Repo2Text Quantum Flow</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="js/lucide.min.js"></script> <!-- Library for icons -->
     <!-- Google tag (gtag.js) - Kept from original -->
@@ -189,6 +189,8 @@
 
         #pane-navigator {
             flex: 0 0 28%;
+            min-width: 280px;
+            /* Ensure navigator isn't too squished */
         }
 
         #pane-command-center {
@@ -197,6 +199,7 @@
 
         #pane-preview {
             flex: 0 0 28%;
+            min-width: 280px;
         }
 
         .pane-header {
@@ -213,17 +216,14 @@
 
         .pane-content {
             /* padding: 1rem; */
-            /* Removed default padding here, apply where needed */
             overflow-y: auto;
             flex-grow: 1;
         }
 
-        /* Enable scrolling within content */
         .pane-content-padded {
             padding: 1rem;
         }
 
-        /* Use this class for padded content areas */
         .pane-footer {
             padding: 0.75rem 1rem;
             border-top: 1px solid var(--border-primary);
@@ -234,9 +234,11 @@
         /* Navigator Pane Styling */
         #pane-navigator .pane-content {
             padding: 1rem;
+            display: flex;
+            flex-direction: column;
         }
 
-        /* Add padding back to navigator content */
+        /* Added padding & flex */
         #navigatorQuickFilter {
             width: 100%;
             background-color: var(--bg-primary);
@@ -245,7 +247,8 @@
             padding: 0.5rem 0.75rem;
             border-radius: 6px;
             font-size: 0.85rem;
-            /* Removed margin-bottom, handle spacing via parent flex gap */
+            margin-bottom: 1rem;
+            flex-shrink: 0;
         }
 
         #navigatorQuickFilter:focus {
@@ -256,7 +259,10 @@
 
         #directoryStructure {
             min-height: 100px;
-            /* Basic placeholder style */
+            flex-grow: 1;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            /* Added margin */
         }
 
         /* Tree View Styling */
@@ -266,16 +272,13 @@
             margin: 0;
         }
 
-        /* Increased padding */
         #directoryStructure li {
             padding: 0.15rem 0;
             position: relative;
             font-size: 0.9rem;
         }
 
-        /* Adjusted padding/font */
         #directoryStructure li::before {
-            /* Subtle indentation lines */
             content: '';
             position: absolute;
             left: -0.75rem;
@@ -290,7 +293,6 @@
             display: none;
         }
 
-        /* Hide line for root items */
         #directoryStructure .file-node.file-selected {
             background-color: rgba(0, 191, 255, 0.1);
             border-radius: 4px;
@@ -311,13 +313,11 @@
             cursor: not-allowed;
         }
 
-        /* Prevent interaction */
         #directoryStructure i[data-lucide] {
             width: 1rem;
             height: 1rem;
             margin-right: 0.4rem;
             vertical-align: -0.15em;
-            /* Better alignment */
             color: var(--accent-secondary);
         }
 
@@ -367,17 +367,29 @@
             color: var(--text-primary);
         }
 
+        /* Tree Controls Div */
+        #treeControls {
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-primary);
+            flex-shrink: 0;
+        }
+
+
         /* Command Center Styling */
         #pane-command-center .pane-content {
             padding: 1rem;
+            display: flex;
+            flex-direction: column;
         }
 
-        /* Add padding */
         #commandActions {
             display: flex;
             gap: 0.75rem;
-            margin-bottom: 1rem;
+            margin-bottom: 1.5rem;
+            /* Increased margin */
             flex-wrap: wrap;
+            align-items: center;
+            flex-shrink: 0;
         }
 
         .apex-button {
@@ -414,8 +426,10 @@
         .apex-button i[data-lucide] {
             width: 1rem;
             height: 1rem;
+            flex-shrink: 0;
         }
 
+        /* Added flex-shrink */
         .apex-button-primary {
             background-color: var(--accent-primary);
             color: var(--bg-primary);
@@ -429,29 +443,64 @@
             box-shadow: 0 0 10px var(--accent-glow);
         }
 
-        #configModules {
-            display: flex;
-            gap: 0.75rem;
+        /* Configuration Hub Grid Styling */
+        #configHub {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            /* Responsive grid */
+            gap: 1rem;
             margin-bottom: 1.5rem;
-            flex-wrap: wrap;
+            flex-shrink: 0;
         }
 
-        /* Increased bottom margin */
-        .module-button {
-            background-color: transparent;
-            border: 1px dashed var(--border-secondary);
+        .config-card {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
             color: var(--text-secondary);
+            min-height: 100px;
+            /* Ensure cards have some height */
         }
 
-        .module-button:hover:not(:disabled) {
-            border-style: solid;
+        .config-card:hover,
+        .config-card:focus-visible {
+            background-color: var(--bg-secondary);
             border-color: var(--accent-secondary);
             color: var(--text-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .config-card:active {
+            transform: translateY(0px);
+            box-shadow: none;
+        }
+
+        .config-card i[data-lucide] {
+            width: 1.75rem;
+            height: 1.75rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-primary);
+            stroke-width: 1.5;
+        }
+
+        .config-card span {
+            font-size: 0.8rem;
+            font-weight: 500;
+            line-height: 1.3;
         }
 
         /* Counts Display */
         #countsDisplay {
-            margin-top: 1.5rem;
+            margin-top: auto;
             padding-top: 0.75rem;
             border-top: 1px solid var(--border-primary);
             font-size: 0.85rem;
@@ -477,7 +526,6 @@
             text-decoration: underline;
         }
 
-
         /* Contextual Config Panels */
         .contextual-config-panel {
             position: absolute;
@@ -485,7 +533,6 @@
             right: 1rem;
             bottom: 1rem;
             width: clamp(320px, 25vw, 400px);
-            /* Responsive width */
             background-color: var(--bg-glass);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
@@ -550,7 +597,6 @@
             margin-bottom: 0;
         }
 
-        /* Remove margin on last section */
         .config-section h4 {
             font-size: 0.9rem;
             font-weight: 600;
@@ -579,6 +625,8 @@
             font-size: 0.9rem;
             margin-bottom: 0.5rem;
             transition: all 0.2s ease;
+            box-sizing: border-box;
+            /* Added for consistency */
         }
 
         .apex-input:focus,
@@ -595,7 +643,6 @@
             resize: vertical;
         }
 
-        /* Allow vertical resize */
         .apex-checkbox-label {
             display: flex;
             align-items: center;
@@ -613,7 +660,8 @@
             height: 1rem;
             vertical-align: middle;
             margin-right: 0.25rem;
-            /* Ensure consistent spacing */
+            flex-shrink: 0;
+            /* Prevent shrinking */
         }
 
         /* Pattern Pills/Tags */
@@ -629,7 +677,6 @@
             border-radius: 4px;
         }
 
-        /* Added max-height and scroll */
         .pattern-pill {
             background-color: var(--bg-tertiary);
             color: var(--text-secondary);
@@ -677,9 +724,10 @@
         /* Preview Pane Styling */
         #pane-preview .pane-content {
             padding: 0;
+            display: flex;
+            /* Make textarea fill height */
         }
 
-        /* Ensure no padding for textarea */
         #outputText {
             flex-grow: 1;
             background-color: var(--bg-primary);
@@ -694,7 +742,6 @@
             overflow-wrap: normal;
             overflow: auto;
             border-radius: 0 0 8px 8px;
-            /* Round bottom corners only */
         }
 
         #outputText:focus {
@@ -706,7 +753,6 @@
             gap: 0.75rem;
         }
 
-        /* Footer handles padding */
         #previewActions .apex-button {
             flex: 1;
             justify-content: center;
@@ -834,17 +880,14 @@
                 <i data-lucide="folder-tree"></i>
                 <span>Project Navigator</span>
             </div>
-            <div class="pane-content flex flex-col"> <!-- Added flex flex-col -->
+            <div class="pane-content"> <!-- Removed flex flex-col, let content flow normally -->
                 <input type="text" id="navigatorQuickFilter" placeholder="Filter tree (e.g., *.js, src/)..."
-                    class="apex-input mb-4 flex-shrink-0"> <!-- Added flex-shrink-0 -->
-                <div id="directoryStructure" class="overflow-y-auto flex-grow mb-4"> <!-- Added flex-grow mb-4 -->
-                    <!-- Directory tree will be rendered here by JS -->
+                    class="apex-input mb-4 flex-shrink-0">
+                <div id="directoryStructure" class="overflow-y-auto flex-grow mb-4">
                     <p class="text-sm text-center text-gray-500 p-4">Load a project to see the file tree.</p>
                 </div>
-                <!-- Tree Controls integrated here -->
-                <div id="treeControls" class="pt-4 border-t border-gray-700 flex-shrink-0"> <!-- Added flex-shrink-0 -->
+                <div id="treeControls" class="pt-4 border-t border-gray-700 flex-shrink-0">
                     <h4 class="text-xs font-semibold text-gray-400 uppercase mb-2">Tree Actions</h4>
-                    <!-- Row 1: Expand/Collapse/Select/Deselect -->
                     <div class="flex flex-wrap gap-2">
                         <button id="expandAllBtn" title="Expand All Folders" class="apex-button text-xs"><i
                                 data-lucide="chevron-down-square"></i> Expand</button>
@@ -855,7 +898,6 @@
                         <button id="deselectAllBtn" title="Deselect All Files" class="apex-button text-xs"><i
                                 data-lucide="square"></i> Deselect All</button>
                     </div>
-                    <!-- Row 2: Pattern -->
                     <div class="flex flex-wrap gap-2 mt-2 items-center">
                         <input type="text" id="patternInput" placeholder="Pattern (e.g. *.ts)"
                             class="apex-input flex-grow text-xs h-8">
@@ -866,12 +908,11 @@
                     </div>
                 </div>
             </div>
-            <!-- Footer for Navigator Pane -->
             <div class="pane-footer">
                 <button id="toggleShowExcludedBtn" class="apex-button text-xs w-full justify-start"
                     title="Toggle visibility of excluded files/folders">
-                    <i data-lucide="eye-off" class="w-4 h-4 mr-1"></i> <!-- Default Icon -->
-                    <span>Show Excluded</span> <!-- Default Text -->
+                    <i data-lucide="eye-off" class="w-4 h-4 mr-1"></i>
+                    <span>Show Excluded</span>
                 </button>
             </div>
         </div> <!-- End #pane-navigator -->
@@ -882,52 +923,45 @@
                 <i data-lucide="sliders-horizontal"></i>
                 <span>Controls & Configuration</span>
             </div>
-            <div class="pane-content flex flex-col"> <!-- Added flex flex-col -->
-                <!-- Primary Actions -->
-                <div id="commandActions" class="flex-shrink-0"> <!-- Added flex-shrink-0 -->
-                    <button id="generateTextButton" class="apex-button apex-button-primary flex-grow justify-center">
-                        <span class="spinner hidden w-4 h-4 mr-2"></span>
-                        <i data-lucide="file-text" class="icon w-4 h-4 mr-1"></i>
+            <div class="pane-content flex flex-col">
+                <div id="commandActions" class="flex gap-2 mb-6 items-center flex-shrink-0"> <!-- Reduced gap -->
+                    <button id="generateTextButton"
+                        class="apex-button apex-button-primary !text-base !py-2.5 flex-grow justify-center">
+                        <span class="spinner hidden w-5 h-5 mr-2"></span>
+                        <i data-lucide="file-text" class="icon w-5 h-5 mr-2"></i>
                         <span class="button-text">Generate Output</span>
                     </button>
-                    <button id="presetsConfigBtn" class="apex-button" title="Load/Save Presets & Config">
-                        <i data-lucide="settings-2"></i>
-                        <span>Presets</span>
-                    </button>
-                    <button id="resetSettingsBtn" title="Reset All Options to Default" class="apex-button">
-                        <i data-lucide="rotate-ccw"></i>
-                        <span>Reset</span>
-                    </button>
+                    <div class="flex gap-2 flex-shrink-0"> <!-- Buttons container -->
+                        <button id="presetsConfigBtn" class="apex-button" title="Load/Save Presets & Config">
+                            <i data-lucide="settings-2" class="w-4 h-4"></i>
+                            <span>Presets</span>
+                        </button>
+                        <button id="resetSettingsBtn" title="Reset All Options to Default" class="apex-button">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>Reset</span>
+                        </button>
+                    </div>
                 </div>
-
-                <!-- Configuration Modules Trigger Buttons -->
-                <div id="configModules" class="flex-shrink-0"> <!-- Added flex-shrink-0 -->
-                    <button id="commonExclusionsBtn" class="apex-button module-button">
-                        <i data-lucide="list-minus"></i> Common Exclusions
-                    </button>
-                    <button id="customPatternsBtn" class="apex-button module-button">
-                        <i data-lucide="filter"></i> Custom Patterns
-                    </button>
-                    <button id="sizeFiltersBtn" class="apex-button module-button">
-                        <i data-lucide="ruler"></i> Size Filters
-                    </button>
-                    <button id="outputOptionsBtn" class="apex-button module-button">
-                        <i data-lucide="align-left"></i> Formatting
-                    </button>
-                    <button id="extensionFiltersBtn" class="apex-button module-button">
-                        <i data-lucide="list-filter"></i> Extensions
-                    </button>
-                    <button id="defaultSelectionBtn" class="apex-button module-button">
-                        <i data-lucide="check-check"></i> Initial Selection
-                    </button>
+                <div id="configHub" class="grid grid-cols-3 gap-4 mb-auto flex-shrink-0"> <!-- Added mb-auto -->
+                    <div id="commonExclusionsBtn" class="config-card" role="button" tabindex="0"
+                        title="Set common folder exclusions"><i data-lucide="list-minus"></i><span>Common
+                            Exclusions</span></div>
+                    <div id="customPatternsBtn" class="config-card" role="button" tabindex="0"
+                        title="Define custom include/exclude patterns"><i data-lucide="filter"></i><span>Custom
+                            Patterns</span></div>
+                    <div id="sizeFiltersBtn" class="config-card" role="button" tabindex="0"
+                        title="Filter files by size"><i data-lucide="ruler"></i><span>Size Filters</span></div>
+                    <div id="outputOptionsBtn" class="config-card" role="button" tabindex="0"
+                        title="Adjust output text formatting"><i data-lucide="align-left"></i><span>Formatting</span>
+                    </div>
+                    <div id="extensionFiltersBtn" class="config-card" role="button" tabindex="0"
+                        title="Select/deselect based on file extension"><i
+                            data-lucide="list-filter"></i><span>Extensions</span></div>
+                    <div id="defaultSelectionBtn" class="config-card" role="button" tabindex="0"
+                        title="Configure default file selection"><i data-lucide="check-check"></i><span>Initial
+                            Selection</span></div>
                 </div>
-
-                <!-- Placeholder for dynamic content if needed -->
-                <div class="flex-grow"></div> <!-- Takes up remaining space -->
-
-
-                <!-- Counts Display -->
-                <div id="countsDisplay" class="flex-shrink-0"> <!-- Added flex-shrink-0 -->
+                <div id="countsDisplay" class="flex-shrink-0">
                     <span id="tokenCount" class="whitespace-nowrap">Tokens: --</span>
                     <span id="lineCount" class="whitespace-nowrap">Lines: --</span>
                     <span id="charCount" class="whitespace-nowrap">Chars: --</span>
@@ -942,7 +976,7 @@
                 <i data-lucide="monitor"></i>
                 <span>Output Preview</span>
             </div>
-            <div class="pane-content p-0 flex flex-col"> <!-- Remove padding -->
+            <div class="pane-content p-0 flex flex-col">
                 <textarea id="outputText" readonly class="flex-grow w-full h-full bg-transparent focus:outline-none"
                     placeholder="Generated text will appear here..."></textarea>
             </div>
@@ -963,35 +997,28 @@
 
         <!-- Panel: Presets & Configuration -->
         <div id="panelPresetsConfig" class="contextual-config-panel">
-            <div class="config-panel-header">
-                <span>Presets & Configuration</span>
-                <button class="config-panel-close-btn" data-panel-id="panelPresetsConfig"><i
-                        data-lucide="x"></i></button>
-            </div>
+            <div class="config-panel-header"><span>Presets & Configuration</span><button class="config-panel-close-btn"
+                    data-panel-id="panelPresetsConfig"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
                 <div class="config-section">
                     <h4>Load Preset / Config</h4>
                     <label for="filterPresetsSelect" class="config-label">Select Existing:</label>
                     <select id="filterPresetsSelect" class="apex-select mb-2">
                         <option value="">-- Select Preset --</option>
-                        <!-- Options populated by JS -->
                     </select>
                     <button id="deletePresetBtn" title="Delete the selected custom preset"
-                        class="text-xs text-red-500 hover:text-red-400 hidden items-center">
-                        <i data-lucide="trash-2" class="w-3 h-3 mr-1 inline"></i>Delete Selected
-                    </button>
+                        class="text-xs text-red-500 hover:text-red-400 hidden items-center"><i data-lucide="trash-2"
+                            class="w-3 h-3 mr-1 inline"></i>Delete Selected</button>
                 </div>
                 <div class="config-section">
                     <h4>Manage</h4>
                     <div class="flex gap-2">
                         <button id="savePresetBtn" title="Save current settings as a new preset"
-                            class="apex-button flex-1 justify-center text-xs">
-                            <i data-lucide="save" class="w-4 h-4"></i> Save as Preset
-                        </button>
+                            class="apex-button flex-1 justify-center text-xs"><i data-lucide="save" class="w-4 h-4"></i>
+                            Save as Preset</button>
                         <button id="loadConfigBtn" title="Load settings from a .json file"
-                            class="apex-button flex-1 justify-center text-xs">
-                            <i data-lucide="folder-open" class="w-4 h-4"></i> Load File
-                        </button>
+                            class="apex-button flex-1 justify-center text-xs"><i data-lucide="folder-open"
+                                class="w-4 h-4"></i> Load File</button>
                         <input type="file" id="loadConfigFileInput" accept=".json" class="hidden">
                     </div>
                 </div>
@@ -1000,11 +1027,8 @@
 
         <!-- Panel: Common Exclusions -->
         <div id="panelCommonExclusions" class="contextual-config-panel">
-            <div class="config-panel-header">
-                <span>Common Exclusions</span>
-                <button class="config-panel-close-btn" data-panel-id="panelCommonExclusions"><i
-                        data-lucide="x"></i></button>
-            </div>
+            <div class="config-panel-header"><span>Common Exclusions</span><button class="config-panel-close-btn"
+                    data-panel-id="panelCommonExclusions"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
                 <p class="text-xs text-gray-400 mb-4">Quickly exclude common non-source directories.</p>
                 <div class="grid grid-cols-2 gap-x-4 gap-y-2">
@@ -1038,34 +1062,27 @@
 
         <!-- Panel: Custom Patterns -->
         <div id="panelCustomPatterns" class="contextual-config-panel">
-            <div class="config-panel-header">
-                <span>Custom Patterns</span>
-                <button class="config-panel-close-btn" data-panel-id="panelCustomPatterns"><i
-                        data-lucide="x"></i></button>
-            </div>
+            <div class="config-panel-header"><span>Custom Patterns</span><button class="config-panel-close-btn"
+                    data-panel-id="panelCustomPatterns"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
                 <p class="text-xs text-gray-400 mb-4">Define specific patterns to always exclude or include. Exclusions
                     run first.</p>
                 <div class="config-section">
                     <h4>Exclusion Patterns</h4>
-                    <div class="flex items-center gap-2 mb-2">
-                        <input type="text" id="customExclusionInput" placeholder="e.g., temp/ or *.log"
-                            class="apex-input flex-grow">
-                        <button id="addCustomExclusionBtn" title="Add Exclusion"
-                            class="apex-button !p-2 text-red-500"><i data-lucide="plus-circle"></i></button>
-                    </div>
+                    <div class="flex items-center gap-2 mb-2"><input type="text" id="customExclusionInput"
+                            placeholder="e.g., temp/ or *.log" class="apex-input flex-grow"><button
+                            id="addCustomExclusionBtn" title="Add Exclusion" class="apex-button !p-2 text-red-500"><i
+                                data-lucide="plus-circle"></i></button></div>
                     <div id="customExclusionsList" class="pattern-list"></div>
                 </div>
                 <div class="config-section">
                     <h4>Inclusion Patterns (Optional)</h4>
                     <p class="text-xs text-gray-400 mb-2">If defined, ONLY files matching these patterns (after
                         exclusions) will be included.</p>
-                    <div class="flex items-center gap-2 mb-2">
-                        <input type="text" id="customIncludeInput" placeholder="e.g., src/ or *.py"
-                            class="apex-input flex-grow">
-                        <button id="addCustomIncludeBtn" title="Add Inclusion"
-                            class="apex-button !p-2 text-green-500"><i data-lucide="plus-circle"></i></button>
-                    </div>
+                    <div class="flex items-center gap-2 mb-2"><input type="text" id="customIncludeInput"
+                            placeholder="e.g., src/ or *.py" class="apex-input flex-grow"><button
+                            id="addCustomIncludeBtn" title="Add Inclusion" class="apex-button !p-2 text-green-500"><i
+                                data-lucide="plus-circle"></i></button></div>
                     <div id="customInclusionsList" class="pattern-list"></div>
                 </div>
             </div>
@@ -1073,21 +1090,16 @@
 
         <!-- Panel: Size Filters -->
         <div id="panelSizeFilters" class="contextual-config-panel">
-            <div class="config-panel-header">
-                <span>Size Filters</span>
-                <button class="config-panel-close-btn" data-panel-id="panelSizeFilters"><i data-lucide="x"></i></button>
-            </div>
+            <div class="config-panel-header"><span>Size Filters</span><button class="config-panel-close-btn"
+                    data-panel-id="panelSizeFilters"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
                 <p class="text-xs text-gray-400 mb-4">Exclude files based on size (in Kilobytes). Leave blank for no
                     limit.</p>
-                <div class="config-section">
-                    <label for="minSizeInput" class="config-label">Exclude files smaller than (KB):</label>
-                    <input type="number" id="minSizeInput" min="0" step="1" placeholder="e.g., 10"
-                        class="apex-input w-24">
-                </div>
-                <div class="config-section">
-                    <label for="maxSizeInput" class="config-label">Exclude files larger than (KB):</label>
-                    <input type="number" id="maxSizeInput" min="0" step="100" placeholder="e.g., 1024"
+                <div class="config-section"><label for="minSizeInput" class="config-label">Exclude files smaller than
+                        (KB):</label><input type="number" id="minSizeInput" min="0" step="1" placeholder="e.g., 10"
+                        class="apex-input w-24"></div>
+                <div class="config-section"><label for="maxSizeInput" class="config-label">Exclude files larger than
+                        (KB):</label><input type="number" id="maxSizeInput" min="0" step="100" placeholder="e.g., 1024"
                         class="apex-input w-24">
                     <p class="text-xs text-gray-400 mt-1">1024 KB = 1 MB</p>
                 </div>
@@ -1096,11 +1108,8 @@
 
         <!-- Panel: Output Formatting -->
         <div id="panelOutputOptions" class="contextual-config-panel">
-            <div class="config-panel-header">
-                <span>Output Formatting</span>
-                <button class="config-panel-close-btn" data-panel-id="panelOutputOptions"><i
-                        data-lucide="x"></i></button>
-            </div>
+            <div class="config-panel-header"><span>Output Formatting</span><button class="config-panel-close-btn"
+                    data-panel-id="panelOutputOptions"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content space-y-4">
                 <div class="config-section">
                     <h4>General</h4>
@@ -1115,9 +1124,8 @@
                 </div>
                 <div class="config-section">
                     <h4>File Separator</h4>
-                    <label for="fileSeparator" class="config-label">Format:</label>
-                    <input type="text" id="fileSeparator" class="apex-input font-mono text-sm"
-                        value="//--- File: {path} ---//">
+                    <label for="fileSeparator" class="config-label">Format:</label><input type="text" id="fileSeparator"
+                        class="apex-input font-mono text-sm" value="//--- File: {path} ---//">
                     <p class="text-xs text-gray-400 mt-1">Use <code>{path}</code>. Add <code>{size}</code> if checkbox
                         below is checked.</p>
                     <label class="apex-checkbox-label mt-2"><input type="checkbox" id="includeSizeMetadata"
@@ -1138,8 +1146,8 @@
                 </div>
                 <div class="config-section">
                     <h4>Token Limit</h4>
-                    <label for="tokenLimitInput" class="config-label">Warn if estimated tokens exceed:</label>
-                    <input type="number" id="tokenLimitInput" min="0" step="1000" placeholder="e.g., 100000"
+                    <label for="tokenLimitInput" class="config-label">Warn if estimated tokens exceed:</label><input
+                        type="number" id="tokenLimitInput" min="0" step="1000" placeholder="e.g., 100000"
                         class="apex-input w-32">
                     <p class="text-xs text-gray-400 mt-1">Uses o200k_base encoding. Leave blank to disable warning.</p>
                 </div>
@@ -1148,11 +1156,9 @@
 
         <!-- Panel: Default Initial Selection -->
         <div id="panelDefaultSelection" class="contextual-config-panel">
-            <div class="config-panel-header">
-                <span>Default Initial Selection</span>
-                <button class="config-panel-close-btn" data-panel-id="panelDefaultSelection"><i
-                        data-lucide="x"></i></button>
-            </div>
+            <div class="config-panel-header"><span>Default Initial Selection</span><button
+                    class="config-panel-close-btn" data-panel-id="panelDefaultSelection"><i
+                        data-lucide="x"></i></button></div>
             <div class="config-panel-content">
                 <div class="config-section">
                     <label for="defaultExtensionsTextarea" class="config-label">File extensions selected by default (one
@@ -1164,12 +1170,10 @@
 .css
 dockerfile
 ..."></textarea>
-                    <button id="saveDefaultExtensionsBtn" class="apex-button text-xs mt-2">
-                        <i data-lucide="save"></i> Save Defaults
-                    </button>
-                    <button id="resetDefaultExtensionsBtn" class="apex-button text-xs mt-2 ml-2">
-                        <i data-lucide="rotate-ccw"></i> Reset to App Defaults
-                    </button>
+                    <button id="saveDefaultExtensionsBtn" class="apex-button text-xs mt-2"><i data-lucide="save"></i>
+                        Save Defaults</button>
+                    <button id="resetDefaultExtensionsBtn" class="apex-button text-xs mt-2 ml-2"><i
+                            data-lucide="rotate-ccw"></i> Reset to App Defaults</button>
                     <p class="text-xs text-gray-400 mt-1">Note: 'dockerfile' (no dot) selects the Dockerfile
                         specifically. Changes apply on next file load.</p>
                 </div>
@@ -1178,13 +1182,9 @@ dockerfile
 
         <!-- Panel: Extension Filters -->
         <div id="panelExtensionFilters" class="contextual-config-panel">
-            <div class="config-panel-header">
-                <span>Filter by Extension</span>
-                <button class="config-panel-close-btn" data-panel-id="panelExtensionFilters"><i
-                        data-lucide="x"></i></button>
-            </div>
+            <div class="config-panel-header"><span>Filter by Extension</span><button class="config-panel-close-btn"
+                    data-panel-id="panelExtensionFilters"><i data-lucide="x"></i></button></div>
             <div id="extensionFiltersContent" class="config-panel-content">
-                <!-- Populated by JS based on loaded files -->
                 <p class="text-sm text-gray-500">Load files to see available extensions.</p>
             </div>
         </div>

@@ -116,4 +116,4 @@ export const saveDefaultExtensionsBtn = document.getElementById('saveDefaultExte
 export const resetDefaultExtensionsBtn = document.getElementById('resetDefaultExtensionsBtn');
 
 // Extension Filters Panel
-export const extensionFiltersContent = document.getElementById('extensionFiltersContent'); // Content area within the panel
+export const extensionFiltersContent = document.getElementById('extensionFiltersContent');
