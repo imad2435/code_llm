@@ -64,10 +64,18 @@ function getInclusionRules() {
 }
 
 export function filterAndDisplayTree() {
+    console.log("[Filtering] Starting filterAndDisplayTree...");
     resetOutputArea();
     ui.directoryStructureDiv.innerHTML = '';
 
     const rawTree = getCurrentRawTree();
+    console.log(`[Filtering] Received rawTree with ${rawTree.length} items.`);
+    if (rawTree.length === 0) {
+        console.log("[Filtering] Raw tree is empty, cannot filter or display.");
+        // Display appropriate message in UI if needed
+        if (ui.directoryStructureDiv) ui.directoryStructureDiv.innerHTML = '<p class="text-sm text-center text-gray-500 p-4">No files loaded or processed.</p>';
+        return; // Exit if no raw tree
+    }
     const exclusionTests = getExclusionRules();
     const inclusionTests = getInclusionRules();
     const { showExcludedFiles } = getState();
@@ -126,13 +134,17 @@ export function filterAndDisplayTree() {
             return { ...file, isExcluded };
 
         }).filter(Boolean);
+        console.log(`[Filtering] Processed tree generated with ${processedTree.length} items (before potential showExcluded filter).`);
 
     } catch (filterError) {
-        console.error("Error applying filters:", filterError);
+        console.error("[Filtering] Error applying filters:", filterError);
         displayError("Error applying filters.", filterError);
-        // Fallback: show all original items without exclusion flags on error
-        processedTree = rawTree.map(f => ({ ...f, isExcluded: false }));
+        processedTree = rawTree.map(f => ({ ...f, isExcluded: false })); // Fallback
     }
+
+    // Now call displayFilteredTree with the result
+    console.log(`[Filtering] Calling displayFilteredTree with ${processedTree.length} items.`);
+    displayFilteredTree(processedTree); // Pass the potentially filtered tree
 
     // Pass the potentially mixed tree (included + excluded)
     displayFilteredTree(processedTree);
