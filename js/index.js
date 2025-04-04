@@ -8,21 +8,24 @@ import { renderCustomPatterns } from './config/patterns.js';
 import { resetOutputArea, hideElement } from './ui/helpers.js';
 import { hideAppUI } from './ui/loading.js';
 import * as ui from './uiElements.js';
-import { handleResetSettings } from './config/settings.js'; // <<<--- IMPORT handleResetSettings
+import { handleResetSettings } from './config/settings.js';
+import { initializeDefaultExtensions } from './config/defaultExtensions.js';
 
 document.addEventListener('DOMContentLoaded', function () {
     console.log("ApexUI Initializing...");
 
-    // Initial State: Ensure App is hidden, Portal is visible
     hideAppUI();
 
     // Setup core functionalities
     setupEventListeners();
     setupPanelControls();
-    populatePresetDropdown(); // Populate BEFORE resetting might be better
-    renderCustomPatterns();  // Render empty pattern lists
+    populatePresetDropdown();
+    renderCustomPatterns();
 
-    // --- !!! SET DEFAULTS ON LOAD !!! ---
+    // Initialize and Load Default Extensions (Loads from storage or uses defaults)
+    initializeDefaultExtensions();
+
+    // Apply Default Settings (handleResetSettings) AFTER extensions are potentially loaded
     try {
         console.log("Applying default settings on load...");
         handleResetSettings(); // Call reset to apply default values to inputs
@@ -31,7 +34,6 @@ document.addEventListener('DOMContentLoaded', function () {
         console.error("Error applying default settings on load:", e);
         // Potentially add fallback UI state handling here if reset fails critically
     }
-    // --- !!! END SET DEFAULTS !!! ---
 
 
     // Initial state setup for output area (Reset again AFTER setting defaults might be redundant but safe)

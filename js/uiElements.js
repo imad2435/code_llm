@@ -112,5 +112,10 @@ export const tokenLimitInput = document.getElementById('tokenLimitInput');
 // Extension Filters Panel
 export const extensionFiltersContent = document.getElementById('extensionFiltersContent'); // Content area within the panel
 
+// Default Extensions UI (inside Output Options Panel)
+export const defaultExtensionsTextarea = document.getElementById('defaultExtensionsTextarea');
+export const saveDefaultExtensionsBtn = document.getElementById('saveDefaultExtensionsBtn');
+export const resetDefaultExtensionsBtn = document.getElementById('resetDefaultExtensionsBtn');
+
 // --- Removed Elements (Previously Sections) ---
 // togglePresets, presetsContent, toggleCommonExclusions, commonExclusionsContent, etc. are gone.

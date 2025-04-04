@@ -4,6 +4,7 @@ import * as ui from '../uiElements.js';
 import { formatBytes, getIconForFile, sortContents, matchesPattern as utilMatchesPattern } from '../utils.js'; // Renamed import
 import { showElement, hideElement } from './helpers.js';
 import { getState } from '../state.js';
+import { getCurrentDefaultExtensions } from '../config/defaultExtensions.js';
 
 // Store extension data globally within this module for easier updates
 let currentExtensionData = {};
@@ -280,43 +281,17 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
 
         // --- !!! SMART SELECTION LOGIC !!! ---
         // Define extensions commonly considered source/config/text files
-        const defaultSelectedExtensions = [
-            '.js', '.ts', '.jsx', '.tsx', '.mjs', '.cjs', // JavaScript/TypeScript
-            '.py', '.pyw', // Python
-            '.java', '.kt', '.kts', '.scala', // JVM Languages
-            '.cs', // C#
-            '.go', // Go
-            '.rs', // Rust
-            '.c', '.h', '.cpp', '.hpp', '.cxx', // C/C++
-            '.swift', // Swift
-            '.rb', // Ruby
-            '.php', // PHP
-            '.html', '.htm', '.xhtml', // HTML
-            '.css', '.scss', '.sass', '.less', // CSS Preprocessors
-            '.json', '.yaml', '.yml', '.toml', '.xml', // Config/Data
-            '.md', '.txt', '.rst', // Text/Markdown
-            'dockerfile', '.dockerignore', // Docker related (treat filename 'dockerfile' as extension)
-            '.gitignore', '.npmignore', // Ignore files
-            '.sh', '.bash', '.zsh', // Shell scripts
-            '.sql', // SQL
-            '.lua', // Lua
-            '.pl', // Perl
-            '.r', // R
-            '.dart', // Dart
-            '.vue', // Vue
-            '.svelte', // Svelte
-            // Add other common types as needed
-        ];
+        const defaultSelectedExtensions = getCurrentDefaultExtensions();
         const nameLower = name.toLowerCase();
         const nameParts = nameLower.split('.');
-        let fileExtension = '';
+        let fileExtensionOrName = '';
         if (nameLower === 'dockerfile') {
-            fileExtension = 'dockerfile'; // Treat filename as extension
+            fileExtensionOrName = 'dockerfile'; // Special case for Dockerfile name
         } else if (nameParts.length > 1) {
-            fileExtension = '.' + nameParts.pop();
+            fileExtensionOrName = '.' + nameParts.pop(); // Get extension with dot
         }
         // Check if the file is NOT excluded AND its extension is in the default list
-        checkbox.checked = !isNodeExcluded && defaultSelectedExtensions.includes(fileExtension);
+        checkbox.checked = !isNodeExcluded && defaultSelectedExtensions.includes(fileExtensionOrName);
 
         checkbox.disabled = isNodeExcluded; // Disable if excluded
         li.appendChild(checkbox);
