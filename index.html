@@ -880,7 +880,7 @@
                 <i data-lucide="folder-tree"></i>
                 <span>Project Navigator</span>
             </div>
-            <div class="pane-content"> <!-- Removed flex flex-col, let content flow normally -->
+            <div class="pane-content"> <!-- Removed flex flex-col -->
                 <input type="text" id="navigatorQuickFilter" placeholder="Filter tree (e.g., *.js, src/)..."
                     class="apex-input mb-4 flex-shrink-0">
                 <div id="directoryStructure" class="overflow-y-auto flex-grow mb-4">
@@ -1122,14 +1122,28 @@
                     <label class="apex-checkbox-label"><input id="skipBinaryContent" type="checkbox"
                             class="apex-checkbox"> Skip binary/unreadable content</label>
                 </div>
-                <div class="config-section">
+                <!-- NEW Metadata Injection Options -->
+                <div class="config-section pt-4 border-t border-gray-700">
+                    <h4>Inject Metadata Comments (Per File)</h4>
+                    <label class="apex-checkbox-label"
+                        title="Add a comment like <!-- Lines: 123 --> before each file header.">
+                        <input id="injectLineCount" type="checkbox" class="apex-checkbox"> Include Line Count
+                    </label>
+                    <label class="apex-checkbox-label"
+                        title="Add a comment like <!-- Tokens (o200k): 456 --> before each file header. Requires tokenizer.">
+                        <input id="injectTokenCount" type="checkbox" class="apex-checkbox"> Include Token Count (o200k)
+                    </label>
+                    <p class="text-xs text-gray-400 mt-1">Adds comments before the file separator.</p>
+                </div>
+                <!-- End NEW Section -->
+                <div class="config-section pt-4 border-t border-gray-700">
                     <h4>File Separator</h4>
                     <label for="fileSeparator" class="config-label">Format:</label><input type="text" id="fileSeparator"
                         class="apex-input font-mono text-sm" value="//--- File: {path} ---//">
                     <p class="text-xs text-gray-400 mt-1">Use <code>{path}</code>. Add <code>{size}</code> if checkbox
                         below is checked.</p>
                     <label class="apex-checkbox-label mt-2"><input type="checkbox" id="includeSizeMetadata"
-                            class="apex-checkbox"> Include Size (<code>{size}</code>)</label>
+                            class="apex-checkbox"> Include Size (<code>{size}</code> in Separator)</label>
                 </div>
                 <div class="config-section">
                     <h4>Directory Index Characters</h4>
@@ -1146,10 +1160,11 @@
                 </div>
                 <div class="config-section">
                     <h4>Token Limit</h4>
-                    <label for="tokenLimitInput" class="config-label">Warn if estimated tokens exceed:</label><input
+                    <label for="tokenLimitInput" class="config-label">Warn if total tokens exceed:</label><input
                         type="number" id="tokenLimitInput" min="0" step="1000" placeholder="e.g., 100000"
                         class="apex-input w-32">
-                    <p class="text-xs text-gray-400 mt-1">Uses o200k_base encoding. Leave blank to disable warning.</p>
+                    <p class="text-xs text-gray-400 mt-1">Uses o200k_base encoding for total output. Leave blank to
+                        disable warning.</p>
                 </div>
             </div>
         </div>
@@ -1185,7 +1200,7 @@ dockerfile
             <div class="config-panel-header"><span>Filter by Extension</span><button class="config-panel-close-btn"
                     data-panel-id="panelExtensionFilters"><i data-lucide="x"></i></button></div>
             <div id="extensionFiltersContent" class="config-panel-content">
-                <p class="text-sm text-gray-500">Load files to see available extensions.</p>
+                <p class="text-sm text-gray-500 p-1">Load files to see available extensions.</p>
             </div>
         </div>
 

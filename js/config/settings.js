@@ -1,6 +1,6 @@
-// File: code_llm/js/config/settings.js - FINAL
+// File: code_llm/js/config/settings.js - FINAL with Metadata Options
 
-import { setState, getState, getCustomExclusionPatterns, getCustomIncludePatterns } from '../state.js'; // Added getState
+import { setState, getState, getCustomExclusionPatterns, getCustomIncludePatterns } from '../state.js';
 import * as ui from '../uiElements.js';
 import { renderCustomPatterns } from './patterns.js';
 import { reFilterCurrentTree } from '../core/filtering.js';
@@ -25,20 +25,25 @@ export function getCurrentConfig() {
             maxSizeKB: ui.maxSizeInput?.value ? parseInt(ui.maxSizeInput.value, 10) : null,
         },
         outputOptions: {
+            // General
             includeIndex: ui.includeIndexCheckbox?.checked ?? true,
             addLineNumbers: ui.addLineNumbersCheckbox?.checked ?? false,
             wrapCodeBlocks: ui.wrapCodeBlocksCheckbox?.checked ?? true,
             skipBinaryContent: ui.skipBinaryContentCheckbox?.checked ?? false,
+            // Metadata Injection
+            injectLineCount: ui.injectLineCountCheckbox?.checked ?? false,
+            injectTokenCount: ui.injectTokenCountCheckbox?.checked ?? false,
+            // Separator
             fileSeparator: ui.fileSeparatorInput?.value ?? "//--- File: {path} ---//",
-            includeSizeMetadata: ui.includeSizeMetadataCheckbox?.checked ?? false,
+            includeSizeMetadata: ui.includeSizeMetadataCheckbox?.checked ?? false, // Controls {size}
+            // Index Chars
             indexBranch: ui.indexBranchInput?.value ?? "├── ",
             indexEnd: ui.indexEndInput?.value ?? "└── ",
             indexPipe: ui.indexPipeInput?.value ?? "│   ",
             indexSpace: ui.indexSpaceInput?.value ?? "    ",
-            tokenLimit: ui.tokenLimitInput?.value ? parseInt(ui.tokenLimitInput.value, 10) : null
+            // Limit
+            tokenLimit: ui.tokenLimitInput?.value ? parseInt(ui.tokenLimitInput.value, 10) : null,
         }
-        // Note: Default Extensions are handled separately (global preference)
-        // Note: Show Excluded state is handled separately (UI state)
     };
 
     // Query common exclusion checkboxes dynamically inside their panel context
@@ -52,6 +57,7 @@ export function getCurrentConfig() {
         ui.commonExclusionCheckboxes.forEach(cb => {
             if (cb.id) config.commonExclusions[cb.id] = cb.checked;
         });
+        console.warn("Could not find common exclusions panel, using fallback query.");
     }
 
     return config;
@@ -66,7 +72,7 @@ export function applyLoadedConfig(config) {
 
     // Common Exclusions
     const commonExclusionPanel = ui.panelCommonExclusions;
-    const commonDefaults = { // Use same defaults as in handleResetSettings
+    const commonDefaults = { // Define defaults here or import if refactored
         commonExcludeIdea: true, commonExcludeVscode: true, commonExcludeNodeModules: true,
         commonExcludeVendor: true, commonExcludePycache: true, commonExcludeTarget: true,
         commonExcludeBuild: true, commonExcludeDist: true,
@@ -101,20 +107,30 @@ export function applyLoadedConfig(config) {
     // Output Options
     const outputDefaults = { // Define defaults for output options
         includeIndex: true, addLineNumbers: false, wrapCodeBlocks: true, skipBinaryContent: false,
+        injectLineCount: false, injectTokenCount: false, // NEW Metadata Defaults
         fileSeparator: "//--- File: {path} ---//", includeSizeMetadata: false,
         indexBranch: "├── ", indexEnd: "└── ", indexPipe: "│   ", indexSpace: "    ",
         tokenLimit: null
     };
     const optionsToApply = config.outputOptions || {}; // Use empty object if missing
     Object.keys(outputDefaults).forEach(key => {
-        const element = ui[`${key}Checkbox`] || ui[`${key}Input`]; // Find corresponding element (checkbox or input)
+        // Construct potential element IDs dynamically
+        const checkboxId = `${key}Checkbox`;
+        const inputId = `${key}Input`;
+        // Check if the element exists in the uiElements module
+        const element = ui[checkboxId] || ui[inputId];
+
         if (element) {
             const value = optionsToApply[key] ?? outputDefaults[key]; // Use saved value or default
             if (element.type === 'checkbox') {
                 element.checked = Boolean(value);
             } else {
-                element.value = value ?? ""; // Use empty string for null/undefined values in inputs
+                // Handle potential null value for tokenLimit input
+                element.value = (value === null || value === undefined) ? "" : value;
             }
+        } else {
+            // Warn if a UI element defined in defaults isn't found - might indicate mismatch
+            // console.warn(`UI element for output option '${key}' not found during apply.`);
         }
     });
 
@@ -152,27 +168,30 @@ export function handleResetSettings() {
             cb.checked = defaultCommonChecked[cb.id] ?? false;
         });
     } else {
+        // Fallback query
         ui.commonExclusionCheckboxes.forEach(cb => cb.checked = defaultCommonChecked[cb.id] ?? false);
+        console.warn("Could not find common exclusions panel during reset, using fallback.");
     }
 
     // Reset Custom Patterns State & Render
     setState({ customExclusionPatterns: [], customIncludePatterns: [] });
-    renderCustomPatterns();
+    renderCustomPatterns(); // Renders empty lists in the panel
 
     // Reset Presets Dropdown Visual State
     if (ui.filterPresetsSelect) ui.filterPresetsSelect.value = "";
     if (ui.deletePresetBtn) hideElement(ui.deletePresetBtn);
-    // Note: Does not delete saved presets, just resets UI selection
 
     // Reset Size Filters
     if (ui.minSizeInput) ui.minSizeInput.value = "";
     if (ui.maxSizeInput) ui.maxSizeInput.value = "";
 
-    // Reset Output Options
+    // Reset Output Options (including new metadata)
     if (ui.includeIndexCheckbox) ui.includeIndexCheckbox.checked = true;
     if (ui.addLineNumbersCheckbox) ui.addLineNumbersCheckbox.checked = false;
     if (ui.wrapCodeBlocksCheckbox) ui.wrapCodeBlocksCheckbox.checked = true;
     if (ui.skipBinaryContentCheckbox) ui.skipBinaryContentCheckbox.checked = false;
+    if (ui.injectLineCountCheckbox) ui.injectLineCountCheckbox.checked = false; // Default OFF
+    if (ui.injectTokenCountCheckbox) ui.injectTokenCountCheckbox.checked = false; // Default OFF
     if (ui.fileSeparatorInput) ui.fileSeparatorInput.value = "//--- File: {path} ---//";
     if (ui.includeSizeMetadataCheckbox) ui.includeSizeMetadataCheckbox.checked = false;
     if (ui.indexBranchInput) ui.indexBranchInput.value = "├── ";
@@ -186,14 +205,21 @@ export function handleResetSettings() {
     setState({ showExcludedFiles: defaultShowExcluded });
     updateToggleShowExcludedButton(defaultShowExcluded); // Update button visual state
 
-    // Apply Changes
+    // Apply Changes (Refilter tree based on now-default settings)
     reFilterCurrentTree();
+    // Reset counts displayed in UI
     resetCountsAndWarning();
 
     // Feedback
     if (ui.resetSettingsBtn) showTemporaryFeedback(ui.resetSettingsBtn, '<i data-lucide="check" class="w-4 h-4 mr-1"></i> Reset!', 1500);
 
-    // Refresh icons if needed (might be handled by specific resets)
-    if (typeof lucide !== 'undefined') lucide.createIcons({ attrs: { 'stroke-width': 1.5 } });
+    // Close any open panel after reset
+    closeCurrentlyOpenPanel();
+
+    // Refresh icons if needed
+    if (typeof lucide !== 'undefined') {
+        try { lucide.createIcons({ attrs: { 'stroke-width': 1.5 } }); }
+        catch (e) { console.error("Lucide error during reset:", e); }
+    }
     console.log('Settings reset complete.');
 }

@@ -1,15 +1,14 @@
-// File: code_llm/js/handlers/eventListeners.js - FINAL with Centralized State Preservation Trigger
+// File: code_llm/js/handlers/eventListeners.js - FINAL with Metadata Listener Update
 
 import * as ui from '../uiElements.js';
 import { handleDirectorySelection, handleZipSelection, setupDragDropListeners } from './inputHandlers.js';
 import { handleGenerateText, checkTokenLimit } from '../core/textGeneration.js';
 import { handleCopyText, handleDownloadText } from '../core/clipboardDownload.js';
-// Import captureTreeState for direct use if needed elsewhere, but reFilter handles it for filtering changes
 import { toggleAllFolders, toggleSelectAllFiles, handleSelectByPattern, captureTreeState } from '../ui/treeView.js';
 import { handleResetSettings, invalidatePresetSelection, getCurrentConfig } from '../config/settings.js';
 import { handlePresetChange, handleSavePreset, handleLoadConfigClick, handleLoadConfigFile, handleDeletePreset } from '../config/presets.js';
 import { handleAddCustomExclusion, handleAddCustomInclude } from '../config/patterns.js';
-import { reFilterCurrentTree } from '../core/filtering.js'; // Main function for filtering updates
+import { reFilterCurrentTree } from '../core/filtering.js';
 import { getState, setState } from '../state.js';
 import { setupPanelControls } from '../ui/panels.js';
 
@@ -138,7 +137,11 @@ export function setupEventListeners() {
     // Output Options Panel (Invalidate Preset Only on Change)
     const outputOptionElements = [
         ui.includeIndexCheckbox, ui.addLineNumbersCheckbox, ui.wrapCodeBlocksCheckbox,
-        ui.skipBinaryContentCheckbox, ui.fileSeparatorInput, ui.includeSizeMetadataCheckbox,
+        ui.skipBinaryContentCheckbox,
+        // --- INCLUDE NEW CHECKBOXES ---
+        ui.injectLineCountCheckbox, ui.injectTokenCountCheckbox,
+        // --- END INCLUDE ---
+        ui.fileSeparatorInput, ui.includeSizeMetadataCheckbox,
         ui.indexBranchInput, ui.indexEndInput, ui.indexPipeInput, ui.indexSpaceInput,
         ui.tokenLimitInput
     ];

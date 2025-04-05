@@ -1,4 +1,4 @@
-// File: code_llm/js/uiElements.js - UPDATED reflecting final structure
+// File: code_llm/js/uiElements.js - FINAL
 
 // --- Core App Structure ---
 export const inputPortalContainer = document.getElementById('inputPortalContainer');
@@ -29,7 +29,7 @@ export const deselectAllBtn = document.getElementById('deselectAllBtn');
 export const patternInput = document.getElementById('patternInput');
 export const selectPatternBtn = document.getElementById('selectPatternBtn');
 export const deselectPatternBtn = document.getElementById('deselectPatternBtn');
-export const toggleShowExcludedBtn = document.getElementById('toggleShowExcludedBtn'); // New Toggle Button
+export const toggleShowExcludedBtn = document.getElementById('toggleShowExcludedBtn'); // Toggle Button
 
 // --- Command Center Elements ---
 export const commandActionsDiv = document.getElementById('commandActions');
@@ -40,14 +40,14 @@ export const generateBtnText = generateTextButton.querySelector('.button-text');
 export const presetsConfigBtn = document.getElementById('presetsConfigBtn'); // Triggers preset panel
 export const resetSettingsBtn = document.getElementById('resetSettingsBtn');
 
-export const configModulesDiv = document.getElementById('configModules');
-// Module Trigger Buttons
+export const configHubDiv = document.getElementById('configHub'); // Changed from configModulesDiv
+// Config Hub Trigger "Cards" (divs acting as buttons)
 export const commonExclusionsBtn = document.getElementById('commonExclusionsBtn');
 export const customPatternsBtn = document.getElementById('customPatternsBtn');
 export const sizeFiltersBtn = document.getElementById('sizeFiltersBtn');
 export const outputOptionsBtn = document.getElementById('outputOptionsBtn');
 export const extensionFiltersBtn = document.getElementById('extensionFiltersBtn');
-export const defaultSelectionBtn = document.getElementById('defaultSelectionBtn'); // New Trigger Button
+export const defaultSelectionBtn = document.getElementById('defaultSelectionBtn');
 
 export const countsDisplayDiv = document.getElementById('countsDisplay');
 export const tokenCountDiv = document.getElementById('tokenCount');
@@ -69,7 +69,7 @@ export const panelCommonExclusions = document.getElementById('panelCommonExclusi
 export const panelCustomPatterns = document.getElementById('panelCustomPatterns');
 export const panelSizeFilters = document.getElementById('panelSizeFilters');
 export const panelOutputOptions = document.getElementById('panelOutputOptions');
-export const panelDefaultSelection = document.getElementById('panelDefaultSelection'); // New Panel
+export const panelDefaultSelection = document.getElementById('panelDefaultSelection');
 export const panelExtensionFilters = document.getElementById('panelExtensionFilters');
 
 // --- Elements INSIDE Config Panels ---
@@ -91,7 +91,6 @@ export const customExclusionsListDiv = document.getElementById('customExclusions
 export const customIncludeInput = document.getElementById('customIncludeInput');
 export const addCustomIncludeBtn = document.getElementById('addCustomIncludeBtn');
 export const customInclusionsListDiv = document.getElementById('customInclusionsList');
-// Note: showExcludedFilesCheckbox ID was removed from HTML, use toggleShowExcludedBtn instead
 
 // Size Filters Panel
 export const minSizeInput = document.getElementById('minSizeInput');
@@ -102,6 +101,8 @@ export const includeIndexCheckbox = document.getElementById('includeIndex');
 export const addLineNumbersCheckbox = document.getElementById('addLineNumbers');
 export const wrapCodeBlocksCheckbox = document.getElementById('wrapCodeBlocks');
 export const skipBinaryContentCheckbox = document.getElementById('skipBinaryContent');
+export const injectLineCountCheckbox = document.getElementById('injectLineCount'); // New
+export const injectTokenCountCheckbox = document.getElementById('injectTokenCount'); // New
 export const fileSeparatorInput = document.getElementById('fileSeparator');
 export const includeSizeMetadataCheckbox = document.getElementById('includeSizeMetadata');
 export const indexBranchInput = document.getElementById('indexBranch');
@@ -116,4 +117,4 @@ export const saveDefaultExtensionsBtn = document.getElementById('saveDefaultExte
 export const resetDefaultExtensionsBtn = document.getElementById('resetDefaultExtensionsBtn');
 
 // Extension Filters Panel
-export const extensionFiltersContent = document.getElementById('extensionFiltersContent');
+export const extensionFiltersContent = document.getElementById('extensionFiltersContent'); // Content area within the panel
