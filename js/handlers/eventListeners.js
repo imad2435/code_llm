@@ -1,21 +1,22 @@
-// File: code_llm/js/handlers/eventListeners.js - FINAL
+// File: code_llm/js/handlers/eventListeners.js - FINAL with State Preservation Trigger
 
 import * as ui from '../uiElements.js';
 import { handleDirectorySelection, handleZipSelection, setupDragDropListeners } from './inputHandlers.js';
 import { handleGenerateText, checkTokenLimit } from '../core/textGeneration.js';
 import { handleCopyText, handleDownloadText } from '../core/clipboardDownload.js';
-import { toggleAllFolders, toggleSelectAllFiles, handleSelectByPattern } from '../ui/treeView.js';
+import { toggleAllFolders, toggleSelectAllFiles, handleSelectByPattern, captureTreeState } from '../ui/treeView.js'; // Import captureTreeState
 import { handleResetSettings, invalidatePresetSelection, getCurrentConfig } from '../config/settings.js';
 import { handlePresetChange, handleSavePreset, handleLoadConfigClick, handleLoadConfigFile, handleDeletePreset } from '../config/presets.js';
 import { handleAddCustomExclusion, handleAddCustomInclude } from '../config/patterns.js';
 import { reFilterCurrentTree } from '../core/filtering.js';
 import { getState, setState } from '../state.js';
 import { setupPanelControls } from '../ui/panels.js';
-// Removed unused import { initializeDefaultExtensions } - Initialization is in index.js
-// Removed unused import { saveExtensions, resetToAppDefaults } - Handled in defaultExtensions.js
 
-// --- Helper Function to Update Toggle Button Appearance ---
-export function updateToggleShowExcludedButton(isActive) { // Exported for use in settings.js/index.js
+/**
+ * Updates the appearance of the "Show/Hide Excluded" button.
+ * @param {boolean} isActive - True if showing excluded, false otherwise.
+ */
+export function updateToggleShowExcludedButton(isActive) { // Exported for use elsewhere
     const button = ui.toggleShowExcludedBtn;
     if (!button) return;
 
@@ -35,7 +36,7 @@ export function updateToggleShowExcludedButton(isActive) { // Exported for use i
     }
     // Re-render the icon
     if (typeof lucide !== 'undefined' && iconEl) {
-        try { lucide.createIcons({ nodes: [button], attrs: { 'stroke-width': 1.5 } }); } // Ensure consistent stroke
+        try { lucide.createIcons({ nodes: [button], attrs: { 'stroke-width': 1.5 } }); }
         catch (e) { console.error("Lucide error updating toggle button:", e); }
     }
 }
@@ -63,14 +64,32 @@ export function setupEventListeners() {
     if (ui.selectAllBtn) ui.selectAllBtn.addEventListener('click', () => toggleSelectAllFiles(true));
     if (ui.deselectAllBtn) ui.deselectAllBtn.addEventListener('click', () => toggleSelectAllFiles(false));
 
-    // Show/Hide Excluded Button (Navigator Footer)
+    // Show/Hide Excluded Button (Navigator Footer) - With State Preservation
     if (ui.toggleShowExcludedBtn) {
         ui.toggleShowExcludedBtn.addEventListener('click', () => {
+            // --- CAPTURE STATE before re-filtering ---
+            const previousState = captureTreeState(); // Get current DOM state
+            // --- END CAPTURE ---
+
             const currentState = getState().showExcludedFiles;
             const newState = !currentState;
-            setState({ showExcludedFiles: newState }); // Update state
+            setState({ showExcludedFiles: newState }); // Update actual state
             updateToggleShowExcludedButton(newState); // Update button appearance
-            reFilterCurrentTree(); // Re-render tree with new visibility
+
+            // --- PREPARE state for renderer ---
+            // Use a temporary global/window property to pass state indirectly to displayFilteredTree
+            window._repo2txt_preserved_tree_state = previousState;
+            // --- END PREPARE ---
+
+            reFilterCurrentTree(); // Trigger re-render which calls displayFilteredTree
+
+            // --- CLEANUP temporary state ---
+            // Clear the temp state after a short delay to ensure render function used it
+            setTimeout(() => {
+                delete window._repo2txt_preserved_tree_state;
+                console.log("[Event Listener] Cleared preserved tree state.");
+            }, 100);
+            // --- END CLEANUP ---
         });
     } else {
         console.warn("Toggle Show Excluded Button not found.");
@@ -81,7 +100,7 @@ export function setupEventListeners() {
     if (ui.deselectPatternBtn) ui.deselectPatternBtn.addEventListener('click', () => handleSelectByPattern(false));
     if (ui.patternInput) ui.patternInput.addEventListener('keypress', (event) => {
         if (event.key === 'Enter') {
-            event.preventDefault(); // Prevent form submission if applicable
+            event.preventDefault();
             handleSelectByPattern(true); // Default to select on Enter
         }
     });
@@ -143,7 +162,6 @@ export function setupEventListeners() {
     if (ui.tokenLimitInput) ui.tokenLimitInput.addEventListener('input', checkTokenLimit); // Immediate check for token limit
 
     // Default Initial Selection Panel Listeners (Handled within defaultExtensions.js initializer)
-    // Listeners for save/reset buttons are added in initializeDefaultExtensions
 
     console.log("ApexUI Event Listeners Initialized.");
 }
