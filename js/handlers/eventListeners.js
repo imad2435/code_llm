@@ -1,86 +1,156 @@
-// File: code_llm/js/handlers/eventListeners.js
+// File: code_llm/js/handlers/eventListeners.js - FINAL with Centralized State Preservation Trigger
+
 import * as ui from '../uiElements.js';
 import { handleDirectorySelection, handleZipSelection, setupDragDropListeners } from './inputHandlers.js';
 import { handleGenerateText, checkTokenLimit } from '../core/textGeneration.js';
 import { handleCopyText, handleDownloadText } from '../core/clipboardDownload.js';
-import { toggleAllFolders, toggleSelectAllFiles, handleSelectByPattern } from '../ui/treeView.js';
-import { handleResetSettings, invalidatePresetSelection } from '../config/settings.js';
+// Import captureTreeState for direct use if needed elsewhere, but reFilter handles it for filtering changes
+import { toggleAllFolders, toggleSelectAllFiles, handleSelectByPattern, captureTreeState } from '../ui/treeView.js';
+import { handleResetSettings, invalidatePresetSelection, getCurrentConfig } from '../config/settings.js';
 import { handlePresetChange, handleSavePreset, handleLoadConfigClick, handleLoadConfigFile, handleDeletePreset } from '../config/presets.js';
 import { handleAddCustomExclusion, handleAddCustomInclude } from '../config/patterns.js';
-import { reFilterCurrentTree } from '../core/filtering.js';
-import { getCurrentConfig } from '../config/settings.js';
-import { setState } from '../state.js';
+import { reFilterCurrentTree } from '../core/filtering.js'; // Main function for filtering updates
+import { getState, setState } from '../state.js';
+import { setupPanelControls } from '../ui/panels.js';
 
+/**
+ * Updates the appearance of the "Show/Hide Excluded" button.
+ * @param {boolean} isActive - True if showing excluded, false otherwise.
+ */
+export function updateToggleShowExcludedButton(isActive) { // Exported for use elsewhere
+    const button = ui.toggleShowExcludedBtn;
+    if (!button) return;
+
+    const iconEl = button.querySelector('i[data-lucide]');
+    const textEl = button.querySelector('span');
+
+    if (isActive) {
+        button.classList.add('active');
+        button.title = "Hide excluded files/folders";
+        if (iconEl) iconEl.setAttribute('data-lucide', 'eye');
+        if (textEl) textEl.textContent = "Showing Excluded";
+    } else {
+        button.classList.remove('active');
+        button.title = "Show excluded files/folders";
+        if (iconEl) iconEl.setAttribute('data-lucide', 'eye-off');
+        if (textEl) textEl.textContent = "Show Excluded";
+    }
+    // Re-render the icon
+    if (typeof lucide !== 'undefined' && iconEl) {
+        try { lucide.createIcons({ nodes: [button], attrs: { 'stroke-width': 1.5 } }); }
+        catch (e) { console.error("Lucide error updating toggle button:", e); }
+    }
+}
+
+
+// --- Main Event Listener Setup ---
 export function setupEventListeners() {
-    ui.directoryPicker.addEventListener('change', handleDirectorySelection);
-    ui.zipPicker.addEventListener('change', (event) => handleZipSelection(event.target.files[0]));
-    ui.generateTextButton.addEventListener('click', handleGenerateText);
-    ui.copyButton.addEventListener('click', handleCopyText);
-    ui.downloadButton.addEventListener('click', handleDownloadText);
+    // --- Input Handling ---
+    if (ui.directoryPicker) ui.directoryPicker.addEventListener('change', handleDirectorySelection);
+    if (ui.zipPicker) ui.zipPicker.addEventListener('change', (event) => handleZipSelection(event.target.files[0]));
+    setupDragDropListeners(); // Attaches listeners to the input portal
 
-    setupDragDropListeners();
+    // --- Core Actions ---
+    if (ui.generateTextButton) ui.generateTextButton.addEventListener('click', handleGenerateText);
+    if (ui.copyButton) ui.copyButton.addEventListener('click', handleCopyText);
+    if (ui.downloadButton) ui.downloadButton.addEventListener('click', handleDownloadText);
+    if (ui.resetSettingsBtn) ui.resetSettingsBtn.addEventListener('click', handleResetSettings);
 
-    // Tree Controls
-    ui.expandAllBtn.addEventListener('click', () => toggleAllFolders(true));
-    ui.collapseAllBtn.addEventListener('click', () => toggleAllFolders(false));
-    ui.selectAllBtn.addEventListener('click', () => toggleSelectAllFiles(true));
-    ui.deselectAllBtn.addEventListener('click', () => toggleSelectAllFiles(false));
-    ui.resetSettingsBtn.addEventListener('click', handleResetSettings);
-    ui.showExcludedFilesCheckbox.addEventListener('change', (event) => {
-        setState({ showExcludedFiles: event.target.checked });
-        reFilterCurrentTree();
-    });
+    // --- Panel Controls ---
+    setupPanelControls(); // Sets up listeners for opening/closing panels via trigger buttons
 
-    // Pattern Selection Controls
-    ui.selectPatternBtn.addEventListener('click', () => handleSelectByPattern(true));
-    ui.deselectPatternBtn.addEventListener('click', () => handleSelectByPattern(false));
-    ui.patternInput.addEventListener('keypress', (event) => {
+    // --- Tree View Controls (Navigator Pane Footer & Controls Div) ---
+    if (ui.expandAllBtn) ui.expandAllBtn.addEventListener('click', () => toggleAllFolders(true));
+    if (ui.collapseAllBtn) ui.collapseAllBtn.addEventListener('click', () => toggleAllFolders(false));
+    if (ui.selectAllBtn) ui.selectAllBtn.addEventListener('click', () => toggleSelectAllFiles(true));
+    if (ui.deselectAllBtn) ui.deselectAllBtn.addEventListener('click', () => toggleSelectAllFiles(false));
+
+    // Show/Hide Excluded Button (Navigator Footer) - Simplified
+    if (ui.toggleShowExcludedBtn) {
+        ui.toggleShowExcludedBtn.addEventListener('click', () => {
+            // 1. Update State
+            const currentState = getState().showExcludedFiles;
+            const newState = !currentState;
+            setState({ showExcludedFiles: newState });
+
+            // 2. Update Button Appearance
+            updateToggleShowExcludedButton(newState);
+
+            // 3. Trigger Re-Filter (which now handles state preservation internally)
+            reFilterCurrentTree();
+        });
+    } else {
+        console.warn("Toggle Show Excluded Button not found.");
+    }
+
+    // Pattern Selection Controls (Navigator Controls Div)
+    if (ui.selectPatternBtn) ui.selectPatternBtn.addEventListener('click', () => handleSelectByPattern(true));
+    if (ui.deselectPatternBtn) ui.deselectPatternBtn.addEventListener('click', () => handleSelectByPattern(false));
+    if (ui.patternInput) ui.patternInput.addEventListener('keypress', (event) => {
         if (event.key === 'Enter') {
             event.preventDefault();
-            handleSelectByPattern(true);
+            handleSelectByPattern(true); // Default to select on Enter
         }
     });
 
+    // --- Configuration Listeners (Inside Panels) ---
 
-    // Presets & Config
-    ui.filterPresetsSelect.addEventListener('change', handlePresetChange);
-    ui.savePresetBtn.addEventListener('click', () => handleSavePreset(getCurrentConfig));
-    ui.loadConfigBtn.addEventListener('click', handleLoadConfigClick);
-    ui.loadConfigFileInput.addEventListener('change', handleLoadConfigFile);
-    ui.deletePresetBtn.addEventListener('click', handleDeletePreset);
+    // Presets Panel
+    if (ui.filterPresetsSelect) ui.filterPresetsSelect.addEventListener('change', handlePresetChange);
+    if (ui.savePresetBtn) ui.savePresetBtn.addEventListener('click', () => handleSavePreset(getCurrentConfig)); // Pass function ref
+    if (ui.loadConfigBtn) ui.loadConfigBtn.addEventListener('click', handleLoadConfigClick);
+    if (ui.loadConfigFileInput) ui.loadConfigFileInput.addEventListener('change', handleLoadConfigFile);
+    if (ui.deletePresetBtn) ui.deletePresetBtn.addEventListener('click', handleDeletePreset);
 
-    // Filters & Options (Invalidate preset and re-filter)
-    const reFilterOnChange = () => { invalidatePresetSelection(); reFilterCurrentTree(); };
+    // Function to run when filter-affecting options change (Common, Custom, Size)
+    const reFilterOnChange = () => {
+        invalidatePresetSelection(); // Mark config as changed
+        reFilterCurrentTree();       // Apply filters and update tree (preserves state)
+    };
 
-    ui.commonExclusionCheckboxes.forEach(checkbox => checkbox.addEventListener('change', reFilterOnChange));
-    ui.addCustomExclusionBtn.addEventListener('click', () => { invalidatePresetSelection(); handleAddCustomExclusion(); });
-    ui.customExclusionInput.addEventListener('keypress', (event) => {
-        if (event.key === 'Enter') { event.preventDefault(); invalidatePresetSelection(); handleAddCustomExclusion(); }
+    // Common Exclusions Panel (Event Delegation)
+    const commonExclusionsPanel = ui.panelCommonExclusions;
+    if (commonExclusionsPanel) {
+        commonExclusionsPanel.addEventListener('change', (event) => {
+            if (event.target.classList.contains('common-exclusion-checkbox')) {
+                reFilterOnChange(); // Will preserve state
+            }
+        });
+    } else {
+        console.warn("Common Exclusions panel not found for event delegation.");
+    }
+
+    // Custom Patterns Panel
+    // handleAddCustomExclusion/Include functions implicitly call reFilterCurrentTree which preserves state
+    if (ui.addCustomExclusionBtn) ui.addCustomExclusionBtn.addEventListener('click', handleAddCustomExclusion);
+    if (ui.customExclusionInput) ui.customExclusionInput.addEventListener('keypress', (event) => {
+        if (event.key === 'Enter') { event.preventDefault(); handleAddCustomExclusion(); }
     });
-    ui.addCustomIncludeBtn.addEventListener('click', () => { invalidatePresetSelection(); handleAddCustomInclude(); });
-    ui.customIncludeInput.addEventListener('keypress', (event) => {
-        if (event.key === 'Enter') { event.preventDefault(); invalidatePresetSelection(); handleAddCustomInclude(); }
+    if (ui.addCustomIncludeBtn) ui.addCustomIncludeBtn.addEventListener('click', handleAddCustomInclude);
+    if (ui.customIncludeInput) ui.customIncludeInput.addEventListener('keypress', (event) => {
+        if (event.key === 'Enter') { event.preventDefault(); handleAddCustomInclude(); }
     });
-    ui.minSizeInput.addEventListener('change', reFilterOnChange);
-    ui.maxSizeInput.addEventListener('change', reFilterOnChange);
 
-    // Output options (just invalidate preset)
-    [
-        ui.includeIndexCheckbox,
-        ui.addLineNumbersCheckbox,
-        ui.wrapCodeBlocksCheckbox,
-        ui.skipBinaryContentCheckbox,
-        ui.fileSeparatorInput,
-        ui.includeSizeMetadataCheckbox,
-        ui.indexBranchInput,
-        ui.indexEndInput,
-        ui.indexPipeInput,
-        ui.indexSpaceInput,
+    // Size Filters Panel
+    if (ui.minSizeInput) ui.minSizeInput.addEventListener('change', reFilterOnChange); // Will preserve state
+    if (ui.maxSizeInput) ui.maxSizeInput.addEventListener('change', reFilterOnChange); // Will preserve state
+
+    // Output Options Panel (Invalidate Preset Only on Change)
+    const outputOptionElements = [
+        ui.includeIndexCheckbox, ui.addLineNumbersCheckbox, ui.wrapCodeBlocksCheckbox,
+        ui.skipBinaryContentCheckbox, ui.fileSeparatorInput, ui.includeSizeMetadataCheckbox,
+        ui.indexBranchInput, ui.indexEndInput, ui.indexPipeInput, ui.indexSpaceInput,
         ui.tokenLimitInput
-    ].forEach(el => {
-        const eventType = (el.type === 'checkbox' || el.tagName.toLowerCase() === 'select') ? 'change' : 'input';
-        el.addEventListener(eventType, invalidatePresetSelection);
+    ];
+    outputOptionElements.forEach(el => {
+        if (el) {
+            const eventType = (el.type === 'checkbox' || el.tagName.toLowerCase() === 'select') ? 'change' : 'input';
+            el.addEventListener(eventType, invalidatePresetSelection); // Doesn't need reFilter immediately
+        }
     });
+    if (ui.tokenLimitInput) ui.tokenLimitInput.addEventListener('input', checkTokenLimit); // Immediate check for token limit
 
-    ui.tokenLimitInput.addEventListener('input', checkTokenLimit);
+    // Default Initial Selection Panel Listeners (Handled within defaultExtensions.js initializer)
+
+    console.log("ApexUI Event Listeners Initialized.");
 }

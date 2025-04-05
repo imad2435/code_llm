@@ -1,22 +1,28 @@
-/* eslint-disable no-undef */
-// File: code_llm/js/ui/helpers.js
+// File: code_llm/js/ui/helpers.js - UPDATED
+
 import * as ui from '../uiElements.js';
 import { resetCountsAndWarning } from '../core/textGeneration.js';
 import { cleanupObjectUrls, cleanupDroppedFileObjects, setState } from '../state.js';
-import { handleResetSettings } from '../config/settings.js';
-import { toggleSection } from './sections.js';
+import { handleResetSettings } from '../config/settings.js'; // May need updates itself
+import { closeCurrentlyOpenPanel } from './panels.js';
+import { showAppUI, hideAppUI } from './loading.js';
 
 export function showElement(element, displayType = 'block') {
+    // Use Tailwind classes where possible, fallback to style
     if (element) {
-        element.style.display = displayType;
         element.classList.remove('hidden');
+        // Tailwind might handle display type, but set explicitly if needed
+        if (!element.classList.contains('flex') && !element.classList.contains('grid') /* etc. */) {
+            element.style.display = displayType;
+        }
     }
 }
 
 export function hideElement(element) {
     if (element) {
-        element.style.display = 'none';
         element.classList.add('hidden');
+        // Optionally reset display style if needed, but 'hidden' usually suffices
+        // element.style.display = 'none';
     }
 }
 
@@ -25,76 +31,94 @@ export function setButtonDisabledState(button, isDisabled) {
 }
 
 export function setGenerateButtonState(isLoading) {
+    if (!ui.generateTextButton) return;
     ui.generateTextButton.disabled = isLoading;
+    const spinner = ui.generateBtnSpinner;
+    const icon = ui.generateBtnIcon;
+    const text = ui.generateBtnText;
+
     if (isLoading) {
-        showElement(ui.generateBtnSpinner);
-        hideElement(ui.generateBtnIcon);
-        ui.generateBtnText.textContent = "Processing...";
+        if (spinner) showElement(spinner, 'inline-block'); // Use inline-block for spinner
+        if (icon) hideElement(icon);
+        if (text) text.textContent = "Processing...";
     } else {
-        hideElement(ui.generateBtnSpinner);
-        showElement(ui.generateBtnIcon);
-        ui.generateBtnText.textContent = "Generate Text File";
+        if (spinner) hideElement(spinner);
+        if (icon) showElement(icon, 'inline-block');
+        if (text) text.textContent = "Generate Output";
     }
 }
 
 export function displayError(userMessage, error = null) {
-    let fullMessage = `Error:\n------\n${userMessage}`;
+    let fullMessage = `❌ Error: ${userMessage}`;
     if (error) {
-        fullMessage += `\n\nDetails: ${error.message || error}`;
-        console.error("Error:", error);
+        fullMessage += `\n\nDetails: ${error.message || String(error)}`;
+        console.error("Error:", userMessage, error);
     }
-    ui.outputText.value = fullMessage;
+    if (ui.outputText) {
+        ui.outputText.value = fullMessage;
+        ui.outputText.scrollTop = 0; // Scroll to top to show error
+    }
     resetCountsAndWarning();
-    ui.tokenCountDiv.innerHTML = '<span class="text-red-600">An error occurred.</span>';
+    if (ui.tokenCountDiv) {
+        ui.tokenCountDiv.innerHTML = '<span class="text-red-500">Error</span>'; // Use theme error color if defined
+    }
+    if (ui.lineCountDiv) ui.lineCountDiv.textContent = 'Lines: --';
+    if (ui.charCountDiv) ui.charCountDiv.textContent = 'Chars: --';
 
-    showElement(ui.copyButton, 'flex');
-    showElement(ui.downloadButton, 'flex');
+    // Ensure output buttons are disabled on error
     setButtonDisabledState(ui.copyButton, true);
     setButtonDisabledState(ui.downloadButton, true);
+    setGenerateButtonState(false); // Stop loading state if error occurs during generation
 }
 
 export function resetUI() {
-    ui.directoryPicker.value = '';
-    ui.zipPicker.value = '';
-    ui.inputMessageDiv.textContent = '';
-    ui.directoryStructureDiv.innerHTML = '';
-    ui.extensionFiltersContent.innerHTML = '<p class="text-sm text-gray-500">No files loaded yet.</p>';
+    console.log("Resetting UI to initial state...");
+    // 1. Reset Input Elements (might not be necessary if portal handles this)
+    if (ui.directoryPicker) ui.directoryPicker.value = '';
+    if (ui.zipPicker) ui.zipPicker.value = '';
+
+    // 2. Hide App, Show Portal
+    hideAppUI();
+
+    // 3. Clear Dynamic Content Areas
+    if (ui.directoryStructureDiv) ui.directoryStructureDiv.innerHTML = '<p class="text-sm text-center text-gray-500 p-4">Load a project to see the file tree.</p>';
+    if (ui.extensionFiltersContent) ui.extensionFiltersContent.innerHTML = '<p class="text-sm text-gray-500">Load files to see available extensions.</p>'; // Inside panel
+    if (ui.outputText) ui.outputText.value = '';
+
+    // 4. Reset Counts and Output Buttons
     resetOutputArea();
 
-    hideElement(ui.generateTextButton);
-    hideElement(ui.treeControlsDiv);
-    hideElement(ui.directoryStructureDiv);
-    hideElement(ui.presetsSection);
-    hideElement(ui.commonExclusionsSection);
-    hideElement(ui.filterPatternsSection);
-    hideElement(ui.sizeFiltersSection);
-    hideElement(ui.extensionFiltersSection);
-    hideElement(ui.outputOptionsSection);
-    hideElement(ui.loadingIndicator);
-
+    // 5. Reset State
     cleanupObjectUrls();
     cleanupDroppedFileObjects();
     setState({ pathZipMap: {}, currentRawTree: [] });
+
+    // 6. Reset Configuration to Default (calls handleResetSettings)
+    // handleResetSettings needs to be aware it shouldn't try to toggle sections anymore
+    // It should reset form values within the panels.
+    try {
+        handleResetSettings(); // This function itself will need refactoring
+    } catch (e) {
+        console.error("Error during handleResetSettings:", e);
+        // Attempt manual reset of common fields if handleResetSettings fails
+        if (ui.filterPresetsSelect) ui.filterPresetsSelect.value = "";
+        // ... reset other known config inputs
+    }
+
+
+    // 7. Ensure panels are closed
+    closeCurrentlyOpenPanel();
+
+    // 8. Reset Generate Button State
     setGenerateButtonState(false);
+    hideElement(ui.generateBtnSpinner); // Ensure spinner is hidden
 
-    handleResetSettings();
-
-    toggleSection(ui.presetsContent, ui.togglePresetsBtn, false);
-    toggleSection(ui.commonExclusionsContent, ui.toggleCommonExclusionsBtn, false);
-    toggleSection(ui.filterPatternsContent, ui.toggleFilterPatternsBtn, false);
-    toggleSection(ui.sizeFiltersContent, ui.toggleSizeFiltersBtn, false);
-    toggleSection(ui.extensionFiltersContent, ui.toggleExtensionFiltersBtn, true);
-    toggleSection(ui.outputOptionsContent, ui.toggleOutputOptionsBtn, false);
-
-    showElement(ui.copyButton, 'flex');
-    showElement(ui.downloadButton, 'flex');
-    setButtonDisabledState(ui.copyButton, true);
-    setButtonDisabledState(ui.downloadButton, true);
+    console.log("UI Reset Complete.");
 }
 
 
 export function resetOutputArea() {
-    ui.outputText.value = '';
+    if (ui.outputText) ui.outputText.value = '';
     resetCountsAndWarning();
     setButtonDisabledState(ui.copyButton, true);
     setButtonDisabledState(ui.downloadButton, true);
@@ -102,13 +126,16 @@ export function resetOutputArea() {
 
 
 export function showTemporaryFeedback(buttonElement, messageHtml, duration = 2000) {
-    if (!buttonElement) return;
+    if (!buttonElement || buttonElement.disabled) return;
 
+    // Special handling for SELECT elements (just disable briefly)
     if (buttonElement.tagName.toLowerCase() === 'select') {
+        const originalDisabled = buttonElement.disabled;
         buttonElement.disabled = true;
         setTimeout(() => {
+            // Check if element still exists and wasn't disabled for other reasons
             if (document.body.contains(buttonElement)) {
-                buttonElement.disabled = false;
+                buttonElement.disabled = originalDisabled;
             }
         }, duration);
         return;
@@ -118,13 +145,29 @@ export function showTemporaryFeedback(buttonElement, messageHtml, duration = 200
     const originalDisabled = buttonElement.disabled;
 
     buttonElement.innerHTML = messageHtml;
-    if (typeof lucide !== 'undefined') lucide.createIcons();
-    buttonElement.disabled = true;
+    // Ensure icons are rendered in the feedback message
+    if (typeof lucide !== 'undefined') {
+        try {
+            lucide.createIcons({
+                nodes: [buttonElement],
+                attrs: { 'stroke-width': 1.5 }
+            });
+        } catch (e) { console.error("Lucide error in feedback:", e) }
+    }
+    buttonElement.disabled = true; // Disable during feedback
 
     setTimeout(() => {
         if (document.body.contains(buttonElement)) {
             buttonElement.innerHTML = originalHtml;
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            // Re-render original icons
+            if (typeof lucide !== 'undefined') {
+                try {
+                    lucide.createIcons({
+                        nodes: [buttonElement],
+                        attrs: { 'stroke-width': 1.5 }
+                    });
+                } catch (e) { console.error("Lucide error restoring button:", e) }
+            }
             buttonElement.disabled = originalDisabled;
         }
     }, duration);

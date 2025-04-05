@@ -1,4 +1,3 @@
-<!-- File: code_llm/index.html -->
 <!DOCTYPE html>
 <html lang="en">
 
@@ -6,9 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <title>Repo2Text Quantum Flow</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="js/lucide.min.js"></script> <!-- Library for icons -->
-    <!-- Google tag (gtag.js) -->
+    <!-- Google tag (gtag.js) - Kept from original -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-CYF86LN5WM"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -16,707 +16,1195 @@
         gtag('js', new Date());
         gtag('config', 'G-CYF86LN5WM');
     </script>
-    <script src="js/jszip.min.js"></script> <!-- Library for Zip handling -->
-    <script src="js/vendor/o200k_base.js"></script> <!-- Library for token counting (o200k_base) -->
+    <!-- JSZip/Tokenizer Dependencies - Kept from original -->
+    <script src="js/jszip.min.js"></script>
+    <script src="js/vendor/o200k_base.js"></script>
 
     <style>
-        input[type=file]::file-selector-button {
-            font-weight: 500;
-            font-size: 14px;
-            background-color: rgb(59, 130, 246);
-            color: rgb(255, 255, 255);
-            border: none;
+        /* APEXUI: Quantum Flow UI Styles - Celestial Dark Theme */
+        :root {
+            --bg-primary: #0a0f1a;
+            /* Deep space blue/black */
+            --bg-secondary: #1a1f2e;
+            /* Slightly lighter panel background */
+            --bg-tertiary: #2a2f3e;
+            /* Hover/active states */
+            --bg-glass: rgba(26, 31, 46, 0.7);
+            /* Glassmorphism panel background */
+            --text-primary: #e0e1e6;
+            /* Light grey/off-white */
+            --text-secondary: #a0a3af;
+            /* Muted grey */
+            --text-tertiary: #6b6f7d;
+            /* Darker grey for hints/disabled */
+            --accent-primary: #00bfff;
+            /* Deep sky blue / Electric blue */
+            --accent-secondary: #4a90e2;
+            /* Softer blue */
+            --accent-glow: rgba(0, 191, 255, 0.3);
+            /* Glow effect for accent */
+            --border-primary: #3a3f4e;
+            /* Subtle borders */
+            --border-secondary: #5a5f6e;
+            /* Stronger borders / dividers */
+            --error-color: #ff4d4d;
+            --success-color: #4caf50;
+            --warning-color: #ffcc00;
+
+            --font-sans: 'Inter', sans-serif;
+            /* Modern sans-serif - Requires Google Fonts import or system fallback */
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+            /* Modern monospace - Requires import or fallback */
+        }
+
+        /* Basic Reset & Font Setup */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            /* Prevent body scroll */
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Scrollbar styling (optional, for aesthetics) */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
             border-radius: 4px;
-            cursor: pointer
         }
 
-        input[type=file]::file-selector-button:hover {
-            background-color: rgb(37, 99, 235)
+        ::-webkit-scrollbar-thumb {
+            background-color: var(--bg-tertiary);
+            border-radius: 4px;
+            border: 2px solid transparent;
+            background-clip: content-box;
         }
 
-        .file-size {
-            color: #888;
-            font-size: .8em;
-            margin-left: 8px
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: var(--border-secondary);
         }
 
-        .file-count {
-            color: #666;
-            font-size: .9em;
-            margin-left: 4px
-        }
-
-        .empty-folder i[data-lucide="folder"] {
-            opacity: .6
-        }
-
-        .file-node.file-selected {
-            background-color: rgba(239, 246, 255, .6);
-            border-radius: 3px
-        }
-
-        /* Added styles for index-only checkbox */
-        .file-node .index-only-control {
-            display: inline-flex;
+        /* Input Portal Styling */
+        #inputPortalContainer {
+            position: fixed;
+            inset: 0;
+            display: flex;
             align-items: center;
-            margin-left: 6px;
-            opacity: 0.7;
-            font-size: 0.8rem;
-            vertical-align: middle;
-            color: #4b5563;
-            /* gray-600 */
+            justify-content: center;
+            background-color: var(--bg-primary);
+            z-index: 100;
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
         }
 
-        .file-node .index-only-checkbox:disabled+label {
-            cursor: not-allowed;
+        #inputPortal {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: clamp(300px, 50vw, 500px);
+            height: clamp(250px, 40vh, 350px);
+            border-radius: 20px;
+            background: linear-gradient(145deg, var(--bg-secondary), var(--bg-primary));
+            border: 1px solid var(--border-primary);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2), 0 0 40px var(--accent-glow);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        #inputPortal:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.3), 0 0 60px var(--accent-glow);
+        }
+
+        #inputPortal.dragging-over {
+            transform: scale(1.05);
+            box-shadow: 0 0 35px rgba(0, 0, 0, 0.4), 0 0 70px var(--accent-glow);
+            border-color: var(--accent-primary);
+        }
+
+        /* Added drag style */
+        #inputPortal i {
+            width: 60px;
+            height: 60px;
+            color: var(--accent-primary);
+            margin-bottom: 1.5rem;
+            filter: drop-shadow(0 0 10px var(--accent-glow));
+        }
+
+        #inputPortal p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        #inputPortal strong {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* Main App Layout */
+        #appContainer {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+            opacity: 0;
+            /* Start hidden */
+            transition: opacity 0.5s ease-in;
+            position: relative;
+            padding: 1rem;
+            gap: 1rem;
+        }
+
+        #appContainer.visible {
+            opacity: 1;
+        }
+
+        /* Panes Styling */
+        .pane {
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border-primary);
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        #pane-navigator {
+            flex: 0 0 28%;
+            min-width: 280px;
+            /* Ensure navigator isn't too squished */
+        }
+
+        #pane-command-center {
+            flex: 1 1 44%;
+        }
+
+        #pane-preview {
+            flex: 0 0 28%;
+            min-width: 280px;
+        }
+
+        .pane-header {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .pane-content {
+            /* padding: 1rem; */
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .pane-content-padded {
+            padding: 1rem;
+        }
+
+        .pane-footer {
+            padding: 0.75rem 1rem;
+            border-top: 1px solid var(--border-primary);
+            flex-shrink: 0;
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        /* Navigator Pane Styling */
+        #pane-navigator .pane-content {
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Added padding & flex */
+        #navigatorQuickFilter {
+            width: 100%;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            color: var(--text-primary);
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            flex-shrink: 0;
+        }
+
+        #navigatorQuickFilter:focus {
+            outline: none;
+            border-color: var(--accent-secondary);
+            box-shadow: 0 0 0 2px var(--accent-glow);
+        }
+
+        #directoryStructure {
+            min-height: 100px;
+            flex-grow: 1;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            /* Added margin */
+        }
+
+        /* Tree View Styling */
+        #directoryStructure ul {
+            list-style: none;
+            padding-left: 1.25rem;
+            margin: 0;
+        }
+
+        #directoryStructure li {
+            padding: 0.15rem 0;
+            position: relative;
+            font-size: 0.9rem;
+        }
+
+        #directoryStructure li::before {
+            content: '';
+            position: absolute;
+            left: -0.75rem;
+            top: 0.1em;
+            bottom: 0.1em;
+            width: 1px;
+            background-color: var(--border-primary);
             opacity: 0.5;
         }
 
-        .file-node .index-only-checkbox {
-            margin-right: 3px;
-            width: 0.8rem;
-            height: 0.8rem;
+        #directoryStructure ul:first-child>li::before {
+            display: none;
         }
 
-        /* End added styles */
+        #directoryStructure .file-node.file-selected {
+            background-color: rgba(0, 191, 255, 0.1);
+            border-radius: 4px;
+        }
 
+        #directoryStructure .excluded-node {
+            opacity: 0.5;
+        }
+
+        #directoryStructure .excluded-node>span:not(.file-size),
+        #directoryStructure .excluded-node>code {
+            text-decoration: line-through;
+            color: var(--text-tertiary);
+        }
+
+        #directoryStructure .excluded-node>* {
+            pointer-events: none;
+            cursor: not-allowed;
+        }
+
+        #directoryStructure i[data-lucide] {
+            width: 1rem;
+            height: 1rem;
+            margin-right: 0.4rem;
+            vertical-align: -0.15em;
+            color: var(--accent-secondary);
+        }
+
+        #directoryStructure .directory-node>i[data-lucide="folder"] {
+            color: var(--accent-primary);
+        }
+
+        #directoryStructure .index-only-control {
+            margin-left: 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            vertical-align: middle;
+        }
+
+        #directoryStructure .index-only-checkbox {
+            width: 0.8rem;
+            height: 0.8rem;
+            accent-color: var(--success-color);
+            vertical-align: middle;
+            margin-right: 0.25rem;
+        }
+
+        #directoryStructure .index-only-control label {
+            font-size: 0.75rem;
+            color: var(--success-color);
+            opacity: 0.8;
+            cursor: pointer;
+        }
+
+        #directoryStructure .index-only-checkbox:disabled+label {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        #directoryStructure .tree-collapse-btn {
+            background: none;
+            border: none;
+            padding: 0 0.25rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            vertical-align: middle;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        #directoryStructure .tree-collapse-btn:hover {
+            color: var(--text-primary);
+        }
+
+        /* Tree Controls Div */
+        #treeControls {
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-primary);
+            flex-shrink: 0;
+        }
+
+
+        /* Command Center Styling */
+        #pane-command-center .pane-content {
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #commandActions {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            /* Increased margin */
+            flex-wrap: wrap;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .apex-button {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .apex-button:hover:not(:disabled) {
+            background-color: var(--bg-primary);
+            border-color: var(--accent-secondary);
+            color: var(--text-primary);
+        }
+
+        .apex-button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .apex-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .apex-button i[data-lucide] {
+            width: 1rem;
+            height: 1rem;
+            flex-shrink: 0;
+        }
+
+        /* Added flex-shrink */
+        .apex-button-primary {
+            background-color: var(--accent-primary);
+            color: var(--bg-primary);
+            border-color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .apex-button-primary:hover:not(:disabled) {
+            background-color: var(--accent-secondary);
+            border-color: var(--accent-secondary);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        /* Configuration Hub Grid Styling */
+        #configHub {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            /* Responsive grid */
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .config-card {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            color: var(--text-secondary);
+            min-height: 100px;
+            /* Ensure cards have some height */
+        }
+
+        .config-card:hover,
+        .config-card:focus-visible {
+            background-color: var(--bg-secondary);
+            border-color: var(--accent-secondary);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .config-card:active {
+            transform: translateY(0px);
+            box-shadow: none;
+        }
+
+        .config-card i[data-lucide] {
+            width: 1.75rem;
+            height: 1.75rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-primary);
+            stroke-width: 1.5;
+        }
+
+        .config-card span {
+            font-size: 0.8rem;
+            font-weight: 500;
+            line-height: 1.3;
+        }
+
+        /* Counts Display */
+        #countsDisplay {
+            margin-top: auto;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border-primary);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        #countsDisplay .token-warning {
+            color: var(--warning-color);
+            font-weight: 600;
+        }
+
+        #countsDisplay span a {
+            color: var(--accent-secondary);
+            text-decoration: none;
+            font-size: 0.8rem;
+        }
+
+        #countsDisplay span a:hover {
+            text-decoration: underline;
+        }
+
+        /* Contextual Config Panels */
+        .contextual-config-panel {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            bottom: 1rem;
+            width: clamp(320px, 25vw, 400px);
+            background-color: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            border: 1px solid var(--border-primary);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            transform: translateX(110%);
+            opacity: 0;
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease;
+            overflow: hidden;
+        }
+
+        .contextual-config-panel.visible {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .config-panel-header {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-primary);
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .config-panel-content {
+            padding: 1rem;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .config-panel-close-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .config-panel-close-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .config-panel-close-btn i {
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+
+        /* Form elements inside panels */
+        .config-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .config-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .config-section h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .config-label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.3rem;
+        }
+
+        .apex-input,
+        .apex-select,
+        .apex-textarea {
+            width: 100%;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            color: var(--text-primary);
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+            /* Added for consistency */
+        }
+
+        .apex-input:focus,
+        .apex-select:focus,
+        .apex-textarea:focus {
+            outline: none;
+            border-color: var(--accent-secondary);
+            box-shadow: 0 0 0 2px var(--accent-glow);
+        }
+
+        .apex-textarea {
+            min-height: 80px;
+            font-family: var(--font-mono);
+            resize: vertical;
+        }
+
+        .apex-checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            margin-bottom: 0.5rem;
+            user-select: none;
+        }
+
+        .apex-checkbox {
+            accent-color: var(--accent-primary);
+            width: 1rem;
+            height: 1rem;
+            vertical-align: middle;
+            margin-right: 0.25rem;
+            flex-shrink: 0;
+            /* Prevent shrinking */
+        }
+
+        /* Pattern Pills/Tags */
+        .pattern-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 0.25rem;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+        }
+
+        .pattern-pill {
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+            padding: 0.25rem 0.6rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            font-family: var(--font-mono);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            border: 1px solid var(--border-primary);
+        }
+
+        .pattern-pill.include {
+            border-color: var(--success-color);
+            color: var(--success-color);
+        }
+
+        .pattern-pill.exclude {
+            border-color: var(--error-color);
+            color: var(--error-color);
+        }
+
+        .remove-pattern-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            margin-left: 0.2rem;
+            color: inherit;
+            cursor: pointer;
+            opacity: 0.7;
+            line-height: 1;
+        }
+
+        .remove-pattern-btn:hover {
+            opacity: 1;
+        }
+
+        .remove-pattern-btn i {
+            width: 0.8rem;
+            height: 0.8rem;
+            vertical-align: middle;
+        }
+
+        /* Preview Pane Styling */
+        #pane-preview .pane-content {
+            padding: 0;
+            display: flex;
+            /* Make textarea fill height */
+        }
+
+        #outputText {
+            flex-grow: 1;
+            background-color: var(--bg-primary);
+            border: none;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            line-height: 1.5;
+            padding: 1rem;
+            resize: none;
+            white-space: pre;
+            overflow-wrap: normal;
+            overflow: auto;
+            border-radius: 0 0 8px 8px;
+        }
+
+        #outputText:focus {
+            outline: none;
+        }
+
+        #previewActions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        #previewActions .apex-button {
+            flex: 1;
+            justify-content: center;
+        }
+
+        /* Loading Indicator */
+        #loadingIndicator {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(10, 15, 26, 0.8);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
+
+        #loadingIndicator.visible {
+            display: flex;
+        }
 
         .spinner {
-            border: 3px solid rgba(255, 255, 255, .3);
+            border: 3px solid rgba(224, 225, 230, .3);
             border-radius: 50%;
-            border-top-color: #fff;
-            width: 16px;
-            height: 16px;
+            border-top-color: var(--accent-primary);
+            width: 32px;
+            height: 32px;
             animation: spin 1s linear infinite;
-            display: inline-block;
-            margin-right: 8px
         }
 
         @keyframes spin {
             to {
-                transform: rotate(360deg)
+                transform: rotate(360deg);
             }
         }
 
-        .spinner.hidden {
-            display: none
+        /* Footer / GitHub Link */
+        #githubLink {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            color: var(--text-tertiary);
+            z-index: 10;
+            transition: color 0.3s ease;
         }
 
-        #dropAreaIndicator {
-            border: 2px dashed rgb(209, 213, 219);
-            border-radius: .5rem;
-            padding: 1.5rem;
-            text-align: center;
-            color: rgb(107, 114, 128);
-            margin-top: 1.5rem;
-            margin-bottom: 1rem;
-            background-color: rgb(249, 250, 251);
-            transition: background-color .2s ease-in-out, border-color .2s ease-in-out, color .2s ease-in-out, transform .2s ease-in-out
+        #githubLink:hover {
+            color: var(--accent-secondary);
         }
 
-        #dropAreaIndicator i {
-            width: 2rem;
-            height: 2rem;
-            margin-bottom: .75rem;
-            display: inline-block;
-            color: rgb(156, 163, 175);
-            transition: color .2s ease-in-out, transform .2s ease-in-out
+        #githubLink i {
+            width: 1.5rem;
+            height: 1.5rem;
         }
 
-        #dropZone.drag-over {
-            background-color: rgba(249, 250, 251, .5)
+        /* Hide original file inputs */
+        #directoryPicker,
+        #zipPicker,
+        #loadConfigFileInput {
+            display: none;
         }
 
-        #dropZone.drag-over #dropAreaIndicator {
-            border-color: rgb(59, 130, 246);
-            border-style: solid;
-            background-color: rgb(239, 246, 255);
-            color: rgb(37, 99, 235);
-            transform: scale(1.02);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1)
+        /* Helper class */
+        .hidden {
+            display: none !important;
         }
 
-        #dropZone.drag-over #dropAreaIndicator i {
-            color: rgb(59, 130, 246);
-            transform: scale(1.1)
+        /* Styling for Show Excluded Toggle Button */
+        #toggleShowExcludedBtn {
+            background-color: var(--bg-tertiary);
+            border-color: var(--border-primary);
+            color: var(--text-secondary);
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
         }
 
-        .section-toggle-button {
-            cursor: pointer;
-            -webkit-user-select: none;
-            user-select: none;
-            display: inline-flex;
-            align-items: center;
-            gap: .25rem
-        }
-
-        .section-toggle-button i {
-            transition: transform .2s ease-in-out
-        }
-
-        .section-toggle-button.collapsed i {
-            transform: rotate(-90deg)
-        }
-
-        .section-header {
-            padding: .75rem;
-            border-bottom-width: 1px;
-            border-color: #e5e7eb
-        }
-
-        .section-content {
-            padding: .75rem
-        }
-
-        .section-container {
-            margin-top: 1rem;
-            border-width: 1px;
-            border-color: #e5e7eb;
-            border-radius: .375rem;
-            background-color: #f9fafb
-        }
-
-        .index-char-input {
-            font-family: monospace;
-            width: 4.5rem;
-            text-align: center;
-            padding: .25rem .5rem;
-            border: 1px solid #d1d5db;
-            border-radius: .25rem;
-            font-size: .875rem;
-            box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, .05)
-        }
-
-        .index-char-input:focus {
-            border-color: #60a5fa;
-            outline: 2px solid transparent;
-            outline-offset: 2px;
-            box-shadow: 0 0 0 2px #bfdbfe
-        }
-
-        .custom-pattern-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: .25rem .5rem;
-            background-color: #e5e7eb;
-            border-radius: .25rem;
-            font-size: .875rem
-        }
-
-        .custom-pattern-item code {
-            font-family: monospace;
-            color: #374151;
-            margin-right: .5rem;
-            word-break: break-all
-        }
-
-        .remove-pattern-btn {
-            cursor: pointer;
-            opacity: .7;
-            transition: opacity .2s ease-in-out
-        }
-
-        .remove-pattern-btn.exclude {
-            color: #dc2626
-        }
-
-        .remove-pattern-btn.include {
-            color: #16a34a
-        }
-
-        .remove-pattern-btn:hover {
-            opacity: 1
-        }
-
-        select {
-            padding-right: 2rem
-        }
-
-        .delete-preset-btn {
-            cursor: pointer;
-            color: #dc2626;
-            opacity: .6;
-            transition: opacity .2s ease-in-out;
-            margin-left: 8px;
-            display: inline-block;
-            vertical-align: middle
-        }
-
-        .delete-preset-btn:hover {
-            opacity: 1
-        }
-
-        .preset-option-container {
-            display: flex;
-            justify-content: space-between;
-            align-items: center
-        }
-
-        .counts-container span {
-            margin-right: 1rem;
-        }
-
-        .token-warning {
-            color: rgb(220 38 38);
+        #toggleShowExcludedBtn.active {
+            background-color: var(--accent-secondary);
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
             font-weight: 500;
-            margin-left: 0.5rem;
         }
 
-        .token-limit-input {
-            width: 6rem;
+        #toggleShowExcludedBtn:hover:not(.active) {
+            background-color: var(--bg-primary);
+            border-color: var(--accent-secondary);
+            color: var(--text-primary);
         }
 
-        /* Styles for size filter inputs */
-        .size-filter-input {
-            width: 6rem;
-            padding: .25rem .5rem;
-            border: 1px solid #d1d5db;
-            border-radius: .25rem;
-            font-size: .875rem;
-            box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, .05);
+        #toggleShowExcludedBtn:hover.active {
+            background-color: var(--accent-primary);
         }
 
-        .size-filter-input:focus {
-            border-color: #60a5fa;
-            outline: 2px solid transparent;
-            outline-offset: 2px;
-            box-shadow: 0 0 0 2px #bfdbfe;
-        }
-
-        /* Styles for excluded nodes */
-        .excluded-node>* {
-            opacity: 0.5;
-            pointer-events: none;
-            /* Prevent interaction with controls */
-        }
-
-        .excluded-node>input[type="checkbox"] {
-            cursor: not-allowed;
-        }
-
-        .excluded-node>span,
-        .excluded-node>.file-size,
-        .excluded-node>.file-count {
-            color: #9ca3af;
-            /* gray-400 */
-            text-decoration: line-through;
-        }
-
-        /* Style adjustments for pattern input */
-        #patternInput {
-            height: 26px;
-            /* Match button height */
-            padding: 0.25rem 0.5rem;
-            font-size: 0.875rem;
-            border-radius: 0.25rem;
-            border: 1px solid #d1d5db;
-            /* gray-300 */
-            box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, .05);
-        }
-
-        #patternInput:focus {
-            border-color: #60a5fa;
-            /* blue-400 */
-            outline: 2px solid transparent;
-            outline-offset: 2px;
-            box-shadow: 0 0 0 2px #bfdbfe;
-            /* blue-200 */
-        }
-
-        .pattern-select-btn {
-            padding-top: 2px;
-            padding-bottom: 2px;
-        }
-
-        #showExcludedFilesContainer label {
-            vertical-align: middle;
-            margin-left: 0.25rem;
-            /* ml-1 */
-            font-size: 0.875rem;
-            /* text-sm */
-            color: #4b5563;
-            /* gray-600 */
-            cursor: pointer;
-        }
-
-        #showExcludedFilesContainer input {
-            vertical-align: middle;
-            height: 0.875rem;
-            /* h-3.5 */
-            width: 0.875rem;
-            /* w-3.5 */
+        #toggleShowExcludedBtn i {
+            transition: transform 0.2s ease;
         }
     </style>
 </head>
 
-<body class="bg-gray-100 min-h-screen p-4 md:p-8 text-gray-600">
-    <div id="dropZone"
-        class="max-w-4xl mx-auto bg-white rounded-lg shadow-md p-6 relative transition-colors duration-200 ease-in-out">
-        <a href="https://github.com/abinthomasonline/repo2txt" target="_blank" class="absolute top-2 right-2 z-10"> <i
-                data-lucide="github" class="w-8 h-8 text-gray-600 hover:text-gray-800"></i> </a>
-        <h1 class="text-3xl font-bold mb-2 text-center text-gray-600">Local Directory / Zip to Text</h1>
-        <p class="text-lg text-center text-gray-500 mb-6"> Select a folder or zip file using the buttons, or <strong
-                class="text-gray-600">drag & drop</strong> it onto this area. </p>
+<body>
 
-        <div id="loadingIndicator"
-            class="hidden absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-50 rounded-lg">
-            <div class="flex items-center text-lg text-blue-600">
-                <div class="spinner !border-blue-600 !border-t-transparent mr-3"></div>
-                <span id="loadingMessage">Processing...</span>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div> <label for="directoryPicker" class="block text-sm font-medium text-gray-600">Select Directory:</label>
-                <input type="file" id="directoryPicker" webkitdirectory directory multiple class="mt-1 block w-full">
-            </div>
-            <div> <label for="zipPicker" class="block text-sm font-medium text-gray-600">Or Upload Zip File:</label>
-                <input type="file" id="zipPicker" accept=".zip" class="mt-1 block w-full">
-                <p class="text-xs text-gray-500 mt-1">Supported format: .zip</p>
-            </div>
-        </div>
-
-        <div id="dropAreaIndicator"> <i data-lucide="upload-cloud"></i>
-            <div>Drag & Drop Folder or Zip File Here</div>
-        </div>
-        <div id="inputMessage" class="text-sm text-blue-500 mb-4 h-5"></div>
-
-        <!-- Filter Presets & Config Section -->
-        <div id="presetsSection" class="section-container hidden">
-            <h3 class="section-header text-md font-semibold text-gray-700">
-                <span id="togglePresets" class="section-toggle-button">
-                    <i data-lucide="chevron-down" class="w-4 h-4"></i> Presets & Configuration
-                </span>
-            </h3>
-            <div id="presetsContent" class="section-content">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
-                    <div>
-                        <label for="filterPresetsSelect" class="block text-sm font-medium text-gray-700 mb-1">Load
-                            Preset / Config:</label>
-                        <select id="filterPresetsSelect"
-                            class="block w-full rounded-md border border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 h-9 px-2 text-sm bg-white">
-                            <!-- Options populated by JS -->
-                        </select>
-                        <p class="text-xs text-gray-500 mt-1">Load settings. Overwrites current filters & options.</p>
-                    </div>
-                    <div class="flex flex-col sm:flex-row gap-2">
-                        <button id="savePresetBtn" title="Save current settings as a new preset"
-                            class="flex-1 text-xs bg-teal-500 hover:bg-teal-600 text-white font-semibold py-1.5 px-2 rounded inline-flex items-center justify-center">
-                            <i data-lucide="save" class="w-4 h-4 mr-1"></i> Save as Preset
-                        </button>
-                        <button id="loadConfigBtn" title="Load settings from a .json file"
-                            class="flex-1 text-xs bg-sky-500 hover:bg-sky-600 text-white font-semibold py-1.5 px-2 rounded inline-flex items-center justify-center">
-                            <i data-lucide="folder-open" class="w-4 h-4 mr-1"></i> Load from File
-                        </button>
-                        <input type="file" id="loadConfigFileInput" accept=".json" class="hidden">
-                    </div>
-                </div>
-                <div id="deletePresetContainer" class="mt-2 hidden">
-                    <button id="deletePresetBtn" title="Delete the selected custom preset"
-                        class="text-xs text-red-600 hover:text-red-800 hover:underline inline-flex items-center">
-                        <i data-lucide="trash-2" class="w-3 h-3 mr-1"></i> Delete Selected Preset
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Common Folder Exclusions (Collapsible) -->
-        <div id="commonExclusionsSection" class="section-container hidden">
-            <h3 class="section-header text-md font-semibold text-gray-700">
-                <span id="toggleCommonExclusions" class="section-toggle-button"> <i data-lucide="chevron-down"
-                        class="w-4 h-4"></i> Common Folder Exclusions </span>
-            </h3>
-            <div id="commonExclusionsContent" class="section-content">
-                <p class="text-xs text-gray-500 mb-2">Quickly exclude common non-source directories. These act like
-                    custom exclusion patterns.</p>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
-                    <div class="flex items-center"> <input id="commonExcludeIdea" type="checkbox" checked
-                            data-pattern=".idea/"
-                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="commonExcludeIdea"
-                            class="ml-2 block text-sm text-gray-900"><code>.idea/</code></label>
-                    </div>
-                    <div class="flex items-center"> <input id="commonExcludeVscode" type="checkbox" checked
-                            data-pattern=".vscode/"
-                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="commonExcludeVscode"
-                            class="ml-2 block text-sm text-gray-900"><code>.vscode/</code></label>
-                    </div>
-                    <div class="flex items-center"> <input id="commonExcludeNodeModules" type="checkbox" checked
-                            data-pattern="node_modules/"
-                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="commonExcludeNodeModules"
-                            class="ml-2 block text-sm text-gray-900"><code>node_modules/</code></label>
-                    </div>
-                    <div class="flex items-center"> <input id="commonExcludeVendor" type="checkbox" checked
-                            data-pattern="vendor/"
-                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="commonExcludeVendor"
-                            class="ml-2 block text-sm text-gray-900"><code>vendor/</code></label>
-                    </div>
-                    <div class="flex items-center"> <input id="commonExcludePycache" type="checkbox" checked
-                            data-pattern="__pycache__/"
-                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="commonExcludePycache"
-                            class="ml-2 block text-sm text-gray-900"><code>__pycache__/</code></label>
-                    </div>
-                    <div class="flex items-center"> <input id="commonExcludeTarget" type="checkbox" checked
-                            data-pattern="target/"
-                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="commonExcludeTarget"
-                            class="ml-2 block text-sm text-gray-900"><code>target/</code></label>
-                    </div>
-                    <div class="flex items-center"> <input id="commonExcludeBuild" type="checkbox" checked
-                            data-pattern="build/"
-                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="commonExcludeBuild"
-                            class="ml-2 block text-sm text-gray-900"><code>build/</code></label>
-                    </div>
-                    <div class="flex items-center"> <input id="commonExcludeDist" type="checkbox" checked
-                            data-pattern="dist/"
-                            class="common-exclusion-checkbox h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                        <label for="commonExcludeDist"
-                            class="ml-2 block text-sm text-gray-900"><code>dist/</code></label>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Include/Exclude Patterns Section (Collapsible) -->
-        <div id="filterPatternsSection" class="section-container hidden">
-            <h3 class="section-header text-md font-semibold text-gray-700">
-                <span id="toggleFilterPatterns" class="section-toggle-button"> <i data-lucide="chevron-down"
-                        class="w-4 h-4"></i> Custom Include/Exclude Patterns </span>
-            </h3>
-            <div id="filterPatternsContent" class="section-content">
-                <p class="text-xs text-gray-500 mb-3">Define specific files or folders to always include or exclude.
-                    Exclusions run first, then inclusions apply to the remaining files (if any inclusions are defined).
-                </p>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
-                    <!-- Exclusions Column -->
-                    <div>
-
-                        <label for="customExclusionInput" class="block text-sm font-medium text-gray-700 mb-1">Add
-                            Exclusion Pattern:</label>
-                        <div class="flex items-center gap-2">
-                            <input type="text" id="customExclusionInput" placeholder="e.g., temp/ or *.log"
-                                class="flex-grow block w-full rounded-md border border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 h-8 px-2 text-sm">
-                            <button id="addCustomExclusionBtn" title="Add Exclusion"
-                                class="p-1 bg-red-500 hover:bg-red-600 text-white rounded focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-red-500">
-                                <i data-lucide="plus-circle" class="w-5 h-5"></i>
-                            </button>
-                        </div>
-                        <div id="customExclusionsList" class="mt-2 space-y-1 max-h-32 overflow-y-auto"></div>
-                    </div>
-                    <!-- Inclusions Column -->
-                    <div>
-
-                        <label for="customIncludeInput" class="block text-sm font-medium text-gray-700 mb-1">Add
-                            Inclusion Pattern:</label>
-                        <div class="flex items-center gap-2">
-                            <input type="text" id="customIncludeInput" placeholder="e.g., src/ or *.py"
-                                class="flex-grow block w-full rounded-md border border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 h-8 px-2 text-sm">
-                            <button id="addCustomIncludeBtn" title="Add Inclusion"
-                                class="p-1 bg-green-500 hover:bg-green-600 text-white rounded focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-green-500">
-                                <i data-lucide="plus-circle" class="w-5 h-5"></i>
-                            </button>
-                        </div>
-                        <div id="customInclusionsList" class="mt-2 space-y-1 max-h-32 overflow-y-auto"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Size Filters Section (Collapsible) -->
-        <div id="sizeFiltersSection" class="section-container hidden">
-            <h3 class="section-header text-md font-semibold text-gray-700">
-                <span id="toggleSizeFilters" class="section-toggle-button">
-                    <i data-lucide="chevron-down" class="w-4 h-4"></i> Filter by File Size
-                </span>
-            </h3>
-            <div id="sizeFiltersContent" class="section-content">
-                <p class="text-xs text-gray-500 mb-3">Exclude files based on their size. Leave fields blank for no
-                    limit.</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label for="minSizeInput" class="block text-sm font-medium text-gray-700">Exclude files smaller
-                            than (KB):</label>
-                        <input type="number" id="minSizeInput" min="0" step="1" placeholder="e.g., 10"
-                            class="size-filter-input mt-1 rounded-md border border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 h-8 px-2 text-sm">
-                    </div>
-                    <div>
-                        <label for="maxSizeInput" class="block text-sm font-medium text-gray-700">Exclude files larger
-                            than (KB):</label>
-                        <input type="number" id="maxSizeInput" min="0" step="100" placeholder="e.g., 1024"
-                            class="size-filter-input mt-1 rounded-md border border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 h-8 px-2 text-sm">
-                        <p class="text-xs text-gray-500 mt-1">1024 KB = 1 MB</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Tree Controls -->
-        <div id="treeControls" class="mt-4 mb-2 flex flex-col gap-y-3 hidden">
-            <!-- Row 1: Basic Controls -->
-            <div class="flex flex-wrap gap-2">
-                <button id="expandAllBtn" title="Expand All Folders"
-                    class="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-1 px-2 rounded inline-flex items-center">
-                    <i data-lucide="chevron-down-square" class="w-4 h-4 mr-1"></i> Expand All </button>
-                <button id="collapseAllBtn" title="Collapse All Folders"
-                    class="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-1 px-2 rounded inline-flex items-center">
-                    <i data-lucide="chevron-up-square" class="w-4 h-4 mr-1"></i> Collapse All </button>
-                <button id="selectAllBtn" title="Select All Files"
-                    class="text-xs bg-blue-200 hover:bg-blue-300 text-blue-800 font-semibold py-1 px-2 rounded inline-flex items-center">
-                    <i data-lucide="check-square" class="w-4 h-4 mr-1"></i> Select All </button>
-                <button id="deselectAllBtn" title="Deselect All Files"
-                    class="text-xs bg-red-200 hover:bg-red-300 text-red-800 font-semibold py-1 px-2 rounded inline-flex items-center">
-                    <i data-lucide="square" class="w-4 h-4 mr-1"></i> Deselect All </button>
-                <button id="resetSettingsBtn" title="Reset All Options to Default"
-                    class="text-xs bg-yellow-200 hover:bg-yellow-300 text-yellow-800 font-semibold py-1 px-2 rounded inline-flex items-center">
-                    <i data-lucide="rotate-ccw" class="w-4 h-4 mr-1"></i> Reset Settings </button>
-                <div id="showExcludedFilesContainer" class="inline-flex items-center ml-auto pl-4">
-                    <input type="checkbox" id="showExcludedFilesCheckbox">
-                    <label for="showExcludedFilesCheckbox">Show Excluded</label>
-                </div>
-            </div>
-            <!-- Row 2: Pattern Selection -->
-            <div class="flex flex-wrap gap-2 items-center">
-                <input type="text" id="patternInput" placeholder="Enter pattern (e.g., *.js)"
-                    class="flex-grow sm:flex-grow-0 sm:w-48">
-                <button id="selectPatternBtn" title="Select files matching pattern"
-                    class="text-xs bg-green-200 hover:bg-green-300 text-green-800 font-semibold py-1 px-2 rounded inline-flex items-center pattern-select-btn">
-                    <i data-lucide="check-circle-2" class="w-4 h-4 mr-1"></i> Select </button>
-                <button id="deselectPatternBtn" title="Deselect files matching pattern"
-                    class="text-xs bg-orange-200 hover:bg-orange-300 text-orange-800 font-semibold py-1 px-2 rounded inline-flex items-center pattern-select-btn">
-                    <i data-lucide="x-circle" class="w-4 h-4 mr-1"></i> Deselect </button>
-            </div>
-        </div>
-
-        <!-- Extension Filters (Collapsible) -->
-        <div id="extensionFiltersSection" class="section-container hidden">
-            <h3 class="section-header text-md font-semibold text-gray-700"> <span id="toggleExtensionFilters"
-                    class="section-toggle-button"> <i data-lucide="chevron-down" class="w-4 h-4"></i> Filter by
-                    Extension </span> </h3>
-            <div id="extensionFiltersContent" class="section-content">
-                <p class="text-sm text-gray-500">No files loaded yet.</p>
-            </div>
-        </div>
-
-        <!-- Directory Tree -->
-        <div id="directoryStructure" class="mt-4 max-h-96 overflow-y-auto border border-gray-200 rounded p-2 hidden">
-        </div>
-
-        <!-- Output Options (Collapsible) -->
-        <div id="outputOptionsSection" class="section-container hidden">
-            <h3 class="section-header text-md font-semibold text-gray-700"> <span id="toggleOutputOptions"
-                    class="section-toggle-button"> <i data-lucide="chevron-down" class="w-4 h-4"></i> Output Formatting
-                    Options </span> </h3>
-            <div id="outputOptionsContent" class="section-content">
-                <div class="space-y-3">
-
-                    <div class="flex items-center"> <input id="includeIndex" type="checkbox" checked
-                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
-                            for="includeIndex" class="ml-2 block text-sm text-gray-900">Include Directory Index</label>
-                    </div>
-                    <div class="flex items-center"> <input id="addLineNumbers" type="checkbox"
-                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
-                            for="addLineNumbers" class="ml-2 block text-sm text-gray-900">Add Line Numbers</label>
-                    </div>
-                    <div class="flex items-center"> <input id="wrapCodeBlocks" type="checkbox" checked
-                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
-                            for="wrapCodeBlocks" class="ml-2 block text-sm text-gray-900">Wrap file content with
-                            ```</label> </div>
-                    <div class="flex items-center"> <input id="skipBinaryContent" type="checkbox"
-                            class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"> <label
-                            for="skipBinaryContent" class="ml-2 block text-sm text-gray-900">Skip binary/unreadable file
-                            content</label> </div>
-
-
-                    <!-- File Separator -->
-                    <div class="pt-2">
-                        <label for="fileSeparator" class="block text-sm font-medium text-gray-700">File Separator
-                            Format:</label>
-                        <input type="text" id="fileSeparator" value="//--- File: {path} ---//"
-                            class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 h-8 px-2 text-sm">
-                        <p class="text-xs text-gray-500 mt-1">Use <code>{path}</code> placeholder. Available metadata:
-                            <code>{size}</code>.
-                        </p>
-                        <!-- Metadata Inclusion Options -->
-
-                        <div class="mt-2 space-x-4">
-                            <label class="inline-flex items-center">
-                                <input type="checkbox" id="includeSizeMetadata"
-                                    class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                                <span class="ml-2 text-sm text-gray-900">Include Size (<code>{size}</code>)</span>
-                            </label>
-
-                        </div>
-                    </div>
-
-                    <!-- Index Characters -->
-                    <div class="pt-3 border-t border-gray-200">
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Directory Index Characters:</label>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 items-center">
-                            <div> <label for="indexBranch" class="block text-xs text-gray-600 mb-1">Branch:</label>
-                                <input type="text" id="indexBranch" value="├── " class="index-char-input">
-                            </div>
-                            <div> <label for="indexEnd" class="block text-xs text-gray-600 mb-1">End:</label> <input
-                                    type="text" id="indexEnd" value="└── " class="index-char-input"> </div>
-                            <div> <label for="indexPipe" class="block text-xs text-gray-600 mb-1">Pipe:</label> <input
-                                    type="text" id="indexPipe" value="│   " class="index-char-input"> </div>
-                            <div> <label for="indexSpace" class="block text-xs text-gray-600 mb-1">Space:</label> <input
-                                    type="text" id="indexSpace" value="    " class="index-char-input"> </div>
-
-                        </div>
-                    </div>
-
-                    <!-- Token Limit -->
-                    <div class="pt-3 border-t border-gray-200">
-                        <label for="tokenLimitInput" class="block text-sm font-medium text-gray-700">Token Limit
-                            Warning:</label>
-                        <input type="number" id="tokenLimitInput" min="0" step="1000" placeholder="e.g., 100000"
-                            class="token-limit-input mt-1 rounded-md border border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 h-8 px-2 text-sm">
-                        <p class="text-xs text-gray-500 mt-1">Set a limit to get a warning if the estimated token count
-                            exceeds it. Leave blank to disable.</p>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-
-        <button id="generateTextButton"
-            class="w-full mt-4 bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline hidden flex items-center justify-center">
-            <span class="spinner hidden"></span> <i data-lucide="file-text" class="w-5 h-5 mr-2 icon"></i> <span
-                class="button-text">Generate Text File</span> </button>
-
-        <div id="countsContainer" class="mt-4 text-sm text-gray-500 h-5 flex items-center">
-            <span id="tokenCount"></span>
-            <span id="lineCount"></span>
-            <span id="charCount"></span>
-            <span id="tokenLimitWarning" class="token-warning hidden"></span>
-        </div>
-
-        <textarea id="outputText" rows="20" class="mt-4 w-full p-2 border rounded-md font-mono text-sm"
-            readonly></textarea>
-
-        <div class="mt-4 flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
-            <button id="copyButton"
-                class="flex-1 bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
-                disabled> <i data-lucide="copy" class="w-5 h-5 mr-2"></i> Copy </button>
-            <button id="downloadButton"
-                class="flex-1 bg-purple-500 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
-                disabled> <i data-lucide="download" class="w-5 h-5 mr-2"></i> Download </button>
+    <!-- Input Portal (Initial State) -->
+    <div id="inputPortalContainer">
+        <div id="inputPortal" role="button" aria-label="Select folder or zip file">
+            <i data-lucide="upload-cloud"></i>
+            <p>Drag Your Project Folder or Zip File Here</p>
+            <p><strong id="clickToSelect">or Click to Select</strong></p>
+            <!-- Hidden inputs triggered by JS -->
+            <input type="file" id="directoryPicker" webkitdirectory directory multiple>
+            <input type="file" id="zipPicker" accept=".zip">
         </div>
     </div>
 
-    <footer class="mt-8 text-center text-sm text-gray-500">
-        <p>Contact: <a href="mailto:abinthomasonline@gmail.com" class="text-blue-500 hover:text-blue-700">Email</a> | <a
-                href="https://github.com/abinthomasonline/repo2txt/issues" target="_blank"
-                class="text-blue-500 hover:text-blue-700">Report Issue</a></p>
-    </footer>
+    <!-- Main Application -->
+    <div id="appContainer">
 
+        <!-- Pane 1: Navigator -->
+        <div id="pane-navigator" class="pane">
+            <div class="pane-header">
+                <i data-lucide="folder-tree"></i>
+                <span>Project Navigator</span>
+            </div>
+            <div class="pane-content"> <!-- Removed flex flex-col, let content flow normally -->
+                <input type="text" id="navigatorQuickFilter" placeholder="Filter tree (e.g., *.js, src/)..."
+                    class="apex-input mb-4 flex-shrink-0">
+                <div id="directoryStructure" class="overflow-y-auto flex-grow mb-4">
+                    <p class="text-sm text-center text-gray-500 p-4">Load a project to see the file tree.</p>
+                </div>
+                <div id="treeControls" class="pt-4 border-t border-gray-700 flex-shrink-0">
+                    <h4 class="text-xs font-semibold text-gray-400 uppercase mb-2">Tree Actions</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <button id="expandAllBtn" title="Expand All Folders" class="apex-button text-xs"><i
+                                data-lucide="chevron-down-square"></i> Expand</button>
+                        <button id="collapseAllBtn" title="Collapse All Folders" class="apex-button text-xs"><i
+                                data-lucide="chevron-up-square"></i> Collapse</button>
+                        <button id="selectAllBtn" title="Select All Files" class="apex-button text-xs"><i
+                                data-lucide="check-square"></i> Select All</button>
+                        <button id="deselectAllBtn" title="Deselect All Files" class="apex-button text-xs"><i
+                                data-lucide="square"></i> Deselect All</button>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mt-2 items-center">
+                        <input type="text" id="patternInput" placeholder="Pattern (e.g. *.ts)"
+                            class="apex-input flex-grow text-xs h-8">
+                        <button id="selectPatternBtn" title="Select files matching pattern"
+                            class="apex-button text-xs !px-2"><i data-lucide="check-circle-2"></i></button>
+                        <button id="deselectPatternBtn" title="Deselect files matching pattern"
+                            class="apex-button text-xs !px-2"><i data-lucide="x-circle"></i></button>
+                    </div>
+                </div>
+            </div>
+            <div class="pane-footer">
+                <button id="toggleShowExcludedBtn" class="apex-button text-xs w-full justify-start"
+                    title="Toggle visibility of excluded files/folders">
+                    <i data-lucide="eye-off" class="w-4 h-4 mr-1"></i>
+                    <span>Show Excluded</span>
+                </button>
+            </div>
+        </div> <!-- End #pane-navigator -->
+
+        <!-- Pane 2: Command & Configuration Center -->
+        <div id="pane-command-center" class="pane">
+            <div class="pane-header">
+                <i data-lucide="sliders-horizontal"></i>
+                <span>Controls & Configuration</span>
+            </div>
+            <div class="pane-content flex flex-col">
+                <div id="commandActions" class="flex gap-2 mb-6 items-center flex-shrink-0"> <!-- Reduced gap -->
+                    <button id="generateTextButton"
+                        class="apex-button apex-button-primary !text-base !py-2.5 flex-grow justify-center">
+                        <span class="spinner hidden w-5 h-5 mr-2"></span>
+                        <i data-lucide="file-text" class="icon w-5 h-5 mr-2"></i>
+                        <span class="button-text">Generate Output</span>
+                    </button>
+                    <div class="flex gap-2 flex-shrink-0"> <!-- Buttons container -->
+                        <button id="presetsConfigBtn" class="apex-button" title="Load/Save Presets & Config">
+                            <i data-lucide="settings-2" class="w-4 h-4"></i>
+                            <span>Presets</span>
+                        </button>
+                        <button id="resetSettingsBtn" title="Reset All Options to Default" class="apex-button">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>Reset</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="configHub" class="grid grid-cols-3 gap-4 mb-auto flex-shrink-0"> <!-- Added mb-auto -->
+                    <div id="commonExclusionsBtn" class="config-card" role="button" tabindex="0"
+                        title="Set common folder exclusions"><i data-lucide="list-minus"></i><span>Common
+                            Exclusions</span></div>
+                    <div id="customPatternsBtn" class="config-card" role="button" tabindex="0"
+                        title="Define custom include/exclude patterns"><i data-lucide="filter"></i><span>Custom
+                            Patterns</span></div>
+                    <div id="sizeFiltersBtn" class="config-card" role="button" tabindex="0"
+                        title="Filter files by size"><i data-lucide="ruler"></i><span>Size Filters</span></div>
+                    <div id="outputOptionsBtn" class="config-card" role="button" tabindex="0"
+                        title="Adjust output text formatting"><i data-lucide="align-left"></i><span>Formatting</span>
+                    </div>
+                    <div id="extensionFiltersBtn" class="config-card" role="button" tabindex="0"
+                        title="Select/deselect based on file extension"><i
+                            data-lucide="list-filter"></i><span>Extensions</span></div>
+                    <div id="defaultSelectionBtn" class="config-card" role="button" tabindex="0"
+                        title="Configure default file selection"><i data-lucide="check-check"></i><span>Initial
+                            Selection</span></div>
+                </div>
+                <div id="countsDisplay" class="flex-shrink-0">
+                    <span id="tokenCount" class="whitespace-nowrap">Tokens: --</span>
+                    <span id="lineCount" class="whitespace-nowrap">Lines: --</span>
+                    <span id="charCount" class="whitespace-nowrap">Chars: --</span>
+                    <span id="tokenLimitWarning" class="token-warning hidden whitespace-nowrap">⚠️ Limit Exceeded</span>
+                </div>
+            </div>
+        </div> <!-- End #pane-command-center -->
+
+        <!-- Pane 3: Preview & Output -->
+        <div id="pane-preview" class="pane">
+            <div class="pane-header">
+                <i data-lucide="monitor"></i>
+                <span>Output Preview</span>
+            </div>
+            <div class="pane-content p-0 flex flex-col">
+                <textarea id="outputText" readonly class="flex-grow w-full h-full bg-transparent focus:outline-none"
+                    placeholder="Generated text will appear here..."></textarea>
+            </div>
+            <div id="previewActions" class="pane-footer">
+                <button id="copyButton" class="apex-button" disabled>
+                    <i data-lucide="copy"></i> Copy
+                </button>
+                <button id="downloadButton" class="apex-button" disabled>
+                    <i data-lucide="download"></i> Download
+                </button>
+            </div>
+        </div> <!-- End #pane-preview -->
+
+    </div><!-- /#appContainer -->
+
+    <!-- Contextual Configuration Panels Container -->
+    <div id="configPanelsContainer">
+
+        <!-- Panel: Presets & Configuration -->
+        <div id="panelPresetsConfig" class="contextual-config-panel">
+            <div class="config-panel-header"><span>Presets & Configuration</span><button class="config-panel-close-btn"
+                    data-panel-id="panelPresetsConfig"><i data-lucide="x"></i></button></div>
+            <div class="config-panel-content">
+                <div class="config-section">
+                    <h4>Load Preset / Config</h4>
+                    <label for="filterPresetsSelect" class="config-label">Select Existing:</label>
+                    <select id="filterPresetsSelect" class="apex-select mb-2">
+                        <option value="">-- Select Preset --</option>
+                    </select>
+                    <button id="deletePresetBtn" title="Delete the selected custom preset"
+                        class="text-xs text-red-500 hover:text-red-400 hidden items-center"><i data-lucide="trash-2"
+                            class="w-3 h-3 mr-1 inline"></i>Delete Selected</button>
+                </div>
+                <div class="config-section">
+                    <h4>Manage</h4>
+                    <div class="flex gap-2">
+                        <button id="savePresetBtn" title="Save current settings as a new preset"
+                            class="apex-button flex-1 justify-center text-xs"><i data-lucide="save" class="w-4 h-4"></i>
+                            Save as Preset</button>
+                        <button id="loadConfigBtn" title="Load settings from a .json file"
+                            class="apex-button flex-1 justify-center text-xs"><i data-lucide="folder-open"
+                                class="w-4 h-4"></i> Load File</button>
+                        <input type="file" id="loadConfigFileInput" accept=".json" class="hidden">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel: Common Exclusions -->
+        <div id="panelCommonExclusions" class="contextual-config-panel">
+            <div class="config-panel-header"><span>Common Exclusions</span><button class="config-panel-close-btn"
+                    data-panel-id="panelCommonExclusions"><i data-lucide="x"></i></button></div>
+            <div class="config-panel-content">
+                <p class="text-xs text-gray-400 mb-4">Quickly exclude common non-source directories.</p>
+                <div class="grid grid-cols-2 gap-x-4 gap-y-2">
+                    <label class="apex-checkbox-label"><input id="commonExcludeIdea" type="checkbox"
+                            data-pattern=".idea/" class="common-exclusion-checkbox apex-checkbox"
+                            checked><code>.idea/</code></label>
+                    <label class="apex-checkbox-label"><input id="commonExcludeVscode" type="checkbox"
+                            data-pattern=".vscode/" class="common-exclusion-checkbox apex-checkbox"
+                            checked><code>.vscode/</code></label>
+                    <label class="apex-checkbox-label"><input id="commonExcludeNodeModules" type="checkbox"
+                            data-pattern="node_modules/" class="common-exclusion-checkbox apex-checkbox"
+                            checked><code>node_modules/</code></label>
+                    <label class="apex-checkbox-label"><input id="commonExcludeVendor" type="checkbox"
+                            data-pattern="vendor/" class="common-exclusion-checkbox apex-checkbox"
+                            checked><code>vendor/</code></label>
+                    <label class="apex-checkbox-label"><input id="commonExcludePycache" type="checkbox"
+                            data-pattern="__pycache__/" class="common-exclusion-checkbox apex-checkbox"
+                            checked><code>__pycache__/</code></label>
+                    <label class="apex-checkbox-label"><input id="commonExcludeTarget" type="checkbox"
+                            data-pattern="target/" class="common-exclusion-checkbox apex-checkbox"
+                            checked><code>target/</code></label>
+                    <label class="apex-checkbox-label"><input id="commonExcludeBuild" type="checkbox"
+                            data-pattern="build/" class="common-exclusion-checkbox apex-checkbox"
+                            checked><code>build/</code></label>
+                    <label class="apex-checkbox-label"><input id="commonExcludeDist" type="checkbox"
+                            data-pattern="dist/" class="common-exclusion-checkbox apex-checkbox"
+                            checked><code>dist/</code></label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel: Custom Patterns -->
+        <div id="panelCustomPatterns" class="contextual-config-panel">
+            <div class="config-panel-header"><span>Custom Patterns</span><button class="config-panel-close-btn"
+                    data-panel-id="panelCustomPatterns"><i data-lucide="x"></i></button></div>
+            <div class="config-panel-content">
+                <p class="text-xs text-gray-400 mb-4">Define specific patterns to always exclude or include. Exclusions
+                    run first.</p>
+                <div class="config-section">
+                    <h4>Exclusion Patterns</h4>
+                    <div class="flex items-center gap-2 mb-2"><input type="text" id="customExclusionInput"
+                            placeholder="e.g., temp/ or *.log" class="apex-input flex-grow"><button
+                            id="addCustomExclusionBtn" title="Add Exclusion" class="apex-button !p-2 text-red-500"><i
+                                data-lucide="plus-circle"></i></button></div>
+                    <div id="customExclusionsList" class="pattern-list"></div>
+                </div>
+                <div class="config-section">
+                    <h4>Inclusion Patterns (Optional)</h4>
+                    <p class="text-xs text-gray-400 mb-2">If defined, ONLY files matching these patterns (after
+                        exclusions) will be included.</p>
+                    <div class="flex items-center gap-2 mb-2"><input type="text" id="customIncludeInput"
+                            placeholder="e.g., src/ or *.py" class="apex-input flex-grow"><button
+                            id="addCustomIncludeBtn" title="Add Inclusion" class="apex-button !p-2 text-green-500"><i
+                                data-lucide="plus-circle"></i></button></div>
+                    <div id="customInclusionsList" class="pattern-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel: Size Filters -->
+        <div id="panelSizeFilters" class="contextual-config-panel">
+            <div class="config-panel-header"><span>Size Filters</span><button class="config-panel-close-btn"
+                    data-panel-id="panelSizeFilters"><i data-lucide="x"></i></button></div>
+            <div class="config-panel-content">
+                <p class="text-xs text-gray-400 mb-4">Exclude files based on size (in Kilobytes). Leave blank for no
+                    limit.</p>
+                <div class="config-section"><label for="minSizeInput" class="config-label">Exclude files smaller than
+                        (KB):</label><input type="number" id="minSizeInput" min="0" step="1" placeholder="e.g., 10"
+                        class="apex-input w-24"></div>
+                <div class="config-section"><label for="maxSizeInput" class="config-label">Exclude files larger than
+                        (KB):</label><input type="number" id="maxSizeInput" min="0" step="100" placeholder="e.g., 1024"
+                        class="apex-input w-24">
+                    <p class="text-xs text-gray-400 mt-1">1024 KB = 1 MB</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel: Output Formatting -->
+        <div id="panelOutputOptions" class="contextual-config-panel">
+            <div class="config-panel-header"><span>Output Formatting</span><button class="config-panel-close-btn"
+                    data-panel-id="panelOutputOptions"><i data-lucide="x"></i></button></div>
+            <div class="config-panel-content space-y-4">
+                <div class="config-section">
+                    <h4>General</h4>
+                    <label class="apex-checkbox-label"><input id="includeIndex" type="checkbox" class="apex-checkbox"
+                            checked> Include Directory Index</label>
+                    <label class="apex-checkbox-label"><input id="addLineNumbers" type="checkbox" class="apex-checkbox">
+                        Add Line Numbers</label>
+                    <label class="apex-checkbox-label"><input id="wrapCodeBlocks" type="checkbox" class="apex-checkbox"
+                            checked> Wrap file content with ```</label>
+                    <label class="apex-checkbox-label"><input id="skipBinaryContent" type="checkbox"
+                            class="apex-checkbox"> Skip binary/unreadable content</label>
+                </div>
+                <div class="config-section">
+                    <h4>File Separator</h4>
+                    <label for="fileSeparator" class="config-label">Format:</label><input type="text" id="fileSeparator"
+                        class="apex-input font-mono text-sm" value="//--- File: {path} ---//">
+                    <p class="text-xs text-gray-400 mt-1">Use <code>{path}</code>. Add <code>{size}</code> if checkbox
+                        below is checked.</p>
+                    <label class="apex-checkbox-label mt-2"><input type="checkbox" id="includeSizeMetadata"
+                            class="apex-checkbox"> Include Size (<code>{size}</code>)</label>
+                </div>
+                <div class="config-section">
+                    <h4>Directory Index Characters</h4>
+                    <div class="grid grid-cols-2 gap-x-4 gap-y-2">
+                        <div><label for="indexBranch" class="config-label">Branch:</label><input type="text"
+                                id="indexBranch" class="apex-input font-mono text-sm !w-20" value="├── "></div>
+                        <div><label for="indexEnd" class="config-label">End:</label><input type="text" id="indexEnd"
+                                class="apex-input font-mono text-sm !w-20" value="└── "></div>
+                        <div><label for="indexPipe" class="config-label">Pipe:</label><input type="text" id="indexPipe"
+                                class="apex-input font-mono text-sm !w-20" value="│   "></div>
+                        <div><label for="indexSpace" class="config-label">Space:</label><input type="text"
+                                id="indexSpace" class="apex-input font-mono text-sm !w-20" value="    "></div>
+                    </div>
+                </div>
+                <div class="config-section">
+                    <h4>Token Limit</h4>
+                    <label for="tokenLimitInput" class="config-label">Warn if estimated tokens exceed:</label><input
+                        type="number" id="tokenLimitInput" min="0" step="1000" placeholder="e.g., 100000"
+                        class="apex-input w-32">
+                    <p class="text-xs text-gray-400 mt-1">Uses o200k_base encoding. Leave blank to disable warning.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel: Default Initial Selection -->
+        <div id="panelDefaultSelection" class="contextual-config-panel">
+            <div class="config-panel-header"><span>Default Initial Selection</span><button
+                    class="config-panel-close-btn" data-panel-id="panelDefaultSelection"><i
+                        data-lucide="x"></i></button></div>
+            <div class="config-panel-content">
+                <div class="config-section">
+                    <label for="defaultExtensionsTextarea" class="config-label">File extensions selected by default (one
+                        per line, include '.') :</label>
+                    <textarea id="defaultExtensionsTextarea" rows="10"
+                        class="apex-textarea apex-input font-mono text-sm" placeholder=".js
+.py
+.html
+.css
+dockerfile
+..."></textarea>
+                    <button id="saveDefaultExtensionsBtn" class="apex-button text-xs mt-2"><i data-lucide="save"></i>
+                        Save Defaults</button>
+                    <button id="resetDefaultExtensionsBtn" class="apex-button text-xs mt-2 ml-2"><i
+                            data-lucide="rotate-ccw"></i> Reset to App Defaults</button>
+                    <p class="text-xs text-gray-400 mt-1">Note: 'dockerfile' (no dot) selects the Dockerfile
+                        specifically. Changes apply on next file load.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel: Extension Filters -->
+        <div id="panelExtensionFilters" class="contextual-config-panel">
+            <div class="config-panel-header"><span>Filter by Extension</span><button class="config-panel-close-btn"
+                    data-panel-id="panelExtensionFilters"><i data-lucide="x"></i></button></div>
+            <div id="extensionFiltersContent" class="config-panel-content">
+                <p class="text-sm text-gray-500">Load files to see available extensions.</p>
+            </div>
+        </div>
+
+    </div> <!-- /#configPanelsContainer -->
+
+    <!-- Loading Indicator Overlay -->
+    <div id="loadingIndicator">
+        <div class="spinner"></div>
+        <span id="loadingMessage">Processing...</span>
+    </div>
+
+    <!-- GitHub Link -->
+    <a href="https://github.com/abinthomasonline/repo2txt" target="_blank" id="githubLink" title="View on GitHub">
+        <i data-lucide="github"></i>
+    </a>
+
+    <!-- Include updated JS files -->
     <script type="module" src="js/index.js"></script>
+
 </body>
 
 </html>
