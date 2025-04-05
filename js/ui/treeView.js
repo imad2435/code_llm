@@ -26,25 +26,21 @@ function buildStructureAndCounts(flatTree) {
     const counts = {}; // Stores { files: number, totalSize: number } for each directory path
     const { showExcludedFiles } = getState();
 
-    // Initialize count entries for all potential parent directories of VISIBLE files/folders
     flatTree.forEach(item => {
-        if (!showExcludedFiles && item.isExcluded) return; // Skip excluded if not shown
+        if (!showExcludedFiles && item.isExcluded) return;
 
         const pathParts = item.path.split('/').filter(Boolean);
         let currentPath = '';
-        // Ensure count entries exist for all parent paths
         for (let i = 0; i < pathParts.length - 1; i++) {
             currentPath = currentPath ? `${currentPath}/${pathParts[i]}` : pathParts[i];
             if (counts[currentPath] === undefined) counts[currentPath] = { files: 0, totalSize: 0 };
         }
-        // Ensure count entry exists for the root ("") if there are root items
         if (pathParts.length > 0 && counts[""] === undefined) counts[""] = { files: 0, totalSize: 0 };
     });
 
 
     // Build the structure and aggregate counts for included items
     flatTree.forEach(item => {
-        // Determine if item should be part of the structure based on showExcluded flag
         if (!showExcludedFiles && item.isExcluded) return;
 
         const pathParts = item.path.split('/').filter(Boolean);
@@ -55,9 +51,8 @@ function buildStructureAndCounts(flatTree) {
             const isLastPart = index === pathParts.length - 1;
 
             if (isLastPart) {
-                currentLevel[part] = item; // Assign the actual item (file or excluded dir marker)
+                currentLevel[part] = item;
 
-                // Aggregate counts only if the item is a file and NOT excluded
                 if (item.type === 'blob' && !item.isExcluded) {
                     const parentPath = pathParts.slice(0, -1).join('/');
                     const targetCountPath = (parentPath === "" && pathParts.length === 1) ? "" : parentPath;
@@ -79,9 +74,7 @@ function buildStructureAndCounts(flatTree) {
                     const dirItem = flatTree.find(f => f.path === currentPath && f.type !== 'blob');
                     currentLevel[part] = dirItem ? dirItem : {};
                 } else if (typeof currentLevel[part] !== 'object' || currentLevel[part] === null || currentLevel[part].type === 'blob') {
-                    // Handle potential conflicts (e.g., file and folder with same name) - less likely with unique paths
                     console.warn(`Path conflict or unexpected item type for directory: ${part} at ${currentPath}`);
-                    // Overwrite with an empty object to prioritize structure building
                     currentLevel[part] = {};
                 }
                 // Ensure counts object exists for this directory path if moving deeper
@@ -99,16 +92,14 @@ function buildStructureAndCounts(flatTree) {
     const sortedPaths = Object.keys(counts).sort((a, b) => (b.split('/')?.length ?? 0) - (a.split('/')?.length ?? 0));
 
     sortedPaths.forEach(path => {
-        if (path === "") return; // Skip root
+        if (path === "") return;
         const parts = path.split('/');
         if (parts.length > 0) {
             const parentPath = parts.slice(0, -1).join('/');
-            // Check if parent exists in counts (it should, due to initialization and bottom-up processing)
             if (counts[parentPath] !== undefined) {
                 counts[parentPath].files += counts[path].files;
                 counts[parentPath].totalSize += counts[path].totalSize;
             } else {
-                // This indicates a potential issue in the logic if parent counts weren't initialized or found.
                 console.warn(`Parent count object missing for '${parentPath}' while aggregating from '${path}'`);
             }
         }
@@ -121,10 +112,10 @@ function buildStructureAndCounts(flatTree) {
 // Main function to render the tree structure
 function renderDirectoryStructureInternal(tree, container, extContainer) {
     console.log(`[TreeView] renderDirectoryStructureInternal called with ${tree.length} items.`);
-    tree = Array.isArray(tree) ? tree : []; // Ensure tree is an array
-    container.innerHTML = ''; // Clear previous tree
-    extContainer.innerHTML = ''; // Clear previous extensions
-    currentExtensionData = {}; // Reset extension data
+    tree = Array.isArray(tree) ? tree : [];
+    container.innerHTML = '';
+    extContainer.innerHTML = '';
+    currentExtensionData = {};
 
     if (tree.length === 0) {
         const { currentRawTree } = getState();
@@ -135,39 +126,32 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
     }
 
     const rootUl = document.createElement('ul');
-    rootUl.className = 'list-none p-0 m-0'; // Base styles from HTML
+    rootUl.className = 'list-none p-0 m-0';
     container.appendChild(rootUl);
 
     const { structure: directoryStructure, counts: dirCounts } = buildStructureAndCounts(tree);
-    const { showExcludedFiles } = getState(); // Get current state
+    const { showExcludedFiles } = getState();
 
     // --- Tree Node Creation Functions ---
 
     function createTreeNode(name, item, parentUl, currentPath = '', level = 0) {
         const li = document.createElement('li');
-        // Note: Actual 'item' can be a file object, a folder object (empty {}), or an excluded folder item.
         const isDirectory = typeof item === 'object' && item !== null && (Object.keys(item).length === 0 || !item.type || item.type !== 'blob');
         const fullPath = currentPath ? `${currentPath}/${name}` : name;
 
-        // Basic styling for list item
-        li.className = 'py-0.5 relative'; // Adjust padding as needed
-
+        li.className = 'py-0.5 relative';
         if (isDirectory) {
-            // Item represents a directory in the structure
             createDirectoryNode(li, name, item, parentUl, fullPath, level, dirCounts);
         } else if (item?.type === 'blob') {
-            // Item is a file object
             createFileNode(li, name, item, level);
         } else {
-            // Should not happen with buildStructureAndCounts logic, but log if it does.
             console.warn(`Skipping invalid item in tree structure: ${name} at ${currentPath}`, item);
-            return; // Don't append invalid nodes
+            return;
         }
 
-        // Apply excluded styling AFTER node creation if the item itself is marked excluded
+
         if (item?.isExcluded) {
             li.classList.add('excluded-node');
-            // Ensure all interactive elements within are disabled visually/functionally
             li.querySelectorAll('input, button').forEach(el => el.disabled = true);
         }
 
@@ -175,8 +159,8 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
     }
 
     function createDirectoryNode(li, name, item, parentUl, fullPath, level, dirCounts) {
-        const dirInfo = dirCounts[fullPath] || { files: 0, totalSize: 0 }; // Counts of non-excluded files within
-        const isEffectivelyEmpty = dirInfo.files === 0; // Based on non-excluded children count
+        const dirInfo = dirCounts[fullPath] || { files: 0, totalSize: 0 };
+        const isEffectivelyEmpty = dirInfo.files === 0;
         const children = typeof item === 'object' && item !== null && !item.type ? Object.entries(item) : []; // Get children if it's a structure node {}
         const hasVisibleChildren = children.length > 0 || (showExcludedFiles && item?.isExcluded && Object.keys(item).length > 0);
 
@@ -187,32 +171,31 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
         checkbox.className = 'mr-1.5 directory-checkbox align-middle accent-blue-500 h-3.5 w-3.5'; // Adjusted style
-        checkbox.checked = false; // Default state
+        checkbox.checked = false;
         checkbox.indeterminate = false;
-        // Disable checkbox if the directory itself is excluded OR if it contains NO non-excluded children files/folders
-        checkbox.disabled = item?.isExcluded || dirInfo.files === 0; // Disable if excluded or effectively empty
+
+        checkbox.disabled = item?.isExcluded || dirInfo.files === 0;
         li.appendChild(checkbox);
 
 
-        // --- Collapse Button (only if has children) ---
+        // --- Collapse Button ---
         let collapseButton;
         if (hasVisibleChildren) {
             collapseButton = createCollapseButton();
             li.appendChild(collapseButton);
         } else {
-            // Add padding equivalent to button width for alignment
-            li.insertAdjacentHTML('beforeend', '<span class="inline-block w-5 mr-1"></span>'); // Adjust width (w-5) to match button
+            li.insertAdjacentHTML('beforeend', '<span class="inline-block w-5 mr-1"></span>');
         }
 
 
         // --- Icon ---
-        appendIcon(li, 'folder', item?.isExcluded ? 'text-gray-500' : 'text-blue-400'); // Use accent color
+        appendIcon(li, 'folder', item?.isExcluded ? 'text-gray-500' : 'text-blue-400');
 
 
         // --- Name ---
         const nameSpan = document.createElement('span');
         nameSpan.textContent = name;
-        nameSpan.className = 'font-medium text-sm text-gray-200 align-middle cursor-default'; // Adjusted style
+        nameSpan.className = 'font-medium text-sm text-gray-200 align-middle cursor-default';
         li.appendChild(nameSpan);
 
 
@@ -220,7 +203,7 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
         if (!isEffectivelyEmpty) {
             const countSpan = document.createElement('span');
             countSpan.textContent = ` (${dirInfo.files}, ${formatBytes(dirInfo.totalSize)})`;
-            countSpan.className = 'text-xs text-gray-500 align-middle ml-1'; // Adjusted style
+            countSpan.className = 'text-xs text-gray-500 align-middle ml-1';
             li.appendChild(countSpan);
         }
 
@@ -228,7 +211,7 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
         let ul;
         if (hasVisibleChildren) {
             ul = document.createElement('ul');
-            ul.className = 'list-none m-0 pl-5 mt-1 border-l border-gray-700 tree-folder-ul'; // Adjusted style
+            ul.className = 'list-none m-0 pl-5 mt-1 border-l border-gray-700 tree-folder-ul';
             li.appendChild(ul);
 
             // Sort children: directories first, then alphabetically
@@ -250,8 +233,7 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
             addDirectoryCheckboxListener(checkbox, li);
             if (collapseButton && ul) {
                 addCollapseButtonListener(collapseButton, ul);
-                // Default collapse state (e.g., collapse levels > 1)
-                if (level > 0) { // Example: Collapse all but root level initially
+                if (level > 0) {
                     ul.classList.add('hidden');
                     updateCollapseIcon(collapseButton, true);
                 }
@@ -260,10 +242,9 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
             // Update parent state after children are rendered and potentially checked
             setTimeout(() => updateParentCheckboxState(checkbox), 0);
         } else {
-            // If no visible children, ensure checkbox reflects this (should be disabled already)
             checkbox.checked = false;
             checkbox.indeterminate = false;
-            checkbox.disabled = true; // Explicitly disable again
+            checkbox.disabled = true;
         }
     }
 
@@ -286,14 +267,14 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
         const nameParts = nameLower.split('.');
         let fileExtensionOrName = '';
         if (nameLower === 'dockerfile') {
-            fileExtensionOrName = 'dockerfile'; // Special case for Dockerfile name
+            fileExtensionOrName = 'dockerfile';
         } else if (nameParts.length > 1) {
-            fileExtensionOrName = '.' + nameParts.pop(); // Get extension with dot
+            fileExtensionOrName = '.' + nameParts.pop();
         }
-        // Check if the file is NOT excluded AND its extension is in the default list
+
         checkbox.checked = !isNodeExcluded && defaultSelectedExtensions.includes(fileExtensionOrName);
 
-        checkbox.disabled = isNodeExcluded; // Disable if excluded
+        checkbox.disabled = isNodeExcluded;
         li.appendChild(checkbox);
 
         // --- Padding for Collapse Button Alignment ---
@@ -309,25 +290,25 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
         // --- Name ---
         const nameSpan = document.createElement('span');
         nameSpan.textContent = name;
-        nameSpan.className = 'text-sm text-gray-300 align-middle cursor-default'; // Adjusted style
+        nameSpan.className = 'text-sm text-gray-300 align-middle cursor-default';
         li.appendChild(nameSpan);
 
 
         // --- Size ---
         const sizeSpan = document.createElement('span');
         sizeSpan.textContent = formatBytes(item.size);
-        sizeSpan.className = 'text-xs text-gray-500 align-middle ml-2'; // Adjusted style
+        sizeSpan.className = 'text-xs text-gray-500 align-middle ml-2';
         li.appendChild(sizeSpan);
 
         // --- Index Only Control ---
         const indexOnlyControl = document.createElement('span');
-        indexOnlyControl.className = 'index-only-control ml-2 inline-flex items-center'; // Adjusted style
+        indexOnlyControl.className = 'index-only-control ml-2 inline-flex items-center';
         const indexOnlyCheckbox = document.createElement('input');
         indexOnlyCheckbox.type = 'checkbox';
-        indexOnlyCheckbox.className = 'index-only-checkbox align-middle h-3 w-3 accent-teal-500'; // Adjusted style
+        indexOnlyCheckbox.className = 'index-only-checkbox align-middle h-3 w-3 accent-teal-500';
         const uniqueId = `index-only-${cleanPath.replace(/[^a-zA-Z0-9_-]/g, '-')}`; // Sanitize ID
         indexOnlyCheckbox.id = uniqueId;
-        indexOnlyCheckbox.disabled = !checkbox.checked || isNodeExcluded; // Disable if parent unchecked or node excluded
+        indexOnlyCheckbox.disabled = !checkbox.checked || isNodeExcluded;
         indexOnlyControl.appendChild(indexOnlyCheckbox);
 
         const indexOnlyLabel = document.createElement('label');
@@ -349,10 +330,10 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
         updateVisualState(); // Initial state
 
         checkbox.addEventListener('change', function () {
-            if (this.disabled) return; // Ignore change if disabled
+            if (this.disabled) return;
             updateVisualState();
-            updateParentCheckboxState(this); // Update parent folder state
-            updateExtensionCheckboxStateFromData(name); // Update extension filter state
+            updateParentCheckboxState(this);
+            updateExtensionCheckboxStateFromData(name);
         });
 
         // If initially checked, update parent state and extension state
@@ -380,7 +361,6 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
     function createCollapseButton() {
         const button = document.createElement('button');
         button.type = 'button';
-        // Use specific classes for styling from main CSS
         button.className = 'mr-1 p-0 text-gray-500 hover:text-gray-300 focus:outline-none align-middle tree-collapse-btn bg-transparent border-none cursor-pointer';
         button.innerHTML = '<i data-lucide="chevron-down" class="w-4 h-4 align-middle"></i>'; // Default open
         return button;
@@ -389,7 +369,6 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
     function appendIcon(element, iconName, colorClass = '') {
         const icon = document.createElement('i');
         icon.setAttribute('data-lucide', iconName);
-        // Use specific classes for styling from main CSS
         icon.className = `inline-block w-4 h-4 mr-1.5 align-middle ${colorClass}`;
         element.appendChild(icon);
     }
@@ -399,7 +378,7 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
         checkbox.addEventListener('change', function (event) {
             // Prevent infinite loops if triggered programmatically
             if (event.isTrigger) return;
-            if (this.disabled) return; // Do nothing if disabled
+            if (this.disabled) return;
 
             const isChecked = this.checked;
             // Select only DIRECT children checkboxes that are NOT disabled
@@ -445,26 +424,23 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
 
 
     function updateParentCheckboxState(childCheckbox) {
-        if (!childCheckbox) return; // Safety check
+        if (!childCheckbox) return;
         const li = childCheckbox.closest('li');
         if (!li) return;
         const parentUl = li.parentElement;
-        // Check if parent is a tree folder UL and not the root
         if (!parentUl?.classList.contains('tree-folder-ul')) return;
         const parentLi = parentUl.closest('li.directory-node');
         if (!parentLi) return;
         const parentCheckbox = parentLi.querySelector(':scope > input.directory-checkbox');
-        // Stop recursion if parent is disabled or doesn't exist
         if (!parentCheckbox || parentCheckbox.disabled) return;
 
         // Find DIRECT children checkboxes of the parent UL that are NOT disabled
         const siblingCheckboxes = Array.from(parentUl.querySelectorAll(':scope > li > input[type="checkbox"]:not(:disabled)'));
 
         if (siblingCheckboxes.length === 0) {
-            // If no enabled children, parent cannot be checked or indeterminate
             parentCheckbox.checked = false;
             parentCheckbox.indeterminate = false;
-            updateParentCheckboxState(parentCheckbox); // Recurse up
+            updateParentCheckboxState(parentCheckbox);
             return;
         }
 
@@ -476,16 +452,12 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
         let newIndeterminateState = false;
 
         if (indeterminateCount > 0) {
-            // If any child is indeterminate, parent must be indeterminate
             newIndeterminateState = true;
         } else if (checkedCount === 0) {
-            // If no children are checked, parent is unchecked
             newCheckedState = false;
         } else if (checkedCount === totalEnabledCount) {
-            // If all children are checked, parent is checked
             newCheckedState = true;
         } else {
-            // If some are checked but not all (and none are indeterminate), parent is indeterminate
             newIndeterminateState = true;
         }
 
@@ -501,10 +473,10 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
     // --- Extension Filter Rendering and Logic ---
 
     function createExtensionFilters(extensionData, extContainer) {
-        extContainer.innerHTML = ''; // Clear previous
+        extContainer.innerHTML = '';
 
         const sortedExtensions = Object.entries(extensionData)
-            .filter(([ext, data]) => data.count > 0) // Only show extensions present
+            .filter(([ext, data]) => data.count > 0)
             .sort(([extA, dataA], [extB, dataB]) => {
                 // Sort primarily by count (desc), then alphabetically
                 const countDiff = dataB.count - dataA.count;
@@ -524,19 +496,18 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
 
         sortedExtensions.forEach(([extension, data]) => {
             const li = document.createElement('li');
-            li.className = 'inline-flex items-center'; // Use Flexbox for alignment
+            li.className = 'inline-flex items-center';
 
             const extCheckbox = document.createElement('input');
             extCheckbox.type = 'checkbox';
-            // Use specific classes for styling from main CSS
             extCheckbox.className = 'mr-1.5 extension-filter-checkbox h-3.5 w-3.5 accent-teal-500';
             extCheckbox.value = extension;
-            data.checkbox = extCheckbox; // Store reference back to the checkbox
+            data.checkbox = extCheckbox;
             li.appendChild(extCheckbox);
 
             const extLabel = document.createElement('label');
             extLabel.htmlFor = extCheckbox.id; // Optional: Add unique ID for label association
-            // Use specific classes for styling from main CSS
+
             extLabel.className = 'text-sm text-gray-300 cursor-pointer select-none';
             extLabel.textContent = `${extension} (${data.count})`;
             li.appendChild(extLabel);
@@ -546,11 +517,10 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
 
             ul.appendChild(li);
 
-            // Add change listener to the extension checkbox
             extCheckbox.addEventListener('change', function () {
                 if (this.disabled) return;
                 const isChecked = this.checked;
-                // Update all associated file checkboxes
+
                 data.fileCheckboxes.forEach(fileCheckbox => {
                     if (!fileCheckbox.disabled) {
                         if (fileCheckbox.checked !== isChecked || fileCheckbox.indeterminate) {
@@ -575,20 +545,19 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
     // Updates a single extension checkbox based on its associated file checkboxes
     function updateExtensionCheckboxState(extension) {
         const data = currentExtensionData[extension];
-        if (!data || !data.checkbox) return; // No data or checkbox rendered for this extension
+        if (!data || !data.checkbox) return;
 
         const checkbox = data.checkbox;
-        // Consider only non-disabled file checkboxes associated with this extension
         const enabledFileCheckboxes = data.fileCheckboxes.filter(cb => !cb.disabled);
 
         if (enabledFileCheckboxes.length === 0) {
             checkbox.checked = false;
             checkbox.indeterminate = false;
-            checkbox.disabled = true; // Disable if no enabled files of this type
+            checkbox.disabled = true;
             return;
         }
 
-        checkbox.disabled = false; // Enable if there are enabled files
+        checkbox.disabled = false;
 
         const checkedCount = enabledFileCheckboxes.filter(cb => cb.checked && !cb.indeterminate).length;
         // Note: We don't typically consider file checkboxes as indeterminate for extension filter logic
@@ -602,10 +571,9 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
         } else if (checkedCount === totalEnabledCount) {
             newCheckedState = true;
         } else {
-            newIndeterminateState = true; // Some checked, but not all
+            newIndeterminateState = true;
         }
 
-        // Update only if state changed
         if (checkbox.checked !== newCheckedState || checkbox.indeterminate !== newIndeterminateState) {
             checkbox.checked = newCheckedState;
             checkbox.indeterminate = newIndeterminateState;
@@ -619,13 +587,10 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
         updateExtensionCheckboxState(extension);
     }
 
-
     // Helper to update all extension checkboxes
     function updateAllExtensionCheckboxesStates() {
         Object.keys(currentExtensionData).forEach(updateExtensionCheckboxState);
     }
-
-
 
     // --- Initial Rendering Call ---
     const rootEntries = Object.entries(directoryStructure).sort(([nameA, itemA], [nameB, itemB]) => {
@@ -640,10 +605,8 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
         createTreeNode(name, item, rootUl, '', 0);
     });
 
-    // Render extension filters into their dedicated panel container
     createExtensionFilters(currentExtensionData, extContainer);
 
-    // Final icon rendering pass for the whole tree and extension panel
     if (typeof lucide !== 'undefined') {
         try {
             lucide.createIcons({ nodes: [container, extContainer], attrs: { 'stroke-width': 1.5 } });
@@ -655,9 +618,7 @@ function renderDirectoryStructureInternal(tree, container, extContainer) {
 // --- Exported Functions (Adapting Interface) ---
 
 export function displayFilteredTree(processedTree) {
-    // Render tree into Navigator Pane
     const treeContainer = ui.directoryStructureDiv;
-    // Render extensions into Extension Filter Panel's content area
     const extensionContainer = ui.extensionFiltersContent;
 
     if (!treeContainer || !extensionContainer) {
@@ -683,27 +644,23 @@ export function displayFilteredTree(processedTree) {
         treeContainer.innerHTML = `<p class="text-sm text-center text-gray-500 p-4">${message}</p>`;
         extensionContainer.innerHTML = '<p class="text-sm text-gray-500">No extensions found.</p>';
         hideElement(ui.generateTextButton);
-        hideElement(ui.treeControlsDiv); // Hide tree controls if tree is empty
+        hideElement(ui.treeControlsDiv);
         console.log("[TreeView] displayTree is empty, rendering 'no files' message.");
     } else {
         console.log("[TreeView] Calling renderDirectoryStructureInternal...");
-        // Sort the processed tree before rendering
-        displayTree.sort(sortContents); // Assuming sortContents is compatible
+        displayTree.sort(sortContents);
 
-
-
-        // Render the tree and extension filters
         renderDirectoryStructureInternal(displayTree, treeContainer, extensionContainer);
 
         // Show controls now that there's a tree
-        showElement(ui.generateTextButton, 'flex'); // Show Generate button
-        showElement(ui.treeControlsDiv); // Show tree controls
+        showElement(ui.generateTextButton, 'flex');
+        showElement(ui.treeControlsDiv);
     }
 
     // Show/hide relevant panel trigger buttons based on whether files were loaded
     const panelButtons = [ui.commonExclusionsBtn, ui.customPatternsBtn, ui.sizeFiltersBtn, ui.outputOptionsBtn, ui.extensionFiltersBtn, ui.presetsConfigBtn];
     panelButtons.forEach(btn => {
-        if (btn) { // Check if button exists
+        if (btn) {
             if (hasFiles) showElement(btn, 'inline-flex');
             else hideElement(btn);
         }
@@ -714,7 +671,7 @@ export function displayFilteredTree(processedTree) {
     // Final icon rendering (might be redundant if renderInternal handles it)
     if (typeof lucide !== 'undefined') {
         try {
-            lucide.createIcons({ attrs: { 'stroke-width': 1.5 } }); // Render all icons
+            lucide.createIcons({ attrs: { 'stroke-width': 1.5 } });
         } catch (e) { console.error("Lucide final render error:", e) }
     }
 }
@@ -736,9 +693,9 @@ export function getSelectedFiles() {
             return fileData;
         } catch (e) {
             console.error("Failed to parse checkbox value or find index-only checkbox:", checkbox.value, e);
-            return null; // Return null for failed items
+            return null;
         }
-    }).filter(Boolean); // Filter out any null results from errors
+    }).filter(Boolean);
 }
 
 
@@ -769,7 +726,7 @@ export function toggleSelectAllFiles(select) {
     checkboxes.forEach(cb => {
         if (cb.checked !== select || cb.indeterminate) {
             cb.checked = select;
-            cb.indeterminate = false; // Ensure indeterminate is cleared
+            cb.indeterminate = false;
             // Dispatch synthetic event to trigger updates (visuals, index-only, parents)
             const changeEvent = new Event('change', { bubbles: true });
             changeEvent.isTrigger = true; // Mark as triggered
@@ -778,7 +735,6 @@ export function toggleSelectAllFiles(select) {
         }
     });
 
-    // After all individual changes, update all extension checkboxes
     if (changed) {
         updateAllExtensionCheckboxesStates();
     }
@@ -807,14 +763,12 @@ export function handleSelectByPattern(selectState) {
     fileCheckboxes.forEach(checkbox => {
         try {
             const fileData = JSON.parse(checkbox.value);
-            // Use the utility function for matching
             if (matchesPattern(fileData.path, pattern)) {
                 if (checkbox.checked !== selectState) {
                     checkbox.checked = selectState;
-                    checkbox.indeterminate = false; // Ensure no indeterminate state
-                    // Dispatch synthetic event
+                    checkbox.indeterminate = false;
                     const changeEvent = new Event('change', { bubbles: true });
-                    changeEvent.isTrigger = true; // Mark as triggered
+                    changeEvent.isTrigger = true;
                     checkbox.dispatchEvent(changeEvent);
                     changed = true;
                 }
@@ -830,9 +784,7 @@ export function handleSelectByPattern(selectState) {
         showTemporaryFeedback(selectState ? ui.selectPatternBtn : ui.deselectPatternBtn, `No changes for "${pattern}"`, 1500);
 
     } else {
-        // Update all extension filter states after pattern selection
         updateAllExtensionCheckboxesStates();
-        // Optional: Provide feedback on success
         showTemporaryFeedback(selectState ? ui.selectPatternBtn : ui.deselectPatternBtn, `<i data-lucide="check" class="w-4 h-4"></i> Done`, 1000);
 
     }
