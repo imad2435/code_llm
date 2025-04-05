@@ -1,14 +1,15 @@
-// File: code_llm/js/handlers/eventListeners.js - FINAL with State Preservation Trigger
+// File: code_llm/js/handlers/eventListeners.js - FINAL with Centralized State Preservation Trigger
 
 import * as ui from '../uiElements.js';
 import { handleDirectorySelection, handleZipSelection, setupDragDropListeners } from './inputHandlers.js';
 import { handleGenerateText, checkTokenLimit } from '../core/textGeneration.js';
 import { handleCopyText, handleDownloadText } from '../core/clipboardDownload.js';
-import { toggleAllFolders, toggleSelectAllFiles, handleSelectByPattern, captureTreeState } from '../ui/treeView.js'; // Import captureTreeState
+// Import captureTreeState for direct use if needed elsewhere, but reFilter handles it for filtering changes
+import { toggleAllFolders, toggleSelectAllFiles, handleSelectByPattern, captureTreeState } from '../ui/treeView.js';
 import { handleResetSettings, invalidatePresetSelection, getCurrentConfig } from '../config/settings.js';
 import { handlePresetChange, handleSavePreset, handleLoadConfigClick, handleLoadConfigFile, handleDeletePreset } from '../config/presets.js';
 import { handleAddCustomExclusion, handleAddCustomInclude } from '../config/patterns.js';
-import { reFilterCurrentTree } from '../core/filtering.js';
+import { reFilterCurrentTree } from '../core/filtering.js'; // Main function for filtering updates
 import { getState, setState } from '../state.js';
 import { setupPanelControls } from '../ui/panels.js';
 
@@ -64,32 +65,19 @@ export function setupEventListeners() {
     if (ui.selectAllBtn) ui.selectAllBtn.addEventListener('click', () => toggleSelectAllFiles(true));
     if (ui.deselectAllBtn) ui.deselectAllBtn.addEventListener('click', () => toggleSelectAllFiles(false));
 
-    // Show/Hide Excluded Button (Navigator Footer) - With State Preservation
+    // Show/Hide Excluded Button (Navigator Footer) - Simplified
     if (ui.toggleShowExcludedBtn) {
         ui.toggleShowExcludedBtn.addEventListener('click', () => {
-            // --- CAPTURE STATE before re-filtering ---
-            const previousState = captureTreeState(); // Get current DOM state
-            // --- END CAPTURE ---
-
+            // 1. Update State
             const currentState = getState().showExcludedFiles;
             const newState = !currentState;
-            setState({ showExcludedFiles: newState }); // Update actual state
-            updateToggleShowExcludedButton(newState); // Update button appearance
+            setState({ showExcludedFiles: newState });
 
-            // --- PREPARE state for renderer ---
-            // Use a temporary global/window property to pass state indirectly to displayFilteredTree
-            window._repo2txt_preserved_tree_state = previousState;
-            // --- END PREPARE ---
+            // 2. Update Button Appearance
+            updateToggleShowExcludedButton(newState);
 
-            reFilterCurrentTree(); // Trigger re-render which calls displayFilteredTree
-
-            // --- CLEANUP temporary state ---
-            // Clear the temp state after a short delay to ensure render function used it
-            setTimeout(() => {
-                delete window._repo2txt_preserved_tree_state;
-                console.log("[Event Listener] Cleared preserved tree state.");
-            }, 100);
-            // --- END CLEANUP ---
+            // 3. Trigger Re-Filter (which now handles state preservation internally)
+            reFilterCurrentTree();
         });
     } else {
         console.warn("Toggle Show Excluded Button not found.");
@@ -114,10 +102,10 @@ export function setupEventListeners() {
     if (ui.loadConfigFileInput) ui.loadConfigFileInput.addEventListener('change', handleLoadConfigFile);
     if (ui.deletePresetBtn) ui.deletePresetBtn.addEventListener('click', handleDeletePreset);
 
-    // Function to run when filter-affecting options change
+    // Function to run when filter-affecting options change (Common, Custom, Size)
     const reFilterOnChange = () => {
         invalidatePresetSelection(); // Mark config as changed
-        reFilterCurrentTree();       // Apply filters and update tree
+        reFilterCurrentTree();       // Apply filters and update tree (preserves state)
     };
 
     // Common Exclusions Panel (Event Delegation)
@@ -125,7 +113,7 @@ export function setupEventListeners() {
     if (commonExclusionsPanel) {
         commonExclusionsPanel.addEventListener('change', (event) => {
             if (event.target.classList.contains('common-exclusion-checkbox')) {
-                reFilterOnChange();
+                reFilterOnChange(); // Will preserve state
             }
         });
     } else {
@@ -133,18 +121,19 @@ export function setupEventListeners() {
     }
 
     // Custom Patterns Panel
-    if (ui.addCustomExclusionBtn) ui.addCustomExclusionBtn.addEventListener('click', handleAddCustomExclusion); // addCustomPattern handles reFilter
+    // handleAddCustomExclusion/Include functions implicitly call reFilterCurrentTree which preserves state
+    if (ui.addCustomExclusionBtn) ui.addCustomExclusionBtn.addEventListener('click', handleAddCustomExclusion);
     if (ui.customExclusionInput) ui.customExclusionInput.addEventListener('keypress', (event) => {
         if (event.key === 'Enter') { event.preventDefault(); handleAddCustomExclusion(); }
     });
-    if (ui.addCustomIncludeBtn) ui.addCustomIncludeBtn.addEventListener('click', handleAddCustomInclude); // addCustomPattern handles reFilter
+    if (ui.addCustomIncludeBtn) ui.addCustomIncludeBtn.addEventListener('click', handleAddCustomInclude);
     if (ui.customIncludeInput) ui.customIncludeInput.addEventListener('keypress', (event) => {
         if (event.key === 'Enter') { event.preventDefault(); handleAddCustomInclude(); }
     });
 
     // Size Filters Panel
-    if (ui.minSizeInput) ui.minSizeInput.addEventListener('change', reFilterOnChange);
-    if (ui.maxSizeInput) ui.maxSizeInput.addEventListener('change', reFilterOnChange);
+    if (ui.minSizeInput) ui.minSizeInput.addEventListener('change', reFilterOnChange); // Will preserve state
+    if (ui.maxSizeInput) ui.maxSizeInput.addEventListener('change', reFilterOnChange); // Will preserve state
 
     // Output Options Panel (Invalidate Preset Only on Change)
     const outputOptionElements = [
@@ -156,7 +145,7 @@ export function setupEventListeners() {
     outputOptionElements.forEach(el => {
         if (el) {
             const eventType = (el.type === 'checkbox' || el.tagName.toLowerCase() === 'select') ? 'change' : 'input';
-            el.addEventListener(eventType, invalidatePresetSelection);
+            el.addEventListener(eventType, invalidatePresetSelection); // Doesn't need reFilter immediately
         }
     });
     if (ui.tokenLimitInput) ui.tokenLimitInput.addEventListener('input', checkTokenLimit); // Immediate check for token limit

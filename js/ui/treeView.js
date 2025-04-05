@@ -1,4 +1,4 @@
-// File: code_llm/js/ui/treeView.js - FINAL with State Preservation
+// File: code_llm/js/ui/treeView.js - FINAL with State Preservation & Scope Fix
 
 import * as ui from '../uiElements.js';
 import { formatBytes, getIconForFile, sortContents, matchesPattern as utilMatchesPattern } from '../utils.js';
@@ -237,7 +237,7 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
     // Use preserved state if provided
     const expansionStateMap = preservedState?.expansionState || new Map();
     const checkboxStateMap = preservedState?.checkboxState || new Map();
-    console.log("[TreeView] Rendering with preserved state:", { expansionStateMap, checkboxStateMap });
+    // console.log("[TreeView] Rendering with preserved state:", { expansionStateMap, checkboxStateMap });
 
 
     if (tree.length === 0) {
@@ -254,7 +254,7 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
 
     const { structure: directoryStructure, counts: dirCounts } = buildStructureAndCounts(tree);
     const { showExcludedFiles } = getState(); // Get current state once for rendering
-    console.log('[TreeView] Built structure:', directoryStructure);
+    // console.log('[TreeView] Built structure:', directoryStructure);
 
     // --- Tree Node Creation Functions ---
 
@@ -299,8 +299,9 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
     function createDirectoryNode(li, name, item, parentUl, fullPath, level, dirCounts, expansionStateMap, checkboxStateMap) {
         const dirInfo = dirCounts[fullPath] || { files: 0, totalSize: 0 };
         const isEffectivelyEmpty = dirInfo.files === 0;
+        // Check if item has keys that are not internal properties, indicating nested structure
         const childrenInStructure = typeof item === 'object' && Object.keys(item).filter(k => !['path', 'type', 'size', 'urlType', 'url', 'isExcluded', 'exclusionReason'].includes(k)).length > 0;
-        const hasVisibleChildren = childrenInStructure || (showExcludedFiles && item?.isExcluded && childrenInStructure);
+        const hasVisibleChildren = childrenInStructure || (showExcludedFiles && item?.isExcluded && childrenInStructure); // Refined check
 
         li.classList.add('directory-node');
 
@@ -369,8 +370,8 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
                     }
                 }
             }
-            // Update parent state only if state wasn't restored directly
-            if (!preservedCbState) {
+            // Update parent state only if state wasn't restored directly and checkbox isn't disabled
+            if (!preservedCbState && !checkbox.disabled) {
                 setTimeout(() => updateParentCheckboxState(checkbox), 0); // Uses module-scope function
             }
         } else {
@@ -491,9 +492,11 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
         checkbox.addEventListener('change', function (event) {
             // Keep isTrigger check here to prevent loops from parent setting state
             if (event.isTrigger || this.disabled) {
+                // console.log(`[TreeView] Directory checkbox change for '${li.querySelector('span:not(.file-size)')?.textContent}' - Triggered or disabled, skipping child updates.`);
                 return;
             }
 
+            // console.log(`[TreeView] Directory checkbox change for '${li.querySelector('span:not(.file-size)')?.textContent}' - User interaction.`);
             const isChecked = this.checked;
             const childCheckboxes = li.querySelectorAll(':scope > ul > li > input[type="checkbox"]:not(:disabled)');
             childCheckboxes.forEach(childBox => {
@@ -661,8 +664,9 @@ export function captureTreeState() {
 /**
  * Displays the filtered tree structure in the UI. This is the main entry point for updating the tree.
  * @param {Array} processedTree - The tree data processed by the filtering logic (items have isExcluded, exclusionReason).
+ * @param {object|null} [preservedState=null] - Optional state captured before filtering.
  */
-export function displayFilteredTree(processedTree) {
+export function displayFilteredTree(processedTree, preservedState = null) {
     const treeContainer = ui.directoryStructureDiv;
     const extensionContainer = ui.extensionFiltersContent; // Target the panel content area
 
@@ -683,14 +687,12 @@ export function displayFilteredTree(processedTree) {
     const validProcessedTree = Array.isArray(processedTree) ? processedTree : [];
     const displayTree = showExcludedFiles ? validProcessedTree : validProcessedTree.filter(item => !item?.isExcluded); // Filter out excluded
 
-    console.log(`[TreeView] Displaying tree with ${displayTree.length} items (showExcluded: ${showExcludedFiles})`);
+    // console.log(`[TreeView] Displaying tree with ${displayTree.length} items (showExcluded: ${showExcludedFiles})`);
 
-    // --- Check for and use preserved state (passed via temporary window property) ---
-    const preservedState = window._repo2txt_preserved_tree_state || null;
+    // Use the passed preservedState
     if (preservedState) {
         console.log("[TreeView] Using preserved state for rendering.");
     }
-    // --- End Check ---
 
     if (!Array.isArray(displayTree) || displayTree.length === 0) {
         const message = hasFiles ? 'No files remaining after filtering.' : 'Load a project to see the file tree.';
@@ -700,9 +702,8 @@ export function displayFilteredTree(processedTree) {
         hideElement(ui.treeControlsDiv); // Hide tree controls if tree is empty
     } else {
         displayTree.sort(sortContents); // Sort before rendering
-        // --- Pass preserved state to renderer ---
+        // Pass preserved state to renderer
         renderDirectoryStructureInternal(displayTree, treeContainer, extensionContainer, preservedState);
-        // --- End Pass ---
         showElement(ui.generateTextButton, 'flex');
         showElement(ui.treeControlsDiv);
     }
@@ -729,6 +730,7 @@ export function displayFilteredTree(processedTree) {
         catch (e) { console.error("Lucide final render error in displayFilteredTree:", e) }
     }
 }
+
 
 /**
  * Retrieves data for currently selected files in the tree view.

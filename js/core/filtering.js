@@ -1,15 +1,15 @@
-// File: code_llm/js/core/filtering.js - FINAL with Exclusion Reason
+// File: code_llm/js/core/filtering.js - FINAL with Centralized State Preservation
 
 import { getCurrentRawTree, getCustomExclusionPatterns, getCustomIncludePatterns, getState } from '../state.js';
 import * as ui from '../uiElements.js';
-import { displayFilteredTree } from '../ui/treeView.js';
-import { resetOutputArea, displayError } from '../ui/helpers.js';
+// Import captureTreeState and displayFilteredTree from treeView
+import { displayFilteredTree, captureTreeState } from '../ui/treeView.js';
+import { resetOutputArea, displayError, hideElement } from '../ui/helpers.js'; // Added hideElement
 import { matchesPattern as utilMatchesPattern, formatBytes } from '../utils.js';
 
 // Wrapper for pattern matching
 function matchesPattern(path, pattern) {
-    // Check both original utilMatchesPattern and the simplified one from previous state if needed
-    // For now, assume utilMatchesPattern is the correct one from utils.js
+    // Using the version from utils.js
     return utilMatchesPattern(path, pattern);
 }
 
@@ -63,21 +63,24 @@ function getActiveInclusionPatterns() {
 }
 
 /**
- * Filters the raw file tree based on current settings and updates the display.
+ * Filters the raw file tree based on current settings.
+ * Accepts optional preserved state to pass to the display function.
+ * @param {object | null} [preservedState=null] - Optional state captured before filtering.
  */
-export function filterAndDisplayTree() {
+function filterAndDisplayTree(preservedState = null) { // Added preservedState parameter
     console.log("[Filtering] Starting filterAndDisplayTree...");
     resetOutputArea();
     if (ui.directoryStructureDiv) ui.directoryStructureDiv.innerHTML = ''; // Clear previous tree
 
     const rawTree = getCurrentRawTree();
-    console.log(`[Filtering] Received rawTree with ${rawTree.length} items.`);
+    // console.log(`[Filtering] Received rawTree with ${rawTree.length} items.`); // Less verbose logging
     if (rawTree.length === 0) {
         console.log("[Filtering] Raw tree is empty, cannot filter or display.");
         if (ui.directoryStructureDiv) ui.directoryStructureDiv.innerHTML = '<p class="text-sm text-center text-gray-500 p-4">No files loaded or processed.</p>';
         // Ensure panel buttons are hidden if no files
         const panelButtons = [ui.commonExclusionsBtn, ui.customPatternsBtn, ui.sizeFiltersBtn, ui.outputOptionsBtn, ui.extensionFiltersBtn, ui.presetsConfigBtn, ui.defaultSelectionBtn];
-        panelButtons.forEach(btn => { if (btn) ui.hideElement(btn); });
+        panelButtons.forEach(btn => { if (btn) hideElement(btn); }); // Use hideElement helper
+        if (ui.resetSettingsBtn) hideElement(ui.resetSettingsBtn); // Also hide reset
         return; // Exit if no raw tree
     }
 
@@ -86,6 +89,7 @@ export function filterAndDisplayTree() {
     const inclusionPatterns = getActiveInclusionPatterns(); // string[]
     const minSizeInputVal = ui.minSizeInput?.value;
     const maxSizeInputVal = ui.maxSizeInput?.value;
+    // Ensure parsing handles empty strings correctly (parseInt returns NaN)
     const minSizeBytes = minSizeInputVal && !isNaN(parseInt(minSizeInputVal, 10)) ? parseInt(minSizeInputVal, 10) * 1024 : null;
     const maxSizeBytes = maxSizeInputVal && !isNaN(parseInt(maxSizeInputVal, 10)) ? parseInt(maxSizeInputVal, 10) * 1024 : null;
 
@@ -148,7 +152,7 @@ export function filterAndDisplayTree() {
 
         }).filter(Boolean); // Filter out any null items skipped earlier
 
-        console.log(`[Filtering] Processed tree generated with ${processedTree.length} items.`);
+        // console.log(`[Filtering] Processed tree generated with ${processedTree.length} items.`); // Less verbose logging
 
     } catch (filterError) {
         console.error("[Filtering] Error applying filters:", filterError);
@@ -157,22 +161,25 @@ export function filterAndDisplayTree() {
         processedTree = rawTree.map(f => ({ ...(f || {}), isExcluded: false, exclusionReason: null }));
     }
 
-    console.log(`[Filtering] Calling displayFilteredTree with ${processedTree.length} items.`);
-    // Pass the tree WITH reasons to the display function
-    displayFilteredTree(processedTree);
+    // console.log(`[Filtering] Calling displayFilteredTree with ${processedTree.length} items and preservedState.`); // Less verbose logging
+    // --- Pass preservedState down to displayFilteredTree ---
+    displayFilteredTree(processedTree, preservedState); // Pass it here
 }
 
 /**
- * Triggers a re-filtering and display update of the current tree.
+ * Triggers a re-filtering and display update, preserving UI state.
  */
 export function reFilterCurrentTree() {
     const rawTree = getCurrentRawTree();
-    // Only filter if there's actually a tree loaded
     if (rawTree && rawTree.length > 0) {
-        filterAndDisplayTree();
+        // console.log("[Filtering] reFilterCurrentTree triggered. Capturing state..."); // Less verbose logging
+        // --- Capture state BEFORE filtering ---
+        const previousState = captureTreeState(); // captureTreeState is imported from treeView.js
+        // --- Call filter function, passing the captured state ---
+        filterAndDisplayTree(previousState);
     } else {
         console.log("[Filtering] reFilterCurrentTree called, but no raw tree exists. Skipping.");
-        // Optionally clear the display if needed
-        // if (ui.directoryStructureDiv) ui.directoryStructureDiv.innerHTML = '<p>...</p>';
+        // If no tree, ensure filter UI reflects this (hide buttons etc)
+        displayFilteredTree([]); // Call display with empty array to hide buttons etc.
     }
 }
