@@ -1,8 +1,8 @@
-// File: code_llm/js/ui/treeView.js - FINAL with Descendant Checkbox Fix
+// File: code_llm/js/ui/treeView.js - FINAL with showTemporaryFeedback Import
 
 import * as ui from '../uiElements.js';
 import { formatBytes, getIconForFile, sortContents, matchesPattern as utilMatchesPattern } from '../utils.js';
-import { showElement, hideElement } from './helpers.js';
+import { showElement, hideElement, showTemporaryFeedback } from './helpers.js'; // Import showTemporaryFeedback
 import { getState } from '../state.js';
 import { getCurrentDefaultExtensions } from '../config/defaultExtensions.js';
 
@@ -97,10 +97,11 @@ function updateParentCheckboxState(childCheckbox) {
 
     if (siblingCheckboxes.length === 0) {
         // If no enabled children, parent cannot be checked or indeterminate
+        const stateChanged = parentCheckbox.checked !== false || parentCheckbox.indeterminate !== false;
         parentCheckbox.checked = false;
         parentCheckbox.indeterminate = false;
         // Only recurse up if the state potentially changed
-        if (parentCheckbox.checked !== false || parentCheckbox.indeterminate !== false) {
+        if (stateChanged) {
             updateParentCheckboxState(parentCheckbox);
         }
         return;
@@ -271,12 +272,14 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
         li.className = 'py-0.5 relative';
 
         if (isDirectory) {
+            // Pass state maps down
             createDirectoryNode(li, name, item, parentUl, fullPath, level, dirCounts, expansionStateMap, checkboxStateMap);
         } else if (item?.type === 'blob') {
+            // Pass state map down
             createFileNode(li, name, item, level, checkboxStateMap);
         } else {
             console.warn(`Skipping invalid item in tree structure: ${name} at ${currentPath}`, item);
-            return;
+            return; // Don't append invalid nodes
         }
 
         // Apply excluded styling and tooltip AFTER node creation
@@ -296,8 +299,9 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
     function createDirectoryNode(li, name, item, parentUl, fullPath, level, dirCounts, expansionStateMap, checkboxStateMap) {
         const dirInfo = dirCounts[fullPath] || { files: 0, totalSize: 0 };
         const isEffectivelyEmpty = dirInfo.files === 0;
+        // Check if item has keys that are not internal properties, indicating nested structure
         const childrenInStructure = typeof item === 'object' && Object.keys(item).filter(k => !['path', 'type', 'size', 'urlType', 'url', 'isExcluded', 'exclusionReason'].includes(k)).length > 0;
-        const hasVisibleChildren = childrenInStructure || (showExcludedFiles && item?.isExcluded && childrenInStructure);
+        const hasVisibleChildren = childrenInStructure || (showExcludedFiles && item?.isExcluded && childrenInStructure); // Refined check
 
         li.classList.add('directory-node');
 
@@ -310,6 +314,7 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
         if (preservedCbState) {
             checkbox.checked = preservedCbState.checked;
             checkbox.indeterminate = preservedCbState.indeterminate;
+            // console.log(`[TreeView] Restored checkbox state for dir: ${fullPath}`, preservedCbState);
         } else {
             checkbox.checked = false; checkbox.indeterminate = false; // Default if not found
         }
@@ -703,8 +708,9 @@ export function displayFilteredTree(processedTree, preservedState = null) {
         hideElement(ui.treeControlsDiv); // Hide tree controls if tree is empty
     } else {
         displayTree.sort(sortContents); // Sort before rendering
-        // Pass preserved state to renderer
+        // --- Pass preserved state to renderer ---
         renderDirectoryStructureInternal(displayTree, treeContainer, extensionContainer, preservedState);
+        // --- End Pass ---
         showElement(ui.generateTextButton, 'flex');
         showElement(ui.treeControlsDiv);
     }
@@ -855,7 +861,7 @@ export function handleSelectByPattern(selectState) {
 
     if (!changed) {
         console.log(`No files matching "${pattern}" required a state change.`);
-        // Optional: Provide feedback if no files matched or no state changed
+        // showTemporaryFeedback should now be defined because of the import
         showTemporaryFeedback(selectState ? ui.selectPatternBtn : ui.deselectPatternBtn, `No changes for "${pattern}"`, 1500);
 
     } else {
