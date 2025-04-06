@@ -29,7 +29,7 @@ export const deselectAllBtn = document.getElementById('deselectAllBtn');
 export const patternInput = document.getElementById('patternInput');
 export const selectPatternBtn = document.getElementById('selectPatternBtn');
 export const deselectPatternBtn = document.getElementById('deselectPatternBtn');
-export const toggleShowExcludedBtn = document.getElementById('toggleShowExcludedBtn'); // Toggle Button
+export const toggleShowExcludedBtn = document.getElementById('toggleShowExcludedBtn'); // New Toggle Button
 
 // --- Command Center Elements ---
 export const commandActionsDiv = document.getElementById('commandActions');
@@ -101,8 +101,10 @@ export const includeIndexCheckbox = document.getElementById('includeIndex');
 export const addLineNumbersCheckbox = document.getElementById('addLineNumbers');
 export const wrapCodeBlocksCheckbox = document.getElementById('wrapCodeBlocks');
 export const skipBinaryContentCheckbox = document.getElementById('skipBinaryContent');
-export const injectLineCountCheckbox = document.getElementById('injectLineCount'); // New
-export const injectTokenCountCheckbox = document.getElementById('injectTokenCount'); // New
+export const injectLanguageHintCheckbox = document.getElementById('injectLanguageHint'); // New
+export const injectLineCountCheckbox = document.getElementById('injectLineCount');
+export const injectCharCountCheckbox = document.getElementById('injectCharCount');    // New
+export const injectTokenCountCheckbox = document.getElementById('injectTokenCount');
 export const fileSeparatorInput = document.getElementById('fileSeparator');
 export const includeSizeMetadataCheckbox = document.getElementById('includeSizeMetadata');
 export const indexBranchInput = document.getElementById('indexBranch');

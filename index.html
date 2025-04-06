@@ -880,7 +880,7 @@
                 <i data-lucide="folder-tree"></i>
                 <span>Project Navigator</span>
             </div>
-            <div class="pane-content"> <!-- Removed flex flex-col -->
+            <div class="pane-content"> <!-- Removed flex flex-col, let content flow normally -->
                 <input type="text" id="navigatorQuickFilter" placeholder="Filter tree (e.g., *.js, src/)..."
                     class="apex-input mb-4 flex-shrink-0">
                 <div id="directoryStructure" class="overflow-y-auto flex-grow mb-4">
@@ -1122,12 +1122,19 @@
                     <label class="apex-checkbox-label"><input id="skipBinaryContent" type="checkbox"
                             class="apex-checkbox"> Skip binary/unreadable content</label>
                 </div>
-                <!-- NEW Metadata Injection Options -->
                 <div class="config-section pt-4 border-t border-gray-700">
                     <h4>Inject Metadata Comments (Per File)</h4>
                     <label class="apex-checkbox-label"
+                        title="Add a comment like <!-- Language: javascript --> before each file header.">
+                        <input id="injectLanguageHint" type="checkbox" class="apex-checkbox"> Include Language
+                    </label>
+                    <label class="apex-checkbox-label"
                         title="Add a comment like <!-- Lines: 123 --> before each file header.">
                         <input id="injectLineCount" type="checkbox" class="apex-checkbox"> Include Line Count
+                    </label>
+                    <label class="apex-checkbox-label"
+                        title="Add a comment like <!-- Chars: 8192 --> before each file header.">
+                        <input id="injectCharCount" type="checkbox" class="apex-checkbox"> Include Character Count
                     </label>
                     <label class="apex-checkbox-label"
                         title="Add a comment like <!-- Tokens (o200k): 456 --> before each file header. Requires tokenizer.">
@@ -1135,7 +1142,6 @@
                     </label>
                     <p class="text-xs text-gray-400 mt-1">Adds comments before the file separator.</p>
                 </div>
-                <!-- End NEW Section -->
                 <div class="config-section pt-4 border-t border-gray-700">
                     <h4>File Separator</h4>
                     <label for="fileSeparator" class="config-label">Format:</label><input type="text" id="fileSeparator"

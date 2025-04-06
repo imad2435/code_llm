@@ -1,4 +1,4 @@
-// File: code_llm/js/config/settings.js - FINAL with Metadata Options
+// File: code_llm/js/config/settings.js - FINAL with New Metadata Options
 
 import { setState, getState, getCustomExclusionPatterns, getCustomIncludePatterns } from '../state.js';
 import * as ui from '../uiElements.js';
@@ -31,7 +31,9 @@ export function getCurrentConfig() {
             wrapCodeBlocks: ui.wrapCodeBlocksCheckbox?.checked ?? true,
             skipBinaryContent: ui.skipBinaryContentCheckbox?.checked ?? false,
             // Metadata Injection
+            injectLanguageHint: ui.injectLanguageHintCheckbox?.checked ?? false, // NEW
             injectLineCount: ui.injectLineCountCheckbox?.checked ?? false,
+            injectCharCount: ui.injectCharCountCheckbox?.checked ?? false,     // NEW
             injectTokenCount: ui.injectTokenCountCheckbox?.checked ?? false,
             // Separator
             fileSeparator: ui.fileSeparatorInput?.value ?? "//--- File: {path} ---//",
@@ -46,19 +48,15 @@ export function getCurrentConfig() {
         }
     };
 
-    // Query common exclusion checkboxes dynamically inside their panel context
+    // Get common exclusions state
     const commonExclusionPanel = ui.panelCommonExclusions;
-    if (commonExclusionPanel) {
-        commonExclusionPanel.querySelectorAll('.common-exclusion-checkbox').forEach(cb => {
-            if (cb.id) config.commonExclusions[cb.id] = cb.checked;
-        });
+    let commonCheckboxes = commonExclusionPanel ? commonExclusionPanel.querySelectorAll('.common-exclusion-checkbox') : ui.commonExclusionCheckboxes;
+    if (commonCheckboxes) {
+        commonCheckboxes.forEach(cb => { if (cb.id) config.commonExclusions[cb.id] = cb.checked; });
     } else {
-        // Fallback (less ideal)
-        ui.commonExclusionCheckboxes.forEach(cb => {
-            if (cb.id) config.commonExclusions[cb.id] = cb.checked;
-        });
-        console.warn("Could not find common exclusions panel, using fallback query.");
+        console.warn("Could not find common exclusions checkboxes during getCurrentConfig.");
     }
+
 
     return config;
 }
@@ -72,7 +70,7 @@ export function applyLoadedConfig(config) {
 
     // Common Exclusions
     const commonExclusionPanel = ui.panelCommonExclusions;
-    const commonDefaults = { // Define defaults here or import if refactored
+    const commonDefaults = {
         commonExcludeIdea: true, commonExcludeVscode: true, commonExcludeNodeModules: true,
         commonExcludeVendor: true, commonExcludePycache: true, commonExcludeTarget: true,
         commonExcludeBuild: true, commonExcludeDist: true,
@@ -80,7 +78,6 @@ export function applyLoadedConfig(config) {
     if (commonExclusionPanel) {
         commonExclusionPanel.querySelectorAll('.common-exclusion-checkbox').forEach(cb => {
             if (cb.id) {
-                // Use saved value, fallback to defined default, then false
                 cb.checked = config.commonExclusions?.[cb.id] ?? (commonDefaults[cb.id] ?? false);
             }
         });
@@ -107,7 +104,7 @@ export function applyLoadedConfig(config) {
     // Output Options
     const outputDefaults = { // Define defaults for output options
         includeIndex: true, addLineNumbers: false, wrapCodeBlocks: true, skipBinaryContent: false,
-        injectLineCount: false, injectTokenCount: false, // NEW Metadata Defaults
+        injectLanguageHint: false, injectLineCount: false, injectCharCount: false, injectTokenCount: false, // NEW Metadata Defaults
         fileSeparator: "//--- File: {path} ---//", includeSizeMetadata: false,
         indexBranch: "├── ", indexEnd: "└── ", indexPipe: "│   ", indexSpace: "    ",
         tokenLimit: null
@@ -128,9 +125,6 @@ export function applyLoadedConfig(config) {
                 // Handle potential null value for tokenLimit input
                 element.value = (value === null || value === undefined) ? "" : value;
             }
-        } else {
-            // Warn if a UI element defined in defaults isn't found - might indicate mismatch
-            // console.warn(`UI element for output option '${key}' not found during apply.`);
         }
     });
 
@@ -165,17 +159,17 @@ export function handleResetSettings() {
     const commonExclusionPanel = ui.panelCommonExclusions;
     if (commonExclusionPanel) {
         commonExclusionPanel.querySelectorAll('.common-exclusion-checkbox').forEach(cb => {
-            cb.checked = defaultCommonChecked[cb.id] ?? false;
+            if (cb.id) cb.checked = defaultCommonChecked[cb.id] ?? false;
         });
     } else {
         // Fallback query
-        ui.commonExclusionCheckboxes.forEach(cb => cb.checked = defaultCommonChecked[cb.id] ?? false);
+        ui.commonExclusionCheckboxes.forEach(cb => { if (cb.id) cb.checked = defaultCommonChecked[cb.id] ?? false; });
         console.warn("Could not find common exclusions panel during reset, using fallback.");
     }
 
     // Reset Custom Patterns State & Render
     setState({ customExclusionPatterns: [], customIncludePatterns: [] });
-    renderCustomPatterns(); // Renders empty lists in the panel
+    renderCustomPatterns();
 
     // Reset Presets Dropdown Visual State
     if (ui.filterPresetsSelect) ui.filterPresetsSelect.value = "";
@@ -190,7 +184,9 @@ export function handleResetSettings() {
     if (ui.addLineNumbersCheckbox) ui.addLineNumbersCheckbox.checked = false;
     if (ui.wrapCodeBlocksCheckbox) ui.wrapCodeBlocksCheckbox.checked = true;
     if (ui.skipBinaryContentCheckbox) ui.skipBinaryContentCheckbox.checked = false;
+    if (ui.injectLanguageHintCheckbox) ui.injectLanguageHintCheckbox.checked = false; // Default OFF
     if (ui.injectLineCountCheckbox) ui.injectLineCountCheckbox.checked = false; // Default OFF
+    if (ui.injectCharCountCheckbox) ui.injectCharCountCheckbox.checked = false; // Default OFF
     if (ui.injectTokenCountCheckbox) ui.injectTokenCountCheckbox.checked = false; // Default OFF
     if (ui.fileSeparatorInput) ui.fileSeparatorInput.value = "//--- File: {path} ---//";
     if (ui.includeSizeMetadataCheckbox) ui.includeSizeMetadataCheckbox.checked = false;

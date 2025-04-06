@@ -1,4 +1,4 @@
-// File: code_llm/js/handlers/eventListeners.js - FINAL with Metadata Listener Update
+// File: code_llm/js/handlers/eventListeners.js - FINAL with New Metadata Listener Update
 
 import * as ui from '../uiElements.js';
 import { handleDirectorySelection, handleZipSelection, setupDragDropListeners } from './inputHandlers.js';
@@ -139,7 +139,10 @@ export function setupEventListeners() {
         ui.includeIndexCheckbox, ui.addLineNumbersCheckbox, ui.wrapCodeBlocksCheckbox,
         ui.skipBinaryContentCheckbox,
         // --- INCLUDE NEW CHECKBOXES ---
-        ui.injectLineCountCheckbox, ui.injectTokenCountCheckbox,
+        ui.injectLanguageHintCheckbox,
+        ui.injectLineCountCheckbox,
+        ui.injectCharCountCheckbox,
+        ui.injectTokenCountCheckbox,
         // --- END INCLUDE ---
         ui.fileSeparatorInput, ui.includeSizeMetadataCheckbox,
         ui.indexBranchInput, ui.indexEndInput, ui.indexPipeInput, ui.indexSpaceInput,

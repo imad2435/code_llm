@@ -1,10 +1,10 @@
-// File: code_llm/js/core/textGeneration.js - FINAL with Metadata Injection
+// File: code_llm/js/core/textGeneration.js - FINAL with New Metadata Injection
 
 import * as ui from '../uiElements.js';
 import { displayError, setButtonDisabledState, setGenerateButtonState, hideElement, showElement } from '../ui/helpers.js';
 import { fetchFileContents } from './fileProcessing.js';
 import { getSelectedFiles } from '../ui/treeView.js';
-import { getLanguageHint, formatBytes } from '../utils.js';
+import { getLanguageHint, formatBytes } from '../utils.js'; // getLanguageHint is used here
 import { showLoading, updateLoadingMessage, hideLoading } from '../ui/loading.js';
 
 
@@ -32,13 +32,14 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
     let outputText = '';
     let indexText = '';
     const {
-        // Existing options
+        // General options
         includeIndex = true, addLineNumbers = false, wrapCodeBlocks = false, skipBinaryContent = false,
+        // Metadata options
+        injectLanguageHint = false, injectLineCount = false, injectCharCount = false, injectTokenCount = false,
+        // Separator options
         fileSeparator = '//--- File: {path} ---//', includeSizeMetadata = false,
+        // Index options
         indexBranch = '├── ', indexEnd = '└── ', indexPipe = '│   ', indexSpace = '    ',
-        // NEW Metadata Options
-        injectLineCount = false,
-        injectTokenCount = false
     } = options || {}; // Ensure options exists
 
     let processedContents = Array.isArray(contents) ? contents.sort((a, b) => (a?.path || '').localeCompare(b?.path || '')) : [];
@@ -51,129 +52,76 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
             const parts = item.path.split('/');
             let currentLevel = tree;
             parts.forEach((part, i) => {
-                if (!part) return; // Skip empty parts (e.g., leading slash)
+                if (!part) return;
                 const isLastPart = i === parts.length - 1;
-                if (!currentLevel[part]) {
-                    currentLevel[part] = isLastPart ? null : {}; // null marks a file/endpoint
-                } else if (currentLevel[part] === null && !isLastPart) {
-                    // If a file exists where a directory should be according to a longer path, overwrite? Log warning?
-                    // Current behavior: treat as directory for structure if longer path needs it.
-                    currentLevel[part] = {};
-                }
-                // Navigate deeper only if it's an object (directory)
-                if (typeof currentLevel[part] === 'object' && currentLevel[part] !== null) {
-                    currentLevel = currentLevel[part];
-                }
+                if (!currentLevel[part]) { currentLevel[part] = isLastPart ? null : {}; }
+                else if (currentLevel[part] === null && !isLastPart) { currentLevel[part] = {}; }
+                if (typeof currentLevel[part] === 'object' && currentLevel[part] !== null) { currentLevel = currentLevel[part]; }
             });
         });
-
-        function buildIndexString(node, prefix = '', level = 0) {
-            let result = '';
-            const entries = Object.entries(node).sort(([nameA, subNodeA], [nameB, subNodeB]) => {
-                const isDirA = subNodeA !== null; const isDirB = subNodeB !== null;
-                if (isDirA && !isDirB) return -1; if (!isDirA && isDirB) return 1;
-                return nameA.localeCompare(nameB);
-            });
-            entries.forEach(([name, subNode], idx) => {
-                const isLastItem = idx === entries.length - 1;
-                const connector = isLastItem ? indexEnd : indexBranch;
-                const linePrefix = level > 0 ? prefix + connector : (name ? connector : ''); // Handle root differently if needed
-                const childPrefix = level > 0 ? prefix + (isLastItem ? indexSpace : indexPipe) : (name ? indexSpace : '');
-                if (name) result += `${linePrefix}${name}\n`; // Avoid printing empty root name if structure starts there
-                if (subNode !== null) result += buildIndexString(subNode, childPrefix, level + 1);
-            });
-            return result;
-        }
+        function buildIndexString(node, prefix = '', level = 0) { /* ... */ let result = ''; const entries = Object.entries(node).sort(([nameA, subNodeA], [nameB, subNodeB]) => { const isDirA = subNodeA !== null; const isDirB = subNodeB !== null; if (isDirA && !isDirB) return -1; if (!isDirA && isDirB) return 1; return nameA.localeCompare(nameB); }); entries.forEach(([name, subNode], idx) => { const isLastItem = idx === entries.length - 1; const connector = isLastItem ? indexEnd : indexBranch; const linePrefix = level > 0 ? prefix + connector : (name ? connector : ''); const childPrefix = level > 0 ? prefix + (isLastItem ? indexSpace : indexPipe) : (name ? indexSpace : ''); if (name) result += `${linePrefix}${name}\n`; if (subNode !== null) result += buildIndexString(subNode, childPrefix, level + 1); }); return result; }
         indexText = buildIndexString(tree).trimEnd();
-        if (!indexText && processedContents.length > 0) {
-            // Fallback if tree building fails but we have files
-            indexText = processedContents.map(c => c.path).join('\n');
-        } else if (!indexText) {
-            indexText = "(No files selected or structure could not be determined)";
-        }
+        if (!indexText && processedContents.length > 0) { indexText = processedContents.map(c => c.path).join('\n'); }
+        else if (!indexText) { indexText = "(No files selected or structure could not be determined)"; }
         indexText = `Selected Files Directory Structure:\n\n${indexText}\n`;
     }
 
     // 2. Process Each File Content
     processedContents.forEach((item) => {
-        // Skip if marked as index-only
-        if (item?.indexOnly) {
-            return;
-        }
+        if (item?.indexOnly) return;
+        if (!item?.path || typeof item.text !== 'string') { console.warn("Skipping invalid item during formatting:", item); return; }
 
-        // Ensure basic structure is present
-        if (!item?.path || typeof item.text !== 'string') {
-            console.warn("Skipping invalid item during formatting:", item);
-            return;
-        }
+        const isSkippedOrError = item.isBinary || item.isError;
 
-        const isSkippedOrError = item.isBinary || item.isError; // Use flags from fileProcessing
-
-        // Optionally skip binary/error content entirely from output
         if (skipBinaryContent && isSkippedOrError) {
             console.log(`Skipping content output for: ${item.path} (isBinary: ${item.isBinary}, isError: ${item.isError})`);
-            return; // Don't include this file's content section
+            return;
         }
 
         // --- START Metadata Injection ---
         let metadataComments = '';
-        // Calculate and add metadata only for actual file content (not skipped/errors)
         if (!isSkippedOrError) {
+            if (injectLanguageHint) {
+                const lang = getLanguageHint(item.path);
+                metadataComments += `<!-- Language: ${lang || 'unknown'} -->\n`;
+            }
             if (injectLineCount) {
-                // Robust line count: handles empty strings, counts last line if not newline terminated
                 const lineCount = item.text === '' ? 0 : (item.text.match(/\n/g) || []).length + 1;
                 metadataComments += `<!-- Lines: ${lineCount} -->\n`;
+            }
+            if (injectCharCount) {
+                metadataComments += `<!-- Chars: ${item.text.length} -->\n`;
             }
             if (injectTokenCount) {
                 try {
                     if (typeof GPTTokenizer_o200k_base !== 'undefined') {
-                        const { encode } = GPTTokenizer_o200k_base;
-                        // Encode the actual text content
-                        const tokenCount = encode(item.text).length;
+                        const tokenCount = GPTTokenizer_o200k_base.encode(item.text).length;
                         metadataComments += `<!-- Tokens (o200k): ${tokenCount} -->\n`;
-                    } else {
-                        metadataComments += `<!-- Tokens (o200k): Error - Tokenizer not loaded -->\n`;
-                        console.warn("Tokenizer not loaded, cannot inject token count for:", item.path);
-                    }
-                } catch (tokenError) {
-                    metadataComments += `<!-- Tokens (o200k): Error - ${tokenError.message} -->\n`;
-                    console.error(`Tokenization error for ${item.path}:`, tokenError);
-                }
+                    } else { metadataComments += `<!-- Tokens (o200k): Error - Tokenizer not loaded -->\n`; }
+                } catch (tokenError) { metadataComments += `<!-- Tokens (o200k): Error - ${tokenError.message} -->\n`; }
             }
         }
-        // Remove trailing newline from metadata if it exists
         metadataComments = metadataComments.trimEnd();
         // --- END Metadata Injection ---
 
-        // Format the separator line (including optional size placeholder)
+        // Format Separator
         let currentSeparator = fileSeparator.replace('{path}', item.path);
-        if (includeSizeMetadata) { // This controls the {size} placeholder
+        if (includeSizeMetadata) {
             const sizeFormatted = formatBytes(item.size);
-            if (currentSeparator.includes('{size}')) {
-                currentSeparator = currentSeparator.replace('{size}', sizeFormatted);
-            } else { // Append if placeholder missing but option checked
-                const suffix = " ---//"; // Assuming original format
-                if (currentSeparator.endsWith(suffix)) {
-                    currentSeparator = currentSeparator.slice(0, -suffix.length) + ` (Size: ${sizeFormatted})` + suffix;
-                } else {
-                    currentSeparator += ` (Size: ${sizeFormatted})`;
-                }
-            }
+            if (currentSeparator.includes('{size}')) { currentSeparator = currentSeparator.replace('{size}', sizeFormatted); }
+            else { const suffix = " ---//"; if (currentSeparator.endsWith(suffix)) { currentSeparator = currentSeparator.slice(0, -suffix.length) + ` (Size: ${sizeFormatted})` + suffix; } else { currentSeparator += ` (Size: ${sizeFormatted})`; } }
         }
 
-        // Prepend metadata comments (with a newline if comments exist) before the separator
+        // Prepend metadata comments
         outputText += `\n\n${metadataComments ? metadataComments + '\n' : ''}${currentSeparator}\n`;
 
-        // Format the actual file content
+        // Format Content
         let fileContent = item.text;
-        if (addLineNumbers && !isSkippedOrError) { // Don't add line numbers to error/skipped messages
-            fileContent = addLineNumbersToText(fileContent);
-        }
+        if (addLineNumbers && !isSkippedOrError) { fileContent = addLineNumbersToText(fileContent); }
 
-        // Wrap content in code blocks if required
+        // Wrap Content
         if (wrapCodeBlocks) {
             const langHint = isSkippedOrError ? '' : getLanguageHint(item.path);
-            // Ensure content ends with a newline before the closing backticks for clarity
             const trimmedContent = fileContent.trimEnd();
             outputText += `\n\`\`\`${langHint}\n${trimmedContent}\n\`\`\`\n`;
         } else {
@@ -184,20 +132,12 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
     // 3. Combine Index and Content
     const finalFormattedText = includeIndex ? `${indexText}\n${outputText}` : outputText.trimStart();
 
-    // 4. Calculate TOTAL token count for the final output (for UI display)
+    // 4. Calculate TOTAL token count
     try {
         if (typeof GPTTokenizer_o200k_base !== 'undefined') {
-            const { encode } = GPTTokenizer_o200k_base;
-            const totalTokensCount = encode(finalFormattedText).length;
-            tokenCountUpdater(totalTokensCount); // Update UI with TOTAL count
-        } else {
-            console.warn("GPTTokenizer_o200k_base not found for final count.");
-            tokenCountUpdater(undefined);
-        }
-    } catch (error) {
-        console.error("Error using tokenizer for final count:", error);
-        tokenCountUpdater(null);
-    }
+            tokenCountUpdater(GPTTokenizer_o200k_base.encode(finalFormattedText).length);
+        } else { tokenCountUpdater(undefined); }
+    } catch (error) { tokenCountUpdater(null); }
 
     return finalFormattedText;
 }
@@ -218,12 +158,10 @@ export async function handleGenerateText() {
         const selectedFilesData = getSelectedFiles(); // Gets { path, urlType, url, size, indexOnly }
         if (selectedFilesData.length === 0) {
             displayError('No files selected.');
-            setGenerateButtonState(false);
-            hideLoading();
-            return;
+            setGenerateButtonState(false); hideLoading(); return;
         }
 
-        // Read ALL options, including new ones from the UI elements
+        // Read ALL options from UI Elements
         const options = {
             // General
             includeIndex: ui.includeIndexCheckbox?.checked ?? true,
@@ -231,7 +169,9 @@ export async function handleGenerateText() {
             wrapCodeBlocks: ui.wrapCodeBlocksCheckbox?.checked ?? true,
             skipBinaryContent: ui.skipBinaryContentCheckbox?.checked ?? false,
             // Metadata Injection
+            injectLanguageHint: ui.injectLanguageHintCheckbox?.checked ?? false,
             injectLineCount: ui.injectLineCountCheckbox?.checked ?? false,
+            injectCharCount: ui.injectCharCountCheckbox?.checked ?? false,
             injectTokenCount: ui.injectTokenCountCheckbox?.checked ?? false,
             // Separator
             fileSeparator: ui.fileSeparatorInput?.value ?? "//--- File: {path} ---//",
@@ -244,32 +184,28 @@ export async function handleGenerateText() {
         };
 
         updateLoadingMessage(`Fetching content for ${selectedFilesData.length} file(s)...`);
-        await new Promise(resolve => setTimeout(resolve, 50)); // Allow UI update
-
-        // Fetch contents - Ensure fetchFileContents adds 'isBinary' and 'isError' flags
+        await new Promise(resolve => setTimeout(resolve, 50));
+        // Ensure fetchFileContents adds 'isBinary' and 'isError' flags
         const fileContents = await fetchFileContents(selectedFilesData);
 
-        // Combine fetched content with selection flags (like indexOnly)
+        // Combine fetched content with selection flags
         const contentsWithFlags = fileContents.map(content => {
             const matchingSelection = selectedFilesData.find(sel => sel.path === content.path);
-            return {
-                ...content, // includes path, text, size, isBinary, isError from fetchFileContents
-                indexOnly: matchingSelection ? matchingSelection.indexOnly : false
-            };
+            return { ...content, indexOnly: matchingSelection ? matchingSelection.indexOnly : false };
         });
 
         updateLoadingMessage("Formatting output...");
-        await new Promise(resolve => setTimeout(resolve, 50)); // Allow UI update
+        await new Promise(resolve => setTimeout(resolve, 50));
 
-        // Format the content using the collected options and update the total token count UI
+        // Format the content
         const formattedText = formatRepoContents(contentsWithFlags, options, updateTokenCountUI);
 
         // Display the final output
         if (ui.outputText) ui.outputText.value = formattedText;
 
-        // Update other UI elements based on the final text
+        // Update other UI elements
         updateCharLineCountUI(formattedText);
-        checkTokenLimit(); // Check against the total token count and limit
+        checkTokenLimit();
 
         // Enable/disable copy/download buttons
         if (formattedText && !ui.outputText?.value?.startsWith("❌ Error:")) {
