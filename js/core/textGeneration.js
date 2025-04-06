@@ -1,4 +1,4 @@
-// File: code_llm/js/core/textGeneration.js - FINAL with New Metadata Injection
+// File: code_llm/js/core/textGeneration.js - FINAL with Single-Line Metadata
 
 import * as ui from '../uiElements.js';
 import { displayError, setButtonDisabledState, setGenerateButtonState, hideElement, showElement } from '../ui/helpers.js';
@@ -52,17 +52,45 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
             const parts = item.path.split('/');
             let currentLevel = tree;
             parts.forEach((part, i) => {
-                if (!part) return;
+                if (!part) return; // Skip empty parts (e.g., leading slash)
                 const isLastPart = i === parts.length - 1;
-                if (!currentLevel[part]) { currentLevel[part] = isLastPart ? null : {}; }
-                else if (currentLevel[part] === null && !isLastPart) { currentLevel[part] = {}; }
-                if (typeof currentLevel[part] === 'object' && currentLevel[part] !== null) { currentLevel = currentLevel[part]; }
+                if (!currentLevel[part]) {
+                    currentLevel[part] = isLastPart ? null : {}; // null marks a file/endpoint
+                } else if (currentLevel[part] === null && !isLastPart) {
+                    // If a file exists where a directory should be according to a longer path, overwrite? Log warning?
+                    // Current behavior: treat as directory for structure if longer path needs it.
+                    currentLevel[part] = {};
+                }
+                // Navigate deeper only if it's an object (directory)
+                if (typeof currentLevel[part] === 'object' && currentLevel[part] !== null) {
+                    currentLevel = currentLevel[part];
+                }
             });
         });
-        function buildIndexString(node, prefix = '', level = 0) { /* ... */ let result = ''; const entries = Object.entries(node).sort(([nameA, subNodeA], [nameB, subNodeB]) => { const isDirA = subNodeA !== null; const isDirB = subNodeB !== null; if (isDirA && !isDirB) return -1; if (!isDirA && isDirB) return 1; return nameA.localeCompare(nameB); }); entries.forEach(([name, subNode], idx) => { const isLastItem = idx === entries.length - 1; const connector = isLastItem ? indexEnd : indexBranch; const linePrefix = level > 0 ? prefix + connector : (name ? connector : ''); const childPrefix = level > 0 ? prefix + (isLastItem ? indexSpace : indexPipe) : (name ? indexSpace : ''); if (name) result += `${linePrefix}${name}\n`; if (subNode !== null) result += buildIndexString(subNode, childPrefix, level + 1); }); return result; }
+        function buildIndexString(node, prefix = '', level = 0) {
+            let result = '';
+            const entries = Object.entries(node).sort(([nameA, subNodeA], [nameB, subNodeB]) => {
+                const isDirA = subNodeA !== null; const isDirB = subNodeB !== null;
+                if (isDirA && !isDirB) return -1; if (!isDirA && isDirB) return 1;
+                return nameA.localeCompare(nameB);
+            });
+            entries.forEach(([name, subNode], idx) => {
+                const isLastItem = idx === entries.length - 1;
+                const connector = isLastItem ? indexEnd : indexBranch;
+                const linePrefix = level > 0 ? prefix + connector : (name ? connector : ''); // Handle root differently if needed
+                const childPrefix = level > 0 ? prefix + (isLastItem ? indexSpace : indexPipe) : (name ? indexSpace : '');
+                if (name) result += `${linePrefix}${name}\n`; // Avoid printing empty root name if structure starts there
+                if (subNode !== null) result += buildIndexString(subNode, childPrefix, level + 1);
+            });
+            return result;
+        }
         indexText = buildIndexString(tree).trimEnd();
-        if (!indexText && processedContents.length > 0) { indexText = processedContents.map(c => c.path).join('\n'); }
-        else if (!indexText) { indexText = "(No files selected or structure could not be determined)"; }
+        if (!indexText && processedContents.length > 0) {
+            // Fallback if tree building fails but we have files
+            indexText = processedContents.map(c => c.path).join('\n');
+        } else if (!indexText) {
+            indexText = "(No files selected or structure could not be determined)";
+        }
         indexText = `Selected Files Directory Structure:\n\n${indexText}\n`;
     }
 
@@ -74,35 +102,47 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
         const isSkippedOrError = item.isBinary || item.isError;
 
         if (skipBinaryContent && isSkippedOrError) {
-            console.log(`Skipping content output for: ${item.path} (isBinary: ${item.isBinary}, isError: ${item.isError})`);
-            return;
+            // console.log(`Skipping content output for: ${item.path} (isBinary: ${item.isBinary}, isError: ${item.isError})`);
+            return; // Skip content section entirely
         }
 
-        // --- START Metadata Injection ---
-        let metadataComments = '';
+        // --- START Metadata Processing (Revised for Single Line) ---
+        let metadataParts = []; // Array to hold individual metadata strings
+        let metadataComments = ''; // Final single comment line
+
         if (!isSkippedOrError) {
+            // --- Language Hint ---
             if (injectLanguageHint) {
                 const lang = getLanguageHint(item.path);
-                metadataComments += `<!-- Language: ${lang || 'unknown'} -->\n`;
+                metadataParts.push(`Language: ${lang || 'unknown'}`);
             }
+            // --- Line Count ---
             if (injectLineCount) {
                 const lineCount = item.text === '' ? 0 : (item.text.match(/\n/g) || []).length + 1;
-                metadataComments += `<!-- Lines: ${lineCount} -->\n`;
+                metadataParts.push(`Lines: ${lineCount}`);
             }
+            // --- Character Count ---
             if (injectCharCount) {
-                metadataComments += `<!-- Chars: ${item.text.length} -->\n`;
+                metadataParts.push(`Chars: ${item.text.length}`);
             }
+            // --- Token Count ---
             if (injectTokenCount) {
+                let tokenStr = 'Tokens (o200k): N/A'; // Default
                 try {
                     if (typeof GPTTokenizer_o200k_base !== 'undefined') {
                         const tokenCount = GPTTokenizer_o200k_base.encode(item.text).length;
-                        metadataComments += `<!-- Tokens (o200k): ${tokenCount} -->\n`;
-                    } else { metadataComments += `<!-- Tokens (o200k): Error - Tokenizer not loaded -->\n`; }
-                } catch (tokenError) { metadataComments += `<!-- Tokens (o200k): Error - ${tokenError.message} -->\n`; }
+                        tokenStr = `Tokens (o200k): ${tokenCount}`;
+                    } else { tokenStr = `Tokens (o200k): Error-Tokenizer`; }
+                } catch (tokenError) { tokenStr = `Tokens (o200k): Error`; }
+                metadataParts.push(tokenStr);
             }
         }
-        metadataComments = metadataComments.trimEnd();
-        // --- END Metadata Injection ---
+
+        // --- Combine metadata parts into a single comment line ---
+        if (metadataParts.length > 0) {
+            metadataComments = `<!-- ${metadataParts.join(' | ')} -->`; // Join with a separator
+        }
+        // --- END Metadata Processing ---
 
         // Format Separator
         let currentSeparator = fileSeparator.replace('{path}', item.path);
@@ -112,7 +152,7 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
             else { const suffix = " ---//"; if (currentSeparator.endsWith(suffix)) { currentSeparator = currentSeparator.slice(0, -suffix.length) + ` (Size: ${sizeFormatted})` + suffix; } else { currentSeparator += ` (Size: ${sizeFormatted})`; } }
         }
 
-        // Prepend metadata comments
+        // Prepend metadata comments (if any exist) followed by a newline, then the separator
         outputText += `\n\n${metadataComments ? metadataComments + '\n' : ''}${currentSeparator}\n`;
 
         // Format Content
@@ -123,6 +163,7 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
         if (wrapCodeBlocks) {
             const langHint = isSkippedOrError ? '' : getLanguageHint(item.path);
             const trimmedContent = fileContent.trimEnd();
+            // Ensure content ends with a newline before the closing backticks for clarity
             outputText += `\n\`\`\`${langHint}\n${trimmedContent}\n\`\`\`\n`;
         } else {
             outputText += `\n${fileContent.trimEnd()}\n`;
@@ -132,12 +173,20 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
     // 3. Combine Index and Content
     const finalFormattedText = includeIndex ? `${indexText}\n${outputText}` : outputText.trimStart();
 
-    // 4. Calculate TOTAL token count
+    // 4. Calculate TOTAL token count for the final output (for UI display)
     try {
         if (typeof GPTTokenizer_o200k_base !== 'undefined') {
-            tokenCountUpdater(GPTTokenizer_o200k_base.encode(finalFormattedText).length);
-        } else { tokenCountUpdater(undefined); }
-    } catch (error) { tokenCountUpdater(null); }
+            const { encode } = GPTTokenizer_o200k_base;
+            const totalTokensCount = encode(finalFormattedText).length;
+            tokenCountUpdater(totalTokensCount); // Update UI with TOTAL count
+        } else {
+            console.warn("GPTTokenizer_o200k_base not found for final count.");
+            tokenCountUpdater(undefined);
+        }
+    } catch (error) {
+        console.error("Error using tokenizer for final count:", error);
+        tokenCountUpdater(null);
+    }
 
     return finalFormattedText;
 }
@@ -184,7 +233,7 @@ export async function handleGenerateText() {
         };
 
         updateLoadingMessage(`Fetching content for ${selectedFilesData.length} file(s)...`);
-        await new Promise(resolve => setTimeout(resolve, 50));
+        await new Promise(resolve => setTimeout(resolve, 50)); // Allow UI update
         // Ensure fetchFileContents adds 'isBinary' and 'isError' flags
         const fileContents = await fetchFileContents(selectedFilesData);
 
@@ -195,17 +244,17 @@ export async function handleGenerateText() {
         });
 
         updateLoadingMessage("Formatting output...");
-        await new Promise(resolve => setTimeout(resolve, 50));
+        await new Promise(resolve => setTimeout(resolve, 50)); // Allow UI update
 
-        // Format the content
+        // Format the content using the collected options and update the total token count UI
         const formattedText = formatRepoContents(contentsWithFlags, options, updateTokenCountUI);
 
         // Display the final output
         if (ui.outputText) ui.outputText.value = formattedText;
 
-        // Update other UI elements
+        // Update other UI elements based on the final text
         updateCharLineCountUI(formattedText);
-        checkTokenLimit();
+        checkTokenLimit(); // Check against the total token count and limit
 
         // Enable/disable copy/download buttons
         if (formattedText && !ui.outputText?.value?.startsWith("❌ Error:")) {
