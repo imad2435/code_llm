@@ -1011,10 +1011,23 @@
         .extension-card .ext-name {
             font-family: var(--font-mono);
             font-size: 0.9rem;
+            /* Default size */
             font-weight: 500;
             color: var(--text-primary);
             margin-top: 0.1rem;
             word-break: break-all;
+            /* Allow breaking */
+            line-height: 1.3;
+            /* Adjust line height for potential wrapping */
+            transition: font-size 0.1s ease-in-out;
+            /* Smooth transition if needed */
+        }
+
+        .extension-card .ext-name.long-extension-name {
+            font-size: 0.75rem;
+            /* Reduced font size */
+            /* Optional: Adjust line height further if needed for very long words */
+            /* line-height: 1.2; */
         }
 
         .extension-card .ext-count {
