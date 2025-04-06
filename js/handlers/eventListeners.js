@@ -1,4 +1,4 @@
-// File: code_llm/js/handlers/eventListeners.js - FINAL with New Metadata Listener Update
+// File: code_llm/js/handlers/eventListeners.js - FINAL with Metadata Style Listener
 
 import * as ui from '../uiElements.js';
 import { handleDirectorySelection, handleZipSelection, setupDragDropListeners } from './inputHandlers.js';
@@ -138,18 +138,20 @@ export function setupEventListeners() {
     const outputOptionElements = [
         ui.includeIndexCheckbox, ui.addLineNumbersCheckbox, ui.wrapCodeBlocksCheckbox,
         ui.skipBinaryContentCheckbox,
-        // --- INCLUDE NEW CHECKBOXES ---
+        // Metadata Checkboxes
         ui.injectLanguageHintCheckbox,
         ui.injectLineCountCheckbox,
         ui.injectCharCountCheckbox,
         ui.injectTokenCountCheckbox,
-        // --- END INCLUDE ---
+        ui.metadataCommentStyleSelect, // NEW: Metadata Style Select
+        // Other Formatting
         ui.fileSeparatorInput, ui.includeSizeMetadataCheckbox,
         ui.indexBranchInput, ui.indexEndInput, ui.indexPipeInput, ui.indexSpaceInput,
         ui.tokenLimitInput
     ];
     outputOptionElements.forEach(el => {
         if (el) {
+            // Use 'change' for select elements as well
             const eventType = (el.type === 'checkbox' || el.tagName.toLowerCase() === 'select') ? 'change' : 'input';
             el.addEventListener(eventType, invalidatePresetSelection); // Doesn't need reFilter immediately
         }

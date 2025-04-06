@@ -1,4 +1,4 @@
-// File: code_llm/js/uiElements.js - FINAL
+// File: code_llm/js/uiElements.js - FINAL with Metadata Style Select
 
 // --- Core App Structure ---
 export const inputPortalContainer = document.getElementById('inputPortalContainer');
@@ -29,7 +29,7 @@ export const deselectAllBtn = document.getElementById('deselectAllBtn');
 export const patternInput = document.getElementById('patternInput');
 export const selectPatternBtn = document.getElementById('selectPatternBtn');
 export const deselectPatternBtn = document.getElementById('deselectPatternBtn');
-export const toggleShowExcludedBtn = document.getElementById('toggleShowExcludedBtn'); // New Toggle Button
+export const toggleShowExcludedBtn = document.getElementById('toggleShowExcludedBtn'); // Toggle Button
 
 // --- Command Center Elements ---
 export const commandActionsDiv = document.getElementById('commandActions');
@@ -40,7 +40,7 @@ export const generateBtnText = generateTextButton.querySelector('.button-text');
 export const presetsConfigBtn = document.getElementById('presetsConfigBtn'); // Triggers preset panel
 export const resetSettingsBtn = document.getElementById('resetSettingsBtn');
 
-export const configHubDiv = document.getElementById('configHub'); // Changed from configModulesDiv
+export const configHubDiv = document.getElementById('configHub');
 // Config Hub Trigger "Cards" (divs acting as buttons)
 export const commonExclusionsBtn = document.getElementById('commonExclusionsBtn');
 export const customPatternsBtn = document.getElementById('customPatternsBtn');
@@ -81,7 +81,6 @@ export const savePresetBtn = document.getElementById('savePresetBtn');
 export const loadConfigBtn = document.getElementById('loadConfigBtn');
 
 // Common Exclusions Panel
-// Query dynamically or use initial query (less reliable if DOM changes drastically)
 export const commonExclusionCheckboxes = Array.from(document.querySelectorAll('.common-exclusion-checkbox'));
 
 // Custom Patterns Panel
@@ -101,10 +100,11 @@ export const includeIndexCheckbox = document.getElementById('includeIndex');
 export const addLineNumbersCheckbox = document.getElementById('addLineNumbers');
 export const wrapCodeBlocksCheckbox = document.getElementById('wrapCodeBlocks');
 export const skipBinaryContentCheckbox = document.getElementById('skipBinaryContent');
-export const injectLanguageHintCheckbox = document.getElementById('injectLanguageHint'); // New
+export const injectLanguageHintCheckbox = document.getElementById('injectLanguageHint');
 export const injectLineCountCheckbox = document.getElementById('injectLineCount');
-export const injectCharCountCheckbox = document.getElementById('injectCharCount');    // New
+export const injectCharCountCheckbox = document.getElementById('injectCharCount');
 export const injectTokenCountCheckbox = document.getElementById('injectTokenCount');
+export const metadataCommentStyleSelect = document.getElementById('metadataCommentStyleSelect'); // NEW
 export const fileSeparatorInput = document.getElementById('fileSeparator');
 export const includeSizeMetadataCheckbox = document.getElementById('includeSizeMetadata');
 export const indexBranchInput = document.getElementById('indexBranch');

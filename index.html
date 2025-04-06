@@ -880,7 +880,7 @@
                 <i data-lucide="folder-tree"></i>
                 <span>Project Navigator</span>
             </div>
-            <div class="pane-content"> <!-- Removed flex flex-col, let content flow normally -->
+            <div class="pane-content"> <!-- Removed flex flex-col -->
                 <input type="text" id="navigatorQuickFilter" placeholder="Filter tree (e.g., *.js, src/)..."
                     class="apex-input mb-4 flex-shrink-0">
                 <div id="directoryStructure" class="overflow-y-auto flex-grow mb-4">
@@ -1124,23 +1124,26 @@
                 </div>
                 <div class="config-section pt-4 border-t border-gray-700">
                     <h4>Inject Metadata Comments (Per File)</h4>
-                    <label class="apex-checkbox-label"
-                        title="Add a comment like <!-- Language: javascript --> before each file header.">
-                        <input id="injectLanguageHint" type="checkbox" class="apex-checkbox"> Include Language
-                    </label>
-                    <label class="apex-checkbox-label"
-                        title="Add a comment like <!-- Lines: 123 --> before each file header.">
-                        <input id="injectLineCount" type="checkbox" class="apex-checkbox"> Include Line Count
-                    </label>
-                    <label class="apex-checkbox-label"
-                        title="Add a comment like <!-- Chars: 8192 --> before each file header.">
-                        <input id="injectCharCount" type="checkbox" class="apex-checkbox"> Include Character Count
-                    </label>
-                    <label class="apex-checkbox-label"
-                        title="Add a comment like <!-- Tokens (o200k): 456 --> before each file header. Requires tokenizer.">
-                        <input id="injectTokenCount" type="checkbox" class="apex-checkbox"> Include Token Count (o200k)
-                    </label>
-                    <p class="text-xs text-gray-400 mt-1">Adds comments before the file separator.</p>
+                    <div class="grid grid-cols-2 gap-x-4 gap-y-2 mb-3">
+                        <label class="apex-checkbox-label" title="Add language hint like Language: javascript"><input
+                                id="injectLanguageHint" type="checkbox" class="apex-checkbox"> Lang</label>
+                        <label class="apex-checkbox-label" title="Add line count like Lines: 123"><input
+                                id="injectLineCount" type="checkbox" class="apex-checkbox"> Lines</label>
+                        <label class="apex-checkbox-label" title="Add character count like Chars: 8192"><input
+                                id="injectCharCount" type="checkbox" class="apex-checkbox"> Chars</label>
+                        <label class="apex-checkbox-label" title="Add token count like Tokens (o200k): 456"><input
+                                id="injectTokenCount" type="checkbox" class="apex-checkbox"> Tokens</label>
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-gray-700">
+                        <label for="metadataCommentStyleSelect" class="config-label">Metadata Comment Style:</label>
+                        <select id="metadataCommentStyleSelect" class="apex-select">
+                            <option value="code" selected>Code Comment (// ...)</option>
+                            <option value="html">HTML Comment (<!-- ... -->)</option>
+                            <option value="hash">Hash Comment (# ...)</option>
+                        </select>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-2">Adds comments before the file separator if any metadata
+                        options above are checked.</p>
                 </div>
                 <div class="config-section pt-4 border-t border-gray-700">
                     <h4>File Separator</h4>

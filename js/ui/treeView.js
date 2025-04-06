@@ -1,4 +1,4 @@
-// File: code_llm/js/ui/treeView.js - FINAL with State Preservation & Scope Fix
+// File: code_llm/js/ui/treeView.js - FINAL with Descendant Checkbox Fix
 
 import * as ui from '../uiElements.js';
 import { formatBytes, getIconForFile, sortContents, matchesPattern as utilMatchesPattern } from '../utils.js';
@@ -99,7 +99,10 @@ function updateParentCheckboxState(childCheckbox) {
         // If no enabled children, parent cannot be checked or indeterminate
         parentCheckbox.checked = false;
         parentCheckbox.indeterminate = false;
-        updateParentCheckboxState(parentCheckbox); // Recurse up
+        // Only recurse up if the state potentially changed
+        if (parentCheckbox.checked !== false || parentCheckbox.indeterminate !== false) {
+            updateParentCheckboxState(parentCheckbox);
+        }
         return;
     }
 
@@ -188,14 +191,10 @@ function buildStructureAndCounts(flatTree) {
             } else {
                 // Directory level
                 if (!currentLevel[part] || typeof currentLevel[part] !== 'object' || currentLevel[part].type === 'blob') {
-                    // If not existing, not an object, or previously marked as a file (conflict),
-                    // check if the directory itself exists as an item in the flat tree.
                     const dirItem = flatTree.find(f => f?.path === currentPath && f.type !== 'blob');
                     currentLevel[part] = dirItem || {}; // Use the dir item if found (might be excluded), otherwise empty obj
                 }
-                // Ensure counts object exists
                 if (counts[currentPath] === undefined) counts[currentPath] = { files: 0, totalSize: 0 };
-                // Navigate deeper
                 currentLevel = currentLevel[part];
             }
         });
@@ -228,7 +227,7 @@ function buildStructureAndCounts(flatTree) {
  * @param {object|null} preservedState - Optional state object with expansionState and checkboxState maps.
  */
 function renderDirectoryStructureInternal(tree, container, extContainer, preservedState = null) {
-    console.log(`[TreeView] renderDirectoryStructureInternal called with ${tree.length} items.`);
+    // console.log(`[TreeView] renderDirectoryStructureInternal called with ${tree.length} items.`); // Less verbose
     tree = Array.isArray(tree) ? tree : [];
     container.innerHTML = '';
     extContainer.innerHTML = '';
@@ -237,7 +236,7 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
     // Use preserved state if provided
     const expansionStateMap = preservedState?.expansionState || new Map();
     const checkboxStateMap = preservedState?.checkboxState || new Map();
-    // console.log("[TreeView] Rendering with preserved state:", { expansionStateMap, checkboxStateMap });
+    // console.log("[TreeView] Rendering with preserved state:", { expansionStateMap, checkboxStateMap }); // Less verbose
 
 
     if (tree.length === 0) {
@@ -254,7 +253,7 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
 
     const { structure: directoryStructure, counts: dirCounts } = buildStructureAndCounts(tree);
     const { showExcludedFiles } = getState(); // Get current state once for rendering
-    // console.log('[TreeView] Built structure:', directoryStructure);
+    // console.log('[TreeView] Built structure:', directoryStructure); // Less verbose
 
     // --- Tree Node Creation Functions ---
 
@@ -272,14 +271,12 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
         li.className = 'py-0.5 relative';
 
         if (isDirectory) {
-            // Pass state maps down
             createDirectoryNode(li, name, item, parentUl, fullPath, level, dirCounts, expansionStateMap, checkboxStateMap);
         } else if (item?.type === 'blob') {
-            // Pass state map down
             createFileNode(li, name, item, level, checkboxStateMap);
         } else {
             console.warn(`Skipping invalid item in tree structure: ${name} at ${currentPath}`, item);
-            return; // Don't append invalid nodes
+            return;
         }
 
         // Apply excluded styling and tooltip AFTER node creation
@@ -299,9 +296,8 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
     function createDirectoryNode(li, name, item, parentUl, fullPath, level, dirCounts, expansionStateMap, checkboxStateMap) {
         const dirInfo = dirCounts[fullPath] || { files: 0, totalSize: 0 };
         const isEffectivelyEmpty = dirInfo.files === 0;
-        // Check if item has keys that are not internal properties, indicating nested structure
         const childrenInStructure = typeof item === 'object' && Object.keys(item).filter(k => !['path', 'type', 'size', 'urlType', 'url', 'isExcluded', 'exclusionReason'].includes(k)).length > 0;
-        const hasVisibleChildren = childrenInStructure || (showExcludedFiles && item?.isExcluded && childrenInStructure); // Refined check
+        const hasVisibleChildren = childrenInStructure || (showExcludedFiles && item?.isExcluded && childrenInStructure);
 
         li.classList.add('directory-node');
 
@@ -314,7 +310,6 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
         if (preservedCbState) {
             checkbox.checked = preservedCbState.checked;
             checkbox.indeterminate = preservedCbState.indeterminate;
-            // console.log(`[TreeView] Restored checkbox state for dir: ${fullPath}`, preservedCbState);
         } else {
             checkbox.checked = false; checkbox.indeterminate = false; // Default if not found
         }
@@ -358,10 +353,8 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
                 const isPreservedExpanded = expansionStateMap.get(fullPath);
                 if (isPreservedExpanded === true) {
                     ul.classList.remove('hidden'); updateCollapseIcon(collapseButton, false);
-                    // console.log(`[TreeView] Restored expanded state for dir: ${fullPath}`);
                 } else if (isPreservedExpanded === false) {
                     ul.classList.add('hidden'); updateCollapseIcon(collapseButton, true);
-                    // console.log(`[TreeView] Restored collapsed state for dir: ${fullPath}`);
                 } else { // Apply default if not in preserved state
                     if (level >= 1) { // Default: Collapse level 1+
                         ul.classList.add('hidden'); updateCollapseIcon(collapseButton, true);
@@ -400,7 +393,6 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
         if (preservedCbState) {
             checkbox.checked = preservedCbState.checked;
             indexOnlyCheckbox.checked = preservedCbState.indexOnly || false; // Restore indexOnly state
-            // console.log(`[TreeView] Restored checkbox state for file: ${cleanPath}`, preservedCbState);
         } else {
             const defaultSelectedExtensions = getCurrentDefaultExtensions();
             const nameLower = name.toLowerCase();
@@ -492,23 +484,32 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
         checkbox.addEventListener('change', function (event) {
             // Keep isTrigger check here to prevent loops from parent setting state
             if (event.isTrigger || this.disabled) {
-                // console.log(`[TreeView] Directory checkbox change for '${li.querySelector('span:not(.file-size)')?.textContent}' - Triggered or disabled, skipping child updates.`);
                 return;
             }
 
-            // console.log(`[TreeView] Directory checkbox change for '${li.querySelector('span:not(.file-size)')?.textContent}' - User interaction.`);
             const isChecked = this.checked;
-            const childCheckboxes = li.querySelectorAll(':scope > ul > li > input[type="checkbox"]:not(:disabled)');
-            childCheckboxes.forEach(childBox => {
-                if (childBox.checked !== isChecked || childBox.indeterminate) {
-                    childBox.checked = isChecked;
-                    childBox.indeterminate = false;
+            // --- FIX: Select ALL descendant checkboxes, not just direct children ---
+            const descendantCheckboxes = li.querySelectorAll(':scope > ul input[type="checkbox"]:not(:disabled)');
+            // --- END FIX ---
+
+            // console.log(`[TreeView] Directory ${isChecked ? 'selected' : 'deselected'}: Propagating to ${descendantCheckboxes.length} descendants.`); // Verbose log
+
+            descendantCheckboxes.forEach(descendantBox => {
+                // Update state only if it differs, prevents unnecessary event dispatch
+                if (descendantBox.checked !== isChecked || descendantBox.indeterminate) {
+                    descendantBox.checked = isChecked;
+                    descendantBox.indeterminate = false; // Clear indeterminate state when parent forces state
+
+                    // Dispatch a synthetic change event to trigger updates down the line
                     const changeEvent = new Event('change', { bubbles: true });
-                    changeEvent.isTrigger = true; // Mark child changes as triggered
-                    childBox.dispatchEvent(changeEvent);
+                    changeEvent.isTrigger = true; // Mark as triggered to prevent loops in directory listeners
+                    descendantBox.dispatchEvent(changeEvent);
                 }
             });
+
+            // Update this checkbox's parent folder state AFTER potentially changing children
             updateParentCheckboxState(this); // Calls module-scope function
+            // Update all extension filter states as multiple files might have changed
             updateAllExtensionCheckboxesStates(); // Calls module-scope function
         });
     }
@@ -587,7 +588,7 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
         if (isDirA && !isDirB) return -1; if (!isDirA && isDirB) return 1;
         return nameA.localeCompare(nameB);
     });
-    console.log(`[TreeView] Processing ${rootEntries.length} root entries for rendering.`);
+    // console.log(`[TreeView] Processing ${rootEntries.length} root entries for rendering.`); // Less verbose
     rootEntries.forEach(([name, item]) => {
         createTreeNode(name, item, rootUl, '', 0); // createTreeNode now uses preserved state maps
     });
@@ -687,11 +688,11 @@ export function displayFilteredTree(processedTree, preservedState = null) {
     const validProcessedTree = Array.isArray(processedTree) ? processedTree : [];
     const displayTree = showExcludedFiles ? validProcessedTree : validProcessedTree.filter(item => !item?.isExcluded); // Filter out excluded
 
-    // console.log(`[TreeView] Displaying tree with ${displayTree.length} items (showExcluded: ${showExcludedFiles})`);
+    // console.log(`[TreeView] Displaying tree with ${displayTree.length} items (showExcluded: ${showExcludedFiles})`); // Less verbose
 
     // Use the passed preservedState
     if (preservedState) {
-        console.log("[TreeView] Using preserved state for rendering.");
+        // console.log("[TreeView] Using preserved state for rendering."); // Less verbose
     }
 
     if (!Array.isArray(displayTree) || displayTree.length === 0) {

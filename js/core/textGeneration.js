@@ -1,4 +1,4 @@
-// File: code_llm/js/core/textGeneration.js - FINAL with Single-Line Metadata
+// File: code_llm/js/core/textGeneration.js - FINAL with Single-Line Metadata Style
 
 import * as ui from '../uiElements.js';
 import { displayError, setButtonDisabledState, setGenerateButtonState, hideElement, showElement } from '../ui/helpers.js';
@@ -36,6 +36,7 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
         includeIndex = true, addLineNumbers = false, wrapCodeBlocks = false, skipBinaryContent = false,
         // Metadata options
         injectLanguageHint = false, injectLineCount = false, injectCharCount = false, injectTokenCount = false,
+        metadataStyle = 'code', // Read selected style, default to 'code'
         // Separator options
         fileSeparator = '//--- File: {path} ---//', includeSizeMetadata = false,
         // Index options
@@ -54,17 +55,9 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
             parts.forEach((part, i) => {
                 if (!part) return; // Skip empty parts (e.g., leading slash)
                 const isLastPart = i === parts.length - 1;
-                if (!currentLevel[part]) {
-                    currentLevel[part] = isLastPart ? null : {}; // null marks a file/endpoint
-                } else if (currentLevel[part] === null && !isLastPart) {
-                    // If a file exists where a directory should be according to a longer path, overwrite? Log warning?
-                    // Current behavior: treat as directory for structure if longer path needs it.
-                    currentLevel[part] = {};
-                }
-                // Navigate deeper only if it's an object (directory)
-                if (typeof currentLevel[part] === 'object' && currentLevel[part] !== null) {
-                    currentLevel = currentLevel[part];
-                }
+                if (!currentLevel[part]) { currentLevel[part] = isLastPart ? null : {}; }
+                else if (currentLevel[part] === null && !isLastPart) { currentLevel[part] = {}; }
+                if (typeof currentLevel[part] === 'object' && currentLevel[part] !== null) { currentLevel = currentLevel[part]; }
             });
         });
         function buildIndexString(node, prefix = '', level = 0) {
@@ -85,12 +78,8 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
             return result;
         }
         indexText = buildIndexString(tree).trimEnd();
-        if (!indexText && processedContents.length > 0) {
-            // Fallback if tree building fails but we have files
-            indexText = processedContents.map(c => c.path).join('\n');
-        } else if (!indexText) {
-            indexText = "(No files selected or structure could not be determined)";
-        }
+        if (!indexText && processedContents.length > 0) { indexText = processedContents.map(c => c.path).join('\n'); }
+        else if (!indexText) { indexText = "(No files selected or structure could not be determined)"; }
         indexText = `Selected Files Directory Structure:\n\n${indexText}\n`;
     }
 
@@ -111,21 +100,17 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
         let metadataComments = ''; // Final single comment line
 
         if (!isSkippedOrError) {
-            // --- Language Hint ---
             if (injectLanguageHint) {
                 const lang = getLanguageHint(item.path);
                 metadataParts.push(`Language: ${lang || 'unknown'}`);
             }
-            // --- Line Count ---
             if (injectLineCount) {
                 const lineCount = item.text === '' ? 0 : (item.text.match(/\n/g) || []).length + 1;
                 metadataParts.push(`Lines: ${lineCount}`);
             }
-            // --- Character Count ---
             if (injectCharCount) {
                 metadataParts.push(`Chars: ${item.text.length}`);
             }
-            // --- Token Count ---
             if (injectTokenCount) {
                 let tokenStr = 'Tokens (o200k): N/A'; // Default
                 try {
@@ -138,9 +123,21 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
             }
         }
 
-        // --- Combine metadata parts into a single comment line ---
+        // --- Combine metadata parts into a single comment line based on selected style ---
         if (metadataParts.length > 0) {
-            metadataComments = `<!-- ${metadataParts.join(' | ')} -->`; // Join with a separator
+            const joinedMetadata = metadataParts.join(' | '); // Join parts first
+            switch (metadataStyle) {
+                case 'html':
+                    metadataComments = `<!-- ${joinedMetadata} -->`;
+                    break;
+                case 'hash':
+                    metadataComments = `# ${joinedMetadata}`;
+                    break;
+                case 'code': // Default style
+                default:
+                    metadataComments = `// ${joinedMetadata}`;
+                    break;
+            }
         }
         // --- END Metadata Processing ---
 
@@ -163,7 +160,6 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
         if (wrapCodeBlocks) {
             const langHint = isSkippedOrError ? '' : getLanguageHint(item.path);
             const trimmedContent = fileContent.trimEnd();
-            // Ensure content ends with a newline before the closing backticks for clarity
             outputText += `\n\`\`\`${langHint}\n${trimmedContent}\n\`\`\`\n`;
         } else {
             outputText += `\n${fileContent.trimEnd()}\n`;
@@ -222,6 +218,7 @@ export async function handleGenerateText() {
             injectLineCount: ui.injectLineCountCheckbox?.checked ?? false,
             injectCharCount: ui.injectCharCountCheckbox?.checked ?? false,
             injectTokenCount: ui.injectTokenCountCheckbox?.checked ?? false,
+            metadataStyle: ui.metadataCommentStyleSelect?.value ?? 'code', // Read selected style
             // Separator
             fileSeparator: ui.fileSeparatorInput?.value ?? "//--- File: {path} ---//",
             includeSizeMetadata: ui.includeSizeMetadataCheckbox?.checked ?? false,

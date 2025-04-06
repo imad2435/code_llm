@@ -1,4 +1,4 @@
-// File: code_llm/js/config/settings.js - FINAL with New Metadata Options
+// File: code_llm/js/config/settings.js - FINAL with Metadata Style Option
 
 import { setState, getState, getCustomExclusionPatterns, getCustomIncludePatterns } from '../state.js';
 import * as ui from '../uiElements.js';
@@ -8,7 +8,7 @@ import { checkTokenLimit, resetCountsAndWarning } from '../core/textGeneration.j
 import { hideElement, showTemporaryFeedback } from '../ui/helpers.js';
 import { populatePresetDropdown } from './presets.js';
 import { closeCurrentlyOpenPanel } from '../ui/panels.js';
-import { updateToggleShowExcludedButton } from '../handlers/eventListeners.js'; // Import button update function
+import { updateToggleShowExcludedButton } from '../handlers/eventListeners.js';
 
 /**
  * Gets the current configuration settings from the UI elements.
@@ -31,13 +31,14 @@ export function getCurrentConfig() {
             wrapCodeBlocks: ui.wrapCodeBlocksCheckbox?.checked ?? true,
             skipBinaryContent: ui.skipBinaryContentCheckbox?.checked ?? false,
             // Metadata Injection
-            injectLanguageHint: ui.injectLanguageHintCheckbox?.checked ?? false, // NEW
+            injectLanguageHint: ui.injectLanguageHintCheckbox?.checked ?? false,
             injectLineCount: ui.injectLineCountCheckbox?.checked ?? false,
-            injectCharCount: ui.injectCharCountCheckbox?.checked ?? false,     // NEW
+            injectCharCount: ui.injectCharCountCheckbox?.checked ?? false,
             injectTokenCount: ui.injectTokenCountCheckbox?.checked ?? false,
+            metadataStyle: ui.metadataCommentStyleSelect?.value ?? 'code', // NEW: Get style
             // Separator
             fileSeparator: ui.fileSeparatorInput?.value ?? "//--- File: {path} ---//",
-            includeSizeMetadata: ui.includeSizeMetadataCheckbox?.checked ?? false, // Controls {size}
+            includeSizeMetadata: ui.includeSizeMetadataCheckbox?.checked ?? false,
             // Index Chars
             indexBranch: ui.indexBranchInput?.value ?? "├── ",
             indexEnd: ui.indexEndInput?.value ?? "└── ",
@@ -56,7 +57,6 @@ export function getCurrentConfig() {
     } else {
         console.warn("Could not find common exclusions checkboxes during getCurrentConfig.");
     }
-
 
     return config;
 }
@@ -104,7 +104,8 @@ export function applyLoadedConfig(config) {
     // Output Options
     const outputDefaults = { // Define defaults for output options
         includeIndex: true, addLineNumbers: false, wrapCodeBlocks: true, skipBinaryContent: false,
-        injectLanguageHint: false, injectLineCount: false, injectCharCount: false, injectTokenCount: false, // NEW Metadata Defaults
+        injectLanguageHint: false, injectLineCount: false, injectCharCount: false, injectTokenCount: false,
+        metadataStyle: 'code', // NEW: Default style
         fileSeparator: "//--- File: {path} ---//", includeSizeMetadata: false,
         indexBranch: "├── ", indexEnd: "└── ", indexPipe: "│   ", indexSpace: "    ",
         tokenLimit: null
@@ -114,14 +115,22 @@ export function applyLoadedConfig(config) {
         // Construct potential element IDs dynamically
         const checkboxId = `${key}Checkbox`;
         const inputId = `${key}Input`;
+        const selectId = `${key}Select`; // For select elements like metadata style
         // Check if the element exists in the uiElements module
-        const element = ui[checkboxId] || ui[inputId];
+        const element = ui[checkboxId] || ui[inputId] || ui[selectId];
 
         if (element) {
             const value = optionsToApply[key] ?? outputDefaults[key]; // Use saved value or default
             if (element.type === 'checkbox') {
                 element.checked = Boolean(value);
-            } else {
+            } else if (element.tagName.toLowerCase() === 'select') { // Handle select
+                element.value = value;
+                // Add safety check in case saved value is no longer valid
+                if (element.value !== value) {
+                    console.warn(`Invalid value '${value}' for ${key} found in config, reverting to default.`);
+                    element.value = outputDefaults[key]; // Revert to default if invalid
+                }
+            } else { // Handle text/number inputs
                 // Handle potential null value for tokenLimit input
                 element.value = (value === null || value === undefined) ? "" : value;
             }
@@ -179,15 +188,16 @@ export function handleResetSettings() {
     if (ui.minSizeInput) ui.minSizeInput.value = "";
     if (ui.maxSizeInput) ui.maxSizeInput.value = "";
 
-    // Reset Output Options (including new metadata)
+    // Reset Output Options (including new metadata options)
     if (ui.includeIndexCheckbox) ui.includeIndexCheckbox.checked = true;
     if (ui.addLineNumbersCheckbox) ui.addLineNumbersCheckbox.checked = false;
     if (ui.wrapCodeBlocksCheckbox) ui.wrapCodeBlocksCheckbox.checked = true;
     if (ui.skipBinaryContentCheckbox) ui.skipBinaryContentCheckbox.checked = false;
-    if (ui.injectLanguageHintCheckbox) ui.injectLanguageHintCheckbox.checked = false; // Default OFF
-    if (ui.injectLineCountCheckbox) ui.injectLineCountCheckbox.checked = false; // Default OFF
-    if (ui.injectCharCountCheckbox) ui.injectCharCountCheckbox.checked = false; // Default OFF
-    if (ui.injectTokenCountCheckbox) ui.injectTokenCountCheckbox.checked = false; // Default OFF
+    if (ui.injectLanguageHintCheckbox) ui.injectLanguageHintCheckbox.checked = false;
+    if (ui.injectLineCountCheckbox) ui.injectLineCountCheckbox.checked = false;
+    if (ui.injectCharCountCheckbox) ui.injectCharCountCheckbox.checked = false;
+    if (ui.injectTokenCountCheckbox) ui.injectTokenCountCheckbox.checked = false;
+    if (ui.metadataCommentStyleSelect) ui.metadataCommentStyleSelect.value = 'code'; // Reset style to default
     if (ui.fileSeparatorInput) ui.fileSeparatorInput.value = "//--- File: {path} ---//";
     if (ui.includeSizeMetadataCheckbox) ui.includeSizeMetadataCheckbox.checked = false;
     if (ui.indexBranchInput) ui.indexBranchInput.value = "├── ";
