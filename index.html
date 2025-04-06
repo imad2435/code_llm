@@ -1,12 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="/favicon.ico" type="image/x-icon">
-    <title>Repo2Text Quantum Flow</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Repo2Text Quantum Flow</title> <!-- Added Title -->
+    <script src="https://cdn.tailwindcss.com"></script> <!-- Note: Dev only -->
     <script src="js/lucide.min.js"></script> <!-- Library for icons -->
     <!-- Google tag (gtag.js) - Kept from original -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-CYF86LN5WM"></script>
@@ -190,7 +187,6 @@
         #pane-navigator {
             flex: 0 0 28%;
             min-width: 280px;
-            /* Ensure navigator isn't too squished */
         }
 
         #pane-command-center {
@@ -238,7 +234,6 @@
             flex-direction: column;
         }
 
-        /* Added padding & flex */
         #navigatorQuickFilter {
             width: 100%;
             background-color: var(--bg-primary);
@@ -262,7 +257,6 @@
             flex-grow: 1;
             overflow-y: auto;
             margin-bottom: 1rem;
-            /* Added margin */
         }
 
         /* Tree View Styling */
@@ -333,11 +327,7 @@
         }
 
         #directoryStructure .index-only-checkbox {
-            width: 0.8rem;
-            height: 0.8rem;
-            accent-color: var(--success-color);
-            vertical-align: middle;
-            margin-right: 0.25rem;
+            /* Custom style applied below */
         }
 
         #directoryStructure .index-only-control label {
@@ -374,6 +364,12 @@
             flex-shrink: 0;
         }
 
+        /* Navigator Footer Specific */
+        #pane-navigator .pane-footer {
+            background-color: transparent;
+            /* Make footer transparent */
+        }
+
 
         /* Command Center Styling */
         #pane-command-center .pane-content {
@@ -386,7 +382,6 @@
             display: flex;
             gap: 0.75rem;
             margin-bottom: 1.5rem;
-            /* Increased margin */
             flex-wrap: wrap;
             align-items: center;
             flex-shrink: 0;
@@ -429,7 +424,6 @@
             flex-shrink: 0;
         }
 
-        /* Added flex-shrink */
         .apex-button-primary {
             background-color: var(--accent-primary);
             color: var(--bg-primary);
@@ -447,7 +441,6 @@
         #configHub {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            /* Responsive grid */
             gap: 1rem;
             margin-bottom: 1.5rem;
             flex-shrink: 0;
@@ -467,7 +460,6 @@
             transition: all 0.2s ease-in-out;
             color: var(--text-secondary);
             min-height: 100px;
-            /* Ensure cards have some height */
         }
 
         .config-card:hover,
@@ -525,6 +517,7 @@
         #countsDisplay span a:hover {
             text-decoration: underline;
         }
+
 
         /* Contextual Config Panels */
         .contextual-config-panel {
@@ -626,7 +619,6 @@
             margin-bottom: 0.5rem;
             transition: all 0.2s ease;
             box-sizing: border-box;
-            /* Added for consistency */
         }
 
         .apex-input:focus,
@@ -652,16 +644,6 @@
             cursor: pointer;
             margin-bottom: 0.5rem;
             user-select: none;
-        }
-
-        .apex-checkbox {
-            accent-color: var(--accent-primary);
-            width: 1rem;
-            height: 1rem;
-            vertical-align: middle;
-            margin-right: 0.25rem;
-            flex-shrink: 0;
-            /* Prevent shrinking */
         }
 
         /* Pattern Pills/Tags */
@@ -725,7 +707,6 @@
         #pane-preview .pane-content {
             padding: 0;
             display: flex;
-            /* Make textarea fill height */
         }
 
         #outputText {
@@ -853,6 +834,275 @@
 
         #toggleShowExcludedBtn i {
             transition: transform 0.2s ease;
+        }
+
+        /* --- APEXUI Custom Checkbox Styling --- */
+        .apex-checkbox,
+        #directoryStructure input.file-checkbox,
+        #directoryStructure input.directory-checkbox,
+        #directoryStructure input.index-only-checkbox,
+        input.extension-filter-checkbox,
+        /* Target specific class */
+        input.common-exclusion-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-color: transparent;
+            margin: 0;
+            padding: 0;
+            font: inherit;
+            color: currentColor;
+            cursor: pointer;
+            width: 1em;
+            height: 1em;
+            border: 1px solid var(--border-secondary);
+            border-radius: 3px;
+            transform: translateY(-0.075em);
+            display: inline-grid;
+            place-content: center;
+            flex-shrink: 0;
+            vertical-align: middle;
+            transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+        }
+
+        .apex-checkbox::before,
+        #directoryStructure input.file-checkbox::before,
+        #directoryStructure input.directory-checkbox::before,
+        #directoryStructure input.index-only-checkbox::before,
+        input.extension-filter-checkbox::before,
+        input.common-exclusion-checkbox::before {
+            content: "";
+            width: 0.65em;
+            height: 0.65em;
+            transform: scale(0);
+            transition: transform 0.1s ease-in-out;
+            box-shadow: inset 1em 1em var(--text-primary);
+            background-color: transparent;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+
+        /* Checked State */
+        .apex-checkbox:checked,
+        #directoryStructure input.file-checkbox:checked,
+        #directoryStructure input.directory-checkbox:checked,
+        #directoryStructure input.index-only-checkbox:checked,
+        input.extension-filter-checkbox:checked,
+        input.common-exclusion-checkbox:checked {
+            background-color: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .apex-checkbox:checked::before,
+        #directoryStructure input.file-checkbox:checked::before,
+        #directoryStructure input.directory-checkbox:checked::before,
+        #directoryStructure input.index-only-checkbox:checked::before,
+        input.extension-filter-checkbox:checked::before,
+        input.common-exclusion-checkbox:checked::before {
+            transform: scale(1);
+        }
+
+        /* Indeterminate State */
+        .apex-checkbox:indeterminate,
+        #directoryStructure input.file-checkbox:indeterminate,
+        #directoryStructure input.directory-checkbox:indeterminate,
+        #directoryStructure input.index-only-checkbox:indeterminate,
+        input.extension-filter-checkbox:indeterminate,
+        input.common-exclusion-checkbox:indeterminate {
+            background-color: var(--accent-secondary);
+            border-color: var(--accent-secondary);
+        }
+
+        .apex-checkbox:indeterminate::before,
+        #directoryStructure input.file-checkbox:indeterminate::before,
+        #directoryStructure input.directory-checkbox:indeterminate::before,
+        #directoryStructure input.index-only-checkbox:indeterminate::before,
+        input.extension-filter-checkbox:indeterminate::before,
+        input.common-exclusion-checkbox:indeterminate::before {
+            transform: scale(1);
+            background-color: var(--text-primary);
+            clip-path: polygon(15% 45%, 85% 45%, 85% 55%, 15% 55%);
+            box-shadow: none;
+        }
+
+        /* Focus State */
+        .apex-checkbox:focus-visible,
+        #directoryStructure input.file-checkbox:focus-visible,
+        #directoryStructure input.directory-checkbox:focus-visible,
+        #directoryStructure input.index-only-checkbox:focus-visible,
+        input.extension-filter-checkbox:focus-visible,
+        input.common-exclusion-checkbox:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--bg-primary), 0 0 0 4px var(--accent-glow);
+        }
+
+        /* Disabled State */
+        .apex-checkbox:disabled,
+        #directoryStructure input.file-checkbox:disabled,
+        #directoryStructure input.directory-checkbox:disabled,
+        #directoryStructure input.index-only-checkbox:disabled,
+        input.extension-filter-checkbox:disabled,
+        input.common-exclusion-checkbox:disabled {
+            color: var(--border-secondary);
+            border-color: var(--border-primary);
+            background-color: var(--bg-primary);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .apex-checkbox:disabled::before,
+        #directoryStructure input.file-checkbox:disabled::before,
+        #directoryStructure input.directory-checkbox:disabled::before,
+        #directoryStructure input.index-only-checkbox:disabled::before,
+        input.extension-filter-checkbox:disabled::before,
+        input.common-exclusion-checkbox:disabled::before {
+            box-shadow: inset 1em 1em var(--text-tertiary);
+            background-color: var(--text-tertiary);
+        }
+
+        /* Label Association */
+        label.apex-checkbox-label {
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5em;
+            user-select: none;
+        }
+
+        /* Specific Checkbox Adjustments */
+        #directoryStructure input.index-only-checkbox {
+            width: 0.8em;
+            height: 0.8em;
+            accent-color: var(--success-color);
+        }
+
+        #directoryStructure input.index-only-checkbox:checked {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        #directoryStructure input.index-only-checkbox::before {
+            box-shadow: inset 1em 1em var(--text-primary);
+        }
+
+        input.extension-filter-checkbox {
+            accent-color: var(--accent-secondary);
+            /* This won't apply due to appearance: none */
+        }
+
+        input.extension-filter-checkbox:checked {
+            background-color: var(--accent-secondary);
+            border-color: var(--accent-secondary);
+        }
+
+        /* Use secondary color for extensions */
+
+        /* --- Extension Filter Card Styling --- */
+        #panelExtensionFilters .config-panel-content {
+            padding-top: 0.5rem;
+        }
+
+        .extension-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .extension-card {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            border-radius: 6px;
+            padding: 0.75rem 0.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+            color: var(--text-secondary);
+            position: relative;
+            min-height: 60px;
+            overflow: hidden;
+        }
+
+        .extension-card:hover,
+        .extension-card:focus-visible {
+            background-color: var(--bg-secondary);
+            border-color: var(--accent-secondary);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .extension-card:active {
+            transform: translateY(0px);
+            box-shadow: none;
+        }
+
+        .extension-card .state-icon {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            width: 0.9rem;
+            height: 0.9rem;
+            color: var(--text-tertiary);
+            stroke-width: 2;
+            transition: color 0.15s ease-in-out;
+        }
+
+        .extension-card .ext-name {
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-top: 0.1rem;
+            word-break: break-all;
+        }
+
+        .extension-card .ext-count {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-top: 0.1rem;
+        }
+
+        /* Card States */
+        .extension-card.active {
+            border-color: var(--accent-primary);
+            background-color: rgba(0, 191, 255, 0.1);
+        }
+
+        .extension-card.active .state-icon {
+            color: var(--accent-primary);
+        }
+
+        .extension-card.active .ext-name {
+            color: var(--accent-primary);
+        }
+
+        .extension-card.indeterminate {
+            border-color: var(--accent-secondary);
+            background-color: rgba(74, 144, 226, 0.08);
+        }
+
+        .extension-card.indeterminate .state-icon {
+            color: var(--accent-secondary);
+        }
+
+        .extension-card.indeterminate .ext-name {
+            color: var(--accent-secondary);
+        }
+
+        .extension-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: var(--bg-primary);
+            border-color: var(--border-primary);
+        }
+
+        .extension-card.disabled:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: var(--border-primary);
         }
     </style>
 </head>
@@ -1230,5 +1480,3 @@ dockerfile
     <script type="module" src="js/index.js"></script>
 
 </body>
-
-</html>
