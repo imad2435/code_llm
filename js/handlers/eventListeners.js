@@ -1,4 +1,4 @@
-// File: code_llm/js/handlers/eventListeners.js - FINAL Setup for UI Interactions
+// File: code_llm/js/handlers/eventListeners.js - FINAL Setup for UI Interactions with Card Logic
 
 import * as ui from '../uiElements.js';
 import { handleDirectorySelection, handleZipSelection, setupDragDropListeners } from './inputHandlers.js';
@@ -19,10 +19,8 @@ import { setupPanelControls } from '../ui/panels.js';
 export function updateToggleShowExcludedButton(isActive) {
     const button = ui.toggleShowExcludedBtn;
     if (!button) return;
-
     const iconEl = button.querySelector('i[data-lucide]');
     const textEl = button.querySelector('span');
-
     if (isActive) {
         button.classList.add('active');
         button.title = "Hide excluded files/folders";
@@ -34,7 +32,6 @@ export function updateToggleShowExcludedButton(isActive) {
         if (iconEl) iconEl.setAttribute('data-lucide', 'eye-off');
         if (textEl) textEl.textContent = "Show Excluded";
     }
-
     if (typeof lucide !== 'undefined' && iconEl) {
         try { lucide.createIcons({ nodes: [button], attrs: { 'stroke-width': 1.5 } }); }
         catch (e) { console.error("Lucide error updating toggle button:", e); }
@@ -49,15 +46,32 @@ export function updateToggleShowExcludedButton(isActive) {
 export function updateExclusionCardVisuals(cardElement, isChecked) {
     const iconEl = cardElement.querySelector('.state-icon');
     if (!iconEl) return;
-
     const newIcon = isChecked ? 'check-square' : 'square';
     cardElement.classList.toggle('active', isChecked);
-
     if (iconEl.getAttribute('data-lucide') !== newIcon) {
         iconEl.setAttribute('data-lucide', newIcon);
         if (typeof lucide !== 'undefined') {
             try { lucide.createIcons({ nodes: [iconEl], attrs: { 'stroke-width': 2 } }); }
             catch (e) { console.error("Error updating exclusion card icon:", e); }
+        }
+    }
+}
+
+/**
+ * Updates the visual state of a generic toggle card (used in Output Formatting).
+ * @param {HTMLElement} cardElement - The card div element.
+ * @param {boolean} isChecked - The checked state of the underlying checkbox.
+ */
+export function updateToggleCardVisuals(cardElement, isChecked) {
+    const iconEl = cardElement.querySelector('.state-icon');
+    if (!iconEl) return;
+    const newIcon = isChecked ? 'check-square' : 'square';
+    cardElement.classList.toggle('active', isChecked);
+    if (iconEl.getAttribute('data-lucide') !== newIcon) {
+        iconEl.setAttribute('data-lucide', newIcon);
+        if (typeof lucide !== 'undefined') {
+            try { lucide.createIcons({ nodes: [iconEl], attrs: { 'stroke-width': 2 } }); }
+            catch (e) { console.error("Error updating toggle card icon:", e); }
         }
     }
 }
@@ -98,10 +112,7 @@ export function setupEventListeners() {
     if (ui.selectPatternBtn) ui.selectPatternBtn.addEventListener('click', () => handleSelectByPattern(true));
     if (ui.deselectPatternBtn) ui.deselectPatternBtn.addEventListener('click', () => handleSelectByPattern(false));
     if (ui.patternInput) ui.patternInput.addEventListener('keypress', (event) => {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            handleSelectByPattern(true);
-        }
+        if (event.key === 'Enter') { event.preventDefault(); handleSelectByPattern(true); }
     });
 
     if (ui.filterPresetsSelect) ui.filterPresetsSelect.addEventListener('change', handlePresetChange);
@@ -122,63 +133,54 @@ export function setupEventListeners() {
             const checkbox = checkboxId ? commonExclusionsPanel.querySelector(`#${checkboxId}`) : null;
             if (checkbox) {
                 updateExclusionCardVisuals(card, checkbox.checked);
+                card.addEventListener('click', () => {
+                    if (checkbox) { checkbox.checked = !checkbox.checked; updateExclusionCardVisuals(card, checkbox.checked); reFilterOnChange(); }
+                    else { console.warn("Target checkbox not found for exclusion card:", card); }
+                });
+                card.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); card.click(); } });
             }
-
-            card.addEventListener('click', () => {
-                const checkboxId = card.dataset.target;
-                const checkbox = checkboxId ? commonExclusionsPanel.querySelector(`#${checkboxId}`) : null;
-                if (checkbox) {
-                    checkbox.checked = !checkbox.checked;
-                    updateExclusionCardVisuals(card, checkbox.checked);
-                    reFilterOnChange();
-                } else {
-                    console.warn("Target checkbox not found for exclusion card:", card);
-                }
-            });
-
-            card.addEventListener('keydown', (event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    card.click();
-                }
-            });
         });
     } else {
         console.warn("Common Exclusions panel not found for attaching card listeners.");
     }
 
-
     if (ui.addCustomExclusionBtn) ui.addCustomExclusionBtn.addEventListener('click', handleAddCustomExclusion);
-    if (ui.customExclusionInput) ui.customExclusionInput.addEventListener('keypress', (event) => {
-        if (event.key === 'Enter') { event.preventDefault(); handleAddCustomExclusion(); }
-    });
+    if (ui.customExclusionInput) ui.customExclusionInput.addEventListener('keypress', (event) => { if (event.key === 'Enter') { event.preventDefault(); handleAddCustomExclusion(); } });
     if (ui.addCustomIncludeBtn) ui.addCustomIncludeBtn.addEventListener('click', handleAddCustomInclude);
-    if (ui.customIncludeInput) ui.customIncludeInput.addEventListener('keypress', (event) => {
-        if (event.key === 'Enter') { event.preventDefault(); handleAddCustomInclude(); }
-    });
+    if (ui.customIncludeInput) ui.customIncludeInput.addEventListener('keypress', (event) => { if (event.key === 'Enter') { event.preventDefault(); handleAddCustomInclude(); } });
 
     if (ui.minSizeInput) ui.minSizeInput.addEventListener('change', reFilterOnChange);
     if (ui.maxSizeInput) ui.maxSizeInput.addEventListener('change', reFilterOnChange);
 
-    const outputOptionElements = [
-        ui.includeIndexCheckbox, ui.addLineNumbersCheckbox, ui.wrapCodeBlocksCheckbox,
-        ui.skipBinaryContentCheckbox,
-        ui.injectLanguageHintCheckbox,
-        ui.injectLineCountCheckbox,
-        ui.injectCharCountCheckbox,
-        ui.injectTokenCountCheckbox,
-        ui.metadataCommentStyleSelect,
-        ui.fileSeparatorInput, ui.includeSizeMetadataCheckbox,
-        ui.indexBranchInput, ui.indexEndInput, ui.indexPipeInput, ui.indexSpaceInput,
-        ui.tokenLimitInput
-    ];
-    outputOptionElements.forEach(el => {
-        if (el) {
-            const eventType = (el.type === 'checkbox' || el.tagName.toLowerCase() === 'select') ? 'change' : 'input';
-            el.addEventListener(eventType, invalidatePresetSelection);
-        }
-    });
-    if (ui.tokenLimitInput) ui.tokenLimitInput.addEventListener('input', checkTokenLimit);
+    const outputOptionsPanel = ui.panelOutputOptions;
+    if (outputOptionsPanel) {
+        outputOptionsPanel.querySelectorAll('.toggle-card').forEach(card => {
+            const checkboxId = card.dataset.target;
+            const checkbox = checkboxId ? outputOptionsPanel.querySelector(`#${checkboxId}`) : null;
+            if (checkbox) {
+                updateToggleCardVisuals(card, checkbox.checked);
+                card.addEventListener('click', () => {
+                    checkbox.checked = !checkbox.checked; updateToggleCardVisuals(card, checkbox.checked); invalidatePresetSelection();
+                });
+                card.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); card.click(); } });
+            } else { console.warn("Target checkbox not found for toggle card:", card); }
+        });
+
+        const otherOutputOptionElements = [
+            ui.metadataCommentStyleSelect, ui.fileSeparatorInput, ui.includeSizeMetadataCheckbox,
+            ui.indexBranchInput, ui.indexEndInput, ui.indexPipeInput, ui.indexSpaceInput,
+            ui.tokenLimitInput
+        ];
+        otherOutputOptionElements.forEach(el => {
+            if (el) {
+                const eventType = (el.type === 'checkbox' || el.tagName.toLowerCase() === 'select') ? 'change' : 'input';
+                el.addEventListener(eventType, invalidatePresetSelection);
+            }
+        });
+        if (ui.tokenLimitInput) ui.tokenLimitInput.addEventListener('input', checkTokenLimit);
+    } else {
+        console.warn("Output Options panel not found for attaching listeners.");
+    }
 
     console.log("ApexUI Event Listeners Initialized.");
 }

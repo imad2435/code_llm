@@ -1,4 +1,4 @@
-// File: code_llm/js/config/settings.js - Define commonExclusionPanel in handleResetSettings
+// File: code_llm/js/config/settings.js - FINAL with Card Logic Updates
 
 import { setState, getState, getCustomExclusionPatterns, getCustomIncludePatterns } from '../state.js';
 import * as ui from '../uiElements.js';
@@ -8,14 +8,13 @@ import { checkTokenLimit, resetCountsAndWarning } from '../core/textGeneration.j
 import { hideElement, showTemporaryFeedback } from '../ui/helpers.js';
 import { populatePresetDropdown } from './presets.js';
 import { closeCurrentlyOpenPanel } from '../ui/panels.js';
-import { updateToggleShowExcludedButton, updateExclusionCardVisuals } from '../handlers/eventListeners.js';
+import { updateToggleShowExcludedButton, updateExclusionCardVisuals, updateToggleCardVisuals } from '../handlers/eventListeners.js';
 
 /**
  * Gets the current configuration settings from the UI elements.
  * @returns {object} The current configuration object.
  */
 export function getCurrentConfig() {
-    // ... (function body remains the same) ...
     const config = {
         version: 1,
         commonExclusions: {},
@@ -61,7 +60,6 @@ export function getCurrentConfig() {
  * @param {object} config - The configuration object to apply.
  */
 export function applyLoadedConfig(config) {
-    // ... (function body remains the same) ...
     console.log("Applying loaded config:", config);
 
     const commonExclusionPanel = ui.panelCommonExclusions;
@@ -79,7 +77,9 @@ export function applyLoadedConfig(config) {
                 updateExclusionCardVisuals(card, checkbox.checked);
             }
         });
-    } else { console.warn("Common exclusions panel not found during apply config."); }
+    } else {
+        console.warn("Common exclusions panel not found during apply config.");
+    }
 
     setState({
         customExclusionPatterns: Array.isArray(config.customExclusions) ? [...config.customExclusions].sort() : [],
@@ -95,6 +95,7 @@ export function applyLoadedConfig(config) {
         if (ui.maxSizeInput) ui.maxSizeInput.value = "";
     }
 
+    const outputOptionsPanel = ui.panelOutputOptions;
     const outputDefaults = {
         includeIndex: true, addLineNumbers: false, wrapCodeBlocks: true, skipBinaryContent: false,
         injectLanguageHint: false, injectLineCount: false, injectCharCount: false, injectTokenCount: false,
@@ -105,13 +106,26 @@ export function applyLoadedConfig(config) {
     };
     const optionsToApply = config.outputOptions || {};
     Object.keys(outputDefaults).forEach(key => {
-        const checkboxId = `${key}Checkbox`; const inputId = `${key}Input`; const selectId = `${key}Select`;
+        const checkboxId = `${key}Checkbox`;
+        const inputId = `${key}Input`;
+        const selectId = `${key}Select`;
         const element = ui[checkboxId] || ui[inputId] || ui[selectId];
+
         if (element) {
             const value = optionsToApply[key] ?? outputDefaults[key];
-            if (element.type === 'checkbox') { element.checked = Boolean(value); }
-            else if (element.tagName.toLowerCase() === 'select') { element.value = value; if (element.value !== value) { element.value = outputDefaults[key]; } }
-            else { element.value = (value === null || value === undefined) ? "" : value; }
+            const card = outputOptionsPanel?.querySelector(`.toggle-card[data-target="${element.id}"]`);
+
+            if (element.type === 'checkbox') {
+                element.checked = Boolean(value);
+                if (card) { updateToggleCardVisuals(card, element.checked); }
+                else if (element.id === 'includeSizeMetadata') { /* Standard checkbox */ }
+                else { console.warn(`Card not found for checkbox: ${element.id}`); }
+            } else if (element.tagName.toLowerCase() === 'select') {
+                element.value = value;
+                if (element.value !== value) { element.value = outputDefaults[key]; }
+            } else {
+                element.value = (value === null || value === undefined) ? "" : value;
+            }
         }
     });
 
@@ -125,7 +139,6 @@ export function applyLoadedConfig(config) {
  * Invalidates the current preset selection in the dropdown.
  */
 export function invalidatePresetSelection() {
-    // ... (function body remains the same) ...
     if (ui.filterPresetsSelect && ui.filterPresetsSelect.value !== "") {
         ui.filterPresetsSelect.value = "";
         if (ui.deletePresetBtn) hideElement(ui.deletePresetBtn);
@@ -143,9 +156,7 @@ export function handleResetSettings() {
         commonExcludeVendor: true, commonExcludePycache: true, commonExcludeTarget: true,
         commonExcludeBuild: true, commonExcludeDist: true,
     };
-    // --- FIX: Define commonExclusionPanel within this function's scope ---
     const commonExclusionPanel = ui.panelCommonExclusions;
-    // --- END FIX ---
     if (commonExclusionPanel) {
         commonExclusionPanel.querySelectorAll('.exclusion-card').forEach(card => {
             const checkboxId = card.dataset.target;
@@ -168,14 +179,27 @@ export function handleResetSettings() {
     if (ui.minSizeInput) ui.minSizeInput.value = "";
     if (ui.maxSizeInput) ui.maxSizeInput.value = "";
 
-    if (ui.includeIndexCheckbox) ui.includeIndexCheckbox.checked = true;
-    if (ui.addLineNumbersCheckbox) ui.addLineNumbersCheckbox.checked = false;
-    if (ui.wrapCodeBlocksCheckbox) ui.wrapCodeBlocksCheckbox.checked = true;
-    if (ui.skipBinaryContentCheckbox) ui.skipBinaryContentCheckbox.checked = false;
-    if (ui.injectLanguageHintCheckbox) ui.injectLanguageHintCheckbox.checked = false;
-    if (ui.injectLineCountCheckbox) ui.injectLineCountCheckbox.checked = false;
-    if (ui.injectCharCountCheckbox) ui.injectCharCountCheckbox.checked = false;
-    if (ui.injectTokenCountCheckbox) ui.injectTokenCountCheckbox.checked = false;
+    const outputOptionsPanel = ui.panelOutputOptions;
+    if (outputOptionsPanel) {
+        const cardCheckboxes = [
+            ui.includeIndexCheckbox, ui.addLineNumbersCheckbox, ui.wrapCodeBlocksCheckbox,
+            ui.skipBinaryContentCheckbox, ui.injectLanguageHintCheckbox, ui.injectLineCountCheckbox,
+            ui.injectCharCountCheckbox, ui.injectTokenCountCheckbox
+        ];
+        const cardDefaults = {
+            includeIndex: true, addLineNumbers: false, wrapCodeBlocks: true, skipBinaryContent: false,
+            injectLanguageHint: false, injectLineCount: false, injectCharCount: false, injectTokenCount: false,
+        };
+        cardCheckboxes.forEach(checkbox => {
+            if (checkbox && checkbox.id) {
+                const card = outputOptionsPanel.querySelector(`.toggle-card[data-target="${checkbox.id}"]`);
+                const defaultValue = cardDefaults[checkbox.id.replace('Checkbox', '')] ?? false;
+                checkbox.checked = defaultValue;
+                if (card) updateToggleCardVisuals(card, defaultValue);
+            }
+        });
+    } else { console.warn("Output options panel not found during reset."); }
+
     if (ui.metadataCommentStyleSelect) ui.metadataCommentStyleSelect.value = 'code';
     if (ui.fileSeparatorInput) ui.fileSeparatorInput.value = "//--- File: {path} ---//";
     if (ui.includeSizeMetadataCheckbox) ui.includeSizeMetadataCheckbox.checked = false;
