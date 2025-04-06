@@ -303,8 +303,6 @@
             vertical-align: middle;
         }
 
-        #directoryStructure .index-only-checkbox {}
-
         #directoryStructure .index-only-control label {
             font-size: 0.75rem;
             color: var(--success-color);
@@ -1273,7 +1271,6 @@
 </head>
 
 <body>
-    <!-- Input Portal, App Container, Panes, Panels, Loading, GitHub Link -->
     <div id="inputPortalContainer">
         <div id="inputPortal" role="button" aria-label="Select folder or zip file"><i data-lucide="upload-cloud"></i>
             <p>Drag Your Project Folder or Zip File Here</p>
@@ -1527,9 +1524,11 @@
                         type="text" id="fileSeparator" class="apex-input font-mono text-sm"
                         value="//--- File: {path} ---//">
                     <p class="text-xs text-gray-400 mt-1">Use <code>{path}</code>. Add <code>{size}</code> if checkbox
-                        below is checked.</p><label id="includeSizeMetadataLabel"
-                        class="apex-checkbox-label mt-2"><input type="checkbox" id="includeSizeMetadata"
-                            class="apex-checkbox"> Include Size (<code>{size}</code> in Separator)</label>
+                        below is checked.</p>
+                    <div class="toggle-card mt-2" data-target="includeSizeMetadata" role="button" tabindex="0"><input
+                            type="checkbox" id="includeSizeMetadata" class="toggle-checkbox"><i class="state-icon"
+                            data-lucide="square"></i><span class="label-text">Include Size <code>{size}</code></span><i
+                            class="feature-icon" data-lucide="ruler"></i></div>
                 </div>
                 <div class="config-section">
                     <h4>Directory Index Characters</h4>

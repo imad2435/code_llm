@@ -1,4 +1,4 @@
-// File: code_llm/js/config/settings.js - FINAL with Card Logic Updates
+// File: code_llm/js/config/settings.js - FINAL with Formatting Card Updates
 
 import { setState, getState, getCustomExclusionPatterns, getCustomIncludePatterns } from '../state.js';
 import * as ui from '../uiElements.js';
@@ -106,9 +106,7 @@ export function applyLoadedConfig(config) {
     };
     const optionsToApply = config.outputOptions || {};
     Object.keys(outputDefaults).forEach(key => {
-        const checkboxId = `${key}Checkbox`;
-        const inputId = `${key}Input`;
-        const selectId = `${key}Select`;
+        const checkboxId = `${key}Checkbox`; const inputId = `${key}Input`; const selectId = `${key}Select`;
         const element = ui[checkboxId] || ui[inputId] || ui[selectId];
 
         if (element) {
@@ -118,8 +116,7 @@ export function applyLoadedConfig(config) {
             if (element.type === 'checkbox') {
                 element.checked = Boolean(value);
                 if (card) { updateToggleCardVisuals(card, element.checked); }
-                else if (element.id === 'includeSizeMetadata') { /* Standard checkbox */ }
-                else { console.warn(`Card not found for checkbox: ${element.id}`); }
+                else { /* Might be a standard checkbox like includeSizeMetadata - no card visual */ }
             } else if (element.tagName.toLowerCase() === 'select') {
                 element.value = value;
                 if (element.value !== value) { element.value = outputDefaults[key]; }
@@ -184,11 +181,12 @@ export function handleResetSettings() {
         const cardCheckboxes = [
             ui.includeIndexCheckbox, ui.addLineNumbersCheckbox, ui.wrapCodeBlocksCheckbox,
             ui.skipBinaryContentCheckbox, ui.injectLanguageHintCheckbox, ui.injectLineCountCheckbox,
-            ui.injectCharCountCheckbox, ui.injectTokenCountCheckbox
+            ui.injectCharCountCheckbox, ui.injectTokenCountCheckbox, ui.includeSizeMetadataCheckbox
         ];
         const cardDefaults = {
             includeIndex: true, addLineNumbers: false, wrapCodeBlocks: true, skipBinaryContent: false,
             injectLanguageHint: false, injectLineCount: false, injectCharCount: false, injectTokenCount: false,
+            includeSizeMetadata: false
         };
         cardCheckboxes.forEach(checkbox => {
             if (checkbox && checkbox.id) {
@@ -202,7 +200,6 @@ export function handleResetSettings() {
 
     if (ui.metadataCommentStyleSelect) ui.metadataCommentStyleSelect.value = 'code';
     if (ui.fileSeparatorInput) ui.fileSeparatorInput.value = "//--- File: {path} ---//";
-    if (ui.includeSizeMetadataCheckbox) ui.includeSizeMetadataCheckbox.checked = false;
     if (ui.indexBranchInput) ui.indexBranchInput.value = "├── ";
     if (ui.indexEndInput) ui.indexEndInput.value = "└── ";
     if (ui.indexPipeInput) ui.indexPipeInput.value = "│   ";

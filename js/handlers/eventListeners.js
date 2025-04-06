@@ -1,4 +1,4 @@
-// File: code_llm/js/handlers/eventListeners.js - FINAL Setup for UI Interactions with Card Logic
+// File: code_llm/js/handlers/eventListeners.js - FINAL with Formatting Card Logic
 
 import * as ui from '../uiElements.js';
 import { handleDirectorySelection, handleZipSelection, setupDragDropListeners } from './inputHandlers.js';
@@ -22,15 +22,11 @@ export function updateToggleShowExcludedButton(isActive) {
     const iconEl = button.querySelector('i[data-lucide]');
     const textEl = button.querySelector('span');
     if (isActive) {
-        button.classList.add('active');
-        button.title = "Hide excluded files/folders";
-        if (iconEl) iconEl.setAttribute('data-lucide', 'eye');
-        if (textEl) textEl.textContent = "Showing Excluded";
+        button.classList.add('active'); button.title = "Hide excluded files/folders";
+        if (iconEl) iconEl.setAttribute('data-lucide', 'eye'); if (textEl) textEl.textContent = "Showing Excluded";
     } else {
-        button.classList.remove('active');
-        button.title = "Show excluded files/folders";
-        if (iconEl) iconEl.setAttribute('data-lucide', 'eye-off');
-        if (textEl) textEl.textContent = "Show Excluded";
+        button.classList.remove('active'); button.title = "Show excluded files/folders";
+        if (iconEl) iconEl.setAttribute('data-lucide', 'eye-off'); if (textEl) textEl.textContent = "Show Excluded";
     }
     if (typeof lucide !== 'undefined' && iconEl) {
         try { lucide.createIcons({ nodes: [button], attrs: { 'stroke-width': 1.5 } }); }
@@ -111,9 +107,7 @@ export function setupEventListeners() {
 
     if (ui.selectPatternBtn) ui.selectPatternBtn.addEventListener('click', () => handleSelectByPattern(true));
     if (ui.deselectPatternBtn) ui.deselectPatternBtn.addEventListener('click', () => handleSelectByPattern(false));
-    if (ui.patternInput) ui.patternInput.addEventListener('keypress', (event) => {
-        if (event.key === 'Enter') { event.preventDefault(); handleSelectByPattern(true); }
-    });
+    if (ui.patternInput) ui.patternInput.addEventListener('keypress', (event) => { if (event.key === 'Enter') { event.preventDefault(); handleSelectByPattern(true); } });
 
     if (ui.filterPresetsSelect) ui.filterPresetsSelect.addEventListener('change', handlePresetChange);
     if (ui.savePresetBtn) ui.savePresetBtn.addEventListener('click', () => handleSavePreset(getCurrentConfig));
@@ -167,13 +161,13 @@ export function setupEventListeners() {
         });
 
         const otherOutputOptionElements = [
-            ui.metadataCommentStyleSelect, ui.fileSeparatorInput, ui.includeSizeMetadataCheckbox,
+            ui.metadataCommentStyleSelect, ui.fileSeparatorInput,
             ui.indexBranchInput, ui.indexEndInput, ui.indexPipeInput, ui.indexSpaceInput,
             ui.tokenLimitInput
         ];
         otherOutputOptionElements.forEach(el => {
             if (el) {
-                const eventType = (el.type === 'checkbox' || el.tagName.toLowerCase() === 'select') ? 'change' : 'input';
+                const eventType = (el.tagName.toLowerCase() === 'select') ? 'change' : 'input';
                 el.addEventListener(eventType, invalidatePresetSelection);
             }
         });
