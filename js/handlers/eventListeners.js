@@ -1,4 +1,4 @@
-// File: code_llm/js/handlers/eventListeners.js - FINAL with Formatting Card Logic
+// File: code_llm/js/handlers/eventListeners.js - FINAL with Step Button Fix
 
 import * as ui from '../uiElements.js';
 import { handleDirectorySelection, handleZipSelection, setupDragDropListeners } from './inputHandlers.js';
@@ -28,10 +28,7 @@ export function updateToggleShowExcludedButton(isActive) {
         button.classList.remove('active'); button.title = "Show excluded files/folders";
         if (iconEl) iconEl.setAttribute('data-lucide', 'eye-off'); if (textEl) textEl.textContent = "Show Excluded";
     }
-    if (typeof lucide !== 'undefined' && iconEl) {
-        try { lucide.createIcons({ nodes: [button], attrs: { 'stroke-width': 1.5 } }); }
-        catch (e) { console.error("Lucide error updating toggle button:", e); }
-    }
+    if (typeof lucide !== 'undefined' && iconEl) { try { lucide.createIcons({ nodes: [button], attrs: { 'stroke-width': 1.5 } }); } catch (e) { console.error("Lucide error updating toggle button:", e); } }
 }
 
 /**
@@ -46,10 +43,7 @@ export function updateExclusionCardVisuals(cardElement, isChecked) {
     cardElement.classList.toggle('active', isChecked);
     if (iconEl.getAttribute('data-lucide') !== newIcon) {
         iconEl.setAttribute('data-lucide', newIcon);
-        if (typeof lucide !== 'undefined') {
-            try { lucide.createIcons({ nodes: [iconEl], attrs: { 'stroke-width': 2 } }); }
-            catch (e) { console.error("Error updating exclusion card icon:", e); }
-        }
+        if (typeof lucide !== 'undefined') { try { lucide.createIcons({ nodes: [iconEl], attrs: { 'stroke-width': 2 } }); } catch (e) { console.error("Error updating exclusion card icon:", e); } }
     }
 }
 
@@ -65,13 +59,42 @@ export function updateToggleCardVisuals(cardElement, isChecked) {
     cardElement.classList.toggle('active', isChecked);
     if (iconEl.getAttribute('data-lucide') !== newIcon) {
         iconEl.setAttribute('data-lucide', newIcon);
-        if (typeof lucide !== 'undefined') {
-            try { lucide.createIcons({ nodes: [iconEl], attrs: { 'stroke-width': 2 } }); }
-            catch (e) { console.error("Error updating toggle card icon:", e); }
-        }
+        if (typeof lucide !== 'undefined') { try { lucide.createIcons({ nodes: [iconEl], attrs: { 'stroke-width': 2 } }); } catch (e) { console.error("Error updating toggle card icon:", e); } }
     }
 }
 
+/**
+ * Handles clicks on step buttons (+/-) for numeric inputs.
+ * @param {Event} event - The click event.
+ */
+function handleStepButtonClick(event) {
+    event.stopPropagation(); // <<<--- ADD THIS LINE to prevent bubbling
+
+    const button = event.currentTarget;
+    const targetInputId = button.dataset.target;
+    const targetInput = document.getElementById(targetInputId);
+    if (!targetInput) { console.warn("Target input not found for step button:", targetInputId); return; }
+    const stepAttr = targetInput.getAttribute('step');
+    const minAttr = targetInput.getAttribute('min');
+    let step = stepAttr && !isNaN(parseFloat(stepAttr)) ? parseFloat(stepAttr) : 1;
+    if (targetInputId === 'tokenLimitInput' && step < 1000) { step = 1000; }
+    if (targetInputId === 'maxSizeInput' && step < 100) { step = 100; }
+    if (targetInputId === 'minSizeInput' && step < 10) { step = 10; }
+    const minVal = minAttr && !isNaN(parseFloat(minAttr)) ? parseFloat(minAttr) : null;
+    const isDecrement = button.classList.contains('step-down');
+    const currentValue = parseFloat(targetInput.value);
+    let newValue;
+    if (isNaN(currentValue)) { newValue = (isDecrement) ? (minVal !== null ? minVal : 0) : (minVal !== null ? Math.max(minVal, step) : step); }
+    else { newValue = isDecrement ? currentValue - step : currentValue + step; }
+    if (minVal !== null && newValue < minVal) { newValue = minVal; }
+    if (minVal === 0 || minVal === null) { newValue = Math.max(0, newValue); }
+    const stepString = step.toString();
+    const decimalPlaces = stepString.includes('.') ? stepString.split('.').pop().length : 0;
+    newValue = parseFloat(newValue.toFixed(decimalPlaces));
+    targetInput.value = newValue;
+    const eventType = (targetInputId === 'tokenLimitInput') ? 'input' : 'change';
+    targetInput.dispatchEvent(new Event(eventType, { bubbles: true }));
+}
 
 /**
  * Sets up all primary event listeners for the application UI.
@@ -160,6 +183,10 @@ export function setupEventListeners() {
             } else { console.warn("Target checkbox not found for toggle card:", card); }
         });
 
+        outputOptionsPanel.querySelectorAll('.step-button').forEach(button => {
+            button.addEventListener('click', handleStepButtonClick);
+        });
+
         const otherOutputOptionElements = [
             ui.metadataCommentStyleSelect, ui.fileSeparatorInput,
             ui.indexBranchInput, ui.indexEndInput, ui.indexPipeInput, ui.indexSpaceInput,
@@ -172,8 +199,16 @@ export function setupEventListeners() {
             }
         });
         if (ui.tokenLimitInput) ui.tokenLimitInput.addEventListener('input', checkTokenLimit);
+
     } else {
         console.warn("Output Options panel not found for attaching listeners.");
+    }
+
+    const sizeFiltersPanel = ui.panelSizeFilters;
+    if (sizeFiltersPanel) {
+        sizeFiltersPanel.querySelectorAll('.step-button').forEach(button => {
+            button.addEventListener('click', handleStepButtonClick);
+        });
     }
 
     console.log("ApexUI Event Listeners Initialized.");
