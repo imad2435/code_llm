@@ -1,4 +1,4 @@
-// File: code_llm/js/handlers/eventListeners.js - FINAL with Step Button Fix
+// File: code_llm/js/handlers/eventListeners.js - FINAL with Input Reset Button Listeners
 
 import * as ui from '../uiElements.js';
 import { handleDirectorySelection, handleZipSelection, setupDragDropListeners } from './inputHandlers.js';
@@ -68,8 +68,7 @@ export function updateToggleCardVisuals(cardElement, isChecked) {
  * @param {Event} event - The click event.
  */
 function handleStepButtonClick(event) {
-    event.stopPropagation(); // <<<--- ADD THIS LINE to prevent bubbling
-
+    event.stopPropagation(); // Prevent panel close
     const button = event.currentTarget;
     const targetInputId = button.dataset.target;
     const targetInput = document.getElementById(targetInputId);
@@ -95,6 +94,26 @@ function handleStepButtonClick(event) {
     const eventType = (targetInputId === 'tokenLimitInput') ? 'input' : 'change';
     targetInput.dispatchEvent(new Event(eventType, { bubbles: true }));
 }
+
+/**
+ * Handles clicks on reset buttons for quantum input controls.
+ * @param {Event} event - The click event.
+ */
+function handleQuantumResetClick(event) {
+    event.stopPropagation(); // Prevent panel close
+    const button = event.currentTarget;
+    const targetInputId = button.dataset.target;
+    const targetInput = document.getElementById(targetInputId);
+    if (targetInput) {
+        targetInput.value = ''; // Reset value to empty
+        const eventType = (targetInputId === 'tokenLimitInput') ? 'input' : 'change';
+        targetInput.dispatchEvent(new Event(eventType, { bubbles: true })); // Trigger update
+        if (typeof lucide !== 'undefined') { try { lucide.createIcons({ nodes: [button] }); } catch (e) { } } // Refresh icon if needed (optional)
+    } else {
+        console.warn("Target input not found for reset button:", targetInputId);
+    }
+}
+
 
 /**
  * Sets up all primary event listeners for the application UI.
@@ -187,10 +206,14 @@ export function setupEventListeners() {
             button.addEventListener('click', handleStepButtonClick);
         });
 
+        outputOptionsPanel.querySelectorAll('.quantum-reset-button').forEach(button => {
+            button.addEventListener('click', handleQuantumResetClick);
+        });
+
         const otherOutputOptionElements = [
             ui.metadataCommentStyleSelect, ui.fileSeparatorInput,
             ui.indexBranchInput, ui.indexEndInput, ui.indexPipeInput, ui.indexSpaceInput,
-            ui.tokenLimitInput
+            ui.tokenLimitInput // Still need listener for direct typing
         ];
         otherOutputOptionElements.forEach(el => {
             if (el) {
@@ -209,7 +232,13 @@ export function setupEventListeners() {
         sizeFiltersPanel.querySelectorAll('.step-button').forEach(button => {
             button.addEventListener('click', handleStepButtonClick);
         });
+        sizeFiltersPanel.querySelectorAll('.quantum-reset-button').forEach(button => {
+            button.addEventListener('click', handleQuantumResetClick);
+        });
+    } else {
+        console.warn("Size Filters panel not found for attaching listeners.");
     }
+
 
     console.log("ApexUI Event Listeners Initialized.");
 }

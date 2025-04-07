@@ -553,17 +553,22 @@
             margin-bottom: 0;
         }
 
-        #panelOutputOptions .config-section {
+        #panelOutputOptions .config-section,
+        #panelSizeFilters .config-section {
             padding-top: 1.5rem;
             border-top: 1px solid var(--border-primary);
         }
 
-        #panelOutputOptions .config-panel-content>.config-section:first-child {
+        /* Apply separators */
+        #panelOutputOptions .config-panel-content>.config-section:first-child,
+        #panelSizeFilters .config-panel-content>.config-section:first-child {
             border-top: none;
             padding-top: 0;
         }
 
-        #panelOutputOptions .config-panel-content>.config-section:last-child {
+        /* Remove for first */
+        #panelOutputOptions .config-panel-content>.config-section:last-child,
+        #panelSizeFilters .config-panel-content>.config-section:last-child {
             margin-bottom: 0;
         }
 
@@ -815,7 +820,6 @@
             transition: transform 0.2s ease;
         }
 
-        /* --- APEXUI Custom Checkbox Styling --- */
         .apex-checkbox,
         #directoryStructure input.file-checkbox,
         #directoryStructure input.directory-checkbox,
@@ -974,7 +978,6 @@
             border-color: var(--accent-secondary);
         }
 
-        /* --- Extension Filter Card Styling --- */
         #panelExtensionFilters .config-panel-content {
             padding-top: 0.5rem;
         }
@@ -1088,7 +1091,6 @@
             border-color: var(--border-primary);
         }
 
-        /* --- Common Exclusions Card Styling --- */
         #panelCommonExclusions .config-panel-content {
             padding-top: 0.5rem;
         }
@@ -1183,7 +1185,6 @@
             border-color: var(--border-primary);
         }
 
-        /* --- Formatting Panel Toggle Card Styling --- */
         #panelOutputOptions .config-section {
             margin-bottom: 1.5rem;
             padding-top: 1.5rem;
@@ -1291,7 +1292,6 @@
             gap: 0.75rem;
         }
 
-        /* --- Quantum Input Control Styling --- */
         .quantum-input-container {
             display: flex;
             align-items: center;
@@ -1370,10 +1370,26 @@
             border-left: 1px solid var(--border-primary);
         }
 
-        .config-section .quantum-input-wrapper {
-            display: flex;
-            flex-direction: column;
-            gap: 0.3rem;
+        .quantum-reset-button {
+            margin-left: 0.5rem;
+            background: none;
+            border: none;
+            padding: 0.25rem;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.2s ease, color 0.2s ease;
+        }
+
+        .quantum-reset-button:hover {
+            opacity: 1;
+            color: var(--warning-color);
+        }
+
+        .quantum-reset-button i {
+            width: 0.9rem;
+            height: 0.9rem;
+            display: block;
         }
     </style>
 </head>
@@ -1561,23 +1577,31 @@
                     data-panel-id="panelSizeFilters"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
                 <p class="text-xs text-gray-400 mb-4">Exclude files based on size. Leave blank for no limit.</p>
-                <div class="config-section quantum-input-wrapper"><label for="minSizeInput" class="config-label">Exclude
-                        files smaller than:</label>
-                    <div class="quantum-input-container"><button class="step-button step-down"
-                            data-target="minSizeInput" title="Decrease Minimum Size"><i
-                                data-lucide="minus"></i></button><input type="number" id="minSizeInput" min="0"
-                            step="10" placeholder="Any" class="quantum-input"><button class="step-button step-up"
-                            data-target="minSizeInput" title="Increase Minimum Size"><i
-                                data-lucide="plus"></i></button><span class="unit-label">KB</span></div>
+                <div class="config-section"><label for="minSizeInput" class="config-label">Exclude files smaller
+                        than:</label>
+                    <div class="flex items-center gap-2">
+                        <div class="quantum-input-container"><button class="step-button step-down"
+                                data-target="minSizeInput" title="Decrease Minimum Size"><i
+                                    data-lucide="minus"></i></button><input type="number" id="minSizeInput" min="0"
+                                step="10" placeholder="Any" class="quantum-input"><button class="step-button step-up"
+                                data-target="minSizeInput" title="Increase Minimum Size"><i
+                                    data-lucide="plus"></i></button><span class="unit-label">KB</span></div><button
+                            class="quantum-reset-button" data-target="minSizeInput" title="Reset Minimum Size"><i
+                                data-lucide="x-circle"></i></button>
+                    </div>
                 </div>
-                <div class="config-section quantum-input-wrapper"><label for="maxSizeInput" class="config-label">Exclude
-                        files larger than:</label>
-                    <div class="quantum-input-container"><button class="step-button step-down"
-                            data-target="maxSizeInput" title="Decrease Maximum Size"><i
-                                data-lucide="minus"></i></button><input type="number" id="maxSizeInput" min="0"
-                            step="100" placeholder="Any" class="quantum-input"><button class="step-button step-up"
-                            data-target="maxSizeInput" title="Increase Maximum Size"><i
-                                data-lucide="plus"></i></button><span class="unit-label">KB</span></div>
+                <div class="config-section"><label for="maxSizeInput" class="config-label">Exclude files larger
+                        than:</label>
+                    <div class="flex items-center gap-2">
+                        <div class="quantum-input-container"><button class="step-button step-down"
+                                data-target="maxSizeInput" title="Decrease Maximum Size"><i
+                                    data-lucide="minus"></i></button><input type="number" id="maxSizeInput" min="0"
+                                step="100" placeholder="Any" class="quantum-input"><button class="step-button step-up"
+                                data-target="maxSizeInput" title="Increase Maximum Size"><i
+                                    data-lucide="plus"></i></button><span class="unit-label">KB</span></div><button
+                            class="quantum-reset-button" data-target="maxSizeInput" title="Reset Maximum Size"><i
+                                data-lucide="x-circle"></i></button>
+                    </div>
                     <p class="text-xs text-gray-400 mt-1">1024 KB = 1 MB</p>
                 </div>
             </div>
@@ -1662,18 +1686,20 @@
                     </div>
                 </div>
                 <div class="config-section">
-                    <h4>Token Limit</h4>
-                    <div class="quantum-input-wrapper"><label for="tokenLimitInput" class="config-label">Warn if total
-                            tokens exceed:</label>
+                    <h4>Token Limit</h4><label for="tokenLimitInput" class="config-label">Warn if total tokens
+                        exceed:</label>
+                    <div class="flex items-center gap-2">
                         <div class="quantum-input-container"><button class="step-button step-down"
                                 data-target="tokenLimitInput" title="Decrease Token Limit"><i
                                     data-lucide="minus"></i></button><input type="number" id="tokenLimitInput" min="0"
                                 step="1000" placeholder="None" class="quantum-input"><button class="step-button step-up"
                                 data-target="tokenLimitInput" title="Increase Token Limit"><i
-                                    data-lucide="plus"></i></button><span class="unit-label">Tokens</span></div>
-                        <p class="text-xs text-gray-400 mt-1">Uses o200k_base encoding for total output. Leave blank to
-                            disable warning.</p>
+                                    data-lucide="plus"></i></button><span class="unit-label">Tokens</span></div><button
+                            class="quantum-reset-button" data-target="tokenLimitInput" title="Reset Token Limit"><i
+                                data-lucide="x-circle"></i></button>
                     </div>
+                    <p class="text-xs text-gray-400 mt-1">Uses o200k_base encoding for total output. Leave blank to
+                        disable warning.</p>
                 </div>
             </div>
         </div>
