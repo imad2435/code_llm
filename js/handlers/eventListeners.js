@@ -68,7 +68,7 @@ export function updateToggleCardVisuals(cardElement, isChecked) {
  * @param {Event} event - The click event.
  */
 function handleStepButtonClick(event) {
-    event.stopPropagation(); // Prevent panel close
+    event.stopPropagation();
     const button = event.currentTarget;
     const targetInputId = button.dataset.target;
     const targetInput = document.getElementById(targetInputId);
@@ -100,20 +100,19 @@ function handleStepButtonClick(event) {
  * @param {Event} event - The click event.
  */
 function handleQuantumResetClick(event) {
-    event.stopPropagation(); // Prevent panel close
+    event.stopPropagation();
     const button = event.currentTarget;
     const targetInputId = button.dataset.target;
     const targetInput = document.getElementById(targetInputId);
     if (targetInput) {
-        targetInput.value = ''; // Reset value to empty
+        targetInput.value = '';
         const eventType = (targetInputId === 'tokenLimitInput') ? 'input' : 'change';
-        targetInput.dispatchEvent(new Event(eventType, { bubbles: true })); // Trigger update
-        if (typeof lucide !== 'undefined') { try { lucide.createIcons({ nodes: [button] }); } catch (e) { } } // Refresh icon if needed (optional)
+        targetInput.dispatchEvent(new Event(eventType, { bubbles: true }));
+        if (typeof lucide !== 'undefined') { try { lucide.createIcons({ nodes: [button] }); } catch (e) { } }
     } else {
         console.warn("Target input not found for reset button:", targetInputId);
     }
 }
-
 
 /**
  * Sets up all primary event listeners for the application UI.
@@ -213,7 +212,7 @@ export function setupEventListeners() {
         const otherOutputOptionElements = [
             ui.metadataCommentStyleSelect, ui.fileSeparatorInput,
             ui.indexBranchInput, ui.indexEndInput, ui.indexPipeInput, ui.indexSpaceInput,
-            ui.tokenLimitInput // Still need listener for direct typing
+            ui.tokenLimitInput
         ];
         otherOutputOptionElements.forEach(el => {
             if (el) {
@@ -238,7 +237,6 @@ export function setupEventListeners() {
     } else {
         console.warn("Size Filters panel not found for attaching listeners.");
     }
-
 
     console.log("ApexUI Event Listeners Initialized.");
 }

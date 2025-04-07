@@ -554,19 +554,22 @@
         }
 
         #panelOutputOptions .config-section,
-        #panelSizeFilters .config-section {
+        #panelSizeFilters .config-section,
+        #panelCustomPatterns .config-section {
             padding-top: 1.5rem;
             border-top: 1px solid var(--border-primary);
         }
 
         #panelOutputOptions .config-panel-content>.config-section:first-child,
-        #panelSizeFilters .config-panel-content>.config-section:first-child {
+        #panelSizeFilters .config-panel-content>.config-section:first-child,
+        #panelCustomPatterns .config-panel-content>.config-section:first-child {
             border-top: none;
             padding-top: 0;
         }
 
         #panelOutputOptions .config-panel-content>.config-section:last-child,
-        #panelSizeFilters .config-panel-content>.config-section:last-child {
+        #panelSizeFilters .config-panel-content>.config-section:last-child,
+        #panelCustomPatterns .config-panel-content>.config-section:last-child {
             margin-bottom: 0;
         }
 
@@ -1183,18 +1186,23 @@
             border-color: var(--border-primary);
         }
 
-        #panelOutputOptions .config-section {
-            margin-bottom: 1.5rem;
+        #panelOutputOptions .config-section,
+        #panelSizeFilters .config-section,
+        #panelCustomPatterns .config-section {
             padding-top: 1.5rem;
             border-top: 1px solid var(--border-primary);
         }
 
-        #panelOutputOptions .config-panel-content>.config-section:first-child {
+        #panelOutputOptions .config-panel-content>.config-section:first-child,
+        #panelSizeFilters .config-panel-content>.config-section:first-child,
+        #panelCustomPatterns .config-panel-content>.config-section:first-child {
             border-top: none;
             padding-top: 0;
         }
 
-        #panelOutputOptions .config-panel-content>.config-section:last-child {
+        #panelOutputOptions .config-panel-content>.config-section:last-child,
+        #panelSizeFilters .config-panel-content>.config-section:last-child,
+        #panelCustomPatterns .config-panel-content>.config-section:last-child {
             margin-bottom: 0;
         }
 
@@ -1398,6 +1406,70 @@
             height: 0.9rem;
             display: block;
         }
+
+        /* Styling for Integrated Pattern Input */
+        .integrated-input-group {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: 6px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            padding-right: 0.25rem;
+            /* Space for button */
+        }
+
+        .integrated-input-group:focus-within {
+            border-color: var(--accent-secondary);
+            box-shadow: 0 0 0 2px var(--accent-glow);
+        }
+
+        .integrated-input-group input.integrated-input {
+            flex-grow: 1;
+            background-color: transparent;
+            border: none;
+            color: var(--text-primary);
+            padding: 0.5rem 0.75rem;
+            font-size: 0.9rem;
+            outline: none;
+            font-family: var(--font-mono);
+        }
+
+        .integrated-input-group button.integrated-add-button {
+            background-color: transparent;
+            border: none;
+            padding: 0.5rem;
+            margin: 0;
+            line-height: 1;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: color 0.2s ease, background-color 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .integrated-input-group button.integrated-add-button.exclude {
+            color: var(--error-color);
+        }
+
+        .integrated-input-group button.integrated-add-button.exclude:hover {
+            background-color: var(--error-color);
+            color: var(--bg-primary);
+        }
+
+        .integrated-input-group button.integrated-add-button.include {
+            color: var(--success-color);
+        }
+
+        .integrated-input-group button.integrated-add-button.include:hover {
+            background-color: var(--success-color);
+            color: var(--bg-primary);
+        }
+
+        .integrated-input-group button.integrated-add-button i {
+            width: 1.1rem;
+            height: 1.1rem;
+            display: block;
+        }
     </style>
 </head>
 
@@ -1560,20 +1632,22 @@
                 <p class="text-xs text-gray-400 mb-4">Define specific patterns to always exclude or include. Exclusions
                     run first.</p>
                 <div class="config-section">
-                    <h4>Exclusion Patterns</h4>
-                    <div class="flex items-center gap-2 mb-2"><input type="text" id="customExclusionInput"
-                            placeholder="e.g., temp/ or *.log" class="apex-input flex-grow"><button
-                            id="addCustomExclusionBtn" title="Add Exclusion" class="apex-button !p-2 text-red-500"><i
+                    <h4>Exclusion Patterns</h4><label for="customExclusionInput" class="config-label">Add Exclusion
+                        Pattern:</label>
+                    <div class="integrated-input-group mb-2"><input type="text" id="customExclusionInput"
+                            placeholder="e.g., temp/ or *.log" class="integrated-input"><button
+                            id="addCustomExclusionBtn" title="Add Exclusion" class="integrated-add-button exclude"><i
                                 data-lucide="plus-circle"></i></button></div>
                     <div id="customExclusionsList" class="pattern-list"></div>
                 </div>
                 <div class="config-section">
                     <h4>Inclusion Patterns (Optional)</h4>
                     <p class="text-xs text-gray-400 mb-2">If defined, ONLY files matching these patterns (after
-                        exclusions) will be included.</p>
-                    <div class="flex items-center gap-2 mb-2"><input type="text" id="customIncludeInput"
-                            placeholder="e.g., src/ or *.py" class="apex-input flex-grow"><button
-                            id="addCustomIncludeBtn" title="Add Inclusion" class="apex-button !p-2 text-green-500"><i
+                        exclusions) will be included.</p><label for="customIncludeInput" class="config-label">Add
+                        Inclusion Pattern:</label>
+                    <div class="integrated-input-group mb-2"><input type="text" id="customIncludeInput"
+                            placeholder="e.g., src/ or *.py" class="integrated-input"><button id="addCustomIncludeBtn"
+                            title="Add Inclusion" class="integrated-add-button include"><i
                                 data-lucide="plus-circle"></i></button></div>
                     <div id="customInclusionsList" class="pattern-list"></div>
                 </div>
