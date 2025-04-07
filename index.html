@@ -559,14 +559,12 @@
             border-top: 1px solid var(--border-primary);
         }
 
-        /* Apply separators */
         #panelOutputOptions .config-panel-content>.config-section:first-child,
         #panelSizeFilters .config-panel-content>.config-section:first-child {
             border-top: none;
             padding-top: 0;
         }
 
-        /* Remove for first */
         #panelOutputOptions .config-panel-content>.config-section:last-child,
         #panelSizeFilters .config-panel-content>.config-section:last-child {
             margin-bottom: 0;
@@ -1300,9 +1298,9 @@
             border-radius: 6px;
             padding: 0.25rem 0.5rem;
             gap: 0.5rem;
-            width: fit-content;
-            min-width: 130px;
+            flex-grow: 1;
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            min-width: 100px;
         }
 
         .quantum-input-container:focus-within {
@@ -1319,6 +1317,7 @@
             border-radius: 4px;
             transition: color 0.2s ease, background-color 0.2s ease;
             line-height: 1;
+            flex-shrink: 0;
         }
 
         .quantum-input-container .step-button:hover {
@@ -1350,8 +1349,8 @@
             font-size: 0.95rem;
             font-weight: 500;
             text-align: center;
-            width: 5em;
             flex-grow: 1;
+            min-width: 4em;
             outline: none;
             -moz-appearance: textfield;
         }
@@ -1370,8 +1369,15 @@
             border-left: 1px solid var(--border-primary);
         }
 
+        .quantum-control-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            width: 100%;
+        }
+
         .quantum-reset-button {
-            margin-left: 0.5rem;
+            margin-left: auto;
             background: none;
             border: none;
             padding: 0.25rem;
@@ -1379,6 +1385,7 @@
             cursor: pointer;
             opacity: 0.6;
             transition: opacity 0.2s ease, color 0.2s ease;
+            flex-shrink: 0;
         }
 
         .quantum-reset-button:hover {
@@ -1579,7 +1586,7 @@
                 <p class="text-xs text-gray-400 mb-4">Exclude files based on size. Leave blank for no limit.</p>
                 <div class="config-section"><label for="minSizeInput" class="config-label">Exclude files smaller
                         than:</label>
-                    <div class="flex items-center gap-2">
+                    <div class="quantum-control-wrapper">
                         <div class="quantum-input-container"><button class="step-button step-down"
                                 data-target="minSizeInput" title="Decrease Minimum Size"><i
                                     data-lucide="minus"></i></button><input type="number" id="minSizeInput" min="0"
@@ -1592,7 +1599,7 @@
                 </div>
                 <div class="config-section"><label for="maxSizeInput" class="config-label">Exclude files larger
                         than:</label>
-                    <div class="flex items-center gap-2">
+                    <div class="quantum-control-wrapper">
                         <div class="quantum-input-container"><button class="step-button step-down"
                                 data-target="maxSizeInput" title="Decrease Maximum Size"><i
                                     data-lucide="minus"></i></button><input type="number" id="maxSizeInput" min="0"
@@ -1688,7 +1695,7 @@
                 <div class="config-section">
                     <h4>Token Limit</h4><label for="tokenLimitInput" class="config-label">Warn if total tokens
                         exceed:</label>
-                    <div class="flex items-center gap-2">
+                    <div class="quantum-control-wrapper">
                         <div class="quantum-input-container"><button class="step-button step-down"
                                 data-target="tokenLimitInput" title="Decrease Token Limit"><i
                                     data-lucide="minus"></i></button><input type="number" id="tokenLimitInput" min="0"
