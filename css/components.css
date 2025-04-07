@@ -1,0 +1,971 @@
+/* css/components.css */
+
+/* --- Buttons --- */
+.apex-button {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-primary);
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+}
+
+.apex-button:hover:not(:disabled) {
+    background-color: var(--bg-primary);
+    border-color: var(--accent-secondary);
+    color: var(--text-primary);
+}
+
+.apex-button:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.apex-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.apex-button i[data-lucide] {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+}
+
+.apex-button-primary {
+    background-color: var(--accent-primary);
+    color: var(--bg-primary);
+    border-color: var(--accent-primary);
+    font-weight: 600;
+}
+
+.apex-button-primary:hover:not(:disabled) {
+    background-color: var(--accent-secondary);
+    border-color: var(--accent-secondary);
+    box-shadow: 0 0 10px var(--accent-glow);
+}
+
+/* --- Inputs, Selects, Textareas --- */
+.apex-input,
+.apex-select,
+.apex-textarea {
+    width: 100%;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-primary);
+    color: var(--text-primary);
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+.apex-input:focus,
+.apex-select:focus,
+.apex-textarea:focus {
+    outline: none;
+    border-color: var(--accent-secondary);
+    box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.apex-textarea {
+    min-height: 80px;
+    font-family: var(--font-mono);
+    resize: vertical;
+}
+
+/* --- Checkboxes (Custom Styling) --- */
+.apex-checkbox,
+/* Include all checkbox variants that need this style */
+#directoryStructure input.file-checkbox,
+#directoryStructure input.directory-checkbox,
+#directoryStructure input.index-only-checkbox,
+input.extension-filter-checkbox,
+input.common-exclusion-checkbox,
+input.toggle-checkbox {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-color: transparent;
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    color: currentColor;
+    /* Use parent color for checkmark */
+    cursor: pointer;
+    width: 1em;
+    height: 1em;
+    border: 1px solid var(--border-secondary);
+    border-radius: 3px;
+    transform: translateY(-0.075em);
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    vertical-align: middle;
+    transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+}
+
+.apex-checkbox::before,
+/* Include all checkbox variants */
+#directoryStructure input.file-checkbox::before,
+#directoryStructure input.directory-checkbox::before,
+#directoryStructure input.index-only-checkbox::before,
+input.extension-filter-checkbox::before,
+input.common-exclusion-checkbox::before,
+input.toggle-checkbox::before {
+    content: "";
+    width: 0.65em;
+    height: 0.65em;
+    transform: scale(0);
+    transition: transform 0.1s ease-in-out;
+    box-shadow: inset 1em 1em var(--text-primary);
+    /* Checkmark color */
+    background-color: transparent;
+    /* Checkmark Shape */
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+.apex-checkbox:checked,
+/* Include all checkbox variants */
+#directoryStructure input.file-checkbox:checked,
+#directoryStructure input.directory-checkbox:checked,
+#directoryStructure input.index-only-checkbox:checked,
+input.extension-filter-checkbox:checked,
+input.common-exclusion-checkbox:checked,
+input.toggle-checkbox:checked {
+    background-color: var(--accent-primary);
+    border-color: var(--accent-primary);
+}
+
+.apex-checkbox:checked::before,
+/* Include all checkbox variants */
+#directoryStructure input.file-checkbox:checked::before,
+#directoryStructure input.directory-checkbox:checked::before,
+#directoryStructure input.index-only-checkbox:checked::before,
+input.extension-filter-checkbox:checked::before,
+input.common-exclusion-checkbox:checked::before,
+input.toggle-checkbox:checked::before {
+    transform: scale(1);
+}
+
+/* Indeterminate State */
+.apex-checkbox:indeterminate,
+/* Include all checkbox variants */
+#directoryStructure input.file-checkbox:indeterminate,
+#directoryStructure input.directory-checkbox:indeterminate,
+#directoryStructure input.index-only-checkbox:indeterminate,
+input.extension-filter-checkbox:indeterminate,
+input.common-exclusion-checkbox:indeterminate,
+input.toggle-checkbox:indeterminate {
+    background-color: var(--accent-secondary);
+    border-color: var(--accent-secondary);
+}
+
+.apex-checkbox:indeterminate::before,
+/* Include all checkbox variants */
+#directoryStructure input.file-checkbox:indeterminate::before,
+#directoryStructure input.directory-checkbox:indeterminate::before,
+#directoryStructure input.index-only-checkbox:indeterminate::before,
+input.extension-filter-checkbox:indeterminate::before,
+input.common-exclusion-checkbox:indeterminate::before,
+input.toggle-checkbox:indeterminate::before {
+    transform: scale(1);
+    background-color: var(--text-primary);
+    clip-path: polygon(15% 45%, 85% 45%, 85% 55%, 15% 55%);
+    /* Minus sign */
+    box-shadow: none;
+}
+
+/* Focus State */
+.apex-checkbox:focus-visible,
+/* Include all checkbox variants */
+#directoryStructure input.file-checkbox:focus-visible,
+#directoryStructure input.directory-checkbox:focus-visible,
+#directoryStructure input.index-only-checkbox:focus-visible,
+input.extension-filter-checkbox:focus-visible,
+input.common-exclusion-checkbox:focus-visible,
+input.toggle-checkbox:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--bg-primary), 0 0 0 4px var(--accent-glow);
+}
+
+/* Disabled State */
+.apex-checkbox:disabled,
+/* Include all checkbox variants */
+#directoryStructure input.file-checkbox:disabled,
+#directoryStructure input.directory-checkbox:disabled,
+#directoryStructure input.index-only-checkbox:disabled,
+input.extension-filter-checkbox:disabled,
+input.common-exclusion-checkbox:disabled,
+input.toggle-checkbox:disabled {
+    color: var(--border-secondary);
+    border-color: var(--border-primary);
+    background-color: var(--bg-primary);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.apex-checkbox:disabled::before,
+/* Include all checkbox variants */
+#directoryStructure input.file-checkbox:disabled::before,
+#directoryStructure input.directory-checkbox:disabled::before,
+#directoryStructure input.index-only-checkbox:disabled::before,
+input.extension-filter-checkbox:disabled::before,
+input.common-exclusion-checkbox:disabled::before,
+input.toggle-checkbox:disabled::before {
+    box-shadow: inset 1em 1em var(--text-tertiary);
+    background-color: var(--text-tertiary);
+}
+
+/* Checkbox Labels */
+.apex-checkbox-label {
+    display: inline-flex;
+    /* Changed from flex to inline-flex */
+    align-items: center;
+    gap: 0.5em;
+    /* Adjusted gap */
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    cursor: pointer;
+    /* margin-bottom: 0.5rem; */
+    /* Remove bottom margin for inline use */
+    user-select: none;
+}
+
+.apex-checkbox-label code {
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    color: var(--text-secondary);
+    background-color: rgba(0, 0, 0, 0.2);
+    padding: 0.1em 0.3em;
+    border-radius: 3px;
+}
+
+/* --- Cards (Config Hub, Extension, Exclusion, Toggle) --- */
+.config-card {
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border-primary);
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    color: var(--text-secondary);
+    min-height: 100px;
+}
+
+.config-card:hover,
+.config-card:focus-visible {
+    background-color: var(--bg-secondary);
+    border-color: var(--accent-secondary);
+    color: var(--text-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.config-card:active {
+    transform: translateY(0px);
+    box-shadow: none;
+}
+
+.config-card i[data-lucide] {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-bottom: 0.5rem;
+    color: var(--accent-primary);
+    stroke-width: 1.5;
+}
+
+.config-card span {
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.extension-card {
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border-primary);
+    border-radius: 6px;
+    padding: 0.75rem 0.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease-in-out;
+    color: var(--text-secondary);
+    position: relative;
+    min-height: 70px;
+    overflow: hidden;
+}
+
+.extension-card:hover,
+.extension-card:focus-visible {
+    background-color: var(--bg-secondary);
+    border-color: var(--accent-secondary);
+    color: var(--text-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+}
+
+.extension-card:active {
+    transform: translateY(0px);
+    box-shadow: none;
+}
+
+.extension-card .state-icon {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    width: 0.9rem;
+    height: 0.9rem;
+    color: var(--text-tertiary);
+    stroke-width: 2;
+    transition: color 0.15s ease-in-out;
+}
+
+.extension-card .file-type-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-bottom: 0.25rem;
+    color: var(--accent-secondary);
+    stroke-width: 1.5;
+    transition: color 0.15s ease-in-out;
+}
+
+.extension-card .ext-name {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    word-break: break-all;
+    line-height: 1.2;
+    transition: font-size 0.1s ease-in-out, color 0.15s ease-in-out;
+}
+
+.extension-card .ext-name.long-extension-name {
+    font-size: 0.7rem;
+}
+
+.extension-card .ext-count {
+    font-size: 0.7rem;
+    color: var(--text-tertiary);
+    margin-top: 0.1rem;
+}
+
+.extension-card.active {
+    border-color: var(--accent-primary);
+    background-color: rgba(0, 191, 255, 0.1);
+}
+
+.extension-card.active .state-icon,
+.extension-card.active .file-type-icon,
+.extension-card.active .ext-name {
+    color: var(--accent-primary);
+}
+
+.extension-card.indeterminate {
+    border-color: var(--accent-secondary);
+    background-color: rgba(74, 144, 226, 0.08);
+}
+
+.extension-card.indeterminate .state-icon,
+.extension-card.indeterminate .file-type-icon,
+.extension-card.indeterminate .ext-name {
+    color: var(--accent-secondary);
+}
+
+.extension-card.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: var(--bg-primary);
+    border-color: var(--border-primary);
+}
+
+.extension-card.disabled:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--border-primary);
+}
+
+.extension-card.disabled .file-type-icon,
+.extension-card.disabled .state-icon {
+    /* Added state-icon */
+    color: var(--text-tertiary);
+}
+
+
+.exclusion-card {
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border-primary);
+    border-radius: 6px;
+    padding: 0.75rem 0.5rem;
+    /* Keep padding */
+    display: flex;
+    /* flex-direction: column; */
+    /* Change back to row */
+    align-items: center;
+    /* justify-content: center; */
+    /* Change to flex-start */
+    justify-content: flex-start;
+    text-align: left;
+    /* Align text left */
+    cursor: pointer;
+    transition: all 0.15s ease-in-out;
+    color: var(--text-secondary);
+    position: relative;
+    min-height: 40px;
+    /* Adjusted height */
+    overflow: hidden;
+    gap: 0.6rem;
+    /* Add gap */
+}
+
+
+.exclusion-card:hover,
+.exclusion-card:focus-visible {
+    background-color: var(--bg-secondary);
+    border-color: var(--accent-secondary);
+    color: var(--text-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+}
+
+.exclusion-card:active {
+    transform: translateY(0px);
+    box-shadow: none;
+}
+
+.exclusion-card input[type="checkbox"] {
+    /* Hide the actual checkbox */
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+
+.exclusion-card .state-icon {
+    /* Keep absolute positioning for state icon */
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    width: 1rem;
+    height: 1rem;
+    color: var(--text-tertiary);
+    stroke-width: 2;
+    transition: color 0.15s ease-in-out;
+}
+
+.exclusion-card .feature-icon {
+    /* Adjust feature icon positioning */
+    width: 1.2rem;
+    /* Slightly smaller */
+    height: 1.2rem;
+    margin-left: auto;
+    /* Push to the right */
+    margin-right: 0.5rem;
+    /* Add some right margin */
+    color: var(--accent-secondary);
+    stroke-width: 1.5;
+    transition: color 0.15s ease-in-out;
+    flex-shrink: 0;
+    /* Prevent shrinking */
+}
+
+.exclusion-card .pattern-text {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    word-break: break-all;
+    line-height: 1.2;
+    /* margin-top: 0.1rem; */
+    /* Remove top margin */
+    margin-left: 1.8rem;
+    /* Make space for absolute positioned state-icon */
+    transition: color 0.15s ease-in-out;
+    /* max-width: 90%; */
+    /* Remove max-width */
+    flex-grow: 1;
+    /* Allow text to take space */
+}
+
+.exclusion-card.active {
+    border-color: var(--accent-primary);
+    background-color: rgba(0, 191, 255, 0.08);
+}
+
+.exclusion-card.active .state-icon,
+.exclusion-card.active .feature-icon,
+.exclusion-card.active .pattern-text {
+    color: var(--accent-primary);
+}
+
+.exclusion-card.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: var(--bg-primary);
+    border-color: var(--border-primary);
+}
+
+.exclusion-card.disabled:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--border-primary);
+}
+
+.exclusion-card.disabled .feature-icon,
+.exclusion-card.disabled .state-icon {
+    color: var(--text-tertiary);
+}
+
+.toggle-card {
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border-primary);
+    border-radius: 6px;
+    padding: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s ease-in-out;
+    color: var(--text-secondary);
+    position: relative;
+    min-height: 45px;
+    overflow: hidden;
+}
+
+.toggle-card:hover,
+.toggle-card:focus-visible {
+    background-color: var(--bg-secondary);
+    border-color: var(--accent-secondary);
+    color: var(--text-primary);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.toggle-card:active {
+    transform: translateY(0px);
+    box-shadow: none;
+}
+
+.toggle-card input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.toggle-card .state-icon {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--text-tertiary);
+    stroke-width: 2;
+    flex-shrink: 0;
+    transition: color 0.15s ease-in-out;
+}
+
+.toggle-card .feature-icon {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--accent-secondary);
+    stroke-width: 1.5;
+    flex-shrink: 0;
+    margin-left: auto;
+    opacity: 0.7;
+    transition: color 0.15s ease-in-out, opacity 0.15s ease-in-out;
+    /* Added opacity */
+}
+
+.toggle-card .label-text {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.3;
+    flex-grow: 1;
+}
+
+.toggle-card .label-text code {
+    font-size: 0.9em;
+    opacity: 0.8;
+    font-family: var(--font-mono);
+    background-color: rgba(0, 0, 0, 0.15);
+    padding: 0.1em 0.3em;
+    border-radius: 3px;
+}
+
+.toggle-card.active {
+    border-color: var(--accent-primary);
+    background-color: rgba(0, 191, 255, 0.08);
+}
+
+.toggle-card.active .state-icon {
+    color: var(--accent-primary);
+}
+
+.toggle-card.active .feature-icon {
+    opacity: 1;
+    color: var(--accent-primary);
+}
+
+/* --- Pattern Pills --- */
+.pattern-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    max-height: 150px;
+    overflow-y: auto;
+    padding: 0.25rem;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+}
+
+.pattern-pill {
+    background-color: var(--bg-tertiary);
+    color: var(--text-secondary);
+    padding: 0.25rem 0.6rem;
+    border-radius: 1rem;
+    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border: 1px solid var(--border-primary);
+}
+
+.pattern-pill.include {
+    border-color: var(--success-color);
+    color: var(--success-color);
+}
+
+.pattern-pill.exclude {
+    border-color: var(--error-color);
+    color: var(--error-color);
+}
+
+.remove-pattern-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    margin-left: 0.2rem;
+    color: inherit;
+    /* Inherit color from parent pill */
+    cursor: pointer;
+    opacity: 0.7;
+    line-height: 1;
+}
+
+.remove-pattern-btn:hover {
+    opacity: 1;
+}
+
+.remove-pattern-btn i {
+    width: 0.8rem;
+    height: 0.8rem;
+    vertical-align: middle;
+}
+
+
+/* --- Quantum Input (Number Stepper) --- */
+.quantum-input-container {
+    display: flex;
+    align-items: center;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: 6px;
+    padding: 0.25rem 0.5rem;
+    gap: 0.5rem;
+    flex-grow: 1;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    min-width: 100px;
+    /* Ensure minimum width */
+}
+
+.quantum-input-container:focus-within {
+    border-color: var(--accent-secondary);
+    box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.quantum-input-container .step-button {
+    background-color: transparent;
+    border: none;
+    color: var(--text-secondary);
+    padding: 0.25rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: color 0.2s ease, background-color 0.2s ease;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.quantum-input-container .step-button:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-tertiary);
+}
+
+.quantum-input-container .step-button:active {
+    background-color: var(--accent-secondary);
+    color: var(--bg-primary);
+}
+
+.quantum-input-container .step-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.quantum-input-container .step-button i {
+    width: 1rem;
+    height: 1rem;
+    display: block;
+}
+
+.quantum-input-container input[type="number"].quantum-input {
+    background-color: transparent;
+    border: none;
+    color: var(--text-primary);
+    padding: 0.25rem 0.1rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-align: center;
+    flex-grow: 1;
+    min-width: 4em;
+    /* Ensure space for number */
+    outline: none;
+    -moz-appearance: textfield;
+    /* Firefox */
+}
+
+/* Hide spinner buttons */
+.quantum-input-container input[type="number"].quantum-input::-webkit-outer-spin-button,
+.quantum-input-container input[type="number"].quantum-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.quantum-input-container .unit-label {
+    font-size: 0.8rem;
+    color: var(--text-tertiary);
+    flex-shrink: 0;
+    padding-left: 0.25rem;
+    border-left: 1px solid var(--border-primary);
+}
+
+.quantum-control-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.quantum-reset-button {
+    margin-left: auto;
+    /* Pushes button to the right */
+    background: none;
+    border: none;
+    padding: 0.25rem;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.2s ease, color 0.2s ease;
+    flex-shrink: 0;
+}
+
+.quantum-reset-button:hover {
+    opacity: 1;
+    color: var(--warning-color);
+}
+
+.quantum-reset-button i {
+    width: 0.9rem;
+    height: 0.9rem;
+    display: block;
+}
+
+/* --- Integrated Input Group (Pattern Input + Add Buttons) --- */
+.integrated-input-group {
+    display: flex;
+    align-items: center;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: 6px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    padding-right: 0.25rem;
+    /* Space for buttons */
+}
+
+.integrated-input-group:focus-within {
+    border-color: var(--accent-secondary);
+    box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.integrated-input-group input.integrated-input {
+    flex-grow: 1;
+    background-color: transparent;
+    border: none;
+    color: var(--text-primary);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+    outline: none;
+    font-family: var(--font-mono);
+    /* Use mono font */
+}
+
+.integrated-input-group button.integrated-add-button {
+    background-color: transparent;
+    border: none;
+    padding: 0.5rem;
+    /* Consistent padding */
+    margin: 0;
+    line-height: 1;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: color 0.2s ease, background-color 0.2s ease;
+    flex-shrink: 0;
+}
+
+.integrated-input-group button.integrated-add-button.exclude {
+    color: var(--error-color);
+}
+
+.integrated-input-group button.integrated-add-button.exclude:hover {
+    background-color: var(--error-color);
+    color: var(--bg-primary);
+}
+
+.integrated-input-group button.integrated-add-button.include {
+    color: var(--success-color);
+}
+
+.integrated-input-group button.integrated-add-button.include:hover {
+    background-color: var(--success-color);
+    color: var(--bg-primary);
+}
+
+.integrated-input-group button.integrated-add-button i {
+    width: 1.1rem;
+    height: 1.1rem;
+    display: block;
+}
+
+
+/* --- Spinner --- */
+.spinner {
+    border: 3px solid rgba(224, 225, 230, .3);
+    border-radius: 50%;
+    border-top-color: var(--accent-primary);
+    width: 32px;
+    height: 32px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* --- GitHub Link --- */
+#githubLink {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    color: var(--text-tertiary);
+    z-index: 10;
+    transition: color 0.3s ease;
+}
+
+#githubLink:hover {
+    color: var(--accent-secondary);
+}
+
+#githubLink i {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+/* --- Counts Display --- */
+#countsDisplay {
+    margin-top: auto;
+    /* Push to bottom if in flex column */
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-primary);
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+#countsDisplay .token-warning {
+    color: var(--warning-color);
+    font-weight: 600;
+}
+
+#countsDisplay span a {
+    /* Style the tokenizer link */
+    color: var(--accent-secondary);
+    text-decoration: none;
+    font-size: 0.8rem;
+    /* Smaller font */
+}
+
+#countsDisplay span a:hover {
+    text-decoration: underline;
+}
+
+/* --- Output Text Area --- */
+#outputText {
+    flex-grow: 1;
+    background-color: var(--bg-primary);
+    border: none;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    padding: 1rem;
+    resize: none;
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow: auto;
+    /* Use auto for scrollbars */
+    /* Ensure it fills the pane-content */
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    border-radius: 0 0 8px 8px;
+    /* Bottom corners only if pane has header */
+}
+
+#outputText:focus {
+    outline: none;
+}
+
+/* --- Preview Actions --- */
+#previewActions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+#previewActions .apex-button {
+    flex: 1;
+    /* Make buttons share space */
+    justify-content: center;
+}

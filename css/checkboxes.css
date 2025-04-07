@@ -1,0 +1,166 @@
+/* css/checkboxes.css */
+/* Contains the complex custom styling for ALL checkboxes */
+
+.apex-checkbox,
+/* Include all checkbox variants that need this style */
+#directoryStructure input.file-checkbox,
+#directoryStructure input.directory-checkbox,
+#directoryStructure input.index-only-checkbox,
+input.extension-filter-checkbox,
+input.common-exclusion-checkbox,
+input.toggle-checkbox {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-color: transparent;
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    color: currentColor;
+    /* Use parent color for checkmark */
+    cursor: pointer;
+    width: 1em;
+    height: 1em;
+    border: 1px solid var(--border-secondary);
+    border-radius: 3px;
+    transform: translateY(-0.075em);
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    vertical-align: middle;
+    transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+}
+
+.apex-checkbox::before,
+/* Include all checkbox variants */
+#directoryStructure input.file-checkbox::before,
+#directoryStructure input.directory-checkbox::before,
+#directoryStructure input.index-only-checkbox::before,
+input.extension-filter-checkbox::before,
+input.common-exclusion-checkbox::before,
+input.toggle-checkbox::before {
+    content: "";
+    width: 0.65em;
+    height: 0.65em;
+    transform: scale(0);
+    transition: transform 0.1s ease-in-out;
+    box-shadow: inset 1em 1em var(--text-primary);
+    /* Checkmark color */
+    background-color: transparent;
+    /* Checkmark Shape */
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+.apex-checkbox:checked,
+/* Include all checkbox variants */
+#directoryStructure input.file-checkbox:checked,
+#directoryStructure input.directory-checkbox:checked,
+#directoryStructure input.index-only-checkbox:checked,
+input.extension-filter-checkbox:checked,
+input.common-exclusion-checkbox:checked,
+input.toggle-checkbox:checked {
+    background-color: var(--accent-primary);
+    border-color: var(--accent-primary);
+}
+
+/* Specific overrides for different check states/types */
+#directoryStructure input.index-only-checkbox:checked {
+    background-color: var(--success-color);
+    border-color: var(--success-color);
+}
+
+input.extension-filter-checkbox:checked {
+    background-color: var(--accent-secondary);
+    border-color: var(--accent-secondary);
+}
+
+/* Add more overrides if needed for other specific checkbox types */
+
+
+.apex-checkbox:checked::before,
+/* Include all checkbox variants */
+#directoryStructure input.file-checkbox:checked::before,
+#directoryStructure input.directory-checkbox:checked::before,
+#directoryStructure input.index-only-checkbox:checked::before,
+input.extension-filter-checkbox:checked::before,
+input.common-exclusion-checkbox:checked::before,
+input.toggle-checkbox:checked::before {
+    transform: scale(1);
+}
+
+/* Ensure index-only checkmark color is correct */
+#directoryStructure input.index-only-checkbox:checked::before {
+    box-shadow: inset 1em 1em var(--text-primary);
+    /* Keep checkmark white */
+}
+
+
+/* Indeterminate State */
+.apex-checkbox:indeterminate,
+/* Include all checkbox variants */
+#directoryStructure input.file-checkbox:indeterminate,
+#directoryStructure input.directory-checkbox:indeterminate,
+#directoryStructure input.index-only-checkbox:indeterminate,
+input.extension-filter-checkbox:indeterminate,
+input.common-exclusion-checkbox:indeterminate,
+input.toggle-checkbox:indeterminate {
+    background-color: var(--accent-secondary);
+    border-color: var(--accent-secondary);
+}
+
+.apex-checkbox:indeterminate::before,
+/* Include all checkbox variants */
+#directoryStructure input.file-checkbox:indeterminate::before,
+#directoryStructure input.directory-checkbox:indeterminate::before,
+#directoryStructure input.index-only-checkbox:indeterminate::before,
+input.extension-filter-checkbox:indeterminate::before,
+input.common-exclusion-checkbox:indeterminate::before,
+input.toggle-checkbox:indeterminate::before {
+    transform: scale(1);
+    background-color: var(--text-primary);
+    clip-path: polygon(15% 45%, 85% 45%, 85% 55%, 15% 55%);
+    /* Minus sign */
+    box-shadow: none;
+}
+
+/* Focus State */
+.apex-checkbox:focus-visible,
+/* Include all checkbox variants */
+#directoryStructure input.file-checkbox:focus-visible,
+#directoryStructure input.directory-checkbox:focus-visible,
+#directoryStructure input.index-only-checkbox:focus-visible,
+input.extension-filter-checkbox:focus-visible,
+input.common-exclusion-checkbox:focus-visible,
+input.toggle-checkbox:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--bg-primary), 0 0 0 4px var(--accent-glow);
+}
+
+/* Disabled State */
+.apex-checkbox:disabled,
+/* Include all checkbox variants */
+#directoryStructure input.file-checkbox:disabled,
+#directoryStructure input.directory-checkbox:disabled,
+#directoryStructure input.index-only-checkbox:disabled,
+input.extension-filter-checkbox:disabled,
+input.common-exclusion-checkbox:disabled,
+input.toggle-checkbox:disabled {
+    color: var(--border-secondary);
+    border-color: var(--border-primary);
+    background-color: var(--bg-primary);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.apex-checkbox:disabled::before,
+/* Include all checkbox variants */
+#directoryStructure input.file-checkbox:disabled::before,
+#directoryStructure input.directory-checkbox:disabled::before,
+#directoryStructure input.index-only-checkbox:disabled::before,
+input.extension-filter-checkbox:disabled::before,
+input.common-exclusion-checkbox:disabled::before,
+input.toggle-checkbox:disabled::before {
+    box-shadow: inset 1em 1em var(--text-tertiary);
+    background-color: var(--text-tertiary);
+    /* Make checkmark grey */
+}

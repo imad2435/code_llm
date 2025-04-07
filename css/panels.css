@@ -1,0 +1,152 @@
+/* css/panels.css */
+
+.contextual-config-panel {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    width: clamp(320px, 25vw, 400px);
+    background-color: var(--bg-glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 12px;
+    border: 1px solid var(--border-primary);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(110%);
+    /* Start off-screen */
+    opacity: 0;
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease;
+    overflow: hidden;
+    /* Prevent content spill during transition */
+}
+
+.contextual-config-panel.visible {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.config-panel-header {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border-primary);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.config-panel-content {
+    padding: 1rem;
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+/* Style adjustments for specific panels */
+#panelExtensionFilters .config-panel-content {
+    padding-top: 0.5rem;
+}
+
+#panelCommonExclusions .config-panel-content {
+    padding-top: 0.75rem;
+}
+
+#panelOutputOptions .config-panel-content,
+#panelSizeFilters .config-panel-content,
+#panelCustomPatterns .config-panel-content {
+    /* No special padding needed now as sections handle it */
+}
+
+
+.config-panel-close-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 0.25rem;
+    /* Add padding for easier clicking */
+}
+
+.config-panel-close-btn:hover {
+    color: var(--text-primary);
+}
+
+.config-panel-close-btn i {
+    width: 1.2rem;
+    height: 1.2rem;
+    display: block;
+    /* Ensure icon size is respected */
+}
+
+/* Sections within Panels */
+.config-section {
+    margin-bottom: 1.5rem;
+}
+
+.config-section:last-child {
+    margin-bottom: 0;
+}
+
+/* Add borders between sections in specific panels */
+#panelOutputOptions .config-section,
+#panelSizeFilters .config-section,
+#panelCustomPatterns .config-section {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-primary);
+}
+
+#panelOutputOptions .config-panel-content>.config-section:first-child,
+#panelSizeFilters .config-panel-content>.config-section:first-child,
+#panelCustomPatterns .config-panel-content>.config-section:first-child {
+    border-top: none;
+    /* Remove top border from first section */
+    padding-top: 0;
+    /* Remove top padding from first section */
+}
+
+.config-section h4 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Labels within Panels */
+.config-label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.3rem;
+}
+
+/* Grid Layouts in Panels */
+.extension-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 0.75rem;
+}
+
+.exclusion-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    /* Adjusted minmax */
+    gap: 0.75rem;
+}
+
+.toggle-card-grid-2col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+}
+
+.toggle-card-grid-auto {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 0.75rem;
+}

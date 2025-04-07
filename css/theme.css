@@ -1,0 +1,21 @@
+/* css/theme.css */
+/* APEXUI: Quantum Flow UI Styles - Celestial Dark Theme Variables */
+:root {
+    --bg-primary: #0a0f1a;
+    --bg-secondary: #1a1f2e;
+    --bg-tertiary: #2a2f3e;
+    --bg-glass: rgba(26, 31, 46, 0.7);
+    --text-primary: #e0e1e6;
+    --text-secondary: #a0a3af;
+    --text-tertiary: #6b6f7d;
+    --accent-primary: #00bfff;
+    --accent-secondary: #4a90e2;
+    --accent-glow: rgba(0, 191, 255, 0.3);
+    --border-primary: #3a3f4e;
+    --border-secondary: #5a5f6e;
+    --error-color: #ff4d4d;
+    --success-color: #4caf50;
+    --warning-color: #ffcc00;
+    --font-sans: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+}

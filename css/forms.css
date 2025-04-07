@@ -1,0 +1,53 @@
+/* css/forms.css */
+
+/* --- Inputs, Selects, Textareas --- */
+.apex-input,
+.apex-select,
+.apex-textarea {
+    width: 100%;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-primary);
+    color: var(--text-primary);
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+.apex-input:focus,
+.apex-select:focus,
+.apex-textarea:focus {
+    outline: none;
+    border-color: var(--accent-secondary);
+    box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.apex-textarea {
+    min-height: 80px;
+    font-family: var(--font-mono);
+    resize: vertical;
+}
+
+/* --- Labels (Generic / Checkbox) --- */
+/* Specific labels like .config-label are in panels.css */
+/* This is for the general checkbox label styling */
+.apex-checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    cursor: pointer;
+    user-select: none;
+}
+
+.apex-checkbox-label code {
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    color: var(--text-secondary);
+    background-color: rgba(0, 0, 0, 0.2);
+    padding: 0.1em 0.3em;
+    border-radius: 3px;
+}
