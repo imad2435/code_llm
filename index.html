@@ -1101,13 +1101,31 @@
         }
 
         #panelCommonExclusions .config-panel-content {
-            padding-top: 0.5rem;
+            padding-top: 0.75rem;
         }
 
         .exclusion-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
             gap: 0.75rem;
+        }
+
+        .exclusion-card {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            border-radius: 6px;
+            padding: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+            color: var(--text-secondary);
+            position: relative;
+            min-height: 75px;
+            overflow: hidden;
         }
 
         .exclusion-card {
@@ -1132,8 +1150,8 @@
             background-color: var(--bg-secondary);
             border-color: var(--accent-secondary);
             color: var(--text-primary);
-            transform: translateY(-1px);
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
         }
 
         .exclusion-card:active {
@@ -1149,23 +1167,37 @@
             pointer-events: none;
         }
 
+
         .exclusion-card .state-icon {
+            position: absolute;
+            top: 6px;
+            left: 6px;
             width: 1rem;
             height: 1rem;
             color: var(--text-tertiary);
             stroke-width: 2;
-            margin-right: 0.5rem;
-            flex-shrink: 0;
+            transition: color 0.15s ease-in-out;
+        }
+
+        .exclusion-card .feature-icon {
+            width: 1.6rem;
+            height: 1.6rem;
+            margin-bottom: 0.25rem;
+            color: var(--accent-secondary);
+            stroke-width: 1.5;
             transition: color 0.15s ease-in-out;
         }
 
         .exclusion-card .pattern-text {
             font-family: var(--font-mono);
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             font-weight: 500;
             color: var(--text-primary);
             word-break: break-all;
             line-height: 1.2;
+            margin-top: 0.1rem;
+            transition: color 0.15s ease-in-out;
+            max-width: 90%;
         }
 
         .exclusion-card.active {
@@ -1173,10 +1205,8 @@
             background-color: rgba(0, 191, 255, 0.08);
         }
 
-        .exclusion-card.active .state-icon {
-            color: var(--accent-primary);
-        }
-
+        .exclusion-card.active .state-icon,
+        .exclusion-card.active .feature-icon,
         .exclusion-card.active .pattern-text {
             color: var(--accent-primary);
         }
@@ -1192,6 +1222,11 @@
             transform: none;
             box-shadow: none;
             border-color: var(--border-primary);
+        }
+
+        .exclusion-card.disabled .feature-icon,
+        .exclusion-card.disabled .state-icon {
+            color: var(--text-tertiary);
         }
 
         #panelOutputOptions .config-section,
@@ -1602,38 +1637,79 @@
                 <p class="text-xs text-gray-400 mb-4">Click cards to toggle exclusion of common non-source directories.
                 </p>
                 <div class="exclusion-grid">
-                    <div class="exclusion-card" data-target="commonExcludeIdea" role="button" tabindex="0"><input
-                            id="commonExcludeIdea" type="checkbox" data-pattern=".idea/"
-                            class="common-exclusion-checkbox" checked><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text">.idea/</code></div>
-                    <div class="exclusion-card" data-target="commonExcludeVscode" role="button" tabindex="0"><input
-                            id="commonExcludeVscode" type="checkbox" data-pattern=".vscode/"
-                            class="common-exclusion-checkbox" checked><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text">.vscode/</code></div>
-                    <div class="exclusion-card" data-target="commonExcludeNodeModules" role="button" tabindex="0"><input
-                            id="commonExcludeNodeModules" type="checkbox" data-pattern="node_modules/"
-                            class="common-exclusion-checkbox" checked><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text">node_modules/</code></div>
-                    <div class="exclusion-card" data-target="commonExcludeVendor" role="button" tabindex="0"><input
-                            id="commonExcludeVendor" type="checkbox" data-pattern="vendor/"
-                            class="common-exclusion-checkbox" checked><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text">vendor/</code></div>
-                    <div class="exclusion-card" data-target="commonExcludePycache" role="button" tabindex="0"><input
-                            id="commonExcludePycache" type="checkbox" data-pattern="__pycache__/"
-                            class="common-exclusion-checkbox" checked><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text">__pycache__/</code></div>
-                    <div class="exclusion-card" data-target="commonExcludeTarget" role="button" tabindex="0"><input
-                            id="commonExcludeTarget" type="checkbox" data-pattern="target/"
-                            class="common-exclusion-checkbox" checked><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text">target/</code></div>
-                    <div class="exclusion-card" data-target="commonExcludeBuild" role="button" tabindex="0"><input
-                            id="commonExcludeBuild" type="checkbox" data-pattern="build/"
-                            class="common-exclusion-checkbox" checked><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text">build/</code></div>
-                    <div class="exclusion-card" data-target="commonExcludeDist" role="button" tabindex="0"><input
-                            id="commonExcludeDist" type="checkbox" data-pattern="dist/"
-                            class="common-exclusion-checkbox" checked><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text">dist/</code></div>
+
+                    <!-- Card for .idea -->
+                    <div class="exclusion-card" data-target="commonExcludeIdea" role="button" tabindex="0">
+                        <input id="commonExcludeIdea" type="checkbox" data-pattern=".idea/"
+                            class="common-exclusion-checkbox" checked>
+                        <i class="state-icon" data-lucide="square"></i> <!-- State icon -->
+                        <i class="feature-icon" data-lucide="settings-2"></i> <!-- Feature icon -->
+                        <code class="pattern-text">.idea/</code>
+                    </div>
+
+                    <!-- Card for .vscode -->
+                    <div class="exclusion-card" data-target="commonExcludeVscode" role="button" tabindex="0">
+                        <input id="commonExcludeVscode" type="checkbox" data-pattern=".vscode/"
+                            class="common-exclusion-checkbox" checked>
+                        <i class="state-icon" data-lucide="square"></i>
+                        <i class="feature-icon" data-lucide="code"></i>
+                        <code class="pattern-text">.vscode/</code>
+                    </div>
+
+                    <!-- Card for node_modules -->
+                    <div class="exclusion-card" data-target="commonExcludeNodeModules" role="button" tabindex="0">
+                        <input id="commonExcludeNodeModules" type="checkbox" data-pattern="node_modules/"
+                            class="common-exclusion-checkbox" checked>
+                        <i class="state-icon" data-lucide="square"></i>
+                        <i class="feature-icon" data-lucide="package"></i>
+                        <code class="pattern-text">node_modules/</code>
+                    </div>
+
+                    <!-- Card for vendor -->
+                    <div class="exclusion-card" data-target="commonExcludeVendor" role="button" tabindex="0">
+                        <input id="commonExcludeVendor" type="checkbox" data-pattern="vendor/"
+                            class="common-exclusion-checkbox" checked>
+                        <i class="state-icon" data-lucide="square"></i>
+                        <i class="feature-icon" data-lucide="library"></i>
+                        <code class="pattern-text">vendor/</code>
+                    </div>
+
+                    <!-- Card for __pycache__ -->
+                    <div class="exclusion-card" data-target="commonExcludePycache" role="button" tabindex="0">
+                        <input id="commonExcludePycache" type="checkbox" data-pattern="__pycache__/"
+                            class="common-exclusion-checkbox" checked>
+                        <i class="state-icon" data-lucide="square"></i>
+                        <i class="feature-icon" data-lucide="archive"></i>
+                        <code class="pattern-text">__pycache__/</code>
+                    </div>
+
+                    <!-- Card for target -->
+                    <div class="exclusion-card" data-target="commonExcludeTarget" role="button" tabindex="0">
+                        <input id="commonExcludeTarget" type="checkbox" data-pattern="target/"
+                            class="common-exclusion-checkbox" checked>
+                        <i class="state-icon" data-lucide="square"></i>
+                        <i class="feature-icon" data-lucide="folder-output"></i>
+                        <code class="pattern-text">target/</code>
+                    </div>
+
+                    <!-- Card for build -->
+                    <div class="exclusion-card" data-target="commonExcludeBuild" role="button" tabindex="0">
+                        <input id="commonExcludeBuild" type="checkbox" data-pattern="build/"
+                            class="common-exclusion-checkbox" checked>
+                        <i class="state-icon" data-lucide="square"></i>
+                        <i class="feature-icon" data-lucide="folder-cog"></i>
+                        <code class="pattern-text">build/</code>
+                    </div>
+
+                    <!-- Card for dist -->
+                    <div class="exclusion-card" data-target="commonExcludeDist" role="button" tabindex="0">
+                        <input id="commonExcludeDist" type="checkbox" data-pattern="dist/"
+                            class="common-exclusion-checkbox" checked>
+                        <i class="state-icon" data-lucide="square"></i>
+                        <i class="feature-icon" data-lucide="folder-symlink"></i>
+                        <code class="pattern-text">dist/</code>
+                    </div>
+
                 </div>
             </div>
         </div>
