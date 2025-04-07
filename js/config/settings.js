@@ -1,6 +1,6 @@
-// File: code_llm/js/config/settings.js - FINAL
+// File: code_llm/js/config/settings.js - FINAL with Formatting Card Updates
 
-import { setState, getState, getCustomExclusionPatterns, getCustomIncludePatterns } from '../state.js'; // Added getState
+import { setState, getState, getCustomExclusionPatterns, getCustomIncludePatterns } from '../state.js';
 import * as ui from '../uiElements.js';
 import { renderCustomPatterns } from './patterns.js';
 import { reFilterCurrentTree } from '../core/filtering.js';
@@ -8,7 +8,7 @@ import { checkTokenLimit, resetCountsAndWarning } from '../core/textGeneration.j
 import { hideElement, showTemporaryFeedback } from '../ui/helpers.js';
 import { populatePresetDropdown } from './presets.js';
 import { closeCurrentlyOpenPanel } from '../ui/panels.js';
-import { updateToggleShowExcludedButton } from '../handlers/eventListeners.js'; // Import button update function
+import { updateToggleShowExcludedButton, updateExclusionCardVisuals, updateToggleCardVisuals } from '../handlers/eventListeners.js';
 
 /**
  * Gets the current configuration settings from the UI elements.
@@ -29,29 +29,27 @@ export function getCurrentConfig() {
             addLineNumbers: ui.addLineNumbersCheckbox?.checked ?? false,
             wrapCodeBlocks: ui.wrapCodeBlocksCheckbox?.checked ?? true,
             skipBinaryContent: ui.skipBinaryContentCheckbox?.checked ?? false,
+            injectLanguageHint: ui.injectLanguageHintCheckbox?.checked ?? false,
+            injectLineCount: ui.injectLineCountCheckbox?.checked ?? false,
+            injectCharCount: ui.injectCharCountCheckbox?.checked ?? false,
+            injectTokenCount: ui.injectTokenCountCheckbox?.checked ?? false,
+            metadataStyle: ui.metadataCommentStyleSelect?.value ?? 'code',
             fileSeparator: ui.fileSeparatorInput?.value ?? "//--- File: {path} ---//",
             includeSizeMetadata: ui.includeSizeMetadataCheckbox?.checked ?? false,
             indexBranch: ui.indexBranchInput?.value ?? "├── ",
             indexEnd: ui.indexEndInput?.value ?? "└── ",
             indexPipe: ui.indexPipeInput?.value ?? "│   ",
             indexSpace: ui.indexSpaceInput?.value ?? "    ",
-            tokenLimit: ui.tokenLimitInput?.value ? parseInt(ui.tokenLimitInput.value, 10) : null
+            tokenLimit: ui.tokenLimitInput?.value ? parseInt(ui.tokenLimitInput.value, 10) : null,
         }
-        // Note: Default Extensions are handled separately (global preference)
-        // Note: Show Excluded state is handled separately (UI state)
     };
 
-    // Query common exclusion checkboxes dynamically inside their panel context
     const commonExclusionPanel = ui.panelCommonExclusions;
-    if (commonExclusionPanel) {
-        commonExclusionPanel.querySelectorAll('.common-exclusion-checkbox').forEach(cb => {
-            if (cb.id) config.commonExclusions[cb.id] = cb.checked;
-        });
+    let commonCheckboxes = commonExclusionPanel ? commonExclusionPanel.querySelectorAll('.common-exclusion-checkbox') : ui.commonExclusionCheckboxes;
+    if (commonCheckboxes) {
+        commonCheckboxes.forEach(cb => { if (cb.id) config.commonExclusions[cb.id] = cb.checked; });
     } else {
-        // Fallback (less ideal)
-        ui.commonExclusionCheckboxes.forEach(cb => {
-            if (cb.id) config.commonExclusions[cb.id] = cb.checked;
-        });
+        console.warn("Could not find common exclusions checkboxes during getCurrentConfig.");
     }
 
     return config;
@@ -64,63 +62,73 @@ export function getCurrentConfig() {
 export function applyLoadedConfig(config) {
     console.log("Applying loaded config:", config);
 
-    // Common Exclusions
     const commonExclusionPanel = ui.panelCommonExclusions;
-    const commonDefaults = { // Use same defaults as in handleResetSettings
+    const commonDefaults = {
         commonExcludeIdea: true, commonExcludeVscode: true, commonExcludeNodeModules: true,
         commonExcludeVendor: true, commonExcludePycache: true, commonExcludeTarget: true,
         commonExcludeBuild: true, commonExcludeDist: true,
     };
     if (commonExclusionPanel) {
-        commonExclusionPanel.querySelectorAll('.common-exclusion-checkbox').forEach(cb => {
-            if (cb.id) {
-                // Use saved value, fallback to defined default, then false
-                cb.checked = config.commonExclusions?.[cb.id] ?? (commonDefaults[cb.id] ?? false);
+        commonExclusionPanel.querySelectorAll('.exclusion-card').forEach(card => {
+            const checkboxId = card.dataset.target;
+            const checkbox = checkboxId ? commonExclusionPanel.querySelector(`#${checkboxId}`) : null;
+            if (checkbox && checkbox.id) {
+                checkbox.checked = config.commonExclusions?.[checkbox.id] ?? (commonDefaults[checkbox.id] ?? false);
+                updateExclusionCardVisuals(card, checkbox.checked);
             }
         });
     } else {
         console.warn("Common exclusions panel not found during apply config.");
     }
 
-    // Custom Patterns
     setState({
         customExclusionPatterns: Array.isArray(config.customExclusions) ? [...config.customExclusions].sort() : [],
         customIncludePatterns: Array.isArray(config.customInclusions) ? [...config.customInclusions].sort() : []
     });
-    renderCustomPatterns(); // Renders patterns in their panel
+    renderCustomPatterns();
 
-    // Size Filters
     if (config.filterOptions) {
         if (ui.minSizeInput) ui.minSizeInput.value = config.filterOptions.minSizeKB ?? "";
         if (ui.maxSizeInput) ui.maxSizeInput.value = config.filterOptions.maxSizeKB ?? "";
-    } else { // Reset if missing
+    } else {
         if (ui.minSizeInput) ui.minSizeInput.value = "";
         if (ui.maxSizeInput) ui.maxSizeInput.value = "";
     }
 
-    // Output Options
-    const outputDefaults = { // Define defaults for output options
+    const outputOptionsPanel = ui.panelOutputOptions;
+    const outputDefaults = {
         includeIndex: true, addLineNumbers: false, wrapCodeBlocks: true, skipBinaryContent: false,
+        injectLanguageHint: false, injectLineCount: false, injectCharCount: false, injectTokenCount: false,
+        metadataStyle: 'code',
         fileSeparator: "//--- File: {path} ---//", includeSizeMetadata: false,
         indexBranch: "├── ", indexEnd: "└── ", indexPipe: "│   ", indexSpace: "    ",
         tokenLimit: null
     };
-    const optionsToApply = config.outputOptions || {}; // Use empty object if missing
+    const optionsToApply = config.outputOptions || {};
     Object.keys(outputDefaults).forEach(key => {
-        const element = ui[`${key}Checkbox`] || ui[`${key}Input`]; // Find corresponding element (checkbox or input)
+        const checkboxId = `${key}Checkbox`; const inputId = `${key}Input`; const selectId = `${key}Select`;
+        const element = ui[checkboxId] || ui[inputId] || ui[selectId];
+
         if (element) {
-            const value = optionsToApply[key] ?? outputDefaults[key]; // Use saved value or default
+            const value = optionsToApply[key] ?? outputDefaults[key];
+            const card = outputOptionsPanel?.querySelector(`.toggle-card[data-target="${element.id}"]`);
+
             if (element.type === 'checkbox') {
                 element.checked = Boolean(value);
+                if (card) { updateToggleCardVisuals(card, element.checked); }
+                else { /* Might be a standard checkbox like includeSizeMetadata - no card visual */ }
+            } else if (element.tagName.toLowerCase() === 'select') {
+                element.value = value;
+                if (element.value !== value) { element.value = outputDefaults[key]; }
             } else {
-                element.value = value ?? ""; // Use empty string for null/undefined values in inputs
+                element.value = (value === null || value === undefined) ? "" : value;
             }
         }
     });
 
-    reFilterCurrentTree(); // Apply the loaded filter settings to the tree
-    checkTokenLimit();     // Update token limit warning based on loaded value
-    closeCurrentlyOpenPanel(); // Close the panel after applying config
+    reFilterCurrentTree();
+    checkTokenLimit();
+    closeCurrentlyOpenPanel();
     console.log("Config applied successfully.");
 }
 
@@ -130,7 +138,7 @@ export function applyLoadedConfig(config) {
 export function invalidatePresetSelection() {
     if (ui.filterPresetsSelect && ui.filterPresetsSelect.value !== "") {
         ui.filterPresetsSelect.value = "";
-        if (ui.deletePresetBtn) hideElement(ui.deletePresetBtn); // Hide delete button
+        if (ui.deletePresetBtn) hideElement(ui.deletePresetBtn);
     }
 }
 
@@ -140,7 +148,6 @@ export function invalidatePresetSelection() {
 export function handleResetSettings() {
     console.log('Resetting settings to default...');
 
-    // Reset Common Exclusions
     const defaultCommonChecked = {
         commonExcludeIdea: true, commonExcludeVscode: true, commonExcludeNodeModules: true,
         commonExcludeVendor: true, commonExcludePycache: true, commonExcludeTarget: true,
@@ -148,52 +155,71 @@ export function handleResetSettings() {
     };
     const commonExclusionPanel = ui.panelCommonExclusions;
     if (commonExclusionPanel) {
-        commonExclusionPanel.querySelectorAll('.common-exclusion-checkbox').forEach(cb => {
-            cb.checked = defaultCommonChecked[cb.id] ?? false;
+        commonExclusionPanel.querySelectorAll('.exclusion-card').forEach(card => {
+            const checkboxId = card.dataset.target;
+            const checkbox = checkboxId ? commonExclusionPanel.querySelector(`#${checkboxId}`) : null;
+            if (checkbox && checkbox.id) {
+                checkbox.checked = defaultCommonChecked[checkbox.id] ?? false;
+                updateExclusionCardVisuals(card, checkbox.checked);
+            }
         });
     } else {
-        ui.commonExclusionCheckboxes.forEach(cb => cb.checked = defaultCommonChecked[cb.id] ?? false);
+        console.warn("Could not find common exclusions panel during reset.");
     }
 
-    // Reset Custom Patterns State & Render
     setState({ customExclusionPatterns: [], customIncludePatterns: [] });
     renderCustomPatterns();
 
-    // Reset Presets Dropdown Visual State
     if (ui.filterPresetsSelect) ui.filterPresetsSelect.value = "";
     if (ui.deletePresetBtn) hideElement(ui.deletePresetBtn);
-    // Note: Does not delete saved presets, just resets UI selection
 
-    // Reset Size Filters
     if (ui.minSizeInput) ui.minSizeInput.value = "";
     if (ui.maxSizeInput) ui.maxSizeInput.value = "";
 
-    // Reset Output Options
-    if (ui.includeIndexCheckbox) ui.includeIndexCheckbox.checked = true;
-    if (ui.addLineNumbersCheckbox) ui.addLineNumbersCheckbox.checked = false;
-    if (ui.wrapCodeBlocksCheckbox) ui.wrapCodeBlocksCheckbox.checked = true;
-    if (ui.skipBinaryContentCheckbox) ui.skipBinaryContentCheckbox.checked = false;
+    const outputOptionsPanel = ui.panelOutputOptions;
+    if (outputOptionsPanel) {
+        const cardCheckboxes = [
+            ui.includeIndexCheckbox, ui.addLineNumbersCheckbox, ui.wrapCodeBlocksCheckbox,
+            ui.skipBinaryContentCheckbox, ui.injectLanguageHintCheckbox, ui.injectLineCountCheckbox,
+            ui.injectCharCountCheckbox, ui.injectTokenCountCheckbox, ui.includeSizeMetadataCheckbox
+        ];
+        const cardDefaults = {
+            includeIndex: true, addLineNumbers: false, wrapCodeBlocks: true, skipBinaryContent: false,
+            injectLanguageHint: false, injectLineCount: false, injectCharCount: false, injectTokenCount: false,
+            includeSizeMetadata: false
+        };
+        cardCheckboxes.forEach(checkbox => {
+            if (checkbox && checkbox.id) {
+                const card = outputOptionsPanel.querySelector(`.toggle-card[data-target="${checkbox.id}"]`);
+                const defaultValue = cardDefaults[checkbox.id.replace('Checkbox', '')] ?? false;
+                checkbox.checked = defaultValue;
+                if (card) updateToggleCardVisuals(card, defaultValue);
+            }
+        });
+    } else { console.warn("Output options panel not found during reset."); }
+
+    if (ui.metadataCommentStyleSelect) ui.metadataCommentStyleSelect.value = 'code';
     if (ui.fileSeparatorInput) ui.fileSeparatorInput.value = "//--- File: {path} ---//";
-    if (ui.includeSizeMetadataCheckbox) ui.includeSizeMetadataCheckbox.checked = false;
     if (ui.indexBranchInput) ui.indexBranchInput.value = "├── ";
     if (ui.indexEndInput) ui.indexEndInput.value = "└── ";
     if (ui.indexPipeInput) ui.indexPipeInput.value = "│   ";
     if (ui.indexSpaceInput) ui.indexSpaceInput.value = "    ";
     if (ui.tokenLimitInput) ui.tokenLimitInput.value = "";
 
-    // Reset Show Excluded State and Button Appearance
-    const defaultShowExcluded = false; // Default is usually to hide excluded
+    const defaultShowExcluded = false;
     setState({ showExcludedFiles: defaultShowExcluded });
-    updateToggleShowExcludedButton(defaultShowExcluded); // Update button visual state
+    updateToggleShowExcludedButton(defaultShowExcluded);
 
-    // Apply Changes
     reFilterCurrentTree();
     resetCountsAndWarning();
 
-    // Feedback
     if (ui.resetSettingsBtn) showTemporaryFeedback(ui.resetSettingsBtn, '<i data-lucide="check" class="w-4 h-4 mr-1"></i> Reset!', 1500);
 
-    // Refresh icons if needed (might be handled by specific resets)
-    if (typeof lucide !== 'undefined') lucide.createIcons({ attrs: { 'stroke-width': 1.5 } });
+    closeCurrentlyOpenPanel();
+
+    if (typeof lucide !== 'undefined') {
+        try { lucide.createIcons({ attrs: { 'stroke-width': 1.5 } }); }
+        catch (e) { console.error("Lucide error during reset:", e); }
+    }
     console.log('Settings reset complete.');
 }

@@ -1,15 +1,14 @@
-// File: code_llm/js/handlers/eventListeners.js - FINAL with Centralized State Preservation Trigger
+// File: code_llm/js/handlers/eventListeners.js - FINAL with Step Button Fix
 
 import * as ui from '../uiElements.js';
 import { handleDirectorySelection, handleZipSelection, setupDragDropListeners } from './inputHandlers.js';
 import { handleGenerateText, checkTokenLimit } from '../core/textGeneration.js';
 import { handleCopyText, handleDownloadText } from '../core/clipboardDownload.js';
-// Import captureTreeState for direct use if needed elsewhere, but reFilter handles it for filtering changes
 import { toggleAllFolders, toggleSelectAllFiles, handleSelectByPattern, captureTreeState } from '../ui/treeView.js';
 import { handleResetSettings, invalidatePresetSelection, getCurrentConfig } from '../config/settings.js';
 import { handlePresetChange, handleSavePreset, handleLoadConfigClick, handleLoadConfigFile, handleDeletePreset } from '../config/presets.js';
 import { handleAddCustomExclusion, handleAddCustomInclude } from '../config/patterns.js';
-import { reFilterCurrentTree } from '../core/filtering.js'; // Main function for filtering updates
+import { reFilterCurrentTree } from '../core/filtering.js';
 import { getState, setState } from '../state.js';
 import { setupPanelControls } from '../ui/panels.js';
 
@@ -17,140 +16,200 @@ import { setupPanelControls } from '../ui/panels.js';
  * Updates the appearance of the "Show/Hide Excluded" button.
  * @param {boolean} isActive - True if showing excluded, false otherwise.
  */
-export function updateToggleShowExcludedButton(isActive) { // Exported for use elsewhere
+export function updateToggleShowExcludedButton(isActive) {
     const button = ui.toggleShowExcludedBtn;
     if (!button) return;
-
     const iconEl = button.querySelector('i[data-lucide]');
     const textEl = button.querySelector('span');
-
     if (isActive) {
-        button.classList.add('active');
-        button.title = "Hide excluded files/folders";
-        if (iconEl) iconEl.setAttribute('data-lucide', 'eye');
-        if (textEl) textEl.textContent = "Showing Excluded";
+        button.classList.add('active'); button.title = "Hide excluded files/folders";
+        if (iconEl) iconEl.setAttribute('data-lucide', 'eye'); if (textEl) textEl.textContent = "Showing Excluded";
     } else {
-        button.classList.remove('active');
-        button.title = "Show excluded files/folders";
-        if (iconEl) iconEl.setAttribute('data-lucide', 'eye-off');
-        if (textEl) textEl.textContent = "Show Excluded";
+        button.classList.remove('active'); button.title = "Show excluded files/folders";
+        if (iconEl) iconEl.setAttribute('data-lucide', 'eye-off'); if (textEl) textEl.textContent = "Show Excluded";
     }
-    // Re-render the icon
-    if (typeof lucide !== 'undefined' && iconEl) {
-        try { lucide.createIcons({ nodes: [button], attrs: { 'stroke-width': 1.5 } }); }
-        catch (e) { console.error("Lucide error updating toggle button:", e); }
+    if (typeof lucide !== 'undefined' && iconEl) { try { lucide.createIcons({ nodes: [button], attrs: { 'stroke-width': 1.5 } }); } catch (e) { console.error("Lucide error updating toggle button:", e); } }
+}
+
+/**
+ * Updates the visual state of a common exclusion card.
+ * @param {HTMLElement} cardElement - The card div element.
+ * @param {boolean} isChecked - The checked state of the underlying checkbox.
+ */
+export function updateExclusionCardVisuals(cardElement, isChecked) {
+    const iconEl = cardElement.querySelector('.state-icon');
+    if (!iconEl) return;
+    const newIcon = isChecked ? 'check-square' : 'square';
+    cardElement.classList.toggle('active', isChecked);
+    if (iconEl.getAttribute('data-lucide') !== newIcon) {
+        iconEl.setAttribute('data-lucide', newIcon);
+        if (typeof lucide !== 'undefined') { try { lucide.createIcons({ nodes: [iconEl], attrs: { 'stroke-width': 2 } }); } catch (e) { console.error("Error updating exclusion card icon:", e); } }
     }
 }
 
+/**
+ * Updates the visual state of a generic toggle card (used in Output Formatting).
+ * @param {HTMLElement} cardElement - The card div element.
+ * @param {boolean} isChecked - The checked state of the underlying checkbox.
+ */
+export function updateToggleCardVisuals(cardElement, isChecked) {
+    const iconEl = cardElement.querySelector('.state-icon');
+    if (!iconEl) return;
+    const newIcon = isChecked ? 'check-square' : 'square';
+    cardElement.classList.toggle('active', isChecked);
+    if (iconEl.getAttribute('data-lucide') !== newIcon) {
+        iconEl.setAttribute('data-lucide', newIcon);
+        if (typeof lucide !== 'undefined') { try { lucide.createIcons({ nodes: [iconEl], attrs: { 'stroke-width': 2 } }); } catch (e) { console.error("Error updating toggle card icon:", e); } }
+    }
+}
 
-// --- Main Event Listener Setup ---
+/**
+ * Handles clicks on step buttons (+/-) for numeric inputs.
+ * @param {Event} event - The click event.
+ */
+function handleStepButtonClick(event) {
+    event.stopPropagation(); // <<<--- ADD THIS LINE to prevent bubbling
+
+    const button = event.currentTarget;
+    const targetInputId = button.dataset.target;
+    const targetInput = document.getElementById(targetInputId);
+    if (!targetInput) { console.warn("Target input not found for step button:", targetInputId); return; }
+    const stepAttr = targetInput.getAttribute('step');
+    const minAttr = targetInput.getAttribute('min');
+    let step = stepAttr && !isNaN(parseFloat(stepAttr)) ? parseFloat(stepAttr) : 1;
+    if (targetInputId === 'tokenLimitInput' && step < 1000) { step = 1000; }
+    if (targetInputId === 'maxSizeInput' && step < 100) { step = 100; }
+    if (targetInputId === 'minSizeInput' && step < 10) { step = 10; }
+    const minVal = minAttr && !isNaN(parseFloat(minAttr)) ? parseFloat(minAttr) : null;
+    const isDecrement = button.classList.contains('step-down');
+    const currentValue = parseFloat(targetInput.value);
+    let newValue;
+    if (isNaN(currentValue)) { newValue = (isDecrement) ? (minVal !== null ? minVal : 0) : (minVal !== null ? Math.max(minVal, step) : step); }
+    else { newValue = isDecrement ? currentValue - step : currentValue + step; }
+    if (minVal !== null && newValue < minVal) { newValue = minVal; }
+    if (minVal === 0 || minVal === null) { newValue = Math.max(0, newValue); }
+    const stepString = step.toString();
+    const decimalPlaces = stepString.includes('.') ? stepString.split('.').pop().length : 0;
+    newValue = parseFloat(newValue.toFixed(decimalPlaces));
+    targetInput.value = newValue;
+    const eventType = (targetInputId === 'tokenLimitInput') ? 'input' : 'change';
+    targetInput.dispatchEvent(new Event(eventType, { bubbles: true }));
+}
+
+/**
+ * Sets up all primary event listeners for the application UI.
+ */
 export function setupEventListeners() {
-    // --- Input Handling ---
+
     if (ui.directoryPicker) ui.directoryPicker.addEventListener('change', handleDirectorySelection);
     if (ui.zipPicker) ui.zipPicker.addEventListener('change', (event) => handleZipSelection(event.target.files[0]));
-    setupDragDropListeners(); // Attaches listeners to the input portal
+    setupDragDropListeners();
 
-    // --- Core Actions ---
     if (ui.generateTextButton) ui.generateTextButton.addEventListener('click', handleGenerateText);
     if (ui.copyButton) ui.copyButton.addEventListener('click', handleCopyText);
     if (ui.downloadButton) ui.downloadButton.addEventListener('click', handleDownloadText);
     if (ui.resetSettingsBtn) ui.resetSettingsBtn.addEventListener('click', handleResetSettings);
 
-    // --- Panel Controls ---
-    setupPanelControls(); // Sets up listeners for opening/closing panels via trigger buttons
+    setupPanelControls();
 
-    // --- Tree View Controls (Navigator Pane Footer & Controls Div) ---
     if (ui.expandAllBtn) ui.expandAllBtn.addEventListener('click', () => toggleAllFolders(true));
     if (ui.collapseAllBtn) ui.collapseAllBtn.addEventListener('click', () => toggleAllFolders(false));
     if (ui.selectAllBtn) ui.selectAllBtn.addEventListener('click', () => toggleSelectAllFiles(true));
     if (ui.deselectAllBtn) ui.deselectAllBtn.addEventListener('click', () => toggleSelectAllFiles(false));
 
-    // Show/Hide Excluded Button (Navigator Footer) - Simplified
     if (ui.toggleShowExcludedBtn) {
         ui.toggleShowExcludedBtn.addEventListener('click', () => {
-            // 1. Update State
-            const currentState = getState().showExcludedFiles;
-            const newState = !currentState;
+            const newState = !getState().showExcludedFiles;
             setState({ showExcludedFiles: newState });
-
-            // 2. Update Button Appearance
             updateToggleShowExcludedButton(newState);
-
-            // 3. Trigger Re-Filter (which now handles state preservation internally)
             reFilterCurrentTree();
         });
     } else {
         console.warn("Toggle Show Excluded Button not found.");
     }
 
-    // Pattern Selection Controls (Navigator Controls Div)
     if (ui.selectPatternBtn) ui.selectPatternBtn.addEventListener('click', () => handleSelectByPattern(true));
     if (ui.deselectPatternBtn) ui.deselectPatternBtn.addEventListener('click', () => handleSelectByPattern(false));
-    if (ui.patternInput) ui.patternInput.addEventListener('keypress', (event) => {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            handleSelectByPattern(true); // Default to select on Enter
-        }
-    });
+    if (ui.patternInput) ui.patternInput.addEventListener('keypress', (event) => { if (event.key === 'Enter') { event.preventDefault(); handleSelectByPattern(true); } });
 
-    // --- Configuration Listeners (Inside Panels) ---
-
-    // Presets Panel
     if (ui.filterPresetsSelect) ui.filterPresetsSelect.addEventListener('change', handlePresetChange);
-    if (ui.savePresetBtn) ui.savePresetBtn.addEventListener('click', () => handleSavePreset(getCurrentConfig)); // Pass function ref
+    if (ui.savePresetBtn) ui.savePresetBtn.addEventListener('click', () => handleSavePreset(getCurrentConfig));
     if (ui.loadConfigBtn) ui.loadConfigBtn.addEventListener('click', handleLoadConfigClick);
     if (ui.loadConfigFileInput) ui.loadConfigFileInput.addEventListener('change', handleLoadConfigFile);
     if (ui.deletePresetBtn) ui.deletePresetBtn.addEventListener('click', handleDeletePreset);
 
-    // Function to run when filter-affecting options change (Common, Custom, Size)
     const reFilterOnChange = () => {
-        invalidatePresetSelection(); // Mark config as changed
-        reFilterCurrentTree();       // Apply filters and update tree (preserves state)
+        invalidatePresetSelection();
+        reFilterCurrentTree();
     };
 
-    // Common Exclusions Panel (Event Delegation)
     const commonExclusionsPanel = ui.panelCommonExclusions;
     if (commonExclusionsPanel) {
-        commonExclusionsPanel.addEventListener('change', (event) => {
-            if (event.target.classList.contains('common-exclusion-checkbox')) {
-                reFilterOnChange(); // Will preserve state
+        commonExclusionsPanel.querySelectorAll('.exclusion-card').forEach(card => {
+            const checkboxId = card.dataset.target;
+            const checkbox = checkboxId ? commonExclusionsPanel.querySelector(`#${checkboxId}`) : null;
+            if (checkbox) {
+                updateExclusionCardVisuals(card, checkbox.checked);
+                card.addEventListener('click', () => {
+                    if (checkbox) { checkbox.checked = !checkbox.checked; updateExclusionCardVisuals(card, checkbox.checked); reFilterOnChange(); }
+                    else { console.warn("Target checkbox not found for exclusion card:", card); }
+                });
+                card.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); card.click(); } });
             }
         });
     } else {
-        console.warn("Common Exclusions panel not found for event delegation.");
+        console.warn("Common Exclusions panel not found for attaching card listeners.");
     }
 
-    // Custom Patterns Panel
-    // handleAddCustomExclusion/Include functions implicitly call reFilterCurrentTree which preserves state
     if (ui.addCustomExclusionBtn) ui.addCustomExclusionBtn.addEventListener('click', handleAddCustomExclusion);
-    if (ui.customExclusionInput) ui.customExclusionInput.addEventListener('keypress', (event) => {
-        if (event.key === 'Enter') { event.preventDefault(); handleAddCustomExclusion(); }
-    });
+    if (ui.customExclusionInput) ui.customExclusionInput.addEventListener('keypress', (event) => { if (event.key === 'Enter') { event.preventDefault(); handleAddCustomExclusion(); } });
     if (ui.addCustomIncludeBtn) ui.addCustomIncludeBtn.addEventListener('click', handleAddCustomInclude);
-    if (ui.customIncludeInput) ui.customIncludeInput.addEventListener('keypress', (event) => {
-        if (event.key === 'Enter') { event.preventDefault(); handleAddCustomInclude(); }
-    });
+    if (ui.customIncludeInput) ui.customIncludeInput.addEventListener('keypress', (event) => { if (event.key === 'Enter') { event.preventDefault(); handleAddCustomInclude(); } });
 
-    // Size Filters Panel
-    if (ui.minSizeInput) ui.minSizeInput.addEventListener('change', reFilterOnChange); // Will preserve state
-    if (ui.maxSizeInput) ui.maxSizeInput.addEventListener('change', reFilterOnChange); // Will preserve state
+    if (ui.minSizeInput) ui.minSizeInput.addEventListener('change', reFilterOnChange);
+    if (ui.maxSizeInput) ui.maxSizeInput.addEventListener('change', reFilterOnChange);
 
-    // Output Options Panel (Invalidate Preset Only on Change)
-    const outputOptionElements = [
-        ui.includeIndexCheckbox, ui.addLineNumbersCheckbox, ui.wrapCodeBlocksCheckbox,
-        ui.skipBinaryContentCheckbox, ui.fileSeparatorInput, ui.includeSizeMetadataCheckbox,
-        ui.indexBranchInput, ui.indexEndInput, ui.indexPipeInput, ui.indexSpaceInput,
-        ui.tokenLimitInput
-    ];
-    outputOptionElements.forEach(el => {
-        if (el) {
-            const eventType = (el.type === 'checkbox' || el.tagName.toLowerCase() === 'select') ? 'change' : 'input';
-            el.addEventListener(eventType, invalidatePresetSelection); // Doesn't need reFilter immediately
-        }
-    });
-    if (ui.tokenLimitInput) ui.tokenLimitInput.addEventListener('input', checkTokenLimit); // Immediate check for token limit
+    const outputOptionsPanel = ui.panelOutputOptions;
+    if (outputOptionsPanel) {
+        outputOptionsPanel.querySelectorAll('.toggle-card').forEach(card => {
+            const checkboxId = card.dataset.target;
+            const checkbox = checkboxId ? outputOptionsPanel.querySelector(`#${checkboxId}`) : null;
+            if (checkbox) {
+                updateToggleCardVisuals(card, checkbox.checked);
+                card.addEventListener('click', () => {
+                    checkbox.checked = !checkbox.checked; updateToggleCardVisuals(card, checkbox.checked); invalidatePresetSelection();
+                });
+                card.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); card.click(); } });
+            } else { console.warn("Target checkbox not found for toggle card:", card); }
+        });
 
-    // Default Initial Selection Panel Listeners (Handled within defaultExtensions.js initializer)
+        outputOptionsPanel.querySelectorAll('.step-button').forEach(button => {
+            button.addEventListener('click', handleStepButtonClick);
+        });
+
+        const otherOutputOptionElements = [
+            ui.metadataCommentStyleSelect, ui.fileSeparatorInput,
+            ui.indexBranchInput, ui.indexEndInput, ui.indexPipeInput, ui.indexSpaceInput,
+            ui.tokenLimitInput
+        ];
+        otherOutputOptionElements.forEach(el => {
+            if (el) {
+                const eventType = (el.tagName.toLowerCase() === 'select') ? 'change' : 'input';
+                el.addEventListener(eventType, invalidatePresetSelection);
+            }
+        });
+        if (ui.tokenLimitInput) ui.tokenLimitInput.addEventListener('input', checkTokenLimit);
+
+    } else {
+        console.warn("Output Options panel not found for attaching listeners.");
+    }
+
+    const sizeFiltersPanel = ui.panelSizeFilters;
+    if (sizeFiltersPanel) {
+        sizeFiltersPanel.querySelectorAll('.step-button').forEach(button => {
+            button.addEventListener('click', handleStepButtonClick);
+        });
+    }
 
     console.log("ApexUI Event Listeners Initialized.");
 }

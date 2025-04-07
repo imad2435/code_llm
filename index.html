@@ -6,9 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="/favicon.ico" type="image/x-icon">
     <title>Repo2Text Quantum Flow</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="js/lucide.min.js"></script> <!-- Library for icons -->
-    <!-- Google tag (gtag.js) - Kept from original -->
+    <script src="https://cdn.tailwindcss.com"></script> <!-- Note: Dev only -->
+    <script src="js/lucide.min.js"></script>
+    <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-CYF86LN5WM"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -16,7 +16,7 @@
         gtag('js', new Date());
         gtag('config', 'G-CYF86LN5WM');
     </script>
-    <!-- JSZip/Tokenizer Dependencies - Kept from original -->
+    <!-- JSZip/Tokenizer Dependencies -->
     <script src="js/jszip.min.js"></script>
     <script src="js/vendor/o200k_base.js"></script>
 
@@ -24,40 +24,24 @@
         /* APEXUI: Quantum Flow UI Styles - Celestial Dark Theme */
         :root {
             --bg-primary: #0a0f1a;
-            /* Deep space blue/black */
             --bg-secondary: #1a1f2e;
-            /* Slightly lighter panel background */
             --bg-tertiary: #2a2f3e;
-            /* Hover/active states */
             --bg-glass: rgba(26, 31, 46, 0.7);
-            /* Glassmorphism panel background */
             --text-primary: #e0e1e6;
-            /* Light grey/off-white */
             --text-secondary: #a0a3af;
-            /* Muted grey */
             --text-tertiary: #6b6f7d;
-            /* Darker grey for hints/disabled */
             --accent-primary: #00bfff;
-            /* Deep sky blue / Electric blue */
             --accent-secondary: #4a90e2;
-            /* Softer blue */
             --accent-glow: rgba(0, 191, 255, 0.3);
-            /* Glow effect for accent */
             --border-primary: #3a3f4e;
-            /* Subtle borders */
             --border-secondary: #5a5f6e;
-            /* Stronger borders / dividers */
             --error-color: #ff4d4d;
             --success-color: #4caf50;
             --warning-color: #ffcc00;
-
             --font-sans: 'Inter', sans-serif;
-            /* Modern sans-serif - Requires Google Fonts import or system fallback */
             --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-            /* Modern monospace - Requires import or fallback */
         }
 
-        /* Basic Reset & Font Setup */
         html {
             scroll-behavior: smooth;
         }
@@ -71,12 +55,10 @@
             height: 100vh;
             width: 100vw;
             overflow: hidden;
-            /* Prevent body scroll */
             display: flex;
             flex-direction: column;
         }
 
-        /* Scrollbar styling (optional, for aesthetics) */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -98,7 +80,6 @@
             background-color: var(--border-secondary);
         }
 
-        /* Input Portal Styling */
         #inputPortalContainer {
             position: fixed;
             inset: 0;
@@ -138,7 +119,6 @@
             border-color: var(--accent-primary);
         }
 
-        /* Added drag style */
         #inputPortal i {
             width: 60px;
             height: 60px;
@@ -158,13 +138,11 @@
             font-weight: 500;
         }
 
-        /* Main App Layout */
         #appContainer {
             display: flex;
             height: 100vh;
             width: 100%;
             opacity: 0;
-            /* Start hidden */
             transition: opacity 0.5s ease-in;
             position: relative;
             padding: 1rem;
@@ -175,7 +153,6 @@
             opacity: 1;
         }
 
-        /* Panes Styling */
         .pane {
             display: flex;
             flex-direction: column;
@@ -190,7 +167,6 @@
         #pane-navigator {
             flex: 0 0 28%;
             min-width: 280px;
-            /* Ensure navigator isn't too squished */
         }
 
         #pane-command-center {
@@ -215,7 +191,6 @@
         }
 
         .pane-content {
-            /* padding: 1rem; */
             overflow-y: auto;
             flex-grow: 1;
         }
@@ -231,14 +206,12 @@
             background-color: rgba(0, 0, 0, 0.1);
         }
 
-        /* Navigator Pane Styling */
         #pane-navigator .pane-content {
             padding: 1rem;
             display: flex;
             flex-direction: column;
         }
 
-        /* Added padding & flex */
         #navigatorQuickFilter {
             width: 100%;
             background-color: var(--bg-primary);
@@ -262,10 +235,8 @@
             flex-grow: 1;
             overflow-y: auto;
             margin-bottom: 1rem;
-            /* Added margin */
         }
 
-        /* Tree View Styling */
         #directoryStructure ul {
             list-style: none;
             padding-left: 1.25rem;
@@ -332,14 +303,6 @@
             vertical-align: middle;
         }
 
-        #directoryStructure .index-only-checkbox {
-            width: 0.8rem;
-            height: 0.8rem;
-            accent-color: var(--success-color);
-            vertical-align: middle;
-            margin-right: 0.25rem;
-        }
-
         #directoryStructure .index-only-control label {
             font-size: 0.75rem;
             color: var(--success-color);
@@ -367,15 +330,16 @@
             color: var(--text-primary);
         }
 
-        /* Tree Controls Div */
         #treeControls {
             padding-top: 1rem;
             border-top: 1px solid var(--border-primary);
             flex-shrink: 0;
         }
 
+        #pane-navigator .pane-footer {
+            background-color: transparent;
+        }
 
-        /* Command Center Styling */
         #pane-command-center .pane-content {
             padding: 1rem;
             display: flex;
@@ -386,7 +350,6 @@
             display: flex;
             gap: 0.75rem;
             margin-bottom: 1.5rem;
-            /* Increased margin */
             flex-wrap: wrap;
             align-items: center;
             flex-shrink: 0;
@@ -429,7 +392,6 @@
             flex-shrink: 0;
         }
 
-        /* Added flex-shrink */
         .apex-button-primary {
             background-color: var(--accent-primary);
             color: var(--bg-primary);
@@ -443,11 +405,9 @@
             box-shadow: 0 0 10px var(--accent-glow);
         }
 
-        /* Configuration Hub Grid Styling */
         #configHub {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            /* Responsive grid */
             gap: 1rem;
             margin-bottom: 1.5rem;
             flex-shrink: 0;
@@ -467,7 +427,6 @@
             transition: all 0.2s ease-in-out;
             color: var(--text-secondary);
             min-height: 100px;
-            /* Ensure cards have some height */
         }
 
         .config-card:hover,
@@ -498,7 +457,6 @@
             line-height: 1.3;
         }
 
-        /* Counts Display */
         #countsDisplay {
             margin-top: auto;
             padding-top: 0.75rem;
@@ -526,7 +484,6 @@
             text-decoration: underline;
         }
 
-        /* Contextual Config Panels */
         .contextual-config-panel {
             position: absolute;
             top: 1rem;
@@ -588,12 +545,25 @@
             height: 1.2rem;
         }
 
-        /* Form elements inside panels */
         .config-section {
             margin-bottom: 1.5rem;
         }
 
         .config-section:last-child {
+            margin-bottom: 0;
+        }
+
+        #panelOutputOptions .config-section {
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-primary);
+        }
+
+        #panelOutputOptions .config-panel-content>.config-section:first-child {
+            border-top: none;
+            padding-top: 0;
+        }
+
+        #panelOutputOptions .config-panel-content>.config-section:last-child {
             margin-bottom: 0;
         }
 
@@ -626,7 +596,6 @@
             margin-bottom: 0.5rem;
             transition: all 0.2s ease;
             box-sizing: border-box;
-            /* Added for consistency */
         }
 
         .apex-input:focus,
@@ -654,17 +623,15 @@
             user-select: none;
         }
 
-        .apex-checkbox {
-            accent-color: var(--accent-primary);
-            width: 1rem;
-            height: 1rem;
-            vertical-align: middle;
-            margin-right: 0.25rem;
-            flex-shrink: 0;
-            /* Prevent shrinking */
+        .apex-checkbox-label code {
+            font-family: var(--font-mono);
+            font-size: 0.8em;
+            color: var(--text-secondary);
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 0.1em 0.3em;
+            border-radius: 3px;
         }
 
-        /* Pattern Pills/Tags */
         .pattern-list {
             display: flex;
             flex-wrap: wrap;
@@ -721,11 +688,9 @@
             vertical-align: middle;
         }
 
-        /* Preview Pane Styling */
         #pane-preview .pane-content {
             padding: 0;
             display: flex;
-            /* Make textarea fill height */
         }
 
         #outputText {
@@ -758,7 +723,6 @@
             justify-content: center;
         }
 
-        /* Loading Indicator */
         #loadingIndicator {
             position: fixed;
             inset: 0;
@@ -795,7 +759,6 @@
             }
         }
 
-        /* Footer / GitHub Link */
         #githubLink {
             position: fixed;
             bottom: 1rem;
@@ -814,19 +777,16 @@
             height: 1.5rem;
         }
 
-        /* Hide original file inputs */
         #directoryPicker,
         #zipPicker,
         #loadConfigFileInput {
             display: none;
         }
 
-        /* Helper class */
         .hidden {
             display: none !important;
         }
 
-        /* Styling for Show Excluded Toggle Button */
         #toggleShowExcludedBtn {
             background-color: var(--bg-tertiary);
             border-color: var(--border-primary);
@@ -854,95 +814,622 @@
         #toggleShowExcludedBtn i {
             transition: transform 0.2s ease;
         }
+
+        /* --- APEXUI Custom Checkbox Styling --- */
+        .apex-checkbox,
+        #directoryStructure input.file-checkbox,
+        #directoryStructure input.directory-checkbox,
+        #directoryStructure input.index-only-checkbox,
+        input.extension-filter-checkbox,
+        input.common-exclusion-checkbox,
+        input.toggle-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-color: transparent;
+            margin: 0;
+            padding: 0;
+            font: inherit;
+            color: currentColor;
+            cursor: pointer;
+            width: 1em;
+            height: 1em;
+            border: 1px solid var(--border-secondary);
+            border-radius: 3px;
+            transform: translateY(-0.075em);
+            display: inline-grid;
+            place-content: center;
+            flex-shrink: 0;
+            vertical-align: middle;
+            transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+        }
+
+        .apex-checkbox::before,
+        #directoryStructure input.file-checkbox::before,
+        #directoryStructure input.directory-checkbox::before,
+        #directoryStructure input.index-only-checkbox::before,
+        input.extension-filter-checkbox::before,
+        input.common-exclusion-checkbox::before,
+        input.toggle-checkbox::before {
+            content: "";
+            width: 0.65em;
+            height: 0.65em;
+            transform: scale(0);
+            transition: transform 0.1s ease-in-out;
+            box-shadow: inset 1em 1em var(--text-primary);
+            background-color: transparent;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+
+        .apex-checkbox:checked,
+        #directoryStructure input.file-checkbox:checked,
+        #directoryStructure input.directory-checkbox:checked,
+        #directoryStructure input.index-only-checkbox:checked,
+        input.extension-filter-checkbox:checked,
+        input.common-exclusion-checkbox:checked,
+        input.toggle-checkbox:checked {
+            background-color: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .apex-checkbox:checked::before,
+        #directoryStructure input.file-checkbox:checked::before,
+        #directoryStructure input.directory-checkbox:checked::before,
+        #directoryStructure input.index-only-checkbox:checked::before,
+        input.extension-filter-checkbox:checked::before,
+        input.common-exclusion-checkbox:checked::before,
+        input.toggle-checkbox:checked::before {
+            transform: scale(1);
+        }
+
+        .apex-checkbox:indeterminate,
+        #directoryStructure input.file-checkbox:indeterminate,
+        #directoryStructure input.directory-checkbox:indeterminate,
+        #directoryStructure input.index-only-checkbox:indeterminate,
+        input.extension-filter-checkbox:indeterminate,
+        input.common-exclusion-checkbox:indeterminate,
+        input.toggle-checkbox:indeterminate {
+            background-color: var(--accent-secondary);
+            border-color: var(--accent-secondary);
+        }
+
+        .apex-checkbox:indeterminate::before,
+        #directoryStructure input.file-checkbox:indeterminate::before,
+        #directoryStructure input.directory-checkbox:indeterminate::before,
+        #directoryStructure input.index-only-checkbox:indeterminate::before,
+        input.extension-filter-checkbox:indeterminate::before,
+        input.common-exclusion-checkbox:indeterminate::before,
+        input.toggle-checkbox:indeterminate::before {
+            transform: scale(1);
+            background-color: var(--text-primary);
+            clip-path: polygon(15% 45%, 85% 45%, 85% 55%, 15% 55%);
+            box-shadow: none;
+        }
+
+        .apex-checkbox:focus-visible,
+        #directoryStructure input.file-checkbox:focus-visible,
+        #directoryStructure input.directory-checkbox:focus-visible,
+        #directoryStructure input.index-only-checkbox:focus-visible,
+        input.extension-filter-checkbox:focus-visible,
+        input.common-exclusion-checkbox:focus-visible,
+        input.toggle-checkbox:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--bg-primary), 0 0 0 4px var(--accent-glow);
+        }
+
+        .apex-checkbox:disabled,
+        #directoryStructure input.file-checkbox:disabled,
+        #directoryStructure input.directory-checkbox:disabled,
+        #directoryStructure input.index-only-checkbox:disabled,
+        input.extension-filter-checkbox:disabled,
+        input.common-exclusion-checkbox:disabled,
+        input.toggle-checkbox:disabled {
+            color: var(--border-secondary);
+            border-color: var(--border-primary);
+            background-color: var(--bg-primary);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .apex-checkbox:disabled::before,
+        #directoryStructure input.file-checkbox:disabled::before,
+        #directoryStructure input.directory-checkbox:disabled::before,
+        #directoryStructure input.index-only-checkbox:disabled::before,
+        input.extension-filter-checkbox:disabled::before,
+        input.common-exclusion-checkbox:disabled::before,
+        input.toggle-checkbox:disabled::before {
+            box-shadow: inset 1em 1em var(--text-tertiary);
+            background-color: var(--text-tertiary);
+        }
+
+        label.apex-checkbox-label {
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5em;
+            user-select: none;
+        }
+
+        #directoryStructure input.index-only-checkbox {
+            width: 0.8em;
+            height: 0.8em;
+            accent-color: var(--success-color);
+        }
+
+        #directoryStructure input.index-only-checkbox:checked {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        #directoryStructure input.index-only-checkbox::before {
+            box-shadow: inset 1em 1em var(--text-primary);
+        }
+
+        input.extension-filter-checkbox {
+            accent-color: var(--accent-secondary);
+        }
+
+        input.extension-filter-checkbox:checked {
+            background-color: var(--accent-secondary);
+            border-color: var(--accent-secondary);
+        }
+
+        /* --- Extension Filter Card Styling --- */
+        #panelExtensionFilters .config-panel-content {
+            padding-top: 0.5rem;
+        }
+
+        .extension-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .extension-card {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            border-radius: 6px;
+            padding: 0.75rem 0.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+            color: var(--text-secondary);
+            position: relative;
+            min-height: 60px;
+            overflow: hidden;
+        }
+
+        .extension-card:hover,
+        .extension-card:focus-visible {
+            background-color: var(--bg-secondary);
+            border-color: var(--accent-secondary);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .extension-card:active {
+            transform: translateY(0px);
+            box-shadow: none;
+        }
+
+        .extension-card .state-icon {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            width: 0.9rem;
+            height: 0.9rem;
+            color: var(--text-tertiary);
+            stroke-width: 2;
+            transition: color 0.15s ease-in-out;
+        }
+
+        .extension-card .ext-name {
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-top: 0.1rem;
+            word-break: break-all;
+            line-height: 1.3;
+            transition: font-size 0.1s ease-in-out;
+        }
+
+        .extension-card .ext-name.long-extension-name {
+            font-size: 0.75rem;
+        }
+
+        .extension-card .ext-count {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-top: 0.1rem;
+        }
+
+        .extension-card.active {
+            border-color: var(--accent-primary);
+            background-color: rgba(0, 191, 255, 0.1);
+        }
+
+        .extension-card.active .state-icon {
+            color: var(--accent-primary);
+        }
+
+        .extension-card.active .ext-name {
+            color: var(--accent-primary);
+        }
+
+        .extension-card.indeterminate {
+            border-color: var(--accent-secondary);
+            background-color: rgba(74, 144, 226, 0.08);
+        }
+
+        .extension-card.indeterminate .state-icon {
+            color: var(--accent-secondary);
+        }
+
+        .extension-card.indeterminate .ext-name {
+            color: var(--accent-secondary);
+        }
+
+        .extension-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: var(--bg-primary);
+            border-color: var(--border-primary);
+        }
+
+        .extension-card.disabled:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: var(--border-primary);
+        }
+
+        /* --- Common Exclusions Card Styling --- */
+        #panelCommonExclusions .config-panel-content {
+            padding-top: 0.5rem;
+        }
+
+        .exclusion-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .exclusion-card {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            border-radius: 6px;
+            padding: 0.75rem 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+            color: var(--text-secondary);
+            position: relative;
+            min-height: 40px;
+            overflow: hidden;
+        }
+
+        .exclusion-card:hover,
+        .exclusion-card:focus-visible {
+            background-color: var(--bg-secondary);
+            border-color: var(--accent-secondary);
+            color: var(--text-primary);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .exclusion-card:active {
+            transform: translateY(0px);
+            box-shadow: none;
+        }
+
+        .exclusion-card input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+        }
+
+        .exclusion-card .state-icon {
+            width: 1rem;
+            height: 1rem;
+            color: var(--text-tertiary);
+            stroke-width: 2;
+            margin-right: 0.5rem;
+            flex-shrink: 0;
+            transition: color 0.15s ease-in-out;
+        }
+
+        .exclusion-card .pattern-text {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            word-break: break-all;
+            line-height: 1.2;
+        }
+
+        .exclusion-card.active {
+            border-color: var(--accent-primary);
+            background-color: rgba(0, 191, 255, 0.08);
+        }
+
+        .exclusion-card.active .state-icon {
+            color: var(--accent-primary);
+        }
+
+        .exclusion-card.active .pattern-text {
+            color: var(--accent-primary);
+        }
+
+        .exclusion-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: var(--bg-primary);
+            border-color: var(--border-primary);
+        }
+
+        .exclusion-card.disabled:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: var(--border-primary);
+        }
+
+        /* --- Formatting Panel Toggle Card Styling --- */
+        #panelOutputOptions .config-section {
+            margin-bottom: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-primary);
+        }
+
+        #panelOutputOptions .config-panel-content>.config-section:first-child {
+            border-top: none;
+            padding-top: 0;
+        }
+
+        #panelOutputOptions .config-panel-content>.config-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .toggle-card {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            border-radius: 6px;
+            padding: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+            color: var(--text-secondary);
+            position: relative;
+            min-height: 45px;
+            overflow: hidden;
+        }
+
+        .toggle-card:hover,
+        .toggle-card:focus-visible {
+            background-color: var(--bg-secondary);
+            border-color: var(--accent-secondary);
+            color: var(--text-primary);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .toggle-card:active {
+            transform: translateY(0px);
+            box-shadow: none;
+        }
+
+        .toggle-card input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+        }
+
+        .toggle-card .state-icon {
+            width: 1.1rem;
+            height: 1.1rem;
+            color: var(--text-tertiary);
+            stroke-width: 2;
+            flex-shrink: 0;
+            transition: color 0.15s ease-in-out;
+        }
+
+        .toggle-card .feature-icon {
+            width: 1.1rem;
+            height: 1.1rem;
+            color: var(--accent-secondary);
+            stroke-width: 1.5;
+            flex-shrink: 0;
+            margin-left: auto;
+            opacity: 0.7;
+        }
+
+        .toggle-card .label-text {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            line-height: 1.3;
+            flex-grow: 1;
+        }
+
+        .toggle-card.active {
+            border-color: var(--accent-primary);
+            background-color: rgba(0, 191, 255, 0.08);
+        }
+
+        .toggle-card.active .state-icon {
+            color: var(--accent-primary);
+        }
+
+        .toggle-card.active .feature-icon {
+            opacity: 1;
+            color: var(--accent-primary);
+        }
+
+        .toggle-card-grid-2col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .toggle-card-grid-auto {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 0.75rem;
+        }
+
+        /* --- Quantum Input Control Styling --- */
+        .quantum-input-container {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: 6px;
+            padding: 0.25rem 0.5rem;
+            gap: 0.5rem;
+            width: fit-content;
+            min-width: 130px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .quantum-input-container:focus-within {
+            border-color: var(--accent-secondary);
+            box-shadow: 0 0 0 2px var(--accent-glow);
+        }
+
+        .quantum-input-container .step-button {
+            background-color: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.25rem;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: color 0.2s ease, background-color 0.2s ease;
+            line-height: 1;
+        }
+
+        .quantum-input-container .step-button:hover {
+            color: var(--text-primary);
+            background-color: var(--bg-tertiary);
+        }
+
+        .quantum-input-container .step-button:active {
+            background-color: var(--accent-secondary);
+            color: var(--bg-primary);
+        }
+
+        .quantum-input-container .step-button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .quantum-input-container .step-button i {
+            width: 1rem;
+            height: 1rem;
+            display: block;
+        }
+
+        .quantum-input-container input[type="number"].quantum-input {
+            background-color: transparent;
+            border: none;
+            color: var(--text-primary);
+            padding: 0.25rem 0.1rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            text-align: center;
+            width: 5em;
+            flex-grow: 1;
+            outline: none;
+            -moz-appearance: textfield;
+        }
+
+        .quantum-input-container input[type="number"].quantum-input::-webkit-outer-spin-button,
+        .quantum-input-container input[type="number"].quantum-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .quantum-input-container .unit-label {
+            font-size: 0.8rem;
+            color: var(--text-tertiary);
+            flex-shrink: 0;
+            padding-left: 0.25rem;
+            border-left: 1px solid var(--border-primary);
+        }
+
+        .config-section .quantum-input-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
     </style>
 </head>
 
 <body>
-
-    <!-- Input Portal (Initial State) -->
     <div id="inputPortalContainer">
-        <div id="inputPortal" role="button" aria-label="Select folder or zip file">
-            <i data-lucide="upload-cloud"></i>
+        <div id="inputPortal" role="button" aria-label="Select folder or zip file"><i data-lucide="upload-cloud"></i>
             <p>Drag Your Project Folder or Zip File Here</p>
-            <p><strong id="clickToSelect">or Click to Select</strong></p>
-            <!-- Hidden inputs triggered by JS -->
-            <input type="file" id="directoryPicker" webkitdirectory directory multiple>
-            <input type="file" id="zipPicker" accept=".zip">
+            <p><strong id="clickToSelect">or Click to Select</strong></p><input type="file" id="directoryPicker"
+                webkitdirectory directory multiple><input type="file" id="zipPicker" accept=".zip">
         </div>
     </div>
-
-    <!-- Main Application -->
     <div id="appContainer">
-
-        <!-- Pane 1: Navigator -->
         <div id="pane-navigator" class="pane">
-            <div class="pane-header">
-                <i data-lucide="folder-tree"></i>
-                <span>Project Navigator</span>
-            </div>
-            <div class="pane-content"> <!-- Removed flex flex-col, let content flow normally -->
-                <input type="text" id="navigatorQuickFilter" placeholder="Filter tree (e.g., *.js, src/)..."
-                    class="apex-input mb-4 flex-shrink-0">
+            <div class="pane-header"><i data-lucide="folder-tree"></i><span>Project Navigator</span></div>
+            <div class="pane-content"><input type="text" id="navigatorQuickFilter"
+                    placeholder="Filter tree (e.g., *.js, src/)..." class="apex-input mb-4 flex-shrink-0">
                 <div id="directoryStructure" class="overflow-y-auto flex-grow mb-4">
                     <p class="text-sm text-center text-gray-500 p-4">Load a project to see the file tree.</p>
                 </div>
                 <div id="treeControls" class="pt-4 border-t border-gray-700 flex-shrink-0">
                     <h4 class="text-xs font-semibold text-gray-400 uppercase mb-2">Tree Actions</h4>
-                    <div class="flex flex-wrap gap-2">
-                        <button id="expandAllBtn" title="Expand All Folders" class="apex-button text-xs"><i
-                                data-lucide="chevron-down-square"></i> Expand</button>
-                        <button id="collapseAllBtn" title="Collapse All Folders" class="apex-button text-xs"><i
-                                data-lucide="chevron-up-square"></i> Collapse</button>
-                        <button id="selectAllBtn" title="Select All Files" class="apex-button text-xs"><i
-                                data-lucide="check-square"></i> Select All</button>
-                        <button id="deselectAllBtn" title="Deselect All Files" class="apex-button text-xs"><i
-                                data-lucide="square"></i> Deselect All</button>
-                    </div>
-                    <div class="flex flex-wrap gap-2 mt-2 items-center">
-                        <input type="text" id="patternInput" placeholder="Pattern (e.g. *.ts)"
-                            class="apex-input flex-grow text-xs h-8">
-                        <button id="selectPatternBtn" title="Select files matching pattern"
-                            class="apex-button text-xs !px-2"><i data-lucide="check-circle-2"></i></button>
-                        <button id="deselectPatternBtn" title="Deselect files matching pattern"
-                            class="apex-button text-xs !px-2"><i data-lucide="x-circle"></i></button>
-                    </div>
+                    <div class="flex flex-wrap gap-2"><button id="expandAllBtn" title="Expand All Folders"
+                            class="apex-button text-xs"><i data-lucide="chevron-down-square"></i> Expand</button><button
+                            id="collapseAllBtn" title="Collapse All Folders" class="apex-button text-xs"><i
+                                data-lucide="chevron-up-square"></i> Collapse</button><button id="selectAllBtn"
+                            title="Select All Files" class="apex-button text-xs"><i data-lucide="check-square"></i>
+                            Select All</button><button id="deselectAllBtn" title="Deselect All Files"
+                            class="apex-button text-xs"><i data-lucide="square"></i> Deselect All</button></div>
+                    <div class="flex flex-wrap gap-2 mt-2 items-center"><input type="text" id="patternInput"
+                            placeholder="Pattern (e.g. *.ts)" class="apex-input flex-grow text-xs h-8"><button
+                            id="selectPatternBtn" title="Select files matching pattern"
+                            class="apex-button text-xs !px-2"><i data-lucide="check-circle-2"></i></button><button
+                            id="deselectPatternBtn" title="Deselect files matching pattern"
+                            class="apex-button text-xs !px-2"><i data-lucide="x-circle"></i></button></div>
                 </div>
             </div>
-            <div class="pane-footer">
-                <button id="toggleShowExcludedBtn" class="apex-button text-xs w-full justify-start"
-                    title="Toggle visibility of excluded files/folders">
-                    <i data-lucide="eye-off" class="w-4 h-4 mr-1"></i>
-                    <span>Show Excluded</span>
-                </button>
-            </div>
-        </div> <!-- End #pane-navigator -->
-
-        <!-- Pane 2: Command & Configuration Center -->
+            <div class="pane-footer"><button id="toggleShowExcludedBtn" class="apex-button text-xs w-full justify-start"
+                    title="Toggle visibility of excluded files/folders"><i data-lucide="eye-off"
+                        class="w-4 h-4 mr-1"></i><span>Show Excluded</span></button></div>
+        </div>
         <div id="pane-command-center" class="pane">
-            <div class="pane-header">
-                <i data-lucide="sliders-horizontal"></i>
-                <span>Controls & Configuration</span>
-            </div>
+            <div class="pane-header"><i data-lucide="sliders-horizontal"></i><span>Controls & Configuration</span></div>
             <div class="pane-content flex flex-col">
-                <div id="commandActions" class="flex gap-2 mb-6 items-center flex-shrink-0"> <!-- Reduced gap -->
-                    <button id="generateTextButton"
-                        class="apex-button apex-button-primary !text-base !py-2.5 flex-grow justify-center">
-                        <span class="spinner hidden w-5 h-5 mr-2"></span>
-                        <i data-lucide="file-text" class="icon w-5 h-5 mr-2"></i>
-                        <span class="button-text">Generate Output</span>
-                    </button>
-                    <div class="flex gap-2 flex-shrink-0"> <!-- Buttons container -->
-                        <button id="presetsConfigBtn" class="apex-button" title="Load/Save Presets & Config">
-                            <i data-lucide="settings-2" class="w-4 h-4"></i>
-                            <span>Presets</span>
-                        </button>
-                        <button id="resetSettingsBtn" title="Reset All Options to Default" class="apex-button">
-                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                            <span>Reset</span>
-                        </button>
-                    </div>
+                <div id="commandActions" class="flex gap-2 mb-6 items-center flex-shrink-0"><button
+                        id="generateTextButton"
+                        class="apex-button apex-button-primary !text-base !py-2.5 flex-grow justify-center"><span
+                            class="spinner hidden w-5 h-5 mr-2"></span><i data-lucide="file-text"
+                            class="icon w-5 h-5 mr-2"></i><span class="button-text">Generate Output</span></button>
+                    <div class="flex gap-2 flex-shrink-0"><button id="presetsConfigBtn" class="apex-button"
+                            title="Load/Save Presets & Config"><i data-lucide="settings-2"
+                                class="w-4 h-4"></i><span>Presets</span></button><button id="resetSettingsBtn"
+                            title="Reset All Options to Default" class="apex-button"><i data-lucide="rotate-ccw"
+                                class="w-4 h-4"></i><span>Reset</span></button></div>
                 </div>
-                <div id="configHub" class="grid grid-cols-3 gap-4 mb-auto flex-shrink-0"> <!-- Added mb-auto -->
+                <div id="configHub" class="grid grid-cols-3 gap-4 mb-auto flex-shrink-0">
                     <div id="commonExclusionsBtn" class="config-card" role="button" tabindex="0"
                         title="Set common folder exclusions"><i data-lucide="list-minus"></i><span>Common
                             Exclusions</span></div>
@@ -961,106 +1448,88 @@
                         title="Configure default file selection"><i data-lucide="check-check"></i><span>Initial
                             Selection</span></div>
                 </div>
-                <div id="countsDisplay" class="flex-shrink-0">
-                    <span id="tokenCount" class="whitespace-nowrap">Tokens: --</span>
-                    <span id="lineCount" class="whitespace-nowrap">Lines: --</span>
-                    <span id="charCount" class="whitespace-nowrap">Chars: --</span>
-                    <span id="tokenLimitWarning" class="token-warning hidden whitespace-nowrap">⚠️ Limit Exceeded</span>
-                </div>
+                <div id="countsDisplay" class="flex-shrink-0"><span id="tokenCount" class="whitespace-nowrap">Tokens:
+                        --</span><span id="lineCount" class="whitespace-nowrap">Lines: --</span><span id="charCount"
+                        class="whitespace-nowrap">Chars: --</span><span id="tokenLimitWarning"
+                        class="token-warning hidden whitespace-nowrap">⚠️ Limit Exceeded</span></div>
             </div>
-        </div> <!-- End #pane-command-center -->
-
-        <!-- Pane 3: Preview & Output -->
+        </div>
         <div id="pane-preview" class="pane">
-            <div class="pane-header">
-                <i data-lucide="monitor"></i>
-                <span>Output Preview</span>
-            </div>
-            <div class="pane-content p-0 flex flex-col">
-                <textarea id="outputText" readonly class="flex-grow w-full h-full bg-transparent focus:outline-none"
-                    placeholder="Generated text will appear here..."></textarea>
-            </div>
-            <div id="previewActions" class="pane-footer">
-                <button id="copyButton" class="apex-button" disabled>
-                    <i data-lucide="copy"></i> Copy
-                </button>
-                <button id="downloadButton" class="apex-button" disabled>
-                    <i data-lucide="download"></i> Download
-                </button>
-            </div>
-        </div> <!-- End #pane-preview -->
-
-    </div><!-- /#appContainer -->
-
-    <!-- Contextual Configuration Panels Container -->
+            <div class="pane-header"><i data-lucide="monitor"></i><span>Output Preview</span></div>
+            <div class="pane-content p-0 flex flex-col"><textarea id="outputText" readonly
+                    class="flex-grow w-full h-full bg-transparent focus:outline-none"
+                    placeholder="Generated text will appear here..."></textarea></div>
+            <div id="previewActions" class="pane-footer"><button id="copyButton" class="apex-button" disabled><i
+                        data-lucide="copy"></i> Copy</button><button id="downloadButton" class="apex-button" disabled><i
+                        data-lucide="download"></i> Download</button></div>
+        </div>
+    </div>
     <div id="configPanelsContainer">
-
-        <!-- Panel: Presets & Configuration -->
         <div id="panelPresetsConfig" class="contextual-config-panel">
             <div class="config-panel-header"><span>Presets & Configuration</span><button class="config-panel-close-btn"
                     data-panel-id="panelPresetsConfig"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
                 <div class="config-section">
-                    <h4>Load Preset / Config</h4>
-                    <label for="filterPresetsSelect" class="config-label">Select Existing:</label>
-                    <select id="filterPresetsSelect" class="apex-select mb-2">
+                    <h4>Load Preset / Config</h4><label for="filterPresetsSelect" class="config-label">Select
+                        Existing:</label><select id="filterPresetsSelect" class="apex-select mb-2">
                         <option value="">-- Select Preset --</option>
-                    </select>
-                    <button id="deletePresetBtn" title="Delete the selected custom preset"
+                    </select><button id="deletePresetBtn" title="Delete the selected custom preset"
                         class="text-xs text-red-500 hover:text-red-400 hidden items-center"><i data-lucide="trash-2"
                             class="w-3 h-3 mr-1 inline"></i>Delete Selected</button>
                 </div>
                 <div class="config-section">
                     <h4>Manage</h4>
-                    <div class="flex gap-2">
-                        <button id="savePresetBtn" title="Save current settings as a new preset"
+                    <div class="flex gap-2"><button id="savePresetBtn" title="Save current settings as a new preset"
                             class="apex-button flex-1 justify-center text-xs"><i data-lucide="save" class="w-4 h-4"></i>
-                            Save as Preset</button>
-                        <button id="loadConfigBtn" title="Load settings from a .json file"
+                            Save as Preset</button><button id="loadConfigBtn" title="Load settings from a .json file"
                             class="apex-button flex-1 justify-center text-xs"><i data-lucide="folder-open"
-                                class="w-4 h-4"></i> Load File</button>
-                        <input type="file" id="loadConfigFileInput" accept=".json" class="hidden">
-                    </div>
+                                class="w-4 h-4"></i> Load File</button><input type="file" id="loadConfigFileInput"
+                            accept=".json" class="hidden"></div>
                 </div>
             </div>
         </div>
-
-        <!-- Panel: Common Exclusions -->
         <div id="panelCommonExclusions" class="contextual-config-panel">
             <div class="config-panel-header"><span>Common Exclusions</span><button class="config-panel-close-btn"
                     data-panel-id="panelCommonExclusions"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
-                <p class="text-xs text-gray-400 mb-4">Quickly exclude common non-source directories.</p>
-                <div class="grid grid-cols-2 gap-x-4 gap-y-2">
-                    <label class="apex-checkbox-label"><input id="commonExcludeIdea" type="checkbox"
-                            data-pattern=".idea/" class="common-exclusion-checkbox apex-checkbox"
-                            checked><code>.idea/</code></label>
-                    <label class="apex-checkbox-label"><input id="commonExcludeVscode" type="checkbox"
-                            data-pattern=".vscode/" class="common-exclusion-checkbox apex-checkbox"
-                            checked><code>.vscode/</code></label>
-                    <label class="apex-checkbox-label"><input id="commonExcludeNodeModules" type="checkbox"
-                            data-pattern="node_modules/" class="common-exclusion-checkbox apex-checkbox"
-                            checked><code>node_modules/</code></label>
-                    <label class="apex-checkbox-label"><input id="commonExcludeVendor" type="checkbox"
-                            data-pattern="vendor/" class="common-exclusion-checkbox apex-checkbox"
-                            checked><code>vendor/</code></label>
-                    <label class="apex-checkbox-label"><input id="commonExcludePycache" type="checkbox"
-                            data-pattern="__pycache__/" class="common-exclusion-checkbox apex-checkbox"
-                            checked><code>__pycache__/</code></label>
-                    <label class="apex-checkbox-label"><input id="commonExcludeTarget" type="checkbox"
-                            data-pattern="target/" class="common-exclusion-checkbox apex-checkbox"
-                            checked><code>target/</code></label>
-                    <label class="apex-checkbox-label"><input id="commonExcludeBuild" type="checkbox"
-                            data-pattern="build/" class="common-exclusion-checkbox apex-checkbox"
-                            checked><code>build/</code></label>
-                    <label class="apex-checkbox-label"><input id="commonExcludeDist" type="checkbox"
-                            data-pattern="dist/" class="common-exclusion-checkbox apex-checkbox"
-                            checked><code>dist/</code></label>
+                <p class="text-xs text-gray-400 mb-4">Click cards to toggle exclusion of common non-source directories.
+                </p>
+                <div class="exclusion-grid">
+                    <div class="exclusion-card" data-target="commonExcludeIdea" role="button" tabindex="0"><input
+                            id="commonExcludeIdea" type="checkbox" data-pattern=".idea/"
+                            class="common-exclusion-checkbox" checked><i class="state-icon"
+                            data-lucide="square"></i><code class="pattern-text">.idea/</code></div>
+                    <div class="exclusion-card" data-target="commonExcludeVscode" role="button" tabindex="0"><input
+                            id="commonExcludeVscode" type="checkbox" data-pattern=".vscode/"
+                            class="common-exclusion-checkbox" checked><i class="state-icon"
+                            data-lucide="square"></i><code class="pattern-text">.vscode/</code></div>
+                    <div class="exclusion-card" data-target="commonExcludeNodeModules" role="button" tabindex="0"><input
+                            id="commonExcludeNodeModules" type="checkbox" data-pattern="node_modules/"
+                            class="common-exclusion-checkbox" checked><i class="state-icon"
+                            data-lucide="square"></i><code class="pattern-text">node_modules/</code></div>
+                    <div class="exclusion-card" data-target="commonExcludeVendor" role="button" tabindex="0"><input
+                            id="commonExcludeVendor" type="checkbox" data-pattern="vendor/"
+                            class="common-exclusion-checkbox" checked><i class="state-icon"
+                            data-lucide="square"></i><code class="pattern-text">vendor/</code></div>
+                    <div class="exclusion-card" data-target="commonExcludePycache" role="button" tabindex="0"><input
+                            id="commonExcludePycache" type="checkbox" data-pattern="__pycache__/"
+                            class="common-exclusion-checkbox" checked><i class="state-icon"
+                            data-lucide="square"></i><code class="pattern-text">__pycache__/</code></div>
+                    <div class="exclusion-card" data-target="commonExcludeTarget" role="button" tabindex="0"><input
+                            id="commonExcludeTarget" type="checkbox" data-pattern="target/"
+                            class="common-exclusion-checkbox" checked><i class="state-icon"
+                            data-lucide="square"></i><code class="pattern-text">target/</code></div>
+                    <div class="exclusion-card" data-target="commonExcludeBuild" role="button" tabindex="0"><input
+                            id="commonExcludeBuild" type="checkbox" data-pattern="build/"
+                            class="common-exclusion-checkbox" checked><i class="state-icon"
+                            data-lucide="square"></i><code class="pattern-text">build/</code></div>
+                    <div class="exclusion-card" data-target="commonExcludeDist" role="button" tabindex="0"><input
+                            id="commonExcludeDist" type="checkbox" data-pattern="dist/"
+                            class="common-exclusion-checkbox" checked><i class="state-icon"
+                            data-lucide="square"></i><code class="pattern-text">dist/</code></div>
                 </div>
             </div>
         </div>
-
-        <!-- Panel: Custom Patterns -->
         <div id="panelCustomPatterns" class="contextual-config-panel">
             <div class="config-panel-header"><span>Custom Patterns</span><button class="config-panel-close-btn"
                     data-panel-id="panelCustomPatterns"><i data-lucide="x"></i></button></div>
@@ -1087,49 +1556,97 @@
                 </div>
             </div>
         </div>
-
-        <!-- Panel: Size Filters -->
         <div id="panelSizeFilters" class="contextual-config-panel">
             <div class="config-panel-header"><span>Size Filters</span><button class="config-panel-close-btn"
                     data-panel-id="panelSizeFilters"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
-                <p class="text-xs text-gray-400 mb-4">Exclude files based on size (in Kilobytes). Leave blank for no
-                    limit.</p>
-                <div class="config-section"><label for="minSizeInput" class="config-label">Exclude files smaller than
-                        (KB):</label><input type="number" id="minSizeInput" min="0" step="1" placeholder="e.g., 10"
-                        class="apex-input w-24"></div>
-                <div class="config-section"><label for="maxSizeInput" class="config-label">Exclude files larger than
-                        (KB):</label><input type="number" id="maxSizeInput" min="0" step="100" placeholder="e.g., 1024"
-                        class="apex-input w-24">
+                <p class="text-xs text-gray-400 mb-4">Exclude files based on size. Leave blank for no limit.</p>
+                <div class="config-section quantum-input-wrapper"><label for="minSizeInput" class="config-label">Exclude
+                        files smaller than:</label>
+                    <div class="quantum-input-container"><button class="step-button step-down"
+                            data-target="minSizeInput" title="Decrease Minimum Size"><i
+                                data-lucide="minus"></i></button><input type="number" id="minSizeInput" min="0"
+                            step="10" placeholder="Any" class="quantum-input"><button class="step-button step-up"
+                            data-target="minSizeInput" title="Increase Minimum Size"><i
+                                data-lucide="plus"></i></button><span class="unit-label">KB</span></div>
+                </div>
+                <div class="config-section quantum-input-wrapper"><label for="maxSizeInput" class="config-label">Exclude
+                        files larger than:</label>
+                    <div class="quantum-input-container"><button class="step-button step-down"
+                            data-target="maxSizeInput" title="Decrease Maximum Size"><i
+                                data-lucide="minus"></i></button><input type="number" id="maxSizeInput" min="0"
+                            step="100" placeholder="Any" class="quantum-input"><button class="step-button step-up"
+                            data-target="maxSizeInput" title="Increase Maximum Size"><i
+                                data-lucide="plus"></i></button><span class="unit-label">KB</span></div>
                     <p class="text-xs text-gray-400 mt-1">1024 KB = 1 MB</p>
                 </div>
             </div>
         </div>
-
-        <!-- Panel: Output Formatting -->
         <div id="panelOutputOptions" class="contextual-config-panel">
             <div class="config-panel-header"><span>Output Formatting</span><button class="config-panel-close-btn"
                     data-panel-id="panelOutputOptions"><i data-lucide="x"></i></button></div>
-            <div class="config-panel-content space-y-4">
+            <div class="config-panel-content">
                 <div class="config-section">
                     <h4>General</h4>
-                    <label class="apex-checkbox-label"><input id="includeIndex" type="checkbox" class="apex-checkbox"
-                            checked> Include Directory Index</label>
-                    <label class="apex-checkbox-label"><input id="addLineNumbers" type="checkbox" class="apex-checkbox">
-                        Add Line Numbers</label>
-                    <label class="apex-checkbox-label"><input id="wrapCodeBlocks" type="checkbox" class="apex-checkbox"
-                            checked> Wrap file content with ```</label>
-                    <label class="apex-checkbox-label"><input id="skipBinaryContent" type="checkbox"
-                            class="apex-checkbox"> Skip binary/unreadable content</label>
+                    <div class="toggle-card-grid-2col">
+                        <div class="toggle-card" data-target="includeIndex" role="button" tabindex="0"><input
+                                id="includeIndex" type="checkbox" class="toggle-checkbox" checked><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text">Show Index</span><i
+                                class="feature-icon" data-lucide="list-checks"></i></div>
+                        <div class="toggle-card" data-target="addLineNumbers" role="button" tabindex="0"><input
+                                id="addLineNumbers" type="checkbox" class="toggle-checkbox"><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text">Line Numbers</span><i
+                                class="feature-icon" data-lucide="list-ordered"></i></div>
+                        <div class="toggle-card" data-target="wrapCodeBlocks" role="button" tabindex="0"><input
+                                id="wrapCodeBlocks" type="checkbox" class="toggle-checkbox" checked><i
+                                class="state-icon" data-lucide="square"></i><span class="label-text">Wrap ```</span><i
+                                class="feature-icon" data-lucide="code-2"></i></div>
+                        <div class="toggle-card" data-target="skipBinaryContent" role="button" tabindex="0"><input
+                                id="skipBinaryContent" type="checkbox" class="toggle-checkbox"><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text">Skip Binary</span><i
+                                class="feature-icon" data-lucide="ban"></i></div>
+                    </div>
                 </div>
                 <div class="config-section">
-                    <h4>File Separator</h4>
-                    <label for="fileSeparator" class="config-label">Format:</label><input type="text" id="fileSeparator"
-                        class="apex-input font-mono text-sm" value="//--- File: {path} ---//">
+                    <h4>Inject Metadata Comments (Per File)</h4>
+                    <div class="toggle-card-grid-auto mb-3">
+                        <div class="toggle-card" data-target="injectLanguageHint" role="button" tabindex="0"><input
+                                id="injectLanguageHint" type="checkbox" class="toggle-checkbox"><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text">Add Lang</span><i class="feature-icon"
+                                data-lucide="languages"></i></div>
+                        <div class="toggle-card" data-target="injectLineCount" role="button" tabindex="0"><input
+                                id="injectLineCount" type="checkbox" class="toggle-checkbox"><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text">Add Lines #</span><i
+                                class="feature-icon" data-lucide="pilcrow"></i></div>
+                        <div class="toggle-card" data-target="injectCharCount" role="button" tabindex="0"><input
+                                id="injectCharCount" type="checkbox" class="toggle-checkbox"><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text">Add Chars #</span><i
+                                class="feature-icon" data-lucide="type"></i></div>
+                        <div class="toggle-card" data-target="injectTokenCount" role="button" tabindex="0"><input
+                                id="injectTokenCount" type="checkbox" class="toggle-checkbox"><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text">Add Tokens #</span><i
+                                class="feature-icon" data-lucide="hash"></i></div>
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-gray-700"><label for="metadataCommentStyleSelect"
+                            class="config-label">Metadata Comment Style:</label><select id="metadataCommentStyleSelect"
+                            class="apex-select">
+                            <option value="code" selected>Code Comment (// ...)</option>
+                            <option value="html">HTML Comment (<!-- ... -->)</option>
+                            <option value="hash">Hash Comment (# ...)</option>
+                        </select></div>
+                    <p class="text-xs text-gray-400 mt-2">Adds comments before the file separator if any metadata
+                        options above are checked.</p>
+                </div>
+                <div class="config-section">
+                    <h4>File Separator</h4><label for="fileSeparator" class="config-label">Format:</label><input
+                        type="text" id="fileSeparator" class="apex-input font-mono text-sm"
+                        value="//--- File: {path} ---//">
                     <p class="text-xs text-gray-400 mt-1">Use <code>{path}</code>. Add <code>{size}</code> if checkbox
                         below is checked.</p>
-                    <label class="apex-checkbox-label mt-2"><input type="checkbox" id="includeSizeMetadata"
-                            class="apex-checkbox"> Include Size (<code>{size}</code>)</label>
+                    <div class="toggle-card mt-2" data-target="includeSizeMetadata" role="button" tabindex="0"><input
+                            type="checkbox" id="includeSizeMetadata" class="toggle-checkbox"><i class="state-icon"
+                            data-lucide="square"></i><span class="label-text">Include Size <code>{size}</code></span><i
+                            class="feature-icon" data-lucide="ruler"></i></div>
                 </div>
                 <div class="config-section">
                     <h4>Directory Index Characters</h4>
@@ -1146,65 +1663,55 @@
                 </div>
                 <div class="config-section">
                     <h4>Token Limit</h4>
-                    <label for="tokenLimitInput" class="config-label">Warn if estimated tokens exceed:</label><input
-                        type="number" id="tokenLimitInput" min="0" step="1000" placeholder="e.g., 100000"
-                        class="apex-input w-32">
-                    <p class="text-xs text-gray-400 mt-1">Uses o200k_base encoding. Leave blank to disable warning.</p>
+                    <div class="quantum-input-wrapper"><label for="tokenLimitInput" class="config-label">Warn if total
+                            tokens exceed:</label>
+                        <div class="quantum-input-container"><button class="step-button step-down"
+                                data-target="tokenLimitInput" title="Decrease Token Limit"><i
+                                    data-lucide="minus"></i></button><input type="number" id="tokenLimitInput" min="0"
+                                step="1000" placeholder="None" class="quantum-input"><button class="step-button step-up"
+                                data-target="tokenLimitInput" title="Increase Token Limit"><i
+                                    data-lucide="plus"></i></button><span class="unit-label">Tokens</span></div>
+                        <p class="text-xs text-gray-400 mt-1">Uses o200k_base encoding for total output. Leave blank to
+                            disable warning.</p>
+                    </div>
                 </div>
             </div>
         </div>
-
-        <!-- Panel: Default Initial Selection -->
         <div id="panelDefaultSelection" class="contextual-config-panel">
             <div class="config-panel-header"><span>Default Initial Selection</span><button
                     class="config-panel-close-btn" data-panel-id="panelDefaultSelection"><i
                         data-lucide="x"></i></button></div>
             <div class="config-panel-content">
-                <div class="config-section">
-                    <label for="defaultExtensionsTextarea" class="config-label">File extensions selected by default (one
-                        per line, include '.') :</label>
-                    <textarea id="defaultExtensionsTextarea" rows="10"
-                        class="apex-textarea apex-input font-mono text-sm" placeholder=".js
+                <div class="config-section"><label for="defaultExtensionsTextarea" class="config-label">File extensions
+                        selected by default (one per line, include '.') :</label><textarea
+                        id="defaultExtensionsTextarea" rows="10" class="apex-textarea apex-input font-mono text-sm"
+                        placeholder=".js
 .py
 .html
 .css
 dockerfile
-..."></textarea>
-                    <button id="saveDefaultExtensionsBtn" class="apex-button text-xs mt-2"><i data-lucide="save"></i>
-                        Save Defaults</button>
-                    <button id="resetDefaultExtensionsBtn" class="apex-button text-xs mt-2 ml-2"><i
+..."></textarea><button id="saveDefaultExtensionsBtn" class="apex-button text-xs mt-2"><i data-lucide="save"></i> Save
+                        Defaults</button><button id="resetDefaultExtensionsBtn" class="apex-button text-xs mt-2 ml-2"><i
                             data-lucide="rotate-ccw"></i> Reset to App Defaults</button>
                     <p class="text-xs text-gray-400 mt-1">Note: 'dockerfile' (no dot) selects the Dockerfile
                         specifically. Changes apply on next file load.</p>
                 </div>
             </div>
         </div>
-
-        <!-- Panel: Extension Filters -->
         <div id="panelExtensionFilters" class="contextual-config-panel">
             <div class="config-panel-header"><span>Filter by Extension</span><button class="config-panel-close-btn"
                     data-panel-id="panelExtensionFilters"><i data-lucide="x"></i></button></div>
             <div id="extensionFiltersContent" class="config-panel-content">
-                <p class="text-sm text-gray-500">Load files to see available extensions.</p>
+                <p class="text-sm text-gray-500 p-1">Load files to see available extensions.</p>
             </div>
         </div>
-
-    </div> <!-- /#configPanelsContainer -->
-
-    <!-- Loading Indicator Overlay -->
-    <div id="loadingIndicator">
-        <div class="spinner"></div>
-        <span id="loadingMessage">Processing...</span>
     </div>
-
-    <!-- GitHub Link -->
-    <a href="https://github.com/abinthomasonline/repo2txt" target="_blank" id="githubLink" title="View on GitHub">
-        <i data-lucide="github"></i>
-    </a>
-
-    <!-- Include updated JS files -->
+    <div id="loadingIndicator">
+        <div class="spinner"></div><span id="loadingMessage">Processing...</span>
+    </div>
+    <a href="https://github.com/abinthomasonline/repo2txt" target="_blank" id="githubLink" title="View on GitHub"><i
+            data-lucide="github"></i></a>
     <script type="module" src="js/index.js"></script>
-
 </body>
 
 </html>
