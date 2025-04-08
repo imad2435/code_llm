@@ -3,7 +3,7 @@
 import * as ui from '../uiElements.js';
 import { showTemporaryFeedback } from '../ui/helpers.js';
 
-const LOCAL_STORAGE_KEY = 'repo2txt_defaultSelectedExtensions';
+const LOCAL_STORAGE_KEY = 'CodeLLM_defaultSelectedExtensions';
 
 // Hardcoded application default list (matches the one previously in treeView.js)
 const APP_DEFAULT_EXTENSIONS = [
