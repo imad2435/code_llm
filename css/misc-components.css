@@ -67,30 +67,19 @@
     text-decoration: underline;
 }
 
-/* --- Output Text Area --- */
-#outputText {
-    flex-grow: 1;
-    background-color: var(--bg-primary);
+/* --- Monaco Editor Container --- */
+#monacoEditorContainer {
+    /* Ensure container takes full space - handled by flex-grow and w/h utilities in HTML */
     border: none;
-    color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    line-height: 1.5;
-    padding: 1rem;
-    resize: none;
-    white-space: pre;
-    overflow-wrap: normal;
-    overflow: auto;
-    width: 100%;
-    height: 100%;
-    box-sizing: border-box;
+    /* Remove any potential borders */
+    /* Background color is controlled by Monaco Theme */
     border-radius: 0 0 8px 8px;
-    /* Adjust if pane structure changes */
+    /* Match pane rounding */
+    overflow: hidden;
+    /* Important for Monaco's internal layout */
 }
 
-#outputText:focus {
-    outline: none;
-}
+/* Monaco applies its own focus styling, no need for :focus rule */
 
 /* --- Preview Actions --- */
 #previewActions {

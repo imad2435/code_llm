@@ -7,6 +7,7 @@ let currentRawTree = [];
 let customExclusionPatterns = [];
 let customIncludePatterns = [];
 let showExcludedFiles = false;
+let monacoEditorInstance = null;
 const USER_PRESET_PREFIX = 'CodeLLM_preset_';
 
 export function getState() {
@@ -18,6 +19,7 @@ export function getState() {
         customExclusionPatterns,
         customIncludePatterns,
         showExcludedFiles,
+        monacoEditorInstance,
         USER_PRESET_PREFIX,
     };
 }
@@ -30,6 +32,7 @@ export function setState(newState) {
     if (newState.customExclusionPatterns !== undefined) customExclusionPatterns = newState.customExclusionPatterns;
     if (newState.customIncludePatterns !== undefined) customIncludePatterns = newState.customIncludePatterns;
     if (newState.showExcludedFiles !== undefined) showExcludedFiles = newState.showExcludedFiles;
+    if (newState.monacoEditorInstance !== undefined) monacoEditorInstance = newState.monacoEditorInstance;
 }
 
 export function getPathZipMap() {

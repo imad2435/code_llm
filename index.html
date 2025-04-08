@@ -37,7 +37,8 @@
     <!-- JSZip/Tokenizer Dependencies -->
     <script src="js/jszip.min.js"></script>
     <script src="js/vendor/o200k_base.js"></script>
-
+    <!-- Monaco Editor Loader -->
+    <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js"></script>
 </head>
 
 <body>
@@ -130,9 +131,10 @@
         </div>
         <div id="pane-preview" class="pane">
             <div class="pane-header"><i data-lucide="monitor"></i><span>Output Preview</span></div>
-            <div class="pane-content p-0 flex flex-col"><textarea id="outputText" readonly aria-live="polite"
-                    aria-atomic="true" class="flex-grow w-full h-full bg-transparent focus:outline-none"
-                    placeholder="Generated text will appear here..."></textarea></div>
+            <div class="pane-content p-0 flex flex-col">
+                <!-- Container for Monaco Editor -->
+                <div id="monacoEditorContainer" class="flex-grow w-full h-full" aria-label="Code Output Preview"></div>
+            </div>
             <div id="previewActions" class="pane-footer"><button id="copyButton" class="apex-button" disabled><i
                         data-lucide="copy"></i> Copy</button><button id="downloadButton" class="apex-button" disabled><i
                         data-lucide="download"></i> Download</button></div>

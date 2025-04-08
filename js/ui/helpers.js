@@ -2,8 +2,9 @@
 
 import * as ui from '../uiElements.js';
 import { resetCountsAndWarning } from '../core/textGeneration.js';
-import { cleanupObjectUrls, cleanupDroppedFileObjects, setState } from '../state.js';
-import { handleResetSettings } from '../config/settings.js'; // May need updates itself
+// Import getState along with setState
+import { cleanupObjectUrls, cleanupDroppedFileObjects, setState, getState } from '../state.js';
+import { handleResetSettings } from '../config/settings.js';
 import { closeCurrentlyOpenPanel } from './panels.js';
 import { showAppUI, hideAppUI } from './loading.js';
 
@@ -54,9 +55,13 @@ export function displayError(userMessage, error = null) {
         fullMessage += `\n\nDetails: ${error.message || String(error)}`;
         console.error("Error:", userMessage, error);
     }
-    if (ui.outputText) {
-        ui.outputText.value = fullMessage;
-        ui.outputText.scrollTop = 0; // Scroll to top to show error
+    const editor = getState().monacoEditorInstance; // Get instance from state
+    if (editor) {
+        editor.setValue(fullMessage);
+        monaco.editor.setModelLanguage(editor.getModel(), 'plaintext');
+        editor.revealLine(1);
+    } else if (ui.monacoEditorContainer) {
+        ui.monacoEditorContainer.textContent = fullMessage;
     }
     resetCountsAndWarning();
     if (ui.tokenCountDiv) {
@@ -118,7 +123,13 @@ export function resetUI() {
 
 
 export function resetOutputArea() {
-    if (ui.outputText) ui.outputText.value = '';
+    const editor = getState().monacoEditorInstance; // Get instance from state
+    if (editor) {
+        editor.setValue('');
+        monaco.editor.setModelLanguage(editor.getModel(), 'plaintext');
+    } else if (ui.monacoEditorContainer) {
+        ui.monacoEditorContainer.textContent = '';
+    }
     resetCountsAndWarning();
     setButtonDisabledState(ui.copyButton, true);
     setButtonDisabledState(ui.downloadButton, true);
