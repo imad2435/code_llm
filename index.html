@@ -68,9 +68,10 @@
                     <div class="flex flex-wrap gap-2 mt-2 items-center"><input type="text" id="patternInput"
                             placeholder="Pattern (e.g. *.ts)" class="apex-input flex-grow text-xs h-8"><button
                             id="selectPatternBtn" title="Select files matching pattern"
-                            class="apex-button text-xs !px-2"><i data-lucide="check-circle-2"></i></button><button
-                            id="deselectPatternBtn" title="Deselect files matching pattern"
-                            class="apex-button text-xs !px-2"><i data-lucide="x-circle"></i></button></div>
+                            class="apex-button text-xs apex-button-compact"><i
+                                data-lucide="check-circle-2"></i></button><button id="deselectPatternBtn"
+                            title="Deselect files matching pattern" class="apex-button text-xs apex-button-compact"><i
+                                data-lucide="x-circle"></i></button></div>
                 </div>
             </div>
             <div class="pane-footer"><button id="toggleShowExcludedBtn" class="apex-button text-xs w-full justify-start"
@@ -82,7 +83,7 @@
             <div class="pane-content flex flex-col">
                 <div id="commandActions" class="flex gap-2 mb-6 items-center flex-shrink-0"><button
                         id="generateTextButton"
-                        class="apex-button apex-button-primary !text-base !py-2.5 flex-grow justify-center"><span
+                        class="apex-button apex-button-primary apex-button-primary-large flex-grow justify-center"><span
                             class="spinner hidden w-5 h-5 mr-2"></span><i data-lucide="file-text"
                             class="icon w-5 h-5 mr-2"></i><span class="button-text">Generate Output</span></button>
                     <div class="flex gap-2 flex-shrink-0"><button id="presetsConfigBtn" class="apex-button"
