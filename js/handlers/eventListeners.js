@@ -41,6 +41,7 @@ export function updateExclusionCardVisuals(cardElement, isChecked) {
     if (!iconEl) return;
     const newIcon = isChecked ? 'check-square' : 'square';
     cardElement.classList.toggle('active', isChecked);
+    cardElement.setAttribute('aria-checked', isChecked ? 'true' : 'false'); // Set ARIA state
     if (iconEl.getAttribute('data-lucide') !== newIcon) {
         iconEl.setAttribute('data-lucide', newIcon);
         if (typeof lucide !== 'undefined') { try { lucide.createIcons({ nodes: [iconEl], attrs: { 'stroke-width': 2 } }); } catch (e) { console.error("Error updating exclusion card icon:", e); } }
@@ -57,6 +58,7 @@ export function updateToggleCardVisuals(cardElement, isChecked) {
     if (!iconEl) return;
     const newIcon = isChecked ? 'check-square' : 'square';
     cardElement.classList.toggle('active', isChecked);
+    cardElement.setAttribute('aria-checked', isChecked ? 'true' : 'false'); // Set ARIA state
     if (iconEl.getAttribute('data-lucide') !== newIcon) {
         iconEl.setAttribute('data-lucide', newIcon);
         if (typeof lucide !== 'undefined') { try { lucide.createIcons({ nodes: [iconEl], attrs: { 'stroke-width': 2 } }); } catch (e) { console.error("Error updating toggle card icon:", e); } }

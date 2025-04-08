@@ -65,24 +65,30 @@ export function openPanel(panelId) {
     if (currentlyOpenPanelId && currentlyOpenPanelId !== panelId) {
         closePanel(currentlyOpenPanelId);
     }
+
     const panel = document.getElementById(panelId);
-    if (panel && currentlyOpenPanelId !== panelId) { // Only open if not already open
+    if (panel && currentlyOpenPanelId !== panelId) {
         panel.classList.add('visible');
         currentlyOpenPanelId = panelId;
-        console.log(`Opened panel: ${panelId}`)
-        // Ensure icons render in newly visible panel
+        // Find the trigger button and set aria-expanded
+        const triggerBtnId = Object.keys(panelButtonMap).find(key => panelButtonMap[key] === panelId);
+        const triggerBtn = triggerBtnId ? document.getElementById(triggerBtnId) : null;
+        if (triggerBtn) {
+            triggerBtn.setAttribute('aria-expanded', 'true');
+        }
+
+        console.log(`Opened panel: ${panelId}`);
         if (typeof lucide !== 'undefined') {
             setTimeout(() => {
                 try {
-                    // Check if panel still exists before creating icons
                     if (document.getElementById(panelId)) {
                         lucide.createIcons({
-                            nodes: [document.getElementById(panelId)], // Scope icon creation to the panel
-                            attrs: { 'stroke-width': 1.5 } // Example: Consistent stroke width
+                            nodes: [document.getElementById(panelId)],
+                            attrs: { 'stroke-width': 1.5 }
                         });
                     }
                 } catch (e) { console.error("Lucide error in panel:", e) }
-            }, 50); // Small delay for transition
+            }, 50);
         }
     } else if (!panel) {
         console.error(`Panel element not found: ${panelId}`);
@@ -94,9 +100,16 @@ export function closePanel(panelId) {
     const panel = document.getElementById(panelId);
     if (panel) {
         panel.classList.remove('visible');
+        // Find the trigger button and set aria-expanded
+        const triggerBtnId = Object.keys(panelButtonMap).find(key => panelButtonMap[key] === panelId);
+        const triggerBtn = triggerBtnId ? document.getElementById(triggerBtnId) : null;
+        if (triggerBtn) {
+            triggerBtn.setAttribute('aria-expanded', 'false');
+        }
+
         if (currentlyOpenPanelId === panelId) {
             currentlyOpenPanelId = null;
-            console.log(`Closed panel: ${panelId}`)
+            console.log(`Closed panel: ${panelId}`);
         }
     }
 }

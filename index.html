@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
     <title>Repo2Text Quantum Flow</title>
 
     <!-- Link External CSS Files -->
@@ -25,7 +25,6 @@
     <!-- End Link External CSS Files -->
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Note: Dev only - REMOVE FOR PRODUCTION if not using utility classes -->
     <script src="js/lucide.min.js"></script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-CYF86LN5WM"></script>
@@ -87,28 +86,33 @@
                             class="spinner hidden w-5 h-5 mr-2"></span><i data-lucide="file-text"
                             class="icon w-5 h-5 mr-2"></i><span class="button-text">Generate Output</span></button>
                     <div class="flex gap-2 flex-shrink-0"><button id="presetsConfigBtn" class="apex-button"
-                            title="Load/Save Presets & Config"><i data-lucide="settings-2"
-                                class="w-4 h-4"></i><span>Presets</span></button><button id="resetSettingsBtn"
-                            title="Reset All Options to Default" class="apex-button"><i data-lucide="rotate-ccw"
-                                class="w-4 h-4"></i><span>Reset</span></button></div>
+                            title="Load/Save Presets & Config" aria-haspopup="dialog" aria-expanded="false"><i
+                                data-lucide="settings-2" class="w-4 h-4"></i><span>Presets</span></button><button
+                            id="resetSettingsBtn" title="Reset All Options to Default" class="apex-button"><i
+                                data-lucide="rotate-ccw" class="w-4 h-4"></i><span>Reset</span></button></div>
                 </div>
                 <div id="configHub" class="grid grid-cols-3 gap-4 mb-auto flex-shrink-0">
                     <div id="commonExclusionsBtn" class="config-card" role="button" tabindex="0"
-                        title="Set common folder exclusions"><i data-lucide="list-minus"></i><span>Common
+                        title="Set common folder exclusions" aria-haspopup="dialog" aria-expanded="false"><i
+                            data-lucide="list-minus"></i><span>Common
                             Exclusions</span></div>
                     <div id="customPatternsBtn" class="config-card" role="button" tabindex="0"
-                        title="Define custom include/exclude patterns"><i data-lucide="filter"></i><span>Custom
+                        title="Define custom include/exclude patterns" aria-haspopup="dialog" aria-expanded="false"><i
+                            data-lucide="filter"></i><span>Custom
                             Patterns</span></div>
-                    <div id="sizeFiltersBtn" class="config-card" role="button" tabindex="0"
-                        title="Filter files by size"><i data-lucide="ruler"></i><span>Size Filters</span></div>
+                    <div id="sizeFiltersBtn" class="config-card" role="button" tabindex="0" title="Filter files by size"
+                        aria-haspopup="dialog" aria-expanded="false"><i data-lucide="ruler"></i><span>Size
+                            Filters</span></div>
                     <div id="outputOptionsBtn" class="config-card" role="button" tabindex="0"
-                        title="Adjust output text formatting"><i data-lucide="align-left"></i><span>Formatting</span>
+                        title="Adjust output text formatting" aria-haspopup="dialog" aria-expanded="false"><i
+                            data-lucide="align-left"></i><span>Formatting</span>
                     </div>
                     <div id="extensionFiltersBtn" class="config-card" role="button" tabindex="0"
-                        title="Select/deselect based on file extension"><i
+                        title="Select/deselect based on file extension" aria-haspopup="dialog" aria-expanded="false"><i
                             data-lucide="list-filter"></i><span>Extensions</span></div>
                     <div id="defaultSelectionBtn" class="config-card" role="button" tabindex="0"
-                        title="Configure default file selection"><i data-lucide="check-check"></i><span>Initial
+                        title="Configure default file selection" aria-haspopup="dialog" aria-expanded="false"><i
+                            data-lucide="check-check"></i><span>Initial
                             Selection</span></div>
                 </div>
                 <div id="countsDisplay" class="flex-shrink-0"><span id="tokenCount" class="whitespace-nowrap">Tokens:
@@ -119,8 +123,8 @@
         </div>
         <div id="pane-preview" class="pane">
             <div class="pane-header"><i data-lucide="monitor"></i><span>Output Preview</span></div>
-            <div class="pane-content p-0 flex flex-col"><textarea id="outputText" readonly
-                    class="flex-grow w-full h-full bg-transparent focus:outline-none"
+            <div class="pane-content p-0 flex flex-col"><textarea id="outputText" readonly aria-live="polite"
+                    aria-atomic="true" class="flex-grow w-full h-full bg-transparent focus:outline-none"
                     placeholder="Generated text will appear here..."></textarea></div>
             <div id="previewActions" class="pane-footer"><button id="copyButton" class="apex-button" disabled><i
                         data-lucide="copy"></i> Copy</button><button id="downloadButton" class="apex-button" disabled><i
@@ -128,9 +132,11 @@
         </div>
     </div>
     <div id="configPanelsContainer">
-        <div id="panelPresetsConfig" class="contextual-config-panel">
-            <div class="config-panel-header"><span>Presets & Configuration</span><button class="config-panel-close-btn"
-                    data-panel-id="panelPresetsConfig"><i data-lucide="x"></i></button></div>
+        <div id="panelPresetsConfig" class="contextual-config-panel" role="dialog" aria-modal="true"
+            aria-labelledby="presetsConfigPanelTitle">
+            <div class="config-panel-header"><span id="presetsConfigPanelTitle">Presets & Configuration</span><button
+                    class="config-panel-close-btn" data-panel-id="panelPresetsConfig"
+                    aria-label="Close Presets Panel"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
                 <div class="config-section">
                     <h4>Load Preset / Config</h4><label for="filterPresetsSelect" class="config-label">Select
@@ -151,92 +157,104 @@
                 </div>
             </div>
         </div>
-        <div id="panelCommonExclusions" class="contextual-config-panel">
-            <div class="config-panel-header"><span>Common Exclusions</span><button class="config-panel-close-btn"
-                    data-panel-id="panelCommonExclusions"><i data-lucide="x"></i></button></div>
+        <div id="panelCommonExclusions" class="contextual-config-panel" role="dialog" aria-modal="true"
+            aria-labelledby="commonExclusionsPanelTitle">
+            <div class="config-panel-header"><span id="commonExclusionsPanelTitle">Common Exclusions</span><button
+                    class="config-panel-close-btn" data-panel-id="panelCommonExclusions"
+                    aria-label="Close Common Exclusions Panel"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
                 <p class="text-xs text-gray-400 mb-4">Click cards to toggle exclusion of common non-source directories.
                 </p>
                 <div class="exclusion-grid">
 
                     <!-- Card for .idea -->
-                    <div class="exclusion-card" data-target="commonExcludeIdea" role="button" tabindex="0">
+                    <div class="exclusion-card" data-target="commonExcludeIdea" role="checkbox" aria-checked="true"
+                        tabindex="0" aria-labelledby="pattern-text-idea">
                         <input id="commonExcludeIdea" type="checkbox" data-pattern=".idea/"
-                            class="common-exclusion-checkbox" checked>
-                        <i class="state-icon" data-lucide="square"></i> <!-- State icon -->
-                        <code class="pattern-text">.idea/</code> <!-- Text -->
+                            class="common-exclusion-checkbox hidden" checked>
+                        <i class="state-icon" data-lucide="check-square"></i> <!-- State icon -->
+                        <code class="pattern-text" id="pattern-text-idea">.idea/</code> <!-- Text -->
                         <i class="feature-icon" data-lucide="settings-2"></i> <!-- Feature icon -->
                     </div>
 
                     <!-- Card for .vscode -->
-                    <div class="exclusion-card" data-target="commonExcludeVscode" role="button" tabindex="0">
+                    <div class="exclusion-card" data-target="commonExcludeVscode" role="checkbox" aria-checked="true"
+                        tabindex="0" aria-labelledby="pattern-text-vscode">
                         <input id="commonExcludeVscode" type="checkbox" data-pattern=".vscode/"
-                            class="common-exclusion-checkbox" checked>
-                        <i class="state-icon" data-lucide="square"></i>
-                        <code class="pattern-text">.vscode/</code>
+                            class="common-exclusion-checkbox hidden" checked>
+                        <i class="state-icon" data-lucide="check-square"></i>
+                        <code class="pattern-text" id="pattern-text-vscode">.vscode/</code>
                         <i class="feature-icon" data-lucide="code"></i>
                     </div>
 
                     <!-- Card for node_modules -->
-                    <div class="exclusion-card" data-target="commonExcludeNodeModules" role="button" tabindex="0">
+                    <div class="exclusion-card" data-target="commonExcludeNodeModules" role="checkbox"
+                        aria-checked="true" tabindex="0" aria-labelledby="pattern-text-node_modules">
                         <input id="commonExcludeNodeModules" type="checkbox" data-pattern="node_modules/"
-                            class="common-exclusion-checkbox" checked>
-                        <i class="state-icon" data-lucide="square"></i>
-                        <code class="pattern-text">node_modules/</code>
+                            class="common-exclusion-checkbox hidden" checked>
+                        <i class="state-icon" data-lucide="check-square"></i>
+                        <code class="pattern-text" id="pattern-text-node_modules">node_modules/</code>
                         <i class="feature-icon" data-lucide="package"></i>
                     </div>
 
                     <!-- Card for vendor -->
-                    <div class="exclusion-card" data-target="commonExcludeVendor" role="button" tabindex="0">
+                    <div class="exclusion-card" data-target="commonExcludeVendor" role="checkbox" aria-checked="true"
+                        tabindex="0" aria-labelledby="pattern-text-vendor">
                         <input id="commonExcludeVendor" type="checkbox" data-pattern="vendor/"
-                            class="common-exclusion-checkbox" checked>
-                        <i class="state-icon" data-lucide="square"></i>
-                        <code class="pattern-text">vendor/</code>
+                            class="common-exclusion-checkbox hidden" checked>
+                        <i class="state-icon" data-lucide="check-square"></i>
+                        <code class="pattern-text" id="pattern-text-vendor">vendor/</code>
                         <i class="feature-icon" data-lucide="library"></i>
                     </div>
 
                     <!-- Card for __pycache__ -->
-                    <div class="exclusion-card" data-target="commonExcludePycache" role="button" tabindex="0">
+                    <div class="exclusion-card" data-target="commonExcludePycache" role="checkbox" aria-checked="true"
+                        tabindex="0" aria-labelledby="pattern-text-pycache">
                         <input id="commonExcludePycache" type="checkbox" data-pattern="__pycache__/"
-                            class="common-exclusion-checkbox" checked>
-                        <i class="state-icon" data-lucide="square"></i>
-                        <code class="pattern-text">__pycache__/</code>
+                            class="common-exclusion-checkbox hidden" checked>
+                        <i class="state-icon" data-lucide="check-square"></i>
+                        <code class="pattern-text" id="pattern-text-pycache">__pycache__/</code>
                         <i class="feature-icon" data-lucide="archive"></i>
                     </div>
 
                     <!-- Card for target -->
-                    <div class="exclusion-card" data-target="commonExcludeTarget" role="button" tabindex="0">
+                    <div class="exclusion-card" data-target="commonExcludeTarget" role="checkbox" aria-checked="true"
+                        tabindex="0" aria-labelledby="pattern-text-target">
                         <input id="commonExcludeTarget" type="checkbox" data-pattern="target/"
-                            class="common-exclusion-checkbox" checked>
-                        <i class="state-icon" data-lucide="square"></i>
-                        <code class="pattern-text">target/</code>
+                            class="common-exclusion-checkbox hidden" checked>
+                        <i class="state-icon" data-lucide="check-square"></i>
+                        <code class="pattern-text" id="pattern-text-target">target/</code>
                         <i class="feature-icon" data-lucide="folder-output"></i>
                     </div>
 
                     <!-- Card for build -->
-                    <div class="exclusion-card" data-target="commonExcludeBuild" role="button" tabindex="0">
+                    <div class="exclusion-card" data-target="commonExcludeBuild" role="checkbox" aria-checked="true"
+                        tabindex="0" aria-labelledby="pattern-text-build">
                         <input id="commonExcludeBuild" type="checkbox" data-pattern="build/"
-                            class="common-exclusion-checkbox" checked>
-                        <i class="state-icon" data-lucide="square"></i>
-                        <code class="pattern-text">build/</code>
+                            class="common-exclusion-checkbox hidden" checked>
+                        <i class="state-icon" data-lucide="check-square"></i>
+                        <code class="pattern-text" id="pattern-text-build">build/</code>
                         <i class="feature-icon" data-lucide="folder-cog"></i>
                     </div>
 
                     <!-- Card for dist -->
-                    <div class="exclusion-card" data-target="commonExcludeDist" role="button" tabindex="0">
+                    <div class="exclusion-card" data-target="commonExcludeDist" role="checkbox" aria-checked="true"
+                        tabindex="0" aria-labelledby="pattern-text-dist">
                         <input id="commonExcludeDist" type="checkbox" data-pattern="dist/"
-                            class="common-exclusion-checkbox" checked>
-                        <i class="state-icon" data-lucide="square"></i>
-                        <code class="pattern-text">dist/</code>
+                            class="common-exclusion-checkbox hidden" checked>
+                        <i class="state-icon" data-lucide="check-square"></i>
+                        <code class="pattern-text" id="pattern-text-dist">dist/</code>
                         <i class="feature-icon" data-lucide="folder-symlink"></i>
                     </div>
 
                 </div>
             </div>
         </div>
-        <div id="panelCustomPatterns" class="contextual-config-panel">
-            <div class="config-panel-header"><span>Custom Patterns</span><button class="config-panel-close-btn"
-                    data-panel-id="panelCustomPatterns"><i data-lucide="x"></i></button></div>
+        <div id="panelCustomPatterns" class="contextual-config-panel" role="dialog" aria-modal="true"
+            aria-labelledby="customPatternsPanelTitle">
+            <div class="config-panel-header"><span id="customPatternsPanelTitle">Custom Patterns</span><button
+                    class="config-panel-close-btn" data-panel-id="panelCustomPatterns"
+                    aria-label="Close Custom Patterns Panel"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
                 <p class="text-xs text-gray-400 mb-4">Define specific patterns to always exclude or include. Exclusions
                     run first.</p>
@@ -247,7 +265,7 @@
                             placeholder="e.g., temp/ or *.log" class="integrated-input"><button
                             id="addCustomExclusionBtn" title="Add Exclusion" class="integrated-add-button exclude"><i
                                 data-lucide="plus-circle"></i></button></div>
-                    <div id="customExclusionsList" class="pattern-list"></div>
+                    <div id="customExclusionsList" class="pattern-list" aria-live="polite"></div>
                 </div>
                 <div class="config-section">
                     <h4>Inclusion Patterns (Optional)</h4>
@@ -258,88 +276,102 @@
                             placeholder="e.g., src/ or *.py" class="integrated-input"><button id="addCustomIncludeBtn"
                             title="Add Inclusion" class="integrated-add-button include"><i
                                 data-lucide="plus-circle"></i></button></div>
-                    <div id="customInclusionsList" class="pattern-list"></div>
+                    <div id="customInclusionsList" class="pattern-list" aria-live="polite"></div>
                 </div>
             </div>
         </div>
-        <div id="panelSizeFilters" class="contextual-config-panel">
-            <div class="config-panel-header"><span>Size Filters</span><button class="config-panel-close-btn"
-                    data-panel-id="panelSizeFilters"><i data-lucide="x"></i></button></div>
+        <div id="panelSizeFilters" class="contextual-config-panel" role="dialog" aria-modal="true"
+            aria-labelledby="sizeFiltersPanelTitle">
+            <div class="config-panel-header"><span id="sizeFiltersPanelTitle">Size Filters</span><button
+                    class="config-panel-close-btn" data-panel-id="panelSizeFilters"
+                    aria-label="Close Size Filters Panel"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
                 <p class="text-xs text-gray-400 mb-4">Exclude files based on size. Leave blank for no limit.</p>
                 <div class="config-section"><label for="minSizeInput" class="config-label">Exclude files smaller
                         than:</label>
                     <div class="quantum-control-wrapper">
                         <div class="quantum-input-container"><button class="step-button step-down"
-                                data-target="minSizeInput" title="Decrease Minimum Size"><i
+                                data-target="minSizeInput" title="Decrease Minimum Size" aria-controls="minSizeInput"><i
                                     data-lucide="minus"></i></button><input type="number" id="minSizeInput" min="0"
                                 step="10" placeholder="Any" class="quantum-input"><button class="step-button step-up"
-                                data-target="minSizeInput" title="Increase Minimum Size"><i
+                                data-target="minSizeInput" title="Increase Minimum Size" aria-controls="minSizeInput"><i
                                     data-lucide="plus"></i></button><span class="unit-label">KB</span></div><button
-                            class="quantum-reset-button" data-target="minSizeInput" title="Reset Minimum Size"><i
-                                data-lucide="x-circle"></i></button>
+                            class="quantum-reset-button" data-target="minSizeInput" title="Reset Minimum Size"
+                            aria-controls="minSizeInput"><i data-lucide="x-circle"></i></button>
                     </div>
                 </div>
                 <div class="config-section"><label for="maxSizeInput" class="config-label">Exclude files larger
                         than:</label>
                     <div class="quantum-control-wrapper">
                         <div class="quantum-input-container"><button class="step-button step-down"
-                                data-target="maxSizeInput" title="Decrease Maximum Size"><i
+                                data-target="maxSizeInput" title="Decrease Maximum Size" aria-controls="maxSizeInput"><i
                                     data-lucide="minus"></i></button><input type="number" id="maxSizeInput" min="0"
                                 step="100" placeholder="Any" class="quantum-input"><button class="step-button step-up"
-                                data-target="maxSizeInput" title="Increase Maximum Size"><i
+                                data-target="maxSizeInput" title="Increase Maximum Size" aria-controls="maxSizeInput"><i
                                     data-lucide="plus"></i></button><span class="unit-label">KB</span></div><button
-                            class="quantum-reset-button" data-target="maxSizeInput" title="Reset Maximum Size"><i
-                                data-lucide="x-circle"></i></button>
+                            class="quantum-reset-button" data-target="maxSizeInput" title="Reset Maximum Size"
+                            aria-controls="maxSizeInput"><i data-lucide="x-circle"></i></button>
                     </div>
                     <p class="text-xs text-gray-400 mt-1">1024 KB = 1 MB</p>
                 </div>
             </div>
         </div>
-        <div id="panelOutputOptions" class="contextual-config-panel">
-            <div class="config-panel-header"><span>Output Formatting</span><button class="config-panel-close-btn"
-                    data-panel-id="panelOutputOptions"><i data-lucide="x"></i></button></div>
+        <div id="panelOutputOptions" class="contextual-config-panel" role="dialog" aria-modal="true"
+            aria-labelledby="outputOptionsPanelTitle">
+            <div class="config-panel-header"><span id="outputOptionsPanelTitle">Output Formatting</span><button
+                    class="config-panel-close-btn" data-panel-id="panelOutputOptions"
+                    aria-label="Close Output Formatting Panel"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
                 <div class="config-section">
                     <h4>General</h4>
                     <div class="toggle-card-grid-2col">
-                        <div class="toggle-card" data-target="includeIndex" role="button" tabindex="0"><input
-                                id="includeIndex" type="checkbox" class="toggle-checkbox" checked><i class="state-icon"
-                                data-lucide="square"></i><span class="label-text">Show Index</span><i
-                                class="feature-icon" data-lucide="list-checks"></i></div>
-                        <div class="toggle-card" data-target="addLineNumbers" role="button" tabindex="0"><input
-                                id="addLineNumbers" type="checkbox" class="toggle-checkbox"><i class="state-icon"
-                                data-lucide="square"></i><span class="label-text">Line Numbers</span><i
-                                class="feature-icon" data-lucide="list-ordered"></i></div>
-                        <div class="toggle-card" data-target="wrapCodeBlocks" role="button" tabindex="0"><input
-                                id="wrapCodeBlocks" type="checkbox" class="toggle-checkbox" checked><i
-                                class="state-icon" data-lucide="square"></i><span class="label-text">Wrap ```</span><i
-                                class="feature-icon" data-lucide="code-2"></i></div>
-                        <div class="toggle-card" data-target="skipBinaryContent" role="button" tabindex="0"><input
-                                id="skipBinaryContent" type="checkbox" class="toggle-checkbox"><i class="state-icon"
-                                data-lucide="square"></i><span class="label-text">Skip Binary</span><i
-                                class="feature-icon" data-lucide="ban"></i></div>
+                        <div class="toggle-card" data-target="includeIndex" role="checkbox" aria-checked="true"
+                            tabindex="0" aria-labelledby="label-text-includeIndex"><input id="includeIndex"
+                                type="checkbox" class="toggle-checkbox hidden" checked><i class="state-icon"
+                                data-lucide="check-square"></i><span class="label-text"
+                                id="label-text-includeIndex">Show Index</span><i class="feature-icon"
+                                data-lucide="list-checks"></i></div>
+                        <div class="toggle-card" data-target="addLineNumbers" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="label-text-addLineNumbers"><input id="addLineNumbers"
+                                type="checkbox" class="toggle-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text" id="label-text-addLineNumbers">Line
+                                Numbers</span><i class="feature-icon" data-lucide="list-ordered"></i></div>
+                        <div class="toggle-card" data-target="wrapCodeBlocks" role="checkbox" aria-checked="true"
+                            tabindex="0" aria-labelledby="label-text-wrapCodeBlocks"><input id="wrapCodeBlocks"
+                                type="checkbox" class="toggle-checkbox hidden" checked><i class="state-icon"
+                                data-lucide="check-square"></i><span class="label-text"
+                                id="label-text-wrapCodeBlocks">Wrap ```</span><i class="feature-icon"
+                                data-lucide="code-2"></i></div>
+                        <div class="toggle-card" data-target="skipBinaryContent" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="label-text-skipBinaryContent"><input id="skipBinaryContent"
+                                type="checkbox" class="toggle-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text" id="label-text-skipBinaryContent">Skip
+                                Binary</span><i class="feature-icon" data-lucide="ban"></i></div>
                     </div>
                 </div>
                 <div class="config-section">
                     <h4>Inject Metadata Comments (Per File)</h4>
                     <div class="toggle-card-grid-auto mb-3">
-                        <div class="toggle-card" data-target="injectLanguageHint" role="button" tabindex="0"><input
-                                id="injectLanguageHint" type="checkbox" class="toggle-checkbox"><i class="state-icon"
-                                data-lucide="square"></i><span class="label-text">Add Lang</span><i class="feature-icon"
-                                data-lucide="languages"></i></div>
-                        <div class="toggle-card" data-target="injectLineCount" role="button" tabindex="0"><input
-                                id="injectLineCount" type="checkbox" class="toggle-checkbox"><i class="state-icon"
-                                data-lucide="square"></i><span class="label-text">Add Lines #</span><i
-                                class="feature-icon" data-lucide="pilcrow"></i></div>
-                        <div class="toggle-card" data-target="injectCharCount" role="button" tabindex="0"><input
-                                id="injectCharCount" type="checkbox" class="toggle-checkbox"><i class="state-icon"
-                                data-lucide="square"></i><span class="label-text">Add Chars #</span><i
-                                class="feature-icon" data-lucide="type"></i></div>
-                        <div class="toggle-card" data-target="injectTokenCount" role="button" tabindex="0"><input
-                                id="injectTokenCount" type="checkbox" class="toggle-checkbox"><i class="state-icon"
-                                data-lucide="square"></i><span class="label-text">Add Tokens #</span><i
-                                class="feature-icon" data-lucide="hash"></i></div>
+                        <div class="toggle-card" data-target="injectLanguageHint" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="label-text-injectLanguageHint"><input id="injectLanguageHint"
+                                type="checkbox" class="toggle-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text" id="label-text-injectLanguageHint">Add
+                                Lang</span><i class="feature-icon" data-lucide="languages"></i></div>
+                        <div class="toggle-card" data-target="injectLineCount" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="label-text-injectLineCount"><input id="injectLineCount"
+                                type="checkbox" class="toggle-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text" id="label-text-injectLineCount">Add
+                                Lines #</span><i class="feature-icon" data-lucide="pilcrow"></i></div>
+                        <div class="toggle-card" data-target="injectCharCount" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="label-text-injectCharCount"><input id="injectCharCount"
+                                type="checkbox" class="toggle-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text" id="label-text-injectCharCount">Add
+                                Chars #</span><i class="feature-icon" data-lucide="type"></i></div>
+                        <div class="toggle-card" data-target="injectTokenCount" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="label-text-injectTokenCount"><input id="injectTokenCount"
+                                type="checkbox" class="toggle-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text" id="label-text-injectTokenCount">Add
+                                Tokens #</span><i class="feature-icon" data-lucide="hash"></i></div>
                     </div>
                     <div class="mt-3 pt-3 border-t border-gray-700"><label for="metadataCommentStyleSelect"
                             class="config-label">Metadata Comment Style:</label><select id="metadataCommentStyleSelect"
@@ -357,9 +389,11 @@
                         value="//--- File: {path} ---//">
                     <p class="text-xs text-gray-400 mt-1">Use <code>{path}</code>. Add <code>{size}</code> if checkbox
                         below is checked.</p>
-                    <div class="toggle-card mt-2" data-target="includeSizeMetadata" role="button" tabindex="0"><input
-                            type="checkbox" id="includeSizeMetadata" class="toggle-checkbox"><i class="state-icon"
-                            data-lucide="square"></i><span class="label-text">Include Size <code>{size}</code></span><i
+                    <div class="toggle-card mt-2" data-target="includeSizeMetadata" role="checkbox" aria-checked="false"
+                        tabindex="0" aria-labelledby="label-text-includeSizeMetadata"><input type="checkbox"
+                            id="includeSizeMetadata" class="toggle-checkbox hidden"><i class="state-icon"
+                            data-lucide="square"></i><span class="label-text"
+                            id="label-text-includeSizeMetadata">Include Size <code>{size}</code></span><i
                             class="feature-icon" data-lucide="ruler"></i></div>
                 </div>
                 <div class="config-section">
@@ -380,23 +414,25 @@
                         exceed:</label>
                     <div class="quantum-control-wrapper">
                         <div class="quantum-input-container"><button class="step-button step-down"
-                                data-target="tokenLimitInput" title="Decrease Token Limit"><i
-                                    data-lucide="minus"></i></button><input type="number" id="tokenLimitInput" min="0"
-                                step="1000" placeholder="None" class="quantum-input"><button class="step-button step-up"
-                                data-target="tokenLimitInput" title="Increase Token Limit"><i
+                                data-target="tokenLimitInput" title="Decrease Token Limit"
+                                aria-controls="tokenLimitInput"><i data-lucide="minus"></i></button><input type="number"
+                                id="tokenLimitInput" min="0" step="1000" placeholder="None"
+                                class="quantum-input"><button class="step-button step-up" data-target="tokenLimitInput"
+                                title="Increase Token Limit" aria-controls="tokenLimitInput"><i
                                     data-lucide="plus"></i></button><span class="unit-label">Tokens</span></div><button
-                            class="quantum-reset-button" data-target="tokenLimitInput" title="Reset Token Limit"><i
-                                data-lucide="x-circle"></i></button>
+                            class="quantum-reset-button" data-target="tokenLimitInput" title="Reset Token Limit"
+                            aria-controls="tokenLimitInput"><i data-lucide="x-circle"></i></button>
                     </div>
                     <p class="text-xs text-gray-400 mt-1">Uses o200k_base encoding for total output. Leave blank to
                         disable warning.</p>
                 </div>
             </div>
         </div>
-        <div id="panelDefaultSelection" class="contextual-config-panel">
-            <div class="config-panel-header"><span>Default Initial Selection</span><button
-                    class="config-panel-close-btn" data-panel-id="panelDefaultSelection"><i
-                        data-lucide="x"></i></button></div>
+        <div id="panelDefaultSelection" class="contextual-config-panel" role="dialog" aria-modal="true"
+            aria-labelledby="defaultSelectionPanelTitle">
+            <div class="config-panel-header"><span id="defaultSelectionPanelTitle">Default Initial
+                    Selection</span><button class="config-panel-close-btn" data-panel-id="panelDefaultSelection"
+                    aria-label="Close Default Selection Panel"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
                 <div class="config-section"><label for="defaultExtensionsTextarea" class="config-label">File extensions
                         selected by default (one per line, include '.') :</label><textarea
@@ -414,16 +450,18 @@ dockerfile
                 </div>
             </div>
         </div>
-        <div id="panelExtensionFilters" class="contextual-config-panel">
-            <div class="config-panel-header"><span>Filter by Extension</span><button class="config-panel-close-btn"
-                    data-panel-id="panelExtensionFilters"><i data-lucide="x"></i></button></div>
+        <div id="panelExtensionFilters" class="contextual-config-panel" role="dialog" aria-modal="true"
+            aria-labelledby="extensionFiltersPanelTitle">
+            <div class="config-panel-header"><span id="extensionFiltersPanelTitle">Filter by Extension</span><button
+                    class="config-panel-close-btn" data-panel-id="panelExtensionFilters"
+                    aria-label="Close Extension Filters Panel"><i data-lucide="x"></i></button></div>
             <div id="extensionFiltersContent" class="config-panel-content">
                 <p class="text-sm text-gray-500 p-1">Load files to see available extensions.</p>
             </div>
         </div>
     </div>
-    <div id="loadingIndicator">
-        <div class="spinner"></div><span id="loadingMessage">Processing...</span>
+    <div id="loadingIndicator" aria-live="assertive" aria-atomic="true">
+        <div class="spinner" role="status" aria-label="Loading"></div><span id="loadingMessage">Processing...</span>
     </div>
     <a href="https://github.com/abinthomasonline/repo2txt" target="_blank" id="githubLink" title="View on GitHub"><i
             data-lucide="github"></i></a>
