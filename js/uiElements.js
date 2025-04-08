@@ -48,6 +48,7 @@ export const sizeFiltersBtn = document.getElementById('sizeFiltersBtn');
 export const outputOptionsBtn = document.getElementById('outputOptionsBtn');
 export const extensionFiltersBtn = document.getElementById('extensionFiltersBtn');
 export const defaultSelectionBtn = document.getElementById('defaultSelectionBtn');
+export const sizeOptimizerBtn = document.getElementById('sizeOptimizerBtn'); // NEW CARD BUTTON
 
 export const countsDisplayDiv = document.getElementById('countsDisplay');
 export const tokenCountDiv = document.getElementById('tokenCount');
@@ -71,6 +72,7 @@ export const panelSizeFilters = document.getElementById('panelSizeFilters');
 export const panelOutputOptions = document.getElementById('panelOutputOptions');
 export const panelDefaultSelection = document.getElementById('panelDefaultSelection');
 export const panelExtensionFilters = document.getElementById('panelExtensionFilters');
+export const panelSizeOptimizer = document.getElementById('panelSizeOptimizer');
 
 // --- Elements INSIDE Config Panels ---
 
@@ -112,6 +114,10 @@ export const indexEndInput = document.getElementById('indexEnd');
 export const indexPipeInput = document.getElementById('indexPipe');
 export const indexSpaceInput = document.getElementById('indexSpace');
 export const tokenLimitInput = document.getElementById('tokenLimitInput');
+export const optimizeSizeLimitKBInput = document.getElementById('optimizeSizeLimitKB');
+// export const optimizeTokenLimitInput = document.getElementById('optimizeTokenLimit'); // For future use
+export const applySizeLimitBtn = document.getElementById('applySizeLimitBtn');
+export const revertIndexOnlyBtn = document.getElementById('revertIndexOnlyBtn'); // NEW REVERT BUTTON
 
 // Default Extensions Panel (Initial Selection Panel)
 export const defaultExtensionsTextarea = document.getElementById('defaultExtensionsTextarea');

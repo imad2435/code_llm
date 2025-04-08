@@ -36,10 +36,11 @@ export function hideLoading() {
 
 export function showAppUI() {
     if (ui.inputPortalContainer) {
-        ui.inputPortalContainer.style.opacity = '0';
-        ui.inputPortalContainer.style.pointerEvents = 'none';
+        // Completely hide the portal instead of just making it transparent
+        ui.inputPortalContainer.style.display = 'none';
     }
     if (ui.appContainer) {
+        // Keep the opacity transition for the app itself
         ui.appContainer.classList.add('visible');
     }
     // Ensure icons are rendered in the main app container once visible
@@ -64,8 +65,10 @@ export function hideAppUI() {
         ui.appContainer.classList.remove('visible');
     }
     if (ui.inputPortalContainer) {
-        ui.inputPortalContainer.style.opacity = '1';
-        ui.inputPortalContainer.style.pointerEvents = 'auto';
+        // Restore the display property (it uses flex for centering)
+        ui.inputPortalContainer.style.display = 'flex';
+        // Opacity is handled by the container itself initially, no need to set here.
+        // Pointer events are implicitly handled by display.
     }
     // Close any open panels when hiding the app - Now this call will work
     closeCurrentlyOpenPanel(); // <--- This call was causing the error

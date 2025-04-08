@@ -1,0 +1,104 @@
+/* css/misc-components.css */
+
+/* --- Spinner --- */
+.spinner {
+    border: 3px solid rgba(224, 225, 230, .3);
+    border-radius: 50%;
+    border-top-color: var(--accent-primary);
+    width: 32px;
+    /* Define base size */
+    height: 32px;
+    animation: spin 1s linear infinite;
+}
+
+/* Allow size overrides via utility classes if needed e.g., w-5 h-5 */
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* --- GitHub Link --- */
+#githubLink {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    color: var(--text-tertiary);
+    z-index: 10;
+    /* Ensure it's above panes but below panels/modals */
+    transition: color 0.3s ease;
+}
+
+#githubLink:hover {
+    color: var(--accent-secondary);
+}
+
+#githubLink i {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+/* --- Counts Display --- */
+#countsDisplay {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-primary);
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+#countsDisplay .token-warning {
+    color: var(--warning-color);
+    font-weight: 600;
+}
+
+#countsDisplay span a {
+    color: var(--accent-secondary);
+    text-decoration: none;
+    font-size: 0.8rem;
+}
+
+#countsDisplay span a:hover {
+    text-decoration: underline;
+}
+
+/* --- Output Text Area --- */
+#outputText {
+    flex-grow: 1;
+    background-color: var(--bg-primary);
+    border: none;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    padding: 1rem;
+    resize: none;
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow: auto;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    border-radius: 0 0 8px 8px;
+    /* Adjust if pane structure changes */
+}
+
+#outputText:focus {
+    outline: none;
+}
+
+/* --- Preview Actions --- */
+#previewActions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+#previewActions .apex-button {
+    flex: 1;
+    justify-content: center;
+}

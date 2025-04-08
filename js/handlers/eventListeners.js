@@ -1,16 +1,17 @@
-// File: code_llm/js/handlers/eventListeners.js - FINAL with Step Button Fix
+// File: code_llm/js/handlers/eventListeners.js - FINAL with Input Reset Button Listeners
 
 import * as ui from '../uiElements.js';
 import { handleDirectorySelection, handleZipSelection, setupDragDropListeners } from './inputHandlers.js';
 import { handleGenerateText, checkTokenLimit } from '../core/textGeneration.js';
 import { handleCopyText, handleDownloadText } from '../core/clipboardDownload.js';
-import { toggleAllFolders, toggleSelectAllFiles, handleSelectByPattern, captureTreeState } from '../ui/treeView.js';
+import { toggleAllFolders, toggleSelectAllFiles, handleSelectByPattern, captureTreeState, revertIndexOnlyForSelected } from '../ui/treeView.js';
 import { handleResetSettings, invalidatePresetSelection, getCurrentConfig } from '../config/settings.js';
 import { handlePresetChange, handleSavePreset, handleLoadConfigClick, handleLoadConfigFile, handleDeletePreset } from '../config/presets.js';
 import { handleAddCustomExclusion, handleAddCustomInclude } from '../config/patterns.js';
 import { reFilterCurrentTree } from '../core/filtering.js';
 import { getState, setState } from '../state.js';
 import { setupPanelControls } from '../ui/panels.js';
+import { optimizeSelectionByKB } from '../core/selectionOptimizer.js';
 
 /**
  * Updates the appearance of the "Show/Hide Excluded" button.
@@ -41,6 +42,7 @@ export function updateExclusionCardVisuals(cardElement, isChecked) {
     if (!iconEl) return;
     const newIcon = isChecked ? 'check-square' : 'square';
     cardElement.classList.toggle('active', isChecked);
+    cardElement.setAttribute('aria-checked', isChecked ? 'true' : 'false'); // Set ARIA state
     if (iconEl.getAttribute('data-lucide') !== newIcon) {
         iconEl.setAttribute('data-lucide', newIcon);
         if (typeof lucide !== 'undefined') { try { lucide.createIcons({ nodes: [iconEl], attrs: { 'stroke-width': 2 } }); } catch (e) { console.error("Error updating exclusion card icon:", e); } }
@@ -57,6 +59,7 @@ export function updateToggleCardVisuals(cardElement, isChecked) {
     if (!iconEl) return;
     const newIcon = isChecked ? 'check-square' : 'square';
     cardElement.classList.toggle('active', isChecked);
+    cardElement.setAttribute('aria-checked', isChecked ? 'true' : 'false'); // Set ARIA state
     if (iconEl.getAttribute('data-lucide') !== newIcon) {
         iconEl.setAttribute('data-lucide', newIcon);
         if (typeof lucide !== 'undefined') { try { lucide.createIcons({ nodes: [iconEl], attrs: { 'stroke-width': 2 } }); } catch (e) { console.error("Error updating toggle card icon:", e); } }
@@ -68,8 +71,7 @@ export function updateToggleCardVisuals(cardElement, isChecked) {
  * @param {Event} event - The click event.
  */
 function handleStepButtonClick(event) {
-    event.stopPropagation(); // <<<--- ADD THIS LINE to prevent bubbling
-
+    event.stopPropagation();
     const button = event.currentTarget;
     const targetInputId = button.dataset.target;
     const targetInput = document.getElementById(targetInputId);
@@ -94,6 +96,25 @@ function handleStepButtonClick(event) {
     targetInput.value = newValue;
     const eventType = (targetInputId === 'tokenLimitInput') ? 'input' : 'change';
     targetInput.dispatchEvent(new Event(eventType, { bubbles: true }));
+}
+
+/**
+ * Handles clicks on reset buttons for quantum input controls.
+ * @param {Event} event - The click event.
+ */
+function handleQuantumResetClick(event) {
+    event.stopPropagation();
+    const button = event.currentTarget;
+    const targetInputId = button.dataset.target;
+    const targetInput = document.getElementById(targetInputId);
+    if (targetInput) {
+        targetInput.value = '';
+        const eventType = (targetInputId === 'tokenLimitInput') ? 'input' : 'change';
+        targetInput.dispatchEvent(new Event(eventType, { bubbles: true }));
+        if (typeof lucide !== 'undefined') { try { lucide.createIcons({ nodes: [button] }); } catch (e) { } }
+    } else {
+        console.warn("Target input not found for reset button:", targetInputId);
+    }
 }
 
 /**
@@ -187,6 +208,10 @@ export function setupEventListeners() {
             button.addEventListener('click', handleStepButtonClick);
         });
 
+        outputOptionsPanel.querySelectorAll('.quantum-reset-button').forEach(button => {
+            button.addEventListener('click', handleQuantumResetClick);
+        });
+
         const otherOutputOptionElements = [
             ui.metadataCommentStyleSelect, ui.fileSeparatorInput,
             ui.indexBranchInput, ui.indexEndInput, ui.indexPipeInput, ui.indexSpaceInput,
@@ -200,16 +225,51 @@ export function setupEventListeners() {
         });
         if (ui.tokenLimitInput) ui.tokenLimitInput.addEventListener('input', checkTokenLimit);
 
+        // Listeners for controls inside Output Options panel are complete above this point.
+
     } else {
         console.warn("Output Options panel not found for attaching listeners.");
     }
 
+    // Listeners for Size Filters Panel (min/max file size exclusion)
     const sizeFiltersPanel = ui.panelSizeFilters;
     if (sizeFiltersPanel) {
         sizeFiltersPanel.querySelectorAll('.step-button').forEach(button => {
             button.addEventListener('click', handleStepButtonClick);
         });
+        sizeFiltersPanel.querySelectorAll('.quantum-reset-button').forEach(button => {
+            button.addEventListener('click', handleQuantumResetClick);
+        });
+    } else {
+        console.warn("Size Filters panel not found for attaching listeners.");
     }
+
+    // Listeners for NEW Size Optimizer Panel
+    const sizeOptimizerPanel = ui.panelSizeOptimizer;
+    if (sizeOptimizerPanel) {
+        // Attach step/reset listeners to controls WITHIN this panel
+        sizeOptimizerPanel.querySelectorAll('.step-button').forEach(button => {
+            button.addEventListener('click', handleStepButtonClick);
+        });
+        sizeOptimizerPanel.querySelectorAll('.quantum-reset-button').forEach(button => {
+            button.addEventListener('click', handleQuantumResetClick);
+        });
+        // Attach listener for the input changing
+        if (ui.optimizeSizeLimitKBInput) {
+            ui.optimizeSizeLimitKBInput.addEventListener('change', invalidatePresetSelection);
+        }
+        // Attach listener for the Apply button
+        if (ui.applySizeLimitBtn) {
+            ui.applySizeLimitBtn.addEventListener('click', optimizeSelectionByKB);
+        }
+        // Attach listener for the NEW Revert button
+        if (ui.revertIndexOnlyBtn) {
+            ui.revertIndexOnlyBtn.addEventListener('click', revertIndexOnlyForSelected);
+        }
+    } else {
+        console.warn("Size Optimizer panel not found for attaching listeners.");
+    }
+
 
     console.log("ApexUI Event Listeners Initialized.");
 }

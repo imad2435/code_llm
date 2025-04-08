@@ -1,0 +1,202 @@
+/* css/treeview.css */
+
+/* Quick Filter Input */
+#navigatorQuickFilter {
+    width: 100%;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-primary);
+    color: var(--text-primary);
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+    flex-shrink: 0;
+}
+
+#navigatorQuickFilter:focus {
+    outline: none;
+    border-color: var(--accent-secondary);
+    box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+/* Tree Structure Container */
+#directoryStructure {
+    min-height: 100px;
+    /* Ensure some height even when empty */
+    flex-grow: 1;
+    overflow-y: auto;
+    margin-bottom: 1rem;
+    /* Space before controls */
+}
+
+/* Tree UL/LI Base */
+#directoryStructure ul {
+    list-style: none;
+    padding-left: 1.25rem;
+    /* Indentation */
+    margin: 0;
+}
+
+#directoryStructure li {
+    padding: 0.15rem 0;
+    /* Vertical spacing */
+    position: relative;
+    font-size: 0.9rem;
+}
+
+/* Indentation Lines (Pseudo-elements) */
+#directoryStructure ul>li::before {
+    /* Only target direct children of UL */
+    content: '';
+    position: absolute;
+    left: -0.75rem;
+    /* Position relative to padding */
+    top: 0;
+    /* Extend full height - adjust if needed */
+    bottom: 0;
+    width: 1px;
+    background-color: var(--border-primary);
+    opacity: 0.5;
+}
+
+#directoryStructure ul:first-child>li::before {
+    display: none;
+    /* No line needed for top-level items */
+}
+
+/* File/Folder Specific Nodes */
+#directoryStructure .file-node.file-selected {
+    background-color: rgba(0, 191, 255, 0.1);
+    border-radius: 4px;
+}
+
+#directoryStructure .excluded-node {
+    opacity: 0.5;
+}
+
+/* Target text elements within excluded node for line-through */
+#directoryStructure .excluded-node>span:not(.file-size):not(.index-only-control),
+#directoryStructure .excluded-node>code {
+    text-decoration: line-through;
+    color: var(--text-tertiary);
+}
+
+/* Disable interactions within excluded nodes */
+#directoryStructure .excluded-node * {
+    pointer-events: none !important;
+    /* Ensure pointer events are off */
+    cursor: not-allowed !important;
+}
+
+/* Ensure checkbox itself doesn't get pointer events */
+#directoryStructure .excluded-node>input[type="checkbox"] {
+    pointer-events: none !important;
+}
+
+
+/* Icons in Tree */
+#directoryStructure i[data-lucide] {
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0.4rem;
+    vertical-align: -0.15em;
+    color: var(--accent-secondary);
+    /* Default file icon color */
+}
+
+#directoryStructure .directory-node>i[data-lucide="folder"] {
+    color: var(--accent-primary);
+    /* Folder icon color */
+}
+
+/* Index Only Control */
+#directoryStructure .index-only-control {
+    /* margin-left: 0.5rem; */
+    /* Spacing is handled by flex/gap now */
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+}
+
+#directoryStructure .index-only-control label {
+    font-size: 0.75rem;
+    color: var(--success-color);
+    /* Use success color */
+    opacity: 0.8;
+    cursor: pointer;
+}
+
+#directoryStructure .index-only-checkbox:disabled+label {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+#directoryStructure input.index-only-checkbox {
+    width: 0.8em;
+    height: 0.8em;
+    /* accent-color: var(--success-color); */
+    /* Custom styling overrides this */
+}
+
+#directoryStructure input.index-only-checkbox:checked {
+    background-color: var(--success-color);
+    border-color: var(--success-color);
+}
+
+#directoryStructure input.index-only-checkbox::before {
+    box-shadow: inset 1em 1em var(--text-primary);
+}
+
+
+/* Collapse Button */
+#directoryStructure .tree-collapse-btn {
+    background: none;
+    border: none;
+    padding: 0 0.25rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    vertical-align: middle;
+    display: inline-flex;
+    align-items: center;
+}
+
+#directoryStructure .tree-collapse-btn:hover {
+    color: var(--text-primary);
+}
+
+/* Tree Controls Section */
+#treeControls {
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-primary);
+    flex-shrink: 0;
+    /* Prevent shrinking */
+}
+
+/* Toggle Show Excluded Button */
+#toggleShowExcludedBtn {
+    background-color: var(--bg-tertiary);
+    border-color: var(--border-primary);
+    color: var(--text-secondary);
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+#toggleShowExcludedBtn.active {
+    background-color: var(--accent-secondary);
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+#toggleShowExcludedBtn:hover:not(.active) {
+    background-color: var(--bg-primary);
+    border-color: var(--accent-secondary);
+    color: var(--text-primary);
+}
+
+#toggleShowExcludedBtn:hover.active {
+    background-color: var(--accent-primary);
+}
+
+#toggleShowExcludedBtn i {
+    transition: transform 0.2s ease;
+}

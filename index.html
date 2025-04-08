@@ -4,9 +4,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
     <title>Repo2Text Quantum Flow</title>
-    <script src="https://cdn.tailwindcss.com"></script> <!-- Note: Dev only -->
+
+    <!-- Link External CSS Files -->
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <!-- Component CSS Files -->
+    <link rel="stylesheet" href="css/buttons.css">
+    <link rel="stylesheet" href="css/forms.css">
+    <link rel="stylesheet" href="css/checkboxes.css">
+    <link rel="stylesheet" href="css/cards.css">
+    <link rel="stylesheet" href="css/pills.css">
+    <link rel="stylesheet" href="css/input-groups.css">
+    <link rel="stylesheet" href="css/misc-components.css">
+    <!-- End Component CSS Files -->
+    <link rel="stylesheet" href="css/panels.css">
+    <link rel="stylesheet" href="css/treeview.css">
+    <!-- End Link External CSS Files -->
+
+    <script src="https://cdn.tailwindcss.com"></script>
     <script src="js/lucide.min.js"></script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-CYF86LN5WM"></script>
@@ -20,1362 +38,6 @@
     <script src="js/jszip.min.js"></script>
     <script src="js/vendor/o200k_base.js"></script>
 
-    <style>
-        /* APEXUI: Quantum Flow UI Styles - Celestial Dark Theme */
-        :root {
-            --bg-primary: #0a0f1a;
-            --bg-secondary: #1a1f2e;
-            --bg-tertiary: #2a2f3e;
-            --bg-glass: rgba(26, 31, 46, 0.7);
-            --text-primary: #e0e1e6;
-            --text-secondary: #a0a3af;
-            --text-tertiary: #6b6f7d;
-            --accent-primary: #00bfff;
-            --accent-secondary: #4a90e2;
-            --accent-glow: rgba(0, 191, 255, 0.3);
-            --border-primary: #3a3f4e;
-            --border-secondary: #5a5f6e;
-            --error-color: #ff4d4d;
-            --success-color: #4caf50;
-            --warning-color: #ffcc00;
-            --font-sans: 'Inter', sans-serif;
-            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-            margin: 0;
-            padding: 0;
-            height: 100vh;
-            width: 100vw;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
-
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: rgba(0, 0, 0, 0.1);
-            border-radius: 4px;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background-color: var(--bg-tertiary);
-            border-radius: 4px;
-            border: 2px solid transparent;
-            background-clip: content-box;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background-color: var(--border-secondary);
-        }
-
-        #inputPortalContainer {
-            position: fixed;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background-color: var(--bg-primary);
-            z-index: 100;
-            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
-        }
-
-        #inputPortal {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            width: clamp(300px, 50vw, 500px);
-            height: clamp(250px, 40vh, 350px);
-            border-radius: 20px;
-            background: linear-gradient(145deg, var(--bg-secondary), var(--bg-primary));
-            border: 1px solid var(--border-primary);
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2), 0 0 40px var(--accent-glow);
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-align: center;
-            padding: 2rem;
-        }
-
-        #inputPortal:hover {
-            transform: scale(1.03);
-            box-shadow: 0 0 30px rgba(0, 0, 0, 0.3), 0 0 60px var(--accent-glow);
-        }
-
-        #inputPortal.dragging-over {
-            transform: scale(1.05);
-            box-shadow: 0 0 35px rgba(0, 0, 0, 0.4), 0 0 70px var(--accent-glow);
-            border-color: var(--accent-primary);
-        }
-
-        #inputPortal i {
-            width: 60px;
-            height: 60px;
-            color: var(--accent-primary);
-            margin-bottom: 1.5rem;
-            filter: drop-shadow(0 0 10px var(--accent-glow));
-        }
-
-        #inputPortal p {
-            font-size: 1.1rem;
-            color: var(--text-secondary);
-            margin-top: 0.5rem;
-        }
-
-        #inputPortal strong {
-            color: var(--text-primary);
-            font-weight: 500;
-        }
-
-        #appContainer {
-            display: flex;
-            height: 100vh;
-            width: 100%;
-            opacity: 0;
-            transition: opacity 0.5s ease-in;
-            position: relative;
-            padding: 1rem;
-            gap: 1rem;
-        }
-
-        #appContainer.visible {
-            opacity: 1;
-        }
-
-        .pane {
-            display: flex;
-            flex-direction: column;
-            background-color: var(--bg-secondary);
-            border-radius: 12px;
-            border: 1px solid var(--border-primary);
-            overflow: hidden;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
-        }
-
-        #pane-navigator {
-            flex: 0 0 28%;
-            min-width: 280px;
-        }
-
-        #pane-command-center {
-            flex: 1 1 44%;
-        }
-
-        #pane-preview {
-            flex: 0 0 28%;
-            min-width: 280px;
-        }
-
-        .pane-header {
-            padding: 0.75rem 1rem;
-            border-bottom: 1px solid var(--border-primary);
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            flex-shrink: 0;
-        }
-
-        .pane-content {
-            overflow-y: auto;
-            flex-grow: 1;
-        }
-
-        .pane-content-padded {
-            padding: 1rem;
-        }
-
-        .pane-footer {
-            padding: 0.75rem 1rem;
-            border-top: 1px solid var(--border-primary);
-            flex-shrink: 0;
-            background-color: rgba(0, 0, 0, 0.1);
-        }
-
-        #pane-navigator .pane-content {
-            padding: 1rem;
-            display: flex;
-            flex-direction: column;
-        }
-
-        #navigatorQuickFilter {
-            width: 100%;
-            background-color: var(--bg-primary);
-            border: 1px solid var(--border-primary);
-            color: var(--text-primary);
-            padding: 0.5rem 0.75rem;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            margin-bottom: 1rem;
-            flex-shrink: 0;
-        }
-
-        #navigatorQuickFilter:focus {
-            outline: none;
-            border-color: var(--accent-secondary);
-            box-shadow: 0 0 0 2px var(--accent-glow);
-        }
-
-        #directoryStructure {
-            min-height: 100px;
-            flex-grow: 1;
-            overflow-y: auto;
-            margin-bottom: 1rem;
-        }
-
-        #directoryStructure ul {
-            list-style: none;
-            padding-left: 1.25rem;
-            margin: 0;
-        }
-
-        #directoryStructure li {
-            padding: 0.15rem 0;
-            position: relative;
-            font-size: 0.9rem;
-        }
-
-        #directoryStructure li::before {
-            content: '';
-            position: absolute;
-            left: -0.75rem;
-            top: 0.1em;
-            bottom: 0.1em;
-            width: 1px;
-            background-color: var(--border-primary);
-            opacity: 0.5;
-        }
-
-        #directoryStructure ul:first-child>li::before {
-            display: none;
-        }
-
-        #directoryStructure .file-node.file-selected {
-            background-color: rgba(0, 191, 255, 0.1);
-            border-radius: 4px;
-        }
-
-        #directoryStructure .excluded-node {
-            opacity: 0.5;
-        }
-
-        #directoryStructure .excluded-node>span:not(.file-size),
-        #directoryStructure .excluded-node>code {
-            text-decoration: line-through;
-            color: var(--text-tertiary);
-        }
-
-        #directoryStructure .excluded-node>* {
-            pointer-events: none;
-            cursor: not-allowed;
-        }
-
-        #directoryStructure i[data-lucide] {
-            width: 1rem;
-            height: 1rem;
-            margin-right: 0.4rem;
-            vertical-align: -0.15em;
-            color: var(--accent-secondary);
-        }
-
-        #directoryStructure .directory-node>i[data-lucide="folder"] {
-            color: var(--accent-primary);
-        }
-
-        #directoryStructure .index-only-control {
-            margin-left: 0.5rem;
-            display: inline-flex;
-            align-items: center;
-            vertical-align: middle;
-        }
-
-        #directoryStructure .index-only-control label {
-            font-size: 0.75rem;
-            color: var(--success-color);
-            opacity: 0.8;
-            cursor: pointer;
-        }
-
-        #directoryStructure .index-only-checkbox:disabled+label {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-
-        #directoryStructure .tree-collapse-btn {
-            background: none;
-            border: none;
-            padding: 0 0.25rem;
-            color: var(--text-secondary);
-            cursor: pointer;
-            vertical-align: middle;
-            display: inline-flex;
-            align-items: center;
-        }
-
-        #directoryStructure .tree-collapse-btn:hover {
-            color: var(--text-primary);
-        }
-
-        #treeControls {
-            padding-top: 1rem;
-            border-top: 1px solid var(--border-primary);
-            flex-shrink: 0;
-        }
-
-        #pane-navigator .pane-footer {
-            background-color: transparent;
-        }
-
-        #pane-command-center .pane-content {
-            padding: 1rem;
-            display: flex;
-            flex-direction: column;
-        }
-
-        #commandActions {
-            display: flex;
-            gap: 0.75rem;
-            margin-bottom: 1.5rem;
-            flex-wrap: wrap;
-            align-items: center;
-            flex-shrink: 0;
-        }
-
-        .apex-button {
-            background-color: var(--bg-tertiary);
-            color: var(--text-primary);
-            border: 1px solid var(--border-primary);
-            padding: 0.5rem 1rem;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.4rem;
-        }
-
-        .apex-button:hover:not(:disabled) {
-            background-color: var(--bg-primary);
-            border-color: var(--accent-secondary);
-            color: var(--text-primary);
-        }
-
-        .apex-button:active:not(:disabled) {
-            transform: scale(0.98);
-        }
-
-        .apex-button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .apex-button i[data-lucide] {
-            width: 1rem;
-            height: 1rem;
-            flex-shrink: 0;
-        }
-
-        .apex-button-primary {
-            background-color: var(--accent-primary);
-            color: var(--bg-primary);
-            border-color: var(--accent-primary);
-            font-weight: 600;
-        }
-
-        .apex-button-primary:hover:not(:disabled) {
-            background-color: var(--accent-secondary);
-            border-color: var(--accent-secondary);
-            box-shadow: 0 0 10px var(--accent-glow);
-        }
-
-        #configHub {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-            flex-shrink: 0;
-        }
-
-        .config-card {
-            background-color: var(--bg-tertiary);
-            border: 1px solid var(--border-primary);
-            border-radius: 8px;
-            padding: 1rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s ease-in-out;
-            color: var(--text-secondary);
-            min-height: 100px;
-        }
-
-        .config-card:hover,
-        .config-card:focus-visible {
-            background-color: var(--bg-secondary);
-            border-color: var(--accent-secondary);
-            color: var(--text-primary);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .config-card:active {
-            transform: translateY(0px);
-            box-shadow: none;
-        }
-
-        .config-card i[data-lucide] {
-            width: 1.75rem;
-            height: 1.75rem;
-            margin-bottom: 0.5rem;
-            color: var(--accent-primary);
-            stroke-width: 1.5;
-        }
-
-        .config-card span {
-            font-size: 0.8rem;
-            font-weight: 500;
-            line-height: 1.3;
-        }
-
-        #countsDisplay {
-            margin-top: auto;
-            padding-top: 0.75rem;
-            border-top: 1px solid var(--border-primary);
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            display: flex;
-            gap: 1rem;
-            flex-wrap: wrap;
-            flex-shrink: 0;
-        }
-
-        #countsDisplay .token-warning {
-            color: var(--warning-color);
-            font-weight: 600;
-        }
-
-        #countsDisplay span a {
-            color: var(--accent-secondary);
-            text-decoration: none;
-            font-size: 0.8rem;
-        }
-
-        #countsDisplay span a:hover {
-            text-decoration: underline;
-        }
-
-        .contextual-config-panel {
-            position: absolute;
-            top: 1rem;
-            right: 1rem;
-            bottom: 1rem;
-            width: clamp(320px, 25vw, 400px);
-            background-color: var(--bg-glass);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border-radius: 12px;
-            border: 1px solid var(--border-primary);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-            z-index: 50;
-            display: flex;
-            flex-direction: column;
-            transform: translateX(110%);
-            opacity: 0;
-            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease;
-            overflow: hidden;
-        }
-
-        .contextual-config-panel.visible {
-            transform: translateX(0);
-            opacity: 1;
-        }
-
-        .config-panel-header {
-            padding: 0.75rem 1rem;
-            border-bottom: 1px solid var(--border-primary);
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-shrink: 0;
-        }
-
-        .config-panel-content {
-            padding: 1rem;
-            overflow-y: auto;
-            flex-grow: 1;
-        }
-
-        .config-panel-close-btn {
-            background: none;
-            border: none;
-            color: var(--text-secondary);
-            cursor: pointer;
-            padding: 0.25rem;
-        }
-
-        .config-panel-close-btn:hover {
-            color: var(--text-primary);
-        }
-
-        .config-panel-close-btn i {
-            width: 1.2rem;
-            height: 1.2rem;
-        }
-
-        .config-section {
-            margin-bottom: 1.5rem;
-        }
-
-        .config-section:last-child {
-            margin-bottom: 0;
-        }
-
-        #panelOutputOptions .config-section {
-            padding-top: 1.5rem;
-            border-top: 1px solid var(--border-primary);
-        }
-
-        #panelOutputOptions .config-panel-content>.config-section:first-child {
-            border-top: none;
-            padding-top: 0;
-        }
-
-        #panelOutputOptions .config-panel-content>.config-section:last-child {
-            margin-bottom: 0;
-        }
-
-        .config-section h4 {
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: var(--text-secondary);
-            margin-bottom: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .config-label {
-            display: block;
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            margin-bottom: 0.3rem;
-        }
-
-        .apex-input,
-        .apex-select,
-        .apex-textarea {
-            width: 100%;
-            background-color: var(--bg-primary);
-            border: 1px solid var(--border-primary);
-            color: var(--text-primary);
-            padding: 0.5rem 0.75rem;
-            border-radius: 6px;
-            font-size: 0.9rem;
-            margin-bottom: 0.5rem;
-            transition: all 0.2s ease;
-            box-sizing: border-box;
-        }
-
-        .apex-input:focus,
-        .apex-select:focus,
-        .apex-textarea:focus {
-            outline: none;
-            border-color: var(--accent-secondary);
-            box-shadow: 0 0 0 2px var(--accent-glow);
-        }
-
-        .apex-textarea {
-            min-height: 80px;
-            font-family: var(--font-mono);
-            resize: vertical;
-        }
-
-        .apex-checkbox-label {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.9rem;
-            color: var(--text-primary);
-            cursor: pointer;
-            margin-bottom: 0.5rem;
-            user-select: none;
-        }
-
-        .apex-checkbox-label code {
-            font-family: var(--font-mono);
-            font-size: 0.8em;
-            color: var(--text-secondary);
-            background-color: rgba(0, 0, 0, 0.2);
-            padding: 0.1em 0.3em;
-            border-radius: 3px;
-        }
-
-        .pattern-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-top: 0.5rem;
-            max-height: 150px;
-            overflow-y: auto;
-            padding: 0.25rem;
-            background: rgba(0, 0, 0, 0.1);
-            border-radius: 4px;
-        }
-
-        .pattern-pill {
-            background-color: var(--bg-tertiary);
-            color: var(--text-secondary);
-            padding: 0.25rem 0.6rem;
-            border-radius: 1rem;
-            font-size: 0.8rem;
-            font-family: var(--font-mono);
-            display: inline-flex;
-            align-items: center;
-            gap: 0.3rem;
-            border: 1px solid var(--border-primary);
-        }
-
-        .pattern-pill.include {
-            border-color: var(--success-color);
-            color: var(--success-color);
-        }
-
-        .pattern-pill.exclude {
-            border-color: var(--error-color);
-            color: var(--error-color);
-        }
-
-        .remove-pattern-btn {
-            background: none;
-            border: none;
-            padding: 0;
-            margin-left: 0.2rem;
-            color: inherit;
-            cursor: pointer;
-            opacity: 0.7;
-            line-height: 1;
-        }
-
-        .remove-pattern-btn:hover {
-            opacity: 1;
-        }
-
-        .remove-pattern-btn i {
-            width: 0.8rem;
-            height: 0.8rem;
-            vertical-align: middle;
-        }
-
-        #pane-preview .pane-content {
-            padding: 0;
-            display: flex;
-        }
-
-        #outputText {
-            flex-grow: 1;
-            background-color: var(--bg-primary);
-            border: none;
-            color: var(--text-primary);
-            font-family: var(--font-mono);
-            font-size: 0.8rem;
-            line-height: 1.5;
-            padding: 1rem;
-            resize: none;
-            white-space: pre;
-            overflow-wrap: normal;
-            overflow: auto;
-            border-radius: 0 0 8px 8px;
-        }
-
-        #outputText:focus {
-            outline: none;
-        }
-
-        #previewActions {
-            display: flex;
-            gap: 0.75rem;
-        }
-
-        #previewActions .apex-button {
-            flex: 1;
-            justify-content: center;
-        }
-
-        #loadingIndicator {
-            position: fixed;
-            inset: 0;
-            background-color: rgba(10, 15, 26, 0.8);
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
-            z-index: 200;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-primary);
-            font-size: 1.1rem;
-            flex-direction: column;
-            gap: 1rem;
-            text-align: center;
-        }
-
-        #loadingIndicator.visible {
-            display: flex;
-        }
-
-        .spinner {
-            border: 3px solid rgba(224, 225, 230, .3);
-            border-radius: 50%;
-            border-top-color: var(--accent-primary);
-            width: 32px;
-            height: 32px;
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        #githubLink {
-            position: fixed;
-            bottom: 1rem;
-            right: 1rem;
-            color: var(--text-tertiary);
-            z-index: 10;
-            transition: color 0.3s ease;
-        }
-
-        #githubLink:hover {
-            color: var(--accent-secondary);
-        }
-
-        #githubLink i {
-            width: 1.5rem;
-            height: 1.5rem;
-        }
-
-        #directoryPicker,
-        #zipPicker,
-        #loadConfigFileInput {
-            display: none;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        #toggleShowExcludedBtn {
-            background-color: var(--bg-tertiary);
-            border-color: var(--border-primary);
-            color: var(--text-secondary);
-            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-        }
-
-        #toggleShowExcludedBtn.active {
-            background-color: var(--accent-secondary);
-            border-color: var(--accent-primary);
-            color: var(--text-primary);
-            font-weight: 500;
-        }
-
-        #toggleShowExcludedBtn:hover:not(.active) {
-            background-color: var(--bg-primary);
-            border-color: var(--accent-secondary);
-            color: var(--text-primary);
-        }
-
-        #toggleShowExcludedBtn:hover.active {
-            background-color: var(--accent-primary);
-        }
-
-        #toggleShowExcludedBtn i {
-            transition: transform 0.2s ease;
-        }
-
-        /* --- APEXUI Custom Checkbox Styling --- */
-        .apex-checkbox,
-        #directoryStructure input.file-checkbox,
-        #directoryStructure input.directory-checkbox,
-        #directoryStructure input.index-only-checkbox,
-        input.extension-filter-checkbox,
-        input.common-exclusion-checkbox,
-        input.toggle-checkbox {
-            appearance: none;
-            -webkit-appearance: none;
-            -moz-appearance: none;
-            background-color: transparent;
-            margin: 0;
-            padding: 0;
-            font: inherit;
-            color: currentColor;
-            cursor: pointer;
-            width: 1em;
-            height: 1em;
-            border: 1px solid var(--border-secondary);
-            border-radius: 3px;
-            transform: translateY(-0.075em);
-            display: inline-grid;
-            place-content: center;
-            flex-shrink: 0;
-            vertical-align: middle;
-            transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
-        }
-
-        .apex-checkbox::before,
-        #directoryStructure input.file-checkbox::before,
-        #directoryStructure input.directory-checkbox::before,
-        #directoryStructure input.index-only-checkbox::before,
-        input.extension-filter-checkbox::before,
-        input.common-exclusion-checkbox::before,
-        input.toggle-checkbox::before {
-            content: "";
-            width: 0.65em;
-            height: 0.65em;
-            transform: scale(0);
-            transition: transform 0.1s ease-in-out;
-            box-shadow: inset 1em 1em var(--text-primary);
-            background-color: transparent;
-            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
-        }
-
-        .apex-checkbox:checked,
-        #directoryStructure input.file-checkbox:checked,
-        #directoryStructure input.directory-checkbox:checked,
-        #directoryStructure input.index-only-checkbox:checked,
-        input.extension-filter-checkbox:checked,
-        input.common-exclusion-checkbox:checked,
-        input.toggle-checkbox:checked {
-            background-color: var(--accent-primary);
-            border-color: var(--accent-primary);
-        }
-
-        .apex-checkbox:checked::before,
-        #directoryStructure input.file-checkbox:checked::before,
-        #directoryStructure input.directory-checkbox:checked::before,
-        #directoryStructure input.index-only-checkbox:checked::before,
-        input.extension-filter-checkbox:checked::before,
-        input.common-exclusion-checkbox:checked::before,
-        input.toggle-checkbox:checked::before {
-            transform: scale(1);
-        }
-
-        .apex-checkbox:indeterminate,
-        #directoryStructure input.file-checkbox:indeterminate,
-        #directoryStructure input.directory-checkbox:indeterminate,
-        #directoryStructure input.index-only-checkbox:indeterminate,
-        input.extension-filter-checkbox:indeterminate,
-        input.common-exclusion-checkbox:indeterminate,
-        input.toggle-checkbox:indeterminate {
-            background-color: var(--accent-secondary);
-            border-color: var(--accent-secondary);
-        }
-
-        .apex-checkbox:indeterminate::before,
-        #directoryStructure input.file-checkbox:indeterminate::before,
-        #directoryStructure input.directory-checkbox:indeterminate::before,
-        #directoryStructure input.index-only-checkbox:indeterminate::before,
-        input.extension-filter-checkbox:indeterminate::before,
-        input.common-exclusion-checkbox:indeterminate::before,
-        input.toggle-checkbox:indeterminate::before {
-            transform: scale(1);
-            background-color: var(--text-primary);
-            clip-path: polygon(15% 45%, 85% 45%, 85% 55%, 15% 55%);
-            box-shadow: none;
-        }
-
-        .apex-checkbox:focus-visible,
-        #directoryStructure input.file-checkbox:focus-visible,
-        #directoryStructure input.directory-checkbox:focus-visible,
-        #directoryStructure input.index-only-checkbox:focus-visible,
-        input.extension-filter-checkbox:focus-visible,
-        input.common-exclusion-checkbox:focus-visible,
-        input.toggle-checkbox:focus-visible {
-            outline: none;
-            box-shadow: 0 0 0 2px var(--bg-primary), 0 0 0 4px var(--accent-glow);
-        }
-
-        .apex-checkbox:disabled,
-        #directoryStructure input.file-checkbox:disabled,
-        #directoryStructure input.directory-checkbox:disabled,
-        #directoryStructure input.index-only-checkbox:disabled,
-        input.extension-filter-checkbox:disabled,
-        input.common-exclusion-checkbox:disabled,
-        input.toggle-checkbox:disabled {
-            color: var(--border-secondary);
-            border-color: var(--border-primary);
-            background-color: var(--bg-primary);
-            cursor: not-allowed;
-            opacity: 0.6;
-        }
-
-        .apex-checkbox:disabled::before,
-        #directoryStructure input.file-checkbox:disabled::before,
-        #directoryStructure input.directory-checkbox:disabled::before,
-        #directoryStructure input.index-only-checkbox:disabled::before,
-        input.extension-filter-checkbox:disabled::before,
-        input.common-exclusion-checkbox:disabled::before,
-        input.toggle-checkbox:disabled::before {
-            box-shadow: inset 1em 1em var(--text-tertiary);
-            background-color: var(--text-tertiary);
-        }
-
-        label.apex-checkbox-label {
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5em;
-            user-select: none;
-        }
-
-        #directoryStructure input.index-only-checkbox {
-            width: 0.8em;
-            height: 0.8em;
-            accent-color: var(--success-color);
-        }
-
-        #directoryStructure input.index-only-checkbox:checked {
-            background-color: var(--success-color);
-            border-color: var(--success-color);
-        }
-
-        #directoryStructure input.index-only-checkbox::before {
-            box-shadow: inset 1em 1em var(--text-primary);
-        }
-
-        input.extension-filter-checkbox {
-            accent-color: var(--accent-secondary);
-        }
-
-        input.extension-filter-checkbox:checked {
-            background-color: var(--accent-secondary);
-            border-color: var(--accent-secondary);
-        }
-
-        /* --- Extension Filter Card Styling --- */
-        #panelExtensionFilters .config-panel-content {
-            padding-top: 0.5rem;
-        }
-
-        .extension-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-            gap: 0.75rem;
-        }
-
-        .extension-card {
-            background-color: var(--bg-tertiary);
-            border: 1px solid var(--border-primary);
-            border-radius: 6px;
-            padding: 0.75rem 0.5rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.15s ease-in-out;
-            color: var(--text-secondary);
-            position: relative;
-            min-height: 60px;
-            overflow: hidden;
-        }
-
-        .extension-card:hover,
-        .extension-card:focus-visible {
-            background-color: var(--bg-secondary);
-            border-color: var(--accent-secondary);
-            color: var(--text-primary);
-            transform: translateY(-2px);
-            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
-        }
-
-        .extension-card:active {
-            transform: translateY(0px);
-            box-shadow: none;
-        }
-
-        .extension-card .state-icon {
-            position: absolute;
-            top: 6px;
-            left: 6px;
-            width: 0.9rem;
-            height: 0.9rem;
-            color: var(--text-tertiary);
-            stroke-width: 2;
-            transition: color 0.15s ease-in-out;
-        }
-
-        .extension-card .ext-name {
-            font-family: var(--font-mono);
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: var(--text-primary);
-            margin-top: 0.1rem;
-            word-break: break-all;
-            line-height: 1.3;
-            transition: font-size 0.1s ease-in-out;
-        }
-
-        .extension-card .ext-name.long-extension-name {
-            font-size: 0.75rem;
-        }
-
-        .extension-card .ext-count {
-            font-size: 0.7rem;
-            color: var(--text-secondary);
-            margin-top: 0.1rem;
-        }
-
-        .extension-card.active {
-            border-color: var(--accent-primary);
-            background-color: rgba(0, 191, 255, 0.1);
-        }
-
-        .extension-card.active .state-icon {
-            color: var(--accent-primary);
-        }
-
-        .extension-card.active .ext-name {
-            color: var(--accent-primary);
-        }
-
-        .extension-card.indeterminate {
-            border-color: var(--accent-secondary);
-            background-color: rgba(74, 144, 226, 0.08);
-        }
-
-        .extension-card.indeterminate .state-icon {
-            color: var(--accent-secondary);
-        }
-
-        .extension-card.indeterminate .ext-name {
-            color: var(--accent-secondary);
-        }
-
-        .extension-card.disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            background-color: var(--bg-primary);
-            border-color: var(--border-primary);
-        }
-
-        .extension-card.disabled:hover {
-            transform: none;
-            box-shadow: none;
-            border-color: var(--border-primary);
-        }
-
-        /* --- Common Exclusions Card Styling --- */
-        #panelCommonExclusions .config-panel-content {
-            padding-top: 0.5rem;
-        }
-
-        .exclusion-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-            gap: 0.75rem;
-        }
-
-        .exclusion-card {
-            background-color: var(--bg-tertiary);
-            border: 1px solid var(--border-primary);
-            border-radius: 6px;
-            padding: 0.75rem 0.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            text-align: left;
-            cursor: pointer;
-            transition: all 0.15s ease-in-out;
-            color: var(--text-secondary);
-            position: relative;
-            min-height: 40px;
-            overflow: hidden;
-        }
-
-        .exclusion-card:hover,
-        .exclusion-card:focus-visible {
-            background-color: var(--bg-secondary);
-            border-color: var(--accent-secondary);
-            color: var(--text-primary);
-            transform: translateY(-1px);
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        .exclusion-card:active {
-            transform: translateY(0px);
-            box-shadow: none;
-        }
-
-        .exclusion-card input[type="checkbox"] {
-            position: absolute;
-            opacity: 0;
-            width: 0;
-            height: 0;
-            pointer-events: none;
-        }
-
-        .exclusion-card .state-icon {
-            width: 1rem;
-            height: 1rem;
-            color: var(--text-tertiary);
-            stroke-width: 2;
-            margin-right: 0.5rem;
-            flex-shrink: 0;
-            transition: color 0.15s ease-in-out;
-        }
-
-        .exclusion-card .pattern-text {
-            font-family: var(--font-mono);
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: var(--text-primary);
-            word-break: break-all;
-            line-height: 1.2;
-        }
-
-        .exclusion-card.active {
-            border-color: var(--accent-primary);
-            background-color: rgba(0, 191, 255, 0.08);
-        }
-
-        .exclusion-card.active .state-icon {
-            color: var(--accent-primary);
-        }
-
-        .exclusion-card.active .pattern-text {
-            color: var(--accent-primary);
-        }
-
-        .exclusion-card.disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            background-color: var(--bg-primary);
-            border-color: var(--border-primary);
-        }
-
-        .exclusion-card.disabled:hover {
-            transform: none;
-            box-shadow: none;
-            border-color: var(--border-primary);
-        }
-
-        /* --- Formatting Panel Toggle Card Styling --- */
-        #panelOutputOptions .config-section {
-            margin-bottom: 1.5rem;
-            padding-top: 1.5rem;
-            border-top: 1px solid var(--border-primary);
-        }
-
-        #panelOutputOptions .config-panel-content>.config-section:first-child {
-            border-top: none;
-            padding-top: 0;
-        }
-
-        #panelOutputOptions .config-panel-content>.config-section:last-child {
-            margin-bottom: 0;
-        }
-
-        .toggle-card {
-            background-color: var(--bg-tertiary);
-            border: 1px solid var(--border-primary);
-            border-radius: 6px;
-            padding: 0.75rem;
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            text-align: left;
-            cursor: pointer;
-            transition: all 0.15s ease-in-out;
-            color: var(--text-secondary);
-            position: relative;
-            min-height: 45px;
-            overflow: hidden;
-        }
-
-        .toggle-card:hover,
-        .toggle-card:focus-visible {
-            background-color: var(--bg-secondary);
-            border-color: var(--accent-secondary);
-            color: var(--text-primary);
-            transform: translateY(-1px);
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        .toggle-card:active {
-            transform: translateY(0px);
-            box-shadow: none;
-        }
-
-        .toggle-card input[type="checkbox"] {
-            position: absolute;
-            opacity: 0;
-            width: 0;
-            height: 0;
-            pointer-events: none;
-        }
-
-        .toggle-card .state-icon {
-            width: 1.1rem;
-            height: 1.1rem;
-            color: var(--text-tertiary);
-            stroke-width: 2;
-            flex-shrink: 0;
-            transition: color 0.15s ease-in-out;
-        }
-
-        .toggle-card .feature-icon {
-            width: 1.1rem;
-            height: 1.1rem;
-            color: var(--accent-secondary);
-            stroke-width: 1.5;
-            flex-shrink: 0;
-            margin-left: auto;
-            opacity: 0.7;
-        }
-
-        .toggle-card .label-text {
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: var(--text-primary);
-            line-height: 1.3;
-            flex-grow: 1;
-        }
-
-        .toggle-card.active {
-            border-color: var(--accent-primary);
-            background-color: rgba(0, 191, 255, 0.08);
-        }
-
-        .toggle-card.active .state-icon {
-            color: var(--accent-primary);
-        }
-
-        .toggle-card.active .feature-icon {
-            opacity: 1;
-            color: var(--accent-primary);
-        }
-
-        .toggle-card-grid-2col {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 0.75rem;
-        }
-
-        .toggle-card-grid-auto {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-            gap: 0.75rem;
-        }
-
-        /* --- Quantum Input Control Styling --- */
-        .quantum-input-container {
-            display: flex;
-            align-items: center;
-            background-color: var(--bg-primary);
-            border: 1px solid var(--border-primary);
-            border-radius: 6px;
-            padding: 0.25rem 0.5rem;
-            gap: 0.5rem;
-            width: fit-content;
-            min-width: 130px;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .quantum-input-container:focus-within {
-            border-color: var(--accent-secondary);
-            box-shadow: 0 0 0 2px var(--accent-glow);
-        }
-
-        .quantum-input-container .step-button {
-            background-color: transparent;
-            border: none;
-            color: var(--text-secondary);
-            padding: 0.25rem;
-            cursor: pointer;
-            border-radius: 4px;
-            transition: color 0.2s ease, background-color 0.2s ease;
-            line-height: 1;
-        }
-
-        .quantum-input-container .step-button:hover {
-            color: var(--text-primary);
-            background-color: var(--bg-tertiary);
-        }
-
-        .quantum-input-container .step-button:active {
-            background-color: var(--accent-secondary);
-            color: var(--bg-primary);
-        }
-
-        .quantum-input-container .step-button:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-
-        .quantum-input-container .step-button i {
-            width: 1rem;
-            height: 1rem;
-            display: block;
-        }
-
-        .quantum-input-container input[type="number"].quantum-input {
-            background-color: transparent;
-            border: none;
-            color: var(--text-primary);
-            padding: 0.25rem 0.1rem;
-            font-size: 0.95rem;
-            font-weight: 500;
-            text-align: center;
-            width: 5em;
-            flex-grow: 1;
-            outline: none;
-            -moz-appearance: textfield;
-        }
-
-        .quantum-input-container input[type="number"].quantum-input::-webkit-outer-spin-button,
-        .quantum-input-container input[type="number"].quantum-input::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-
-        .quantum-input-container .unit-label {
-            font-size: 0.8rem;
-            color: var(--text-tertiary);
-            flex-shrink: 0;
-            padding-left: 0.25rem;
-            border-left: 1px solid var(--border-primary);
-        }
-
-        .config-section .quantum-input-wrapper {
-            display: flex;
-            flex-direction: column;
-            gap: 0.3rem;
-        }
-    </style>
 </head>
 
 <body>
@@ -1424,29 +86,40 @@
                             class="spinner hidden w-5 h-5 mr-2"></span><i data-lucide="file-text"
                             class="icon w-5 h-5 mr-2"></i><span class="button-text">Generate Output</span></button>
                     <div class="flex gap-2 flex-shrink-0"><button id="presetsConfigBtn" class="apex-button"
-                            title="Load/Save Presets & Config"><i data-lucide="settings-2"
-                                class="w-4 h-4"></i><span>Presets</span></button><button id="resetSettingsBtn"
-                            title="Reset All Options to Default" class="apex-button"><i data-lucide="rotate-ccw"
-                                class="w-4 h-4"></i><span>Reset</span></button></div>
+                            title="Load/Save Presets & Config" aria-haspopup="dialog" aria-expanded="false"><i
+                                data-lucide="settings-2" class="w-4 h-4"></i><span>Presets</span></button><button
+                            id="resetSettingsBtn" title="Reset All Options to Default" class="apex-button"><i
+                                data-lucide="rotate-ccw" class="w-4 h-4"></i><span>Reset</span></button></div>
                 </div>
+                <!-- Updated Config Hub Grid Layout -->
                 <div id="configHub" class="grid grid-cols-3 gap-4 mb-auto flex-shrink-0">
+                    <!-- Row 1 -->
                     <div id="commonExclusionsBtn" class="config-card" role="button" tabindex="0"
-                        title="Set common folder exclusions"><i data-lucide="list-minus"></i><span>Common
-                            Exclusions</span></div>
+                        title="Set common folder exclusions" aria-haspopup="dialog" aria-expanded="false"><i
+                            data-lucide="list-minus"></i><span>Common Exclusions</span></div>
                     <div id="customPatternsBtn" class="config-card" role="button" tabindex="0"
-                        title="Define custom include/exclude patterns"><i data-lucide="filter"></i><span>Custom
-                            Patterns</span></div>
-                    <div id="sizeFiltersBtn" class="config-card" role="button" tabindex="0"
-                        title="Filter files by size"><i data-lucide="ruler"></i><span>Size Filters</span></div>
+                        title="Define custom include/exclude patterns" aria-haspopup="dialog" aria-expanded="false"><i
+                            data-lucide="filter"></i><span>Custom Patterns</span></div>
+                    <div id="sizeFiltersBtn" class="config-card" role="button" tabindex="0" title="Filter files by size"
+                        aria-haspopup="dialog" aria-expanded="false"><i data-lucide="ruler"></i><span>Size
+                            Filters</span></div>
+                    <!-- Row 2 -->
                     <div id="outputOptionsBtn" class="config-card" role="button" tabindex="0"
-                        title="Adjust output text formatting"><i data-lucide="align-left"></i><span>Formatting</span>
-                    </div>
+                        title="Adjust output text formatting" aria-haspopup="dialog" aria-expanded="false"><i
+                            data-lucide="align-left"></i><span>Formatting</span></div>
                     <div id="extensionFiltersBtn" class="config-card" role="button" tabindex="0"
-                        title="Select/deselect based on file extension"><i
+                        title="Select/deselect based on file extension" aria-haspopup="dialog" aria-expanded="false"><i
                             data-lucide="list-filter"></i><span>Extensions</span></div>
+                    <div id="sizeOptimizerBtn" class="config-card" role="button" tabindex="0"
+                        title="Optimize selection by size limit" aria-haspopup="dialog" aria-expanded="false"><i
+                            data-lucide="scissors"></i><span>Size Optimizer</span></div> <!-- NEW CARD -->
+                    <!-- Row 3 -->
                     <div id="defaultSelectionBtn" class="config-card" role="button" tabindex="0"
-                        title="Configure default file selection"><i data-lucide="check-check"></i><span>Initial
-                            Selection</span></div>
+                        title="Configure default file selection" aria-haspopup="dialog" aria-expanded="false"><i
+                            data-lucide="check-check"></i><span>Initial Selection</span></div>
+                    <!-- Add Spacer Divs if needed for alignment, or adjust grid columns -->
+                    <div class="config-card opacity-0 pointer-events-none"></div> <!-- Spacer -->
+                    <div class="config-card opacity-0 pointer-events-none"></div> <!-- Spacer -->
                 </div>
                 <div id="countsDisplay" class="flex-shrink-0"><span id="tokenCount" class="whitespace-nowrap">Tokens:
                         --</span><span id="lineCount" class="whitespace-nowrap">Lines: --</span><span id="charCount"
@@ -1456,8 +129,8 @@
         </div>
         <div id="pane-preview" class="pane">
             <div class="pane-header"><i data-lucide="monitor"></i><span>Output Preview</span></div>
-            <div class="pane-content p-0 flex flex-col"><textarea id="outputText" readonly
-                    class="flex-grow w-full h-full bg-transparent focus:outline-none"
+            <div class="pane-content p-0 flex flex-col"><textarea id="outputText" readonly aria-live="polite"
+                    aria-atomic="true" class="flex-grow w-full h-full bg-transparent focus:outline-none"
                     placeholder="Generated text will appear here..."></textarea></div>
             <div id="previewActions" class="pane-footer"><button id="copyButton" class="apex-button" disabled><i
                         data-lucide="copy"></i> Copy</button><button id="downloadButton" class="apex-button" disabled><i
@@ -1465,9 +138,11 @@
         </div>
     </div>
     <div id="configPanelsContainer">
-        <div id="panelPresetsConfig" class="contextual-config-panel">
-            <div class="config-panel-header"><span>Presets & Configuration</span><button class="config-panel-close-btn"
-                    data-panel-id="panelPresetsConfig"><i data-lucide="x"></i></button></div>
+        <div id="panelPresetsConfig" class="contextual-config-panel" role="dialog" aria-modal="true"
+            aria-labelledby="presetsConfigPanelTitle">
+            <div class="config-panel-header"><span id="presetsConfigPanelTitle">Presets & Configuration</span><button
+                    class="config-panel-close-btn" data-panel-id="panelPresetsConfig"
+                    aria-label="Close Presets Panel"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
                 <div class="config-section">
                     <h4>Load Preset / Config</h4><label for="filterPresetsSelect" class="config-label">Select
@@ -1488,144 +163,206 @@
                 </div>
             </div>
         </div>
-        <div id="panelCommonExclusions" class="contextual-config-panel">
-            <div class="config-panel-header"><span>Common Exclusions</span><button class="config-panel-close-btn"
-                    data-panel-id="panelCommonExclusions"><i data-lucide="x"></i></button></div>
+        <div id="panelCommonExclusions" class="contextual-config-panel" role="dialog" aria-modal="true"
+            aria-labelledby="commonExclusionsPanelTitle">
+            <div class="config-panel-header"><span id="commonExclusionsPanelTitle">Common Exclusions</span><button
+                    class="config-panel-close-btn" data-panel-id="panelCommonExclusions"
+                    aria-label="Close Common Exclusions Panel"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
                 <p class="text-xs text-gray-400 mb-4">Click cards to toggle exclusion of common non-source directories.
                 </p>
                 <div class="exclusion-grid">
-                    <div class="exclusion-card" data-target="commonExcludeIdea" role="button" tabindex="0"><input
-                            id="commonExcludeIdea" type="checkbox" data-pattern=".idea/"
-                            class="common-exclusion-checkbox" checked><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text">.idea/</code></div>
-                    <div class="exclusion-card" data-target="commonExcludeVscode" role="button" tabindex="0"><input
-                            id="commonExcludeVscode" type="checkbox" data-pattern=".vscode/"
-                            class="common-exclusion-checkbox" checked><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text">.vscode/</code></div>
-                    <div class="exclusion-card" data-target="commonExcludeNodeModules" role="button" tabindex="0"><input
-                            id="commonExcludeNodeModules" type="checkbox" data-pattern="node_modules/"
-                            class="common-exclusion-checkbox" checked><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text">node_modules/</code></div>
-                    <div class="exclusion-card" data-target="commonExcludeVendor" role="button" tabindex="0"><input
-                            id="commonExcludeVendor" type="checkbox" data-pattern="vendor/"
-                            class="common-exclusion-checkbox" checked><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text">vendor/</code></div>
-                    <div class="exclusion-card" data-target="commonExcludePycache" role="button" tabindex="0"><input
-                            id="commonExcludePycache" type="checkbox" data-pattern="__pycache__/"
-                            class="common-exclusion-checkbox" checked><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text">__pycache__/</code></div>
-                    <div class="exclusion-card" data-target="commonExcludeTarget" role="button" tabindex="0"><input
-                            id="commonExcludeTarget" type="checkbox" data-pattern="target/"
-                            class="common-exclusion-checkbox" checked><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text">target/</code></div>
-                    <div class="exclusion-card" data-target="commonExcludeBuild" role="button" tabindex="0"><input
-                            id="commonExcludeBuild" type="checkbox" data-pattern="build/"
-                            class="common-exclusion-checkbox" checked><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text">build/</code></div>
-                    <div class="exclusion-card" data-target="commonExcludeDist" role="button" tabindex="0"><input
-                            id="commonExcludeDist" type="checkbox" data-pattern="dist/"
-                            class="common-exclusion-checkbox" checked><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text">dist/</code></div>
+                    <div class="exclusion-card" data-target="commonExcludeIdea" role="checkbox" aria-checked="true"
+                        tabindex="0" aria-labelledby="pattern-text-idea">
+                        <input id="commonExcludeIdea" type="checkbox" data-pattern=".idea/"
+                            class="common-exclusion-checkbox hidden" checked>
+                        <i class="state-icon" data-lucide="check-square"></i>
+                        <code class="pattern-text" id="pattern-text-idea">.idea/</code>
+                        <i class="feature-icon" data-lucide="settings-2"></i>
+                    </div>
+                    <div class="exclusion-card" data-target="commonExcludeVscode" role="checkbox" aria-checked="true"
+                        tabindex="0" aria-labelledby="pattern-text-vscode">
+                        <input id="commonExcludeVscode" type="checkbox" data-pattern=".vscode/"
+                            class="common-exclusion-checkbox hidden" checked>
+                        <i class="state-icon" data-lucide="check-square"></i>
+                        <code class="pattern-text" id="pattern-text-vscode">.vscode/</code>
+                        <i class="feature-icon" data-lucide="code"></i>
+                    </div>
+                    <div class="exclusion-card" data-target="commonExcludeNodeModules" role="checkbox"
+                        aria-checked="true" tabindex="0" aria-labelledby="pattern-text-node_modules">
+                        <input id="commonExcludeNodeModules" type="checkbox" data-pattern="node_modules/"
+                            class="common-exclusion-checkbox hidden" checked>
+                        <i class="state-icon" data-lucide="check-square"></i>
+                        <code class="pattern-text" id="pattern-text-node_modules">node_modules/</code>
+                        <i class="feature-icon" data-lucide="package"></i>
+                    </div>
+                    <div class="exclusion-card" data-target="commonExcludeVendor" role="checkbox" aria-checked="true"
+                        tabindex="0" aria-labelledby="pattern-text-vendor">
+                        <input id="commonExcludeVendor" type="checkbox" data-pattern="vendor/"
+                            class="common-exclusion-checkbox hidden" checked>
+                        <i class="state-icon" data-lucide="check-square"></i>
+                        <code class="pattern-text" id="pattern-text-vendor">vendor/</code>
+                        <i class="feature-icon" data-lucide="library"></i>
+                    </div>
+                    <div class="exclusion-card" data-target="commonExcludePycache" role="checkbox" aria-checked="true"
+                        tabindex="0" aria-labelledby="pattern-text-pycache">
+                        <input id="commonExcludePycache" type="checkbox" data-pattern="__pycache__/"
+                            class="common-exclusion-checkbox hidden" checked>
+                        <i class="state-icon" data-lucide="check-square"></i>
+                        <code class="pattern-text" id="pattern-text-pycache">__pycache__/</code>
+                        <i class="feature-icon" data-lucide="archive"></i>
+                    </div>
+                    <div class="exclusion-card" data-target="commonExcludeTarget" role="checkbox" aria-checked="true"
+                        tabindex="0" aria-labelledby="pattern-text-target">
+                        <input id="commonExcludeTarget" type="checkbox" data-pattern="target/"
+                            class="common-exclusion-checkbox hidden" checked>
+                        <i class="state-icon" data-lucide="check-square"></i>
+                        <code class="pattern-text" id="pattern-text-target">target/</code>
+                        <i class="feature-icon" data-lucide="folder-output"></i>
+                    </div>
+                    <div class="exclusion-card" data-target="commonExcludeBuild" role="checkbox" aria-checked="true"
+                        tabindex="0" aria-labelledby="pattern-text-build">
+                        <input id="commonExcludeBuild" type="checkbox" data-pattern="build/"
+                            class="common-exclusion-checkbox hidden" checked>
+                        <i class="state-icon" data-lucide="check-square"></i>
+                        <code class="pattern-text" id="pattern-text-build">build/</code>
+                        <i class="feature-icon" data-lucide="folder-cog"></i>
+                    </div>
+                    <div class="exclusion-card" data-target="commonExcludeDist" role="checkbox" aria-checked="true"
+                        tabindex="0" aria-labelledby="pattern-text-dist">
+                        <input id="commonExcludeDist" type="checkbox" data-pattern="dist/"
+                            class="common-exclusion-checkbox hidden" checked>
+                        <i class="state-icon" data-lucide="check-square"></i>
+                        <code class="pattern-text" id="pattern-text-dist">dist/</code>
+                        <i class="feature-icon" data-lucide="folder-symlink"></i>
+                    </div>
                 </div>
             </div>
         </div>
-        <div id="panelCustomPatterns" class="contextual-config-panel">
-            <div class="config-panel-header"><span>Custom Patterns</span><button class="config-panel-close-btn"
-                    data-panel-id="panelCustomPatterns"><i data-lucide="x"></i></button></div>
+        <div id="panelCustomPatterns" class="contextual-config-panel" role="dialog" aria-modal="true"
+            aria-labelledby="customPatternsPanelTitle">
+            <div class="config-panel-header"><span id="customPatternsPanelTitle">Custom Patterns</span><button
+                    class="config-panel-close-btn" data-panel-id="panelCustomPatterns"
+                    aria-label="Close Custom Patterns Panel"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
                 <p class="text-xs text-gray-400 mb-4">Define specific patterns to always exclude or include. Exclusions
                     run first.</p>
                 <div class="config-section">
-                    <h4>Exclusion Patterns</h4>
-                    <div class="flex items-center gap-2 mb-2"><input type="text" id="customExclusionInput"
-                            placeholder="e.g., temp/ or *.log" class="apex-input flex-grow"><button
-                            id="addCustomExclusionBtn" title="Add Exclusion" class="apex-button !p-2 text-red-500"><i
+                    <h4>Exclusion Patterns</h4><label for="customExclusionInput" class="config-label">Add Exclusion
+                        Pattern:</label>
+                    <div class="integrated-input-group mb-2"><input type="text" id="customExclusionInput"
+                            placeholder="e.g., temp/ or *.log" class="integrated-input"><button
+                            id="addCustomExclusionBtn" title="Add Exclusion" class="integrated-add-button exclude"><i
                                 data-lucide="plus-circle"></i></button></div>
-                    <div id="customExclusionsList" class="pattern-list"></div>
+                    <div id="customExclusionsList" class="pattern-list" aria-live="polite"></div>
                 </div>
                 <div class="config-section">
                     <h4>Inclusion Patterns (Optional)</h4>
                     <p class="text-xs text-gray-400 mb-2">If defined, ONLY files matching these patterns (after
-                        exclusions) will be included.</p>
-                    <div class="flex items-center gap-2 mb-2"><input type="text" id="customIncludeInput"
-                            placeholder="e.g., src/ or *.py" class="apex-input flex-grow"><button
-                            id="addCustomIncludeBtn" title="Add Inclusion" class="apex-button !p-2 text-green-500"><i
+                        exclusions) will be included.</p><label for="customIncludeInput" class="config-label">Add
+                        Inclusion Pattern:</label>
+                    <div class="integrated-input-group mb-2"><input type="text" id="customIncludeInput"
+                            placeholder="e.g., src/ or *.py" class="integrated-input"><button id="addCustomIncludeBtn"
+                            title="Add Inclusion" class="integrated-add-button include"><i
                                 data-lucide="plus-circle"></i></button></div>
-                    <div id="customInclusionsList" class="pattern-list"></div>
+                    <div id="customInclusionsList" class="pattern-list" aria-live="polite"></div>
                 </div>
             </div>
         </div>
-        <div id="panelSizeFilters" class="contextual-config-panel">
-            <div class="config-panel-header"><span>Size Filters</span><button class="config-panel-close-btn"
-                    data-panel-id="panelSizeFilters"><i data-lucide="x"></i></button></div>
+        <div id="panelSizeFilters" class="contextual-config-panel" role="dialog" aria-modal="true"
+            aria-labelledby="sizeFiltersPanelTitle">
+            <div class="config-panel-header"><span id="sizeFiltersPanelTitle">Size Filters</span><button
+                    class="config-panel-close-btn" data-panel-id="panelSizeFilters"
+                    aria-label="Close Size Filters Panel"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
                 <p class="text-xs text-gray-400 mb-4">Exclude files based on size. Leave blank for no limit.</p>
-                <div class="config-section quantum-input-wrapper"><label for="minSizeInput" class="config-label">Exclude
-                        files smaller than:</label>
-                    <div class="quantum-input-container"><button class="step-button step-down"
-                            data-target="minSizeInput" title="Decrease Minimum Size"><i
-                                data-lucide="minus"></i></button><input type="number" id="minSizeInput" min="0"
-                            step="10" placeholder="Any" class="quantum-input"><button class="step-button step-up"
-                            data-target="minSizeInput" title="Increase Minimum Size"><i
-                                data-lucide="plus"></i></button><span class="unit-label">KB</span></div>
+                <div class="config-section"><label for="minSizeInput" class="config-label">Exclude files smaller
+                        than:</label>
+                    <div class="quantum-control-wrapper">
+                        <div class="quantum-input-container"><button class="step-button step-down"
+                                data-target="minSizeInput" title="Decrease Minimum Size" aria-controls="minSizeInput"><i
+                                    data-lucide="minus"></i></button><input type="number" id="minSizeInput" min="0"
+                                step="10" placeholder="Any" class="quantum-input"><button class="step-button step-up"
+                                data-target="minSizeInput" title="Increase Minimum Size" aria-controls="minSizeInput"><i
+                                    data-lucide="plus"></i></button><span class="unit-label">KB</span></div><button
+                            class="quantum-reset-button" data-target="minSizeInput" title="Reset Minimum Size"
+                            aria-controls="minSizeInput"><i data-lucide="x-circle"></i></button>
+                    </div>
                 </div>
-                <div class="config-section quantum-input-wrapper"><label for="maxSizeInput" class="config-label">Exclude
-                        files larger than:</label>
-                    <div class="quantum-input-container"><button class="step-button step-down"
-                            data-target="maxSizeInput" title="Decrease Maximum Size"><i
-                                data-lucide="minus"></i></button><input type="number" id="maxSizeInput" min="0"
-                            step="100" placeholder="Any" class="quantum-input"><button class="step-button step-up"
-                            data-target="maxSizeInput" title="Increase Maximum Size"><i
-                                data-lucide="plus"></i></button><span class="unit-label">KB</span></div>
+                <div class="config-section"><label for="maxSizeInput" class="config-label">Exclude files larger
+                        than:</label>
+                    <div class="quantum-control-wrapper">
+                        <div class="quantum-input-container"><button class="step-button step-down"
+                                data-target="maxSizeInput" title="Decrease Maximum Size" aria-controls="maxSizeInput"><i
+                                    data-lucide="minus"></i></button><input type="number" id="maxSizeInput" min="0"
+                                step="100" placeholder="Any" class="quantum-input"><button class="step-button step-up"
+                                data-target="maxSizeInput" title="Increase Maximum Size" aria-controls="maxSizeInput"><i
+                                    data-lucide="plus"></i></button><span class="unit-label">KB</span></div><button
+                            class="quantum-reset-button" data-target="maxSizeInput" title="Reset Maximum Size"
+                            aria-controls="maxSizeInput"><i data-lucide="x-circle"></i></button>
+                    </div>
                     <p class="text-xs text-gray-400 mt-1">1024 KB = 1 MB</p>
                 </div>
             </div>
         </div>
-        <div id="panelOutputOptions" class="contextual-config-panel">
-            <div class="config-panel-header"><span>Output Formatting</span><button class="config-panel-close-btn"
-                    data-panel-id="panelOutputOptions"><i data-lucide="x"></i></button></div>
+        <div id="panelOutputOptions" class="contextual-config-panel" role="dialog" aria-modal="true"
+            aria-labelledby="outputOptionsPanelTitle">
+            <div class="config-panel-header"><span id="outputOptionsPanelTitle">Output Formatting</span><button
+                    class="config-panel-close-btn" data-panel-id="panelOutputOptions"
+                    aria-label="Close Output Formatting Panel"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
+                <!-- General Section -->
                 <div class="config-section">
                     <h4>General</h4>
                     <div class="toggle-card-grid-2col">
-                        <div class="toggle-card" data-target="includeIndex" role="button" tabindex="0"><input
-                                id="includeIndex" type="checkbox" class="toggle-checkbox" checked><i class="state-icon"
-                                data-lucide="square"></i><span class="label-text">Show Index</span><i
-                                class="feature-icon" data-lucide="list-checks"></i></div>
-                        <div class="toggle-card" data-target="addLineNumbers" role="button" tabindex="0"><input
-                                id="addLineNumbers" type="checkbox" class="toggle-checkbox"><i class="state-icon"
-                                data-lucide="square"></i><span class="label-text">Line Numbers</span><i
-                                class="feature-icon" data-lucide="list-ordered"></i></div>
-                        <div class="toggle-card" data-target="wrapCodeBlocks" role="button" tabindex="0"><input
-                                id="wrapCodeBlocks" type="checkbox" class="toggle-checkbox" checked><i
-                                class="state-icon" data-lucide="square"></i><span class="label-text">Wrap ```</span><i
-                                class="feature-icon" data-lucide="code-2"></i></div>
-                        <div class="toggle-card" data-target="skipBinaryContent" role="button" tabindex="0"><input
-                                id="skipBinaryContent" type="checkbox" class="toggle-checkbox"><i class="state-icon"
-                                data-lucide="square"></i><span class="label-text">Skip Binary</span><i
-                                class="feature-icon" data-lucide="ban"></i></div>
+                        <div class="toggle-card" data-target="includeIndex" role="checkbox" aria-checked="true"
+                            tabindex="0" aria-labelledby="label-text-includeIndex"><input id="includeIndex"
+                                type="checkbox" class="toggle-checkbox hidden" checked><i class="state-icon"
+                                data-lucide="check-square"></i><span class="label-text"
+                                id="label-text-includeIndex">Show Index</span><i class="feature-icon"
+                                data-lucide="list-checks"></i></div>
+                        <div class="toggle-card" data-target="addLineNumbers" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="label-text-addLineNumbers"><input id="addLineNumbers"
+                                type="checkbox" class="toggle-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text" id="label-text-addLineNumbers">Line
+                                Numbers</span><i class="feature-icon" data-lucide="list-ordered"></i></div>
+                        <div class="toggle-card" data-target="wrapCodeBlocks" role="checkbox" aria-checked="true"
+                            tabindex="0" aria-labelledby="label-text-wrapCodeBlocks"><input id="wrapCodeBlocks"
+                                type="checkbox" class="toggle-checkbox hidden" checked><i class="state-icon"
+                                data-lucide="check-square"></i><span class="label-text"
+                                id="label-text-wrapCodeBlocks">Wrap ```</span><i class="feature-icon"
+                                data-lucide="code-2"></i></div>
+                        <div class="toggle-card" data-target="skipBinaryContent" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="label-text-skipBinaryContent"><input id="skipBinaryContent"
+                                type="checkbox" class="toggle-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text" id="label-text-skipBinaryContent">Skip
+                                Binary</span><i class="feature-icon" data-lucide="ban"></i></div>
                     </div>
                 </div>
+                <!-- Metadata Section -->
                 <div class="config-section">
                     <h4>Inject Metadata Comments (Per File)</h4>
                     <div class="toggle-card-grid-auto mb-3">
-                        <div class="toggle-card" data-target="injectLanguageHint" role="button" tabindex="0"><input
-                                id="injectLanguageHint" type="checkbox" class="toggle-checkbox"><i class="state-icon"
-                                data-lucide="square"></i><span class="label-text">Add Lang</span><i class="feature-icon"
-                                data-lucide="languages"></i></div>
-                        <div class="toggle-card" data-target="injectLineCount" role="button" tabindex="0"><input
-                                id="injectLineCount" type="checkbox" class="toggle-checkbox"><i class="state-icon"
-                                data-lucide="square"></i><span class="label-text">Add Lines #</span><i
-                                class="feature-icon" data-lucide="pilcrow"></i></div>
-                        <div class="toggle-card" data-target="injectCharCount" role="button" tabindex="0"><input
-                                id="injectCharCount" type="checkbox" class="toggle-checkbox"><i class="state-icon"
-                                data-lucide="square"></i><span class="label-text">Add Chars #</span><i
-                                class="feature-icon" data-lucide="type"></i></div>
-                        <div class="toggle-card" data-target="injectTokenCount" role="button" tabindex="0"><input
-                                id="injectTokenCount" type="checkbox" class="toggle-checkbox"><i class="state-icon"
-                                data-lucide="square"></i><span class="label-text">Add Tokens #</span><i
-                                class="feature-icon" data-lucide="hash"></i></div>
+                        <div class="toggle-card" data-target="injectLanguageHint" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="label-text-injectLanguageHint"><input id="injectLanguageHint"
+                                type="checkbox" class="toggle-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text" id="label-text-injectLanguageHint">Add
+                                Lang</span><i class="feature-icon" data-lucide="languages"></i></div>
+                        <div class="toggle-card" data-target="injectLineCount" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="label-text-injectLineCount"><input id="injectLineCount"
+                                type="checkbox" class="toggle-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text" id="label-text-injectLineCount">Add
+                                Lines #</span><i class="feature-icon" data-lucide="pilcrow"></i></div>
+                        <div class="toggle-card" data-target="injectCharCount" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="label-text-injectCharCount"><input id="injectCharCount"
+                                type="checkbox" class="toggle-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text" id="label-text-injectCharCount">Add
+                                Chars #</span><i class="feature-icon" data-lucide="type"></i></div>
+                        <div class="toggle-card" data-target="injectTokenCount" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="label-text-injectTokenCount"><input id="injectTokenCount"
+                                type="checkbox" class="toggle-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text" id="label-text-injectTokenCount">Add
+                                Tokens #</span><i class="feature-icon" data-lucide="hash"></i></div>
                     </div>
                     <div class="mt-3 pt-3 border-t border-gray-700"><label for="metadataCommentStyleSelect"
                             class="config-label">Metadata Comment Style:</label><select id="metadataCommentStyleSelect"
@@ -1637,17 +374,21 @@
                     <p class="text-xs text-gray-400 mt-2">Adds comments before the file separator if any metadata
                         options above are checked.</p>
                 </div>
+                <!-- Separator Section -->
                 <div class="config-section">
                     <h4>File Separator</h4><label for="fileSeparator" class="config-label">Format:</label><input
                         type="text" id="fileSeparator" class="apex-input font-mono text-sm"
                         value="//--- File: {path} ---//">
                     <p class="text-xs text-gray-400 mt-1">Use <code>{path}</code>. Add <code>{size}</code> if checkbox
                         below is checked.</p>
-                    <div class="toggle-card mt-2" data-target="includeSizeMetadata" role="button" tabindex="0"><input
-                            type="checkbox" id="includeSizeMetadata" class="toggle-checkbox"><i class="state-icon"
-                            data-lucide="square"></i><span class="label-text">Include Size <code>{size}</code></span><i
+                    <div class="toggle-card mt-2" data-target="includeSizeMetadata" role="checkbox" aria-checked="false"
+                        tabindex="0" aria-labelledby="label-text-includeSizeMetadata"><input type="checkbox"
+                            id="includeSizeMetadata" class="toggle-checkbox hidden"><i class="state-icon"
+                            data-lucide="square"></i><span class="label-text"
+                            id="label-text-includeSizeMetadata">Include Size <code>{size}</code></span><i
                             class="feature-icon" data-lucide="ruler"></i></div>
                 </div>
+                <!-- Index Chars Section -->
                 <div class="config-section">
                     <h4>Directory Index Characters</h4>
                     <div class="grid grid-cols-2 gap-x-4 gap-y-2">
@@ -1661,26 +402,32 @@
                                 id="indexSpace" class="apex-input font-mono text-sm !w-20" value="    "></div>
                     </div>
                 </div>
+                <!-- Token Limit Section -->
                 <div class="config-section">
-                    <h4>Token Limit</h4>
-                    <div class="quantum-input-wrapper"><label for="tokenLimitInput" class="config-label">Warn if total
-                            tokens exceed:</label>
+                    <h4>Token Limit</h4><label for="tokenLimitInput" class="config-label">Warn if total tokens
+                        exceed:</label>
+                    <div class="quantum-control-wrapper">
                         <div class="quantum-input-container"><button class="step-button step-down"
-                                data-target="tokenLimitInput" title="Decrease Token Limit"><i
-                                    data-lucide="minus"></i></button><input type="number" id="tokenLimitInput" min="0"
-                                step="1000" placeholder="None" class="quantum-input"><button class="step-button step-up"
-                                data-target="tokenLimitInput" title="Increase Token Limit"><i
-                                    data-lucide="plus"></i></button><span class="unit-label">Tokens</span></div>
-                        <p class="text-xs text-gray-400 mt-1">Uses o200k_base encoding for total output. Leave blank to
-                            disable warning.</p>
+                                data-target="tokenLimitInput" title="Decrease Token Limit"
+                                aria-controls="tokenLimitInput"><i data-lucide="minus"></i></button><input type="number"
+                                id="tokenLimitInput" min="0" step="1000" placeholder="None"
+                                class="quantum-input"><button class="step-button step-up" data-target="tokenLimitInput"
+                                title="Increase Token Limit" aria-controls="tokenLimitInput"><i
+                                    data-lucide="plus"></i></button><span class="unit-label">Tokens</span></div><button
+                            class="quantum-reset-button" data-target="tokenLimitInput" title="Reset Token Limit"
+                            aria-controls="tokenLimitInput"><i data-lucide="x-circle"></i></button>
                     </div>
+                    <p class="text-xs text-gray-400 mt-1">Uses o200k_base encoding for total output. Leave blank to
+                        disable warning.</p>
                 </div>
+                <!-- Output Size Limit Section REMOVED from here -->
             </div>
         </div>
-        <div id="panelDefaultSelection" class="contextual-config-panel">
-            <div class="config-panel-header"><span>Default Initial Selection</span><button
-                    class="config-panel-close-btn" data-panel-id="panelDefaultSelection"><i
-                        data-lucide="x"></i></button></div>
+        <div id="panelDefaultSelection" class="contextual-config-panel" role="dialog" aria-modal="true"
+            aria-labelledby="defaultSelectionPanelTitle">
+            <div class="config-panel-header"><span id="defaultSelectionPanelTitle">Default Initial
+                    Selection</span><button class="config-panel-close-btn" data-panel-id="panelDefaultSelection"
+                    aria-label="Close Default Selection Panel"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
                 <div class="config-section"><label for="defaultExtensionsTextarea" class="config-label">File extensions
                         selected by default (one per line, include '.') :</label><textarea
@@ -1698,16 +445,63 @@ dockerfile
                 </div>
             </div>
         </div>
-        <div id="panelExtensionFilters" class="contextual-config-panel">
-            <div class="config-panel-header"><span>Filter by Extension</span><button class="config-panel-close-btn"
-                    data-panel-id="panelExtensionFilters"><i data-lucide="x"></i></button></div>
+        <div id="panelExtensionFilters" class="contextual-config-panel" role="dialog" aria-modal="true"
+            aria-labelledby="extensionFiltersPanelTitle">
+            <div class="config-panel-header"><span id="extensionFiltersPanelTitle">Filter by Extension</span><button
+                    class="config-panel-close-btn" data-panel-id="panelExtensionFilters"
+                    aria-label="Close Extension Filters Panel"><i data-lucide="x"></i></button></div>
             <div id="extensionFiltersContent" class="config-panel-content">
                 <p class="text-sm text-gray-500 p-1">Load files to see available extensions.</p>
             </div>
         </div>
+
+        <!-- START: New Size Optimizer Panel -->
+        <div id="panelSizeOptimizer" class="contextual-config-panel" role="dialog" aria-modal="true"
+            aria-labelledby="sizeOptimizerPanelTitle">
+            <div class="config-panel-header"><span id="sizeOptimizerPanelTitle">Size Optimizer</span><button
+                    class="config-panel-close-btn" data-panel-id="panelSizeOptimizer"
+                    aria-label="Close Size Optimizer Panel"><i data-lucide="x"></i></button></div>
+            <div class="config-panel-content">
+                <div class="config-section">
+                    <h4>Optimize Selection by Size</h4>
+                    <p class="text-xs text-gray-400 mb-2">Automatically mark larger selected files as 'Index Only' to
+                        fit within a specified size limit.</p>
+                    <div><label for="optimizeSizeLimitKB" class="config-label">Target Size Limit:</label>
+                        <div class="quantum-control-wrapper">
+                            <div class="quantum-input-container"><button class="step-button step-down"
+                                    data-target="optimizeSizeLimitKB" title="Decrease Size Limit"
+                                    aria-controls="optimizeSizeLimitKB"><i data-lucide="minus"></i></button><input
+                                    type="number" id="optimizeSizeLimitKB" min="0" step="100" placeholder="None"
+                                    class="quantum-input"><button class="step-button step-up"
+                                    data-target="optimizeSizeLimitKB" title="Increase Size Limit"
+                                    aria-controls="optimizeSizeLimitKB"><i data-lucide="plus"></i></button><span
+                                    class="unit-label">KB</span></div><button class="quantum-reset-button"
+                                data-target="optimizeSizeLimitKB" title="Reset Size Limit"
+                                aria-controls="optimizeSizeLimitKB"><i data-lucide="x-circle"></i></button>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">Leave blank to disable optimization.</p>
+                    </div>
+                    <button id="applySizeLimitBtn" class="apex-button text-xs mt-3 w-full justify-center">
+                        <i data-lucide="scissors" class="w-4 h-4 mr-1"></i> Apply Limit & Optimize
+                    </button>
+                    <button id="revertIndexOnlyBtn" class="apex-button text-xs mt-2 w-full justify-center">
+                        <!-- NEW BUTTON -->
+                        <i data-lucide="rotate-ccw" class="w-4 h-4 mr-1"></i> Revert Index Only (for selected)
+                    </button>
+                    <p class="text-xs text-gray-400 mt-1">Revert removes 'Index Only' from currently selected files.</p>
+                </div>
+                <!-- Optional: Placeholder for future token optimization -->
+                <!-- <div class="config-section mt-4 border-t border-gray-700 pt-4 opacity-50">
+                    <h4>Token Optimizer (Future)</h4>
+                    <p class="text-xs text-gray-400 mb-2">Optimize selection by token count (not yet implemented).</p>
+                </div> -->
+            </div>
+        </div>
+        <!-- END: New Size Optimizer Panel -->
+
     </div>
-    <div id="loadingIndicator">
-        <div class="spinner"></div><span id="loadingMessage">Processing...</span>
+    <div id="loadingIndicator" aria-live="assertive" aria-atomic="true">
+        <div class="spinner" role="status" aria-label="Loading"></div><span id="loadingMessage">Processing...</span>
     </div>
     <a href="https://github.com/abinthomasonline/repo2txt" target="_blank" id="githubLink" title="View on GitHub"><i
             data-lucide="github"></i></a>

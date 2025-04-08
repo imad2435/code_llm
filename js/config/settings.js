@@ -1,4 +1,4 @@
-// File: code_llm/js/config/settings.js - FINAL with Formatting Card Updates
+// File: code_llm/js/config/settings.js
 
 import { setState, getState, getCustomExclusionPatterns, getCustomIncludePatterns } from '../state.js';
 import * as ui from '../uiElements.js';
@@ -41,6 +41,8 @@ export function getCurrentConfig() {
             indexPipe: ui.indexPipeInput?.value ?? "│   ",
             indexSpace: ui.indexSpaceInput?.value ?? "    ",
             tokenLimit: ui.tokenLimitInput?.value ? parseInt(ui.tokenLimitInput.value, 10) : null,
+            optimizeSizeLimitKB: ui.optimizeSizeLimitKBInput?.value ? parseInt(ui.optimizeSizeLimitKBInput.value, 10) : null, // Added
+            // optimizeTokenLimit: ui.optimizeTokenLimitInput?.value ? parseInt(ui.optimizeTokenLimitInput.value, 10) : null, // For future use
         }
     };
 
@@ -102,12 +104,17 @@ export function applyLoadedConfig(config) {
         metadataStyle: 'code',
         fileSeparator: "//--- File: {path} ---//", includeSizeMetadata: false,
         indexBranch: "├── ", indexEnd: "└── ", indexPipe: "│   ", indexSpace: "    ",
-        tokenLimit: null
+        tokenLimit: null,
+        optimizeSizeLimitKB: null, // Added default
+        // optimizeTokenLimit: null // For future use
     };
     const optionsToApply = config.outputOptions || {};
     Object.keys(outputDefaults).forEach(key => {
-        const checkboxId = `${key}Checkbox`; const inputId = `${key}Input`; const selectId = `${key}Select`;
-        const element = ui[checkboxId] || ui[inputId] || ui[selectId];
+        // Construct potential IDs based on key
+        const checkboxId = `${key}Checkbox`;
+        const inputId = `${key}Input`;
+        const selectId = `${key}Select`;
+        const element = ui[checkboxId] || ui[inputId] || ui[selectId] || document.getElementById(key); // Fallback to direct ID
 
         if (element) {
             const value = optionsToApply[key] ?? outputDefaults[key];
@@ -116,12 +123,18 @@ export function applyLoadedConfig(config) {
             if (element.type === 'checkbox') {
                 element.checked = Boolean(value);
                 if (card) { updateToggleCardVisuals(card, element.checked); }
-                else { /* Might be a standard checkbox like includeSizeMetadata - no card visual */ }
+                else { /* Standard checkbox like includeSizeMetadata - no card visual */ }
             } else if (element.tagName.toLowerCase() === 'select') {
                 element.value = value;
+                // Ensure the value actually exists as an option, otherwise fallback
                 if (element.value !== value) { element.value = outputDefaults[key]; }
-            } else {
+            } else { // Includes text, number inputs
                 element.value = (value === null || value === undefined) ? "" : value;
+            }
+        } else {
+            // Only log warning if the key isn't one we expect to sometimes miss (like future token optimizer)
+            if (key !== 'optimizeTokenLimit') {
+                console.warn(`UI element for output option '${key}' not found.`);
             }
         }
     });
@@ -131,6 +144,7 @@ export function applyLoadedConfig(config) {
     closeCurrentlyOpenPanel();
     console.log("Config applied successfully.");
 }
+
 
 /**
  * Invalidates the current preset selection in the dropdown.
@@ -205,6 +219,8 @@ export function handleResetSettings() {
     if (ui.indexPipeInput) ui.indexPipeInput.value = "│   ";
     if (ui.indexSpaceInput) ui.indexSpaceInput.value = "    ";
     if (ui.tokenLimitInput) ui.tokenLimitInput.value = "";
+    if (ui.optimizeSizeLimitKBInput) ui.optimizeSizeLimitKBInput.value = ""; // Reset new input
+    // if (ui.optimizeTokenLimitInput) ui.optimizeTokenLimitInput.value = ""; // For future use
 
     const defaultShowExcluded = false;
     setState({ showExcludedFiles: defaultShowExcluded });

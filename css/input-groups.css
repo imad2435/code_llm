@@ -1,0 +1,174 @@
+/* css/input-groups.css */
+
+/* --- Quantum Input (Number Stepper) --- */
+.quantum-input-container {
+    display: flex;
+    align-items: center;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: 6px;
+    padding: 0.25rem 0.5rem;
+    gap: 0.5rem;
+    flex-grow: 1;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    min-width: 100px;
+}
+
+.quantum-input-container:focus-within {
+    border-color: var(--accent-secondary);
+    box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.quantum-input-container .step-button {
+    background-color: transparent;
+    border: none;
+    color: var(--text-secondary);
+    padding: 0.25rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: color 0.2s ease, background-color 0.2s ease;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.quantum-input-container .step-button:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-tertiary);
+}
+
+.quantum-input-container .step-button:active {
+    background-color: var(--accent-secondary);
+    color: var(--bg-primary);
+}
+
+.quantum-input-container .step-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.quantum-input-container .step-button i {
+    width: 1rem;
+    height: 1rem;
+    display: block;
+}
+
+.quantum-input-container input[type="number"].quantum-input {
+    background-color: transparent;
+    border: none;
+    color: var(--text-primary);
+    padding: 0.25rem 0.1rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-align: center;
+    flex-grow: 1;
+    min-width: 4em;
+    outline: none;
+    -moz-appearance: textfield;
+}
+
+.quantum-input-container input[type="number"].quantum-input::-webkit-outer-spin-button,
+.quantum-input-container input[type="number"].quantum-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.quantum-input-container .unit-label {
+    font-size: 0.8rem;
+    color: var(--text-tertiary);
+    flex-shrink: 0;
+    padding-left: 0.25rem;
+    border-left: 1px solid var(--border-primary);
+}
+
+.quantum-control-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.quantum-reset-button {
+    margin-left: auto;
+    background: none;
+    border: none;
+    padding: 0.25rem;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.2s ease, color 0.2s ease;
+    flex-shrink: 0;
+}
+
+.quantum-reset-button:hover {
+    opacity: 1;
+    color: var(--warning-color);
+}
+
+.quantum-reset-button i {
+    width: 0.9rem;
+    height: 0.9rem;
+    display: block;
+}
+
+/* --- Integrated Input Group (Pattern Input + Add Buttons) --- */
+.integrated-input-group {
+    display: flex;
+    align-items: center;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: 6px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    padding-right: 0.25rem;
+}
+
+.integrated-input-group:focus-within {
+    border-color: var(--accent-secondary);
+    box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.integrated-input-group input.integrated-input {
+    flex-grow: 1;
+    background-color: transparent;
+    border: none;
+    color: var(--text-primary);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+    outline: none;
+    font-family: var(--font-mono);
+}
+
+.integrated-input-group button.integrated-add-button {
+    background-color: transparent;
+    border: none;
+    padding: 0.5rem;
+    margin: 0;
+    line-height: 1;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: color 0.2s ease, background-color 0.2s ease;
+    flex-shrink: 0;
+}
+
+.integrated-input-group button.integrated-add-button.exclude {
+    color: var(--error-color);
+}
+
+.integrated-input-group button.integrated-add-button.exclude:hover {
+    background-color: var(--error-color);
+    color: var(--bg-primary);
+}
+
+.integrated-input-group button.integrated-add-button.include {
+    color: var(--success-color);
+}
+
+.integrated-input-group button.integrated-add-button.include:hover {
+    background-color: var(--success-color);
+    color: var(--bg-primary);
+}
+
+.integrated-input-group button.integrated-add-button i {
+    width: 1.1rem;
+    height: 1.1rem;
+    display: block;
+}
