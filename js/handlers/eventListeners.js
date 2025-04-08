@@ -4,13 +4,14 @@ import * as ui from '../uiElements.js';
 import { handleDirectorySelection, handleZipSelection, setupDragDropListeners } from './inputHandlers.js';
 import { handleGenerateText, checkTokenLimit } from '../core/textGeneration.js';
 import { handleCopyText, handleDownloadText } from '../core/clipboardDownload.js';
-import { toggleAllFolders, toggleSelectAllFiles, handleSelectByPattern, captureTreeState } from '../ui/treeView.js';
+import { toggleAllFolders, toggleSelectAllFiles, handleSelectByPattern, captureTreeState, revertIndexOnlyForSelected } from '../ui/treeView.js';
 import { handleResetSettings, invalidatePresetSelection, getCurrentConfig } from '../config/settings.js';
 import { handlePresetChange, handleSavePreset, handleLoadConfigClick, handleLoadConfigFile, handleDeletePreset } from '../config/presets.js';
 import { handleAddCustomExclusion, handleAddCustomInclude } from '../config/patterns.js';
 import { reFilterCurrentTree } from '../core/filtering.js';
 import { getState, setState } from '../state.js';
 import { setupPanelControls } from '../ui/panels.js';
+import { optimizeSelectionByKB } from '../core/selectionOptimizer.js';
 
 /**
  * Updates the appearance of the "Show/Hide Excluded" button.
@@ -224,10 +225,13 @@ export function setupEventListeners() {
         });
         if (ui.tokenLimitInput) ui.tokenLimitInput.addEventListener('input', checkTokenLimit);
 
+        // Listeners for controls inside Output Options panel are complete above this point.
+
     } else {
         console.warn("Output Options panel not found for attaching listeners.");
     }
 
+    // Listeners for Size Filters Panel (min/max file size exclusion)
     const sizeFiltersPanel = ui.panelSizeFilters;
     if (sizeFiltersPanel) {
         sizeFiltersPanel.querySelectorAll('.step-button').forEach(button => {
@@ -239,6 +243,33 @@ export function setupEventListeners() {
     } else {
         console.warn("Size Filters panel not found for attaching listeners.");
     }
+
+    // Listeners for NEW Size Optimizer Panel
+    const sizeOptimizerPanel = ui.panelSizeOptimizer;
+    if (sizeOptimizerPanel) {
+        // Attach step/reset listeners to controls WITHIN this panel
+        sizeOptimizerPanel.querySelectorAll('.step-button').forEach(button => {
+            button.addEventListener('click', handleStepButtonClick);
+        });
+        sizeOptimizerPanel.querySelectorAll('.quantum-reset-button').forEach(button => {
+            button.addEventListener('click', handleQuantumResetClick);
+        });
+        // Attach listener for the input changing
+        if (ui.optimizeSizeLimitKBInput) {
+            ui.optimizeSizeLimitKBInput.addEventListener('change', invalidatePresetSelection);
+        }
+        // Attach listener for the Apply button
+        if (ui.applySizeLimitBtn) {
+            ui.applySizeLimitBtn.addEventListener('click', optimizeSelectionByKB);
+        }
+        // Attach listener for the NEW Revert button
+        if (ui.revertIndexOnlyBtn) {
+            ui.revertIndexOnlyBtn.addEventListener('click', revertIndexOnlyForSelected);
+        }
+    } else {
+        console.warn("Size Optimizer panel not found for attaching listeners.");
+    }
+
 
     console.log("ApexUI Event Listeners Initialized.");
 }

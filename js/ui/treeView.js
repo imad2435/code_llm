@@ -283,6 +283,119 @@ export function displayFilteredTree(processedTree, preservedState = null) {
 }
 
 /**
+ * Updates the checked and indexOnly state of file checkboxes programmatically based on optimizer results.
+ * Only modifies files explicitly targeted by the optimizer. Adds a marker for optimizer changes.
+ * @param {Set<string>} filesToIncludePaths - Set of paths for files to be fully included.
+ * @param {Set<string>} filesToIndexOnlyPaths - Set of paths for files to be marked as index only.
+ */
+export function updateFileSelectionState(filesToIncludePaths, filesToIndexOnlyPaths) {
+    if (!ui.directoryStructureDiv) return;
+    console.log(`Updating tree state based on optimizer: Include ${filesToIncludePaths.size}, IndexOnly ${filesToIndexOnlyPaths.size}`);
+
+    // Select only the checkboxes whose paths are relevant to the optimization action
+    const involvedPaths = new Set([...filesToIncludePaths, ...filesToIndexOnlyPaths]);
+    const relevantCheckboxes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node) > input.file-checkbox:not(:disabled)');
+    let changed = false;
+
+    relevantCheckboxes.forEach(cb => {
+        try {
+            const fileData = JSON.parse(cb.value);
+            const path = fileData.path;
+            const li = cb.closest('li.file-node');
+            const indexOnlyCb = li?.querySelector('.index-only-checkbox');
+
+            if (!path || !indexOnlyCb || !li) return; // Skip if essential elements are missing
+
+            // --- Only modify if this path was part of the optimizer's decision ---
+            if (involvedPaths.has(path)) {
+                let targetChecked = false;
+                let targetIndexOnly = false;
+                let markedByOptimizer = false;
+
+                if (filesToIncludePaths.has(path)) {
+                    targetChecked = true;
+                    targetIndexOnly = false;
+                } else if (filesToIndexOnlyPaths.has(path)) {
+                    targetChecked = true;
+                    targetIndexOnly = true;
+                    markedByOptimizer = true; // Mark this change as optimizer-driven
+                }
+                // No else needed, default is false/false if only in involvedPaths but not include/indexOnly (shouldn't happen with current optimizer logic)
+
+                // Update if state differs
+                if (cb.checked !== targetChecked || indexOnlyCb.checked !== targetIndexOnly) {
+                    cb.checked = targetChecked;
+                    indexOnlyCb.checked = targetIndexOnly;
+                    indexOnlyCb.disabled = !targetChecked;
+                    li.classList.toggle('file-selected', targetChecked);
+
+                    // Add or remove the marker attribute
+                    if (markedByOptimizer) {
+                        li.dataset.optimizerIndexed = 'true';
+                    } else {
+                        delete li.dataset.optimizerIndexed;
+                    }
+
+                    updateParentCheckboxState(cb); // Update hierarchy
+                    changed = true;
+                }
+            }
+            // --- Else: Path was NOT involved, do NOT change its state ---
+
+        } catch (e) {
+            console.error("Error updating checkbox state:", e, cb.value);
+        }
+    });
+
+    if (changed) {
+        updateAllExtensionCardStates(); // Update extension cards after all changes
+        console.log("Tree state update complete.");
+    } else {
+        console.log("No tree state changes needed based on optimizer results.");
+    }
+}
+
+/**
+ * Reverts the 'Index Only' status ONLY for files that were marked by the size optimizer.
+ * It looks for the `data-optimizer-indexed` attribute.
+ */
+export function revertIndexOnlyForSelected() {
+    if (!ui.directoryStructureDiv) return;
+    console.log("Reverting Optimizer-set 'Index Only' status...");
+
+    // Find list items marked by the optimizer AND whose main checkbox is still checked
+    const optimizerIndexedItems = ui.directoryStructureDiv.querySelectorAll('li.file-node[data-optimizer-indexed="true"]:not(.excluded-node)');
+    let changed = false;
+    let revertedCount = 0;
+
+    optimizerIndexedItems.forEach(li => {
+        const mainCb = li.querySelector(':scope > input.file-checkbox');
+        const indexOnlyCb = li.querySelector(':scope .index-only-checkbox');
+
+        // Only revert if the main checkbox is checked and the index only checkbox is checked
+        if (mainCb && !mainCb.disabled && mainCb.checked && indexOnlyCb && indexOnlyCb.checked) {
+            indexOnlyCb.checked = false;
+            delete li.dataset.optimizerIndexed; // Remove the marker
+            changed = true;
+            revertedCount++;
+            try { console.log(`Reverted Optimizer Index Only for: ${JSON.parse(mainCb.value).path}`); } catch (e) { }
+        } else if (mainCb && !mainCb.disabled && !mainCb.checked && indexOnlyCb) {
+            // If main checkbox got unchecked manually, just remove the optimizer marker silently
+            delete li.dataset.optimizerIndexed;
+        }
+    });
+
+    if (changed) {
+        // Parent/extension state should not change, as main checked state remains true.
+        console.log(`Index Only revert complete. Reverted ${revertedCount} file(s).`);
+        if (ui.revertIndexOnlyBtn) showTemporaryFeedback(ui.revertIndexOnlyBtn, `<i data-lucide="check"></i> Reverted ${revertedCount}!`, 1500);
+    } else {
+        console.log("No files marked by optimizer found with 'Index Only' checked.");
+        if (ui.revertIndexOnlyBtn) showTemporaryFeedback(ui.revertIndexOnlyBtn, 'Nothing to revert', 1500);
+    }
+}
+
+/**
  * Retrieves data for currently selected files in the tree view.
  * @returns {Array<object>} An array of file data objects.
  */

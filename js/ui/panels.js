@@ -11,6 +11,7 @@ const panelButtonMap = {
     'outputOptionsBtn': 'panelOutputOptions',
     'extensionFiltersBtn': 'panelExtensionFilters',
     'defaultSelectionBtn': 'panelDefaultSelection',
+    'sizeOptimizerBtn': 'panelSizeOptimizer',
 };
 
 export function setupPanelControls() {

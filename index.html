@@ -91,29 +91,35 @@
                             id="resetSettingsBtn" title="Reset All Options to Default" class="apex-button"><i
                                 data-lucide="rotate-ccw" class="w-4 h-4"></i><span>Reset</span></button></div>
                 </div>
+                <!-- Updated Config Hub Grid Layout -->
                 <div id="configHub" class="grid grid-cols-3 gap-4 mb-auto flex-shrink-0">
+                    <!-- Row 1 -->
                     <div id="commonExclusionsBtn" class="config-card" role="button" tabindex="0"
                         title="Set common folder exclusions" aria-haspopup="dialog" aria-expanded="false"><i
-                            data-lucide="list-minus"></i><span>Common
-                            Exclusions</span></div>
+                            data-lucide="list-minus"></i><span>Common Exclusions</span></div>
                     <div id="customPatternsBtn" class="config-card" role="button" tabindex="0"
                         title="Define custom include/exclude patterns" aria-haspopup="dialog" aria-expanded="false"><i
-                            data-lucide="filter"></i><span>Custom
-                            Patterns</span></div>
+                            data-lucide="filter"></i><span>Custom Patterns</span></div>
                     <div id="sizeFiltersBtn" class="config-card" role="button" tabindex="0" title="Filter files by size"
                         aria-haspopup="dialog" aria-expanded="false"><i data-lucide="ruler"></i><span>Size
                             Filters</span></div>
+                    <!-- Row 2 -->
                     <div id="outputOptionsBtn" class="config-card" role="button" tabindex="0"
                         title="Adjust output text formatting" aria-haspopup="dialog" aria-expanded="false"><i
-                            data-lucide="align-left"></i><span>Formatting</span>
-                    </div>
+                            data-lucide="align-left"></i><span>Formatting</span></div>
                     <div id="extensionFiltersBtn" class="config-card" role="button" tabindex="0"
                         title="Select/deselect based on file extension" aria-haspopup="dialog" aria-expanded="false"><i
                             data-lucide="list-filter"></i><span>Extensions</span></div>
+                    <div id="sizeOptimizerBtn" class="config-card" role="button" tabindex="0"
+                        title="Optimize selection by size limit" aria-haspopup="dialog" aria-expanded="false"><i
+                            data-lucide="scissors"></i><span>Size Optimizer</span></div> <!-- NEW CARD -->
+                    <!-- Row 3 -->
                     <div id="defaultSelectionBtn" class="config-card" role="button" tabindex="0"
                         title="Configure default file selection" aria-haspopup="dialog" aria-expanded="false"><i
-                            data-lucide="check-check"></i><span>Initial
-                            Selection</span></div>
+                            data-lucide="check-check"></i><span>Initial Selection</span></div>
+                    <!-- Add Spacer Divs if needed for alignment, or adjust grid columns -->
+                    <div class="config-card opacity-0 pointer-events-none"></div> <!-- Spacer -->
+                    <div class="config-card opacity-0 pointer-events-none"></div> <!-- Spacer -->
                 </div>
                 <div id="countsDisplay" class="flex-shrink-0"><span id="tokenCount" class="whitespace-nowrap">Tokens:
                         --</span><span id="lineCount" class="whitespace-nowrap">Lines: --</span><span id="charCount"
@@ -166,18 +172,14 @@
                 <p class="text-xs text-gray-400 mb-4">Click cards to toggle exclusion of common non-source directories.
                 </p>
                 <div class="exclusion-grid">
-
-                    <!-- Card for .idea -->
                     <div class="exclusion-card" data-target="commonExcludeIdea" role="checkbox" aria-checked="true"
                         tabindex="0" aria-labelledby="pattern-text-idea">
                         <input id="commonExcludeIdea" type="checkbox" data-pattern=".idea/"
                             class="common-exclusion-checkbox hidden" checked>
-                        <i class="state-icon" data-lucide="check-square"></i> <!-- State icon -->
-                        <code class="pattern-text" id="pattern-text-idea">.idea/</code> <!-- Text -->
-                        <i class="feature-icon" data-lucide="settings-2"></i> <!-- Feature icon -->
+                        <i class="state-icon" data-lucide="check-square"></i>
+                        <code class="pattern-text" id="pattern-text-idea">.idea/</code>
+                        <i class="feature-icon" data-lucide="settings-2"></i>
                     </div>
-
-                    <!-- Card for .vscode -->
                     <div class="exclusion-card" data-target="commonExcludeVscode" role="checkbox" aria-checked="true"
                         tabindex="0" aria-labelledby="pattern-text-vscode">
                         <input id="commonExcludeVscode" type="checkbox" data-pattern=".vscode/"
@@ -186,8 +188,6 @@
                         <code class="pattern-text" id="pattern-text-vscode">.vscode/</code>
                         <i class="feature-icon" data-lucide="code"></i>
                     </div>
-
-                    <!-- Card for node_modules -->
                     <div class="exclusion-card" data-target="commonExcludeNodeModules" role="checkbox"
                         aria-checked="true" tabindex="0" aria-labelledby="pattern-text-node_modules">
                         <input id="commonExcludeNodeModules" type="checkbox" data-pattern="node_modules/"
@@ -196,8 +196,6 @@
                         <code class="pattern-text" id="pattern-text-node_modules">node_modules/</code>
                         <i class="feature-icon" data-lucide="package"></i>
                     </div>
-
-                    <!-- Card for vendor -->
                     <div class="exclusion-card" data-target="commonExcludeVendor" role="checkbox" aria-checked="true"
                         tabindex="0" aria-labelledby="pattern-text-vendor">
                         <input id="commonExcludeVendor" type="checkbox" data-pattern="vendor/"
@@ -206,8 +204,6 @@
                         <code class="pattern-text" id="pattern-text-vendor">vendor/</code>
                         <i class="feature-icon" data-lucide="library"></i>
                     </div>
-
-                    <!-- Card for __pycache__ -->
                     <div class="exclusion-card" data-target="commonExcludePycache" role="checkbox" aria-checked="true"
                         tabindex="0" aria-labelledby="pattern-text-pycache">
                         <input id="commonExcludePycache" type="checkbox" data-pattern="__pycache__/"
@@ -216,8 +212,6 @@
                         <code class="pattern-text" id="pattern-text-pycache">__pycache__/</code>
                         <i class="feature-icon" data-lucide="archive"></i>
                     </div>
-
-                    <!-- Card for target -->
                     <div class="exclusion-card" data-target="commonExcludeTarget" role="checkbox" aria-checked="true"
                         tabindex="0" aria-labelledby="pattern-text-target">
                         <input id="commonExcludeTarget" type="checkbox" data-pattern="target/"
@@ -226,8 +220,6 @@
                         <code class="pattern-text" id="pattern-text-target">target/</code>
                         <i class="feature-icon" data-lucide="folder-output"></i>
                     </div>
-
-                    <!-- Card for build -->
                     <div class="exclusion-card" data-target="commonExcludeBuild" role="checkbox" aria-checked="true"
                         tabindex="0" aria-labelledby="pattern-text-build">
                         <input id="commonExcludeBuild" type="checkbox" data-pattern="build/"
@@ -236,8 +228,6 @@
                         <code class="pattern-text" id="pattern-text-build">build/</code>
                         <i class="feature-icon" data-lucide="folder-cog"></i>
                     </div>
-
-                    <!-- Card for dist -->
                     <div class="exclusion-card" data-target="commonExcludeDist" role="checkbox" aria-checked="true"
                         tabindex="0" aria-labelledby="pattern-text-dist">
                         <input id="commonExcludeDist" type="checkbox" data-pattern="dist/"
@@ -246,7 +236,6 @@
                         <code class="pattern-text" id="pattern-text-dist">dist/</code>
                         <i class="feature-icon" data-lucide="folder-symlink"></i>
                     </div>
-
                 </div>
             </div>
         </div>
@@ -322,6 +311,7 @@
                     class="config-panel-close-btn" data-panel-id="panelOutputOptions"
                     aria-label="Close Output Formatting Panel"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
+                <!-- General Section -->
                 <div class="config-section">
                     <h4>General</h4>
                     <div class="toggle-card-grid-2col">
@@ -349,6 +339,7 @@
                                 Binary</span><i class="feature-icon" data-lucide="ban"></i></div>
                     </div>
                 </div>
+                <!-- Metadata Section -->
                 <div class="config-section">
                     <h4>Inject Metadata Comments (Per File)</h4>
                     <div class="toggle-card-grid-auto mb-3">
@@ -383,6 +374,7 @@
                     <p class="text-xs text-gray-400 mt-2">Adds comments before the file separator if any metadata
                         options above are checked.</p>
                 </div>
+                <!-- Separator Section -->
                 <div class="config-section">
                     <h4>File Separator</h4><label for="fileSeparator" class="config-label">Format:</label><input
                         type="text" id="fileSeparator" class="apex-input font-mono text-sm"
@@ -396,6 +388,7 @@
                             id="label-text-includeSizeMetadata">Include Size <code>{size}</code></span><i
                             class="feature-icon" data-lucide="ruler"></i></div>
                 </div>
+                <!-- Index Chars Section -->
                 <div class="config-section">
                     <h4>Directory Index Characters</h4>
                     <div class="grid grid-cols-2 gap-x-4 gap-y-2">
@@ -409,6 +402,7 @@
                                 id="indexSpace" class="apex-input font-mono text-sm !w-20" value="    "></div>
                     </div>
                 </div>
+                <!-- Token Limit Section -->
                 <div class="config-section">
                     <h4>Token Limit</h4><label for="tokenLimitInput" class="config-label">Warn if total tokens
                         exceed:</label>
@@ -426,6 +420,7 @@
                     <p class="text-xs text-gray-400 mt-1">Uses o200k_base encoding for total output. Leave blank to
                         disable warning.</p>
                 </div>
+                <!-- Output Size Limit Section REMOVED from here -->
             </div>
         </div>
         <div id="panelDefaultSelection" class="contextual-config-panel" role="dialog" aria-modal="true"
@@ -459,6 +454,51 @@ dockerfile
                 <p class="text-sm text-gray-500 p-1">Load files to see available extensions.</p>
             </div>
         </div>
+
+        <!-- START: New Size Optimizer Panel -->
+        <div id="panelSizeOptimizer" class="contextual-config-panel" role="dialog" aria-modal="true"
+            aria-labelledby="sizeOptimizerPanelTitle">
+            <div class="config-panel-header"><span id="sizeOptimizerPanelTitle">Size Optimizer</span><button
+                    class="config-panel-close-btn" data-panel-id="panelSizeOptimizer"
+                    aria-label="Close Size Optimizer Panel"><i data-lucide="x"></i></button></div>
+            <div class="config-panel-content">
+                <div class="config-section">
+                    <h4>Optimize Selection by Size</h4>
+                    <p class="text-xs text-gray-400 mb-2">Automatically mark larger selected files as 'Index Only' to
+                        fit within a specified size limit.</p>
+                    <div><label for="optimizeSizeLimitKB" class="config-label">Target Size Limit:</label>
+                        <div class="quantum-control-wrapper">
+                            <div class="quantum-input-container"><button class="step-button step-down"
+                                    data-target="optimizeSizeLimitKB" title="Decrease Size Limit"
+                                    aria-controls="optimizeSizeLimitKB"><i data-lucide="minus"></i></button><input
+                                    type="number" id="optimizeSizeLimitKB" min="0" step="100" placeholder="None"
+                                    class="quantum-input"><button class="step-button step-up"
+                                    data-target="optimizeSizeLimitKB" title="Increase Size Limit"
+                                    aria-controls="optimizeSizeLimitKB"><i data-lucide="plus"></i></button><span
+                                    class="unit-label">KB</span></div><button class="quantum-reset-button"
+                                data-target="optimizeSizeLimitKB" title="Reset Size Limit"
+                                aria-controls="optimizeSizeLimitKB"><i data-lucide="x-circle"></i></button>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">Leave blank to disable optimization.</p>
+                    </div>
+                    <button id="applySizeLimitBtn" class="apex-button text-xs mt-3 w-full justify-center">
+                        <i data-lucide="scissors" class="w-4 h-4 mr-1"></i> Apply Limit & Optimize
+                    </button>
+                    <button id="revertIndexOnlyBtn" class="apex-button text-xs mt-2 w-full justify-center">
+                        <!-- NEW BUTTON -->
+                        <i data-lucide="rotate-ccw" class="w-4 h-4 mr-1"></i> Revert Index Only (for selected)
+                    </button>
+                    <p class="text-xs text-gray-400 mt-1">Revert removes 'Index Only' from currently selected files.</p>
+                </div>
+                <!-- Optional: Placeholder for future token optimization -->
+                <!-- <div class="config-section mt-4 border-t border-gray-700 pt-4 opacity-50">
+                    <h4>Token Optimizer (Future)</h4>
+                    <p class="text-xs text-gray-400 mb-2">Optimize selection by token count (not yet implemented).</p>
+                </div> -->
+            </div>
+        </div>
+        <!-- END: New Size Optimizer Panel -->
+
     </div>
     <div id="loadingIndicator" aria-live="assertive" aria-atomic="true">
         <div class="spinner" role="status" aria-label="Loading"></div><span id="loadingMessage">Processing...</span>
