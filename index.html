@@ -19,10 +19,9 @@
     <link rel="stylesheet" href="css/pills.css">
     <link rel="stylesheet" href="css/input-groups.css">
     <link rel="stylesheet" href="css/misc-components.css">
-    <!-- End Component CSS Files -->
+
     <link rel="stylesheet" href="css/panels.css">
     <link rel="stylesheet" href="css/treeview.css">
-    <!-- End Link External CSS Files -->
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="js/lucide.min.js"></script>
@@ -93,7 +92,7 @@
                             id="resetSettingsBtn" title="Reset All Options to Default" class="apex-button"><i
                                 data-lucide="rotate-ccw" class="w-4 h-4"></i><span>Reset</span></button></div>
                 </div>
-                <!-- Updated Config Hub Grid Layout -->
+                <!-- Config Hub Grid Layout -->
                 <div id="configHub" class="grid grid-cols-3 gap-4 mb-auto flex-shrink-0">
                     <!-- Row 1 -->
                     <div id="commonExclusionsBtn" class="config-card" role="button" tabindex="0"
@@ -114,14 +113,14 @@
                             data-lucide="list-filter"></i><span>Extensions</span></div>
                     <div id="sizeOptimizerBtn" class="config-card" role="button" tabindex="0"
                         title="Optimize selection by size limit" aria-haspopup="dialog" aria-expanded="false"><i
-                            data-lucide="scissors"></i><span>Size Optimizer</span></div> <!-- NEW CARD -->
+                            data-lucide="scissors"></i><span>Size Optimizer</span></div>
                     <!-- Row 3 -->
                     <div id="defaultSelectionBtn" class="config-card" role="button" tabindex="0"
                         title="Configure default file selection" aria-haspopup="dialog" aria-expanded="false"><i
                             data-lucide="check-check"></i><span>Initial Selection</span></div>
                     <!-- Add Spacer Divs if needed for alignment, or adjust grid columns -->
-                    <div class="config-card opacity-0 pointer-events-none"></div> <!-- Spacer -->
-                    <div class="config-card opacity-0 pointer-events-none"></div> <!-- Spacer -->
+                    <div class="config-card opacity-0 pointer-events-none"></div>
+                    <div class="config-card opacity-0 pointer-events-none"></div>
                 </div>
                 <div id="countsDisplay" class="flex-shrink-0"><span id="tokenCount" class="whitespace-nowrap">Tokens:
                         --</span><span id="lineCount" class="whitespace-nowrap">Lines: --</span><span id="charCount"
@@ -423,7 +422,6 @@
                     <p class="text-xs text-gray-400 mt-1">Uses o200k_base encoding for total output. Leave blank to
                         disable warning.</p>
                 </div>
-                <!-- Output Size Limit Section REMOVED from here -->
             </div>
         </div>
         <div id="panelDefaultSelection" class="contextual-config-panel" role="dialog" aria-modal="true"
@@ -458,7 +456,7 @@ dockerfile
             </div>
         </div>
 
-        <!-- START: New Size Optimizer Panel -->
+        <!-- Size Optimizer Panel -->
         <div id="panelSizeOptimizer" class="contextual-config-panel" role="dialog" aria-modal="true"
             aria-labelledby="sizeOptimizerPanelTitle">
             <div class="config-panel-header"><span id="sizeOptimizerPanelTitle">Size Optimizer</span><button
@@ -488,7 +486,6 @@ dockerfile
                         <i data-lucide="scissors" class="w-4 h-4 mr-1"></i> Apply Limit & Optimize
                     </button>
                     <button id="revertIndexOnlyBtn" class="apex-button text-xs mt-2 w-full justify-center">
-                        <!-- NEW BUTTON -->
                         <i data-lucide="rotate-ccw" class="w-4 h-4 mr-1"></i> Revert Index Only (for selected)
                     </button>
                     <p class="text-xs text-gray-400 mt-1">Revert removes 'Index Only' from currently selected files.</p>
@@ -500,7 +497,6 @@ dockerfile
                 </div> -->
             </div>
         </div>
-        <!-- END: New Size Optimizer Panel -->
 
     </div>
     <div id="loadingIndicator" aria-live="assertive" aria-atomic="true">
