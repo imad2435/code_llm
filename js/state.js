@@ -6,8 +6,9 @@ let droppedFileObjects = new Map();
 let currentRawTree = [];
 let customExclusionPatterns = [];
 let customIncludePatterns = [];
-let showExcludedFiles = false; // New state variable
-const USER_PRESET_PREFIX = 'repo2txt_preset_';
+let showExcludedFiles = false;
+let monacoEditorInstance = null;
+const USER_PRESET_PREFIX = 'CodeLLM_preset_';
 
 export function getState() {
     return {
@@ -17,7 +18,8 @@ export function getState() {
         currentRawTree,
         customExclusionPatterns,
         customIncludePatterns,
-        showExcludedFiles, // Export the new state
+        showExcludedFiles,
+        monacoEditorInstance,
         USER_PRESET_PREFIX,
     };
 }
@@ -29,7 +31,8 @@ export function setState(newState) {
     if (newState.currentRawTree !== undefined) currentRawTree = newState.currentRawTree;
     if (newState.customExclusionPatterns !== undefined) customExclusionPatterns = newState.customExclusionPatterns;
     if (newState.customIncludePatterns !== undefined) customIncludePatterns = newState.customIncludePatterns;
-    if (newState.showExcludedFiles !== undefined) showExcludedFiles = newState.showExcludedFiles; // Update the new state
+    if (newState.showExcludedFiles !== undefined) showExcludedFiles = newState.showExcludedFiles;
+    if (newState.monacoEditorInstance !== undefined) monacoEditorInstance = newState.monacoEditorInstance;
 }
 
 export function getPathZipMap() {

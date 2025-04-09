@@ -9,8 +9,9 @@ import { resetOutputArea, hideElement } from './ui/helpers.js';
 import { hideAppUI } from './ui/loading.js';
 import * as ui from './uiElements.js';
 import { handleResetSettings } from './config/settings.js';
-import { initializeDefaultExtensions } from './config/defaultExtensions.js'; // Import default extension initializer
-import { getState } from './state.js'; // Import getState
+import { initializeDefaultExtensions } from './config/defaultExtensions.js';
+import { getState, setState } from './state.js'; // Import setState too
+// resetOutputArea is already imported via helpers.js within other modules, no need here if not directly called at top level
 
 document.addEventListener('DOMContentLoaded', function () {
     console.log("ApexUI Initializing...");
@@ -65,5 +66,42 @@ document.addEventListener('DOMContentLoaded', function () {
         console.warn("'lucide' library not found. Icons will not be rendered.");
     }
 
-    console.log("ApexUI Initialization Complete.");
+    // 10. Initialize Monaco Editor
+    if (ui.monacoEditorContainer && typeof require !== 'undefined') {
+        require.config({ paths: { 'vs': 'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs' } });
+        window.require(['vs/editor/editor.main'], function () { // Ensure require is attached to window if needed, standard practice
+            try {
+                const editorInstance = monaco.editor.create(ui.monacoEditorContainer, { // Create instance locally
+                    value: "// CodeLLM Output Preview\n// Load a project and generate output...",
+                    language: 'plaintext',
+                    theme: 'vs-dark',
+                    readOnly: true,
+                    minimap: { enabled: true },
+                    scrollBeyondLastLine: false,
+                    automaticLayout: true,
+                    wordWrap: 'off',
+                    folding: true,
+                    renderWhitespace: "none",
+                    fontSize: 13,
+                    fontFamily: 'JetBrains Mono, Fira Code, monospace',
+                });
+                setState({ monacoEditorInstance: editorInstance });
+                console.log("Monaco Editor Initialized and stored in state.");
+                // resetOutputArea is called within the Monaco callback now if needed, or called later.
+            } catch (editorError) {
+                console.error("Failed to initialize Monaco Editor:", editorError);
+                if (ui.monacoEditorContainer) {
+                    ui.monacoEditorContainer.textContent = "Error loading code editor. Please refresh. Details in console.";
+                }
+                setState({ monacoEditorInstance: null }); // Ensure state reflects failure
+            }
+        });
+    } else if (!ui.monacoEditorContainer) {
+        console.error("Monaco container div not found.");
+    } else {
+        console.error("Monaco loader ('require') not found. Check script tag in index.html.");
+    }
+
+
+    console.log("CodeLLM Initialization Complete.");
 });

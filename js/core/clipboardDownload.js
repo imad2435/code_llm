@@ -2,10 +2,13 @@
 // File: code_llm/js/core/clipboardDownload.js
 import * as ui from '../uiElements.js';
 import { showTemporaryFeedback, displayError } from '../ui/helpers.js';
+import { getState } from '../state.js'; // Import getState
 
 export function handleCopyText() {
-    const textToCopy = ui.outputText.value;
-    if (ui.copyButton.disabled || !textToCopy.trim() || textToCopy.startsWith("Error:\n------")) {
+    // Get value from Monaco Editor instance
+    const editor = getState().monacoEditorInstance;
+    const textToCopy = editor ? editor.getValue() : ''; // Get value from state
+    if (ui.copyButton.disabled || !textToCopy.trim() || textToCopy.startsWith("❌ Error:")) {
         console.warn("Copy attempted on disabled button or invalid content.");
         return;
     }
@@ -19,8 +22,10 @@ export function handleCopyText() {
 }
 
 export function handleDownloadText() {
-    const textToDownload = ui.outputText.value;
-    if (ui.downloadButton.disabled || !textToDownload.trim() || textToDownload.startsWith("Error:\n------")) {
+    // Get value from Monaco Editor instance
+    const editor = getState().monacoEditorInstance;
+    const textToDownload = editor ? editor.getValue() : ''; // Get value from state
+    if (ui.downloadButton.disabled || !textToDownload.trim() || textToDownload.startsWith("❌ Error:")) {
         console.warn("Download attempted on disabled button or invalid content.");
         return;
     }
@@ -30,7 +35,7 @@ export function handleDownloadText() {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'repo2txt_output.txt';
+        a.download = 'CodeLLM_output.txt';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);

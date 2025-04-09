@@ -57,7 +57,8 @@ export const charCountDiv = document.getElementById('charCount');
 export const tokenLimitWarningDiv = document.getElementById('tokenLimitWarning');
 
 // --- Preview Pane Elements ---
-export const outputText = document.getElementById('outputText');
+export const monacoEditorContainer = document.getElementById('monacoEditorContainer');
+// The editor instance itself will be managed in state.js
 export const previewActionsDiv = document.getElementById('previewActions');
 export const copyButton = document.getElementById('copyButton');
 export const downloadButton = document.getElementById('downloadButton');
