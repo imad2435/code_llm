@@ -1,6 +1,5 @@
 /* css/buttons.css */
 
-/* --- Buttons --- */
 .apex-button {
     background-color: var(--bg-tertiary);
     color: var(--text-primary);
@@ -38,7 +37,6 @@
     flex-shrink: 0;
 }
 
-/* Compact button variant (e.g., for icon-only buttons) */
 .apex-button-compact {
     padding: 0.4rem 0.5rem;
 }
@@ -56,7 +54,6 @@
     box-shadow: 0 0 10px var(--accent-glow);
 }
 
-/* Larger primary button variant */
 .apex-button-primary-large {
     font-size: 1rem;
     padding: 0.625rem 1.25rem;

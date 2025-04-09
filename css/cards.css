@@ -163,7 +163,6 @@
     border: 1px solid var(--border-primary);
     border-radius: 6px;
     padding: 0.75rem;
-    /* Adjusted padding */
     display: flex;
     align-items: center;
     justify-content: flex-start;
@@ -172,11 +171,9 @@
     transition: all 0.15s ease-in-out;
     color: var(--text-secondary);
     position: relative;
-    /* For hidden checkbox */
     min-height: 40px;
     overflow: hidden;
     gap: 0.6rem;
-    /* Gap between flex items */
 }
 
 .exclusion-card:hover,
@@ -202,21 +199,18 @@
 }
 
 .exclusion-card .state-icon {
-    /* No longer absolute */
     width: 1rem;
     height: 1rem;
     color: var(--text-tertiary);
     stroke-width: 2;
     transition: color 0.15s ease-in-out;
     flex-shrink: 0;
-    /* Prevent shrinking */
 }
 
 .exclusion-card .feature-icon {
     width: 1.2rem;
     height: 1.2rem;
     margin-left: auto;
-    /* Push to the right */
     color: var(--accent-secondary);
     stroke-width: 1.5;
     transition: color 0.15s ease-in-out;
@@ -230,10 +224,8 @@
     color: var(--text-primary);
     word-break: break-all;
     line-height: 1.2;
-    /* No left margin needed */
     transition: color 0.15s ease-in-out;
     flex-grow: 1;
-    /* Allow text to take available space */
 }
 
 .exclusion-card.active {

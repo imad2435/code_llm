@@ -38,7 +38,6 @@ body {
     background-color: var(--border-secondary);
 }
 
-/* Basic link styling if needed globally */
 a {
     color: var(--accent-secondary);
     text-decoration: none;

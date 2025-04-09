@@ -75,11 +75,9 @@
     opacity: 0;
     transition: opacity 0.5s ease-in;
     position: relative;
-    /* For absolute positioned panels */
     padding: 1rem;
     gap: 1rem;
     box-sizing: border-box;
-    /* Ensure padding is included */
 }
 
 #appContainer.visible {
@@ -122,13 +120,11 @@
     align-items: center;
     gap: 0.5rem;
     flex-shrink: 0;
-    /* Prevent header from shrinking */
 }
 
 .pane-content {
     overflow-y: auto;
     flex-grow: 1;
-    /* Allow content to take available space */
 }
 
 .pane-content-padded {
@@ -139,17 +135,14 @@
     padding: 0.75rem 1rem;
     border-top: 1px solid var(--border-primary);
     flex-shrink: 0;
-    /* Prevent footer from shrinking */
     background-color: rgba(0, 0, 0, 0.1);
 }
 
 /* Specific Pane Content Layouts */
 #pane-navigator .pane-content {
     padding: 1rem;
-    /* Padding specific to navigator */
     display: flex;
     flex-direction: column;
-    /* Ensure vertical layout */
 }
 
 #pane-command-center .pane-content {
@@ -160,16 +153,13 @@
 
 #pane-preview .pane-content {
     padding: 0;
-    /* No padding for the textarea container */
     display: flex;
-    /* Needed for flex-grow on textarea */
 }
 
 
 /* Specific Pane Footers */
 #pane-navigator .pane-footer {
     background-color: transparent;
-    /* Override default footer background */
 }
 
 /* --- Loading Indicator --- */
@@ -181,7 +171,6 @@
     -webkit-backdrop-filter: blur(5px);
     z-index: 200;
     display: none;
-    /* Initially hidden */
     align-items: center;
     justify-content: center;
     color: var(--text-primary);
@@ -193,5 +182,4 @@
 
 #loadingIndicator.visible {
     display: flex;
-    /* Show when needed */
 }
