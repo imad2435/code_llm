@@ -15,9 +15,8 @@ const panelButtonMap = {
 };
 
 export function setupPanelControls() {
-    // Add listeners to module buttons to open panels
     Object.entries(panelButtonMap).forEach(([btnId, panelId]) => {
-        const button = document.getElementById(btnId); // Use getElementById for consistency
+        const button = document.getElementById(btnId);
         if (button) {
             button.addEventListener('click', () => openPanel(panelId));
         } else {
@@ -25,12 +24,11 @@ export function setupPanelControls() {
         }
     });
 
-    // Add listeners to close buttons within panels
     ui.configPanelsContainer.querySelectorAll('.config-panel-close-btn').forEach(btn => {
         const panelId = btn.getAttribute('data-panel-id') || btn.closest('.contextual-config-panel')?.id;
         if (panelId) {
             btn.addEventListener('click', (e) => {
-                e.stopPropagation(); // Prevent triggering outside click listener
+                e.stopPropagation();
                 closePanel(panelId);
             });
         }
@@ -40,7 +38,6 @@ export function setupPanelControls() {
     document.addEventListener('click', (event) => {
         if (currentlyOpenPanelId) {
             const panel = document.getElementById(currentlyOpenPanelId);
-            // Check if the click target is one of the trigger buttons
             const isModuleButtonClick = Object.keys(panelButtonMap).some(btnId => {
                 const button = document.getElementById(btnId);
                 return button && button.contains(event.target);
@@ -71,7 +68,6 @@ export function openPanel(panelId) {
     if (panel && currentlyOpenPanelId !== panelId) {
         panel.classList.add('visible');
         currentlyOpenPanelId = panelId;
-        // Find the trigger button and set aria-expanded
         const triggerBtnId = Object.keys(panelButtonMap).find(key => panelButtonMap[key] === panelId);
         const triggerBtn = triggerBtnId ? document.getElementById(triggerBtnId) : null;
         if (triggerBtn) {
@@ -101,7 +97,6 @@ export function closePanel(panelId) {
     const panel = document.getElementById(panelId);
     if (panel) {
         panel.classList.remove('visible');
-        // Find the trigger button and set aria-expanded
         const triggerBtnId = Object.keys(panelButtonMap).find(key => panelButtonMap[key] === panelId);
         const triggerBtn = triggerBtnId ? document.getElementById(triggerBtnId) : null;
         if (triggerBtn) {

@@ -1,4 +1,4 @@
-// File: code_llm/js/handlers/eventListeners.js - FINAL with Input Reset Button Listeners
+// File: code_llm/js/handlers/eventListeners.js
 
 import * as ui from '../uiElements.js';
 import { handleDirectorySelection, handleZipSelection, setupDragDropListeners } from './inputHandlers.js';

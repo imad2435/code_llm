@@ -1,5 +1,5 @@
 /* eslint-disable no-undef */
-// File: code_llm/js/handlers/inputHandlers.js - FINAL using reFilterCurrentTree
+// File: code_llm/js/handlers/inputHandlers.js
 
 import { setState, getState, cleanupObjectUrls, addObjectUrl, cleanupDroppedFileObjects, addDroppedFileObject } from '../state.js';
 import * as ui from '../uiElements.js';
