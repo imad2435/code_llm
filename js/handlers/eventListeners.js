@@ -12,6 +12,7 @@ import { reFilterCurrentTree } from '../core/filtering.js';
 import { getState, setState } from '../state.js';
 import { setupPanelControls } from '../ui/panels.js';
 import { optimizeSelectionByKB } from '../core/selectionOptimizer.js';
+import { SEPARATOR_PRESETS } from '../config/separatorPresets.js'; // New Import
 
 /**
  * Updates the appearance of the "Show/Hide Excluded" button.
@@ -225,7 +226,58 @@ export function setupEventListeners() {
         });
         if (ui.tokenLimitInput) ui.tokenLimitInput.addEventListener('input', checkTokenLimit);
 
-        // Listeners for controls inside Output Options panel are complete above this point.
+        // --- New Listeners for Index/Separator Options ---
+        if (ui.includeIndexCheckbox) {
+            ui.includeIndexCheckbox.addEventListener('change', () => {
+                if (ui.indexOptionsContainer) {
+                    ui.indexOptionsContainer.style.display = ui.includeIndexCheckbox.checked ? 'block' : 'none';
+                }
+                invalidatePresetSelection(); // Invalidate when this changes too
+            });
+            // Initial setup
+            if (ui.indexOptionsContainer) {
+                ui.indexOptionsContainer.style.display = ui.includeIndexCheckbox.checked ? 'block' : 'none';
+            }
+        }
+        if (ui.indexFormatSelect) {
+            ui.indexFormatSelect.addEventListener('change', () => {
+                if (ui.indexCharsContainer) {
+                    ui.indexCharsContainer.style.display = ui.indexFormatSelect.value === 'Tree' ? 'block' : 'none';
+                }
+                invalidatePresetSelection();
+            });
+            // Initial setup
+            if (ui.indexCharsContainer) {
+                ui.indexCharsContainer.style.display = ui.indexFormatSelect.value === 'Tree' ? 'block' : 'none';
+            }
+        }
+        if (ui.fileSeparatorPresetSelect && ui.fileSeparatorInput) {
+            ui.fileSeparatorPresetSelect.addEventListener('change', (event) => {
+                const selectedPreset = event.target.value;
+                if (selectedPreset !== 'custom') {
+                    ui.fileSeparatorInput.value = SEPARATOR_PRESETS[selectedPreset] || SEPARATOR_PRESETS.default;
+                    invalidatePresetSelection(); // Invalidate when preset changes input
+                }
+                // No else needed, 'custom' means don't change the input
+            });
+            ui.fileSeparatorInput.addEventListener('input', () => {
+                // If user types in input, set dropdown to custom
+                if (ui.fileSeparatorPresetSelect.value !== 'custom') {
+                    const currentValue = ui.fileSeparatorInput.value;
+                    let matchedPreset = 'custom';
+                    for (const [key, value] of Object.entries(SEPARATOR_PRESETS)) {
+                        if (value === currentValue) {
+                            matchedPreset = key;
+                            break;
+                        }
+                    }
+                    ui.fileSeparatorPresetSelect.value = matchedPreset;
+                }
+                invalidatePresetSelection(); // Invalidate on custom input change
+            });
+        }
+        // --- End New Listeners ---
+
 
     } else {
         console.warn("Output Options panel not found for attaching listeners.");

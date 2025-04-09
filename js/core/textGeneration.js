@@ -8,9 +8,7 @@ import { getLanguageHint, formatBytes } from '../utils.js';
 import { showLoading, updateLoadingMessage, hideLoading } from '../ui/loading.js';
 import { getState } from '../state.js';
 
-/**
- * Adds line numbers to each line of the given text.
- */
+
 function addLineNumbersToText(text) {
     if (typeof text !== 'string' || text === '') return text;
     const lines = text.split('\n');
@@ -19,8 +17,93 @@ function addLineNumbersToText(text) {
     return lines.map((line, index) => `${String(index + 1).padStart(padding, ' ')}: ${line}`).join('\n');
 }
 
+
 /**
- * Formats the repository contents into a single string with optional metadata and formatting.
+ * Builds a tree-like string representation of the directory structure.
+ * @param {object} node - The current node in the structure hierarchy.
+ * @param {string} prefix - The prefix string for indentation.
+ * @param {number} level - The current depth level.
+ * @param {object} options - Formatting options including index characters.
+ * @returns {string} - The formatted index string.
+ */
+function buildIndexTreeString(node, prefix = '', level = 0, options) {
+    let result = '';
+    const { indexBranch = '├── ', indexEnd = '└── ', indexPipe = '│   ', indexSpace = '    ' } = options;
+    const entries = Object.entries(node).sort(([nameA, subNodeA], [nameB, subNodeB]) => {
+        const isDirA = subNodeA !== null; const isDirB = subNodeB !== null;
+        if (isDirA && !isDirB) return -1; if (!isDirA && isDirB) return 1;
+        return nameA.localeCompare(nameB);
+    });
+    entries.forEach(([name, subNode], idx) => {
+        const isLastItem = idx === entries.length - 1;
+        const connector = isLastItem ? indexEnd : indexBranch;
+        const linePrefix = level > 0 ? prefix + connector : (name ? connector : '');
+        const childPrefix = level > 0 ? prefix + (isLastItem ? indexSpace : indexPipe) : (name ? indexSpace : '');
+        if (name) result += `${linePrefix}${name}\n`;
+        if (subNode !== null) result += buildIndexTreeString(subNode, childPrefix, level + 1, options);
+    });
+    return result;
+}
+
+/**
+ * Builds a Markdown list representation of the directory structure.
+ * @param {object} node - The current node in the structure hierarchy.
+ * @param {number} level - The current depth level (used for indentation).
+ * @returns {string} - The formatted Markdown index string.
+ */
+function buildIndexMarkdown(node, level = 0) {
+    let result = '';
+    const indent = '  '.repeat(level);
+    const entries = Object.entries(node).sort(([nameA, subNodeA], [nameB, subNodeB]) => {
+        const isDirA = subNodeA !== null; const isDirB = subNodeB !== null;
+        if (isDirA && !isDirB) return -1; if (!isDirA && isDirB) return 1;
+        return nameA.localeCompare(nameB);
+    });
+    entries.forEach(([name, subNode]) => {
+        const isDir = subNode !== null;
+        result += `${indent}- ${name}${isDir ? '/' : ''}\n`;
+        if (isDir) {
+            result += buildIndexMarkdown(subNode, level + 1);
+        }
+    });
+    return result;
+}
+
+/**
+ * Builds a simple list representation of file paths.
+ * @param {Array} contents - Array of file content objects.
+ * @returns {string} - The formatted list string.
+ */
+function buildIndexList(contents) {
+    return contents
+        .map(item => item?.path || '')
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b))
+        .join('\n');
+}
+
+/**
+ * Builds a JSON representation of the directory structure.
+ * @param {object} node - The current node in the structure hierarchy.
+ * @returns {string} - The formatted JSON index string.
+ */
+function buildIndexJSON(node) {
+    const entries = Object.entries(node).sort(([nameA], [nameB]) => nameA.localeCompare(nameB));
+    const structuredJson = entries.reduce((acc, [name, subNode]) => {
+        acc[name] = subNode === null ? null : JSON.parse(buildIndexJSON(subNode));
+        return acc;
+    }, {});
+    // Only stringify the top-level call
+    return JSON.stringify(structuredJson, null, 2);
+}
+
+
+/**
+ * Formats the repository contents into a single string based on selected options.
+ * @param {Array} contents - Array of file content objects, including 'indexOnly' flag.
+ * @param {object} options - Formatting options from settings.
+ * @param {Function} [tokenCountUpdater=()=>{}] - Callback to update the UI with the total token count.
+ * @returns {string} - The final formatted string for output.
  */
 function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
     let outputText = '';
@@ -30,17 +113,18 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
         injectLanguageHint = false, injectLineCount = false, injectCharCount = false, injectTokenCount = false,
         metadataStyle = 'code',
         fileSeparator = '//--- File: {path} ---//', includeSizeMetadata = false,
-        indexBranch = '├── ', indexEnd = '└── ', indexPipe = '│   ', indexSpace = '    ',
+        indexFormat = 'Tree', // New option
+        indexBranch = '├── ', indexEnd = '└── ', indexPipe = '│   ', indexSpace = '    ', // Used only by Tree format
     } = options || {};
 
     let processedContents = Array.isArray(contents) ? contents.sort((a, b) => (a?.path || '').localeCompare(b?.path || '')) : [];
 
     if (includeIndex) {
-        const tree = {};
+        const treeStructure = {};
         processedContents.forEach(item => {
             if (!item?.path) return;
             const parts = item.path.split('/');
-            let currentLevel = tree;
+            let currentLevel = treeStructure;
             parts.forEach((part, i) => {
                 if (!part) return;
                 const isLastPart = i === parts.length - 1;
@@ -49,27 +133,38 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
                 if (typeof currentLevel[part] === 'object' && currentLevel[part] !== null) { currentLevel = currentLevel[part]; }
             });
         });
-        function buildIndexString(node, prefix = '', level = 0) {
-            let result = '';
-            const entries = Object.entries(node).sort(([nameA, subNodeA], [nameB, subNodeB]) => {
-                const isDirA = subNodeA !== null; const isDirB = subNodeB !== null;
-                if (isDirA && !isDirB) return -1; if (!isDirA && isDirB) return 1;
-                return nameA.localeCompare(nameB);
-            });
-            entries.forEach(([name, subNode], idx) => {
-                const isLastItem = idx === entries.length - 1;
-                const connector = isLastItem ? indexEnd : indexBranch;
-                const linePrefix = level > 0 ? prefix + connector : (name ? connector : '');
-                const childPrefix = level > 0 ? prefix + (isLastItem ? indexSpace : indexPipe) : (name ? indexSpace : '');
-                if (name) result += `${linePrefix}${name}\n`;
-                if (subNode !== null) result += buildIndexString(subNode, childPrefix, level + 1);
-            });
-            return result;
+
+        const indexOptionsForTree = { indexBranch, indexEnd, indexPipe, indexSpace };
+
+        switch (indexFormat) {
+            case 'Markdown':
+                indexText = buildIndexMarkdown(treeStructure).trimEnd();
+                break;
+            case 'JSON':
+                // Pass the structured object, not the stringified version yet
+                const jsonStructure = Object.entries(treeStructure).sort(([nameA], [nameB]) => nameA.localeCompare(nameB))
+                    .reduce((acc, [name, subNode]) => {
+                        acc[name] = subNode === null ? null : JSON.parse(buildIndexJSON(subNode));
+                        return acc;
+                    }, {});
+                indexText = JSON.stringify(jsonStructure, null, 2);
+                break;
+            case 'List':
+                indexText = buildIndexList(processedContents);
+                break;
+            case 'Tree':
+            default:
+                indexText = buildIndexTreeString(treeStructure, '', 0, indexOptionsForTree).trimEnd();
+                break;
         }
-        indexText = buildIndexString(tree).trimEnd();
-        if (!indexText && processedContents.length > 0) { indexText = processedContents.map(c => c.path).join('\n'); }
-        else if (!indexText) { indexText = "(No files selected or structure could not be determined)"; }
-        indexText = `Selected Files Directory Structure:\n\n${indexText}\n`;
+
+        if (!indexText && processedContents.length > 0) {
+            indexText = indexFormat === 'List' ? buildIndexList(processedContents) : processedContents.map(c => c.path).join('\n');
+        } else if (!indexText) {
+            indexText = "(No files selected or structure could not be determined)";
+        }
+        const indexHeader = indexFormat === 'JSON' ? 'Selected Files JSON Structure:' : 'Selected Files Directory Structure:';
+        indexText = `${indexHeader}\n\n${indexText}\n`;
     }
 
     processedContents.forEach((item) => {
@@ -84,11 +179,13 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
 
         let metadataParts = [];
         let metadataComments = '';
+        const langHint = getLanguageHint(item.path);
+        const extParts = item.path.split('.');
+        const extension = extParts.length > 1 ? extParts.pop() : '';
 
         if (!isSkippedOrError) {
             if (injectLanguageHint) {
-                const lang = getLanguageHint(item.path);
-                metadataParts.push(`Language: ${lang || 'unknown'}`);
+                metadataParts.push(`Language: ${langHint || 'unknown'}`);
             }
             if (injectLineCount) {
                 const lineCount = item.text === '' ? 0 : (item.text.match(/\n/g) || []).length + 1;
@@ -118,11 +215,23 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
             }
         }
 
-        let currentSeparator = fileSeparator.replace('{path}', item.path);
+        let currentSeparator = fileSeparator
+            .replace('{path}', item.path)
+            .replace('{language}', langHint || 'unknown')
+            .replace('{extension}', extension);
+
         if (includeSizeMetadata) {
             const sizeFormatted = formatBytes(item.size);
-            if (currentSeparator.includes('{size}')) { currentSeparator = currentSeparator.replace('{size}', sizeFormatted); }
-            else { const suffix = " ---//"; if (currentSeparator.endsWith(suffix)) { currentSeparator = currentSeparator.slice(0, -suffix.length) + ` (Size: ${sizeFormatted})` + suffix; } else { currentSeparator += ` (Size: ${sizeFormatted})`; } }
+            if (currentSeparator.includes('{size}')) {
+                currentSeparator = currentSeparator.replace('{size}', sizeFormatted);
+            } else {
+                const suffix = " ---//"; // Adapt if your default separator changes
+                if (currentSeparator.endsWith(suffix)) {
+                    currentSeparator = currentSeparator.slice(0, -suffix.length) + ` (Size: ${sizeFormatted})` + suffix;
+                } else {
+                    currentSeparator += ` (Size: ${sizeFormatted})`;
+                }
+            }
         }
 
         outputText += `\n\n${metadataComments ? metadataComments + '\n' : ''}${currentSeparator}\n`;
@@ -131,11 +240,11 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
         if (addLineNumbers && !isSkippedOrError) { fileContent = addLineNumbersToText(fileContent); }
 
         if (wrapCodeBlocks) {
-            const langHint = isSkippedOrError ? '' : getLanguageHint(item.path);
-            const trimmedContent = fileContent.trimEnd();
-            outputText += `\n\`\`\`${langHint}\n${trimmedContent}\n\`\`\`\n`;
+            const codeBlockLang = isSkippedOrError ? '' : langHint;
+            const trimmedContent = fileContent.trimEnd(); // Trim trailing whitespace/newlines before closing block
+            outputText += `\n\`\`\`${codeBlockLang}\n${trimmedContent}\n\`\`\`\n`;
         } else {
-            outputText += `\n${fileContent.trimEnd()}\n`;
+            outputText += `\n${fileContent.trimEnd()}\n`; // Trim trailing space here too
         }
     });
 
@@ -157,7 +266,6 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
 
     return finalFormattedText;
 }
-
 
 /**
  * Main function to handle the text generation process.
@@ -193,6 +301,7 @@ export async function handleGenerateText() {
             metadataStyle: ui.metadataCommentStyleSelect?.value ?? 'code',
             fileSeparator: ui.fileSeparatorInput?.value ?? "//--- File: {path} ---//",
             includeSizeMetadata: ui.includeSizeMetadataCheckbox?.checked ?? false,
+            indexFormat: ui.indexFormatSelect?.value ?? 'Tree', // New
             indexBranch: ui.indexBranchInput?.value ?? "├── ",
             indexEnd: ui.indexEndInput?.value ?? "└── ",
             indexPipe: ui.indexPipeInput?.value ?? "│   ",
@@ -215,7 +324,16 @@ export async function handleGenerateText() {
 
         if (editor) {
             editor.setValue(formattedText);
-            const editorLang = options.includeIndex ? 'markdown' : 'plaintext';
+            let editorLang = 'plaintext';
+            if (options.includeIndex) {
+                switch (options.indexFormat) {
+                    case 'Markdown': editorLang = 'markdown'; break;
+                    case 'JSON': editorLang = 'json'; break;
+                    case 'Tree': case 'List':
+                    default: editorLang = 'plaintext'; break; // Or markdown if tree is complex
+                }
+                if (options.wrapCodeBlocks) editorLang = 'markdown'; // Wrapping overrides index format for language mode
+            }
             monaco.editor.setModelLanguage(editor.getModel(), editorLang);
             editor.revealLine(1);
         } else if (ui.monacoEditorContainer) {
@@ -240,8 +358,6 @@ export async function handleGenerateText() {
         hideLoading();
     }
 }
-
-// --- Helper Functions for UI Updates ---
 
 /**
  * Updates the token count display in the UI.
