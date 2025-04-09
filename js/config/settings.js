@@ -41,7 +41,7 @@ export function getCurrentConfig() {
             indexPipe: ui.indexPipeInput?.value ?? "│   ",
             indexSpace: ui.indexSpaceInput?.value ?? "    ",
             tokenLimit: ui.tokenLimitInput?.value ? parseInt(ui.tokenLimitInput.value, 10) : null,
-            optimizeSizeLimitKB: ui.optimizeSizeLimitKBInput?.value ? parseInt(ui.optimizeSizeLimitKBInput.value, 10) : null, // Added
+            optimizeSizeLimitKB: ui.optimizeSizeLimitKBInput?.value ? parseInt(ui.optimizeSizeLimitKBInput.value, 10) : null,
             // optimizeTokenLimit: ui.optimizeTokenLimitInput?.value ? parseInt(ui.optimizeTokenLimitInput.value, 10) : null, // For future use
         }
     };
@@ -105,7 +105,7 @@ export function applyLoadedConfig(config) {
         fileSeparator: "//--- File: {path} ---//", includeSizeMetadata: false,
         indexBranch: "├── ", indexEnd: "└── ", indexPipe: "│   ", indexSpace: "    ",
         tokenLimit: null,
-        optimizeSizeLimitKB: null, // Added default
+        optimizeSizeLimitKB: null,
         // optimizeTokenLimit: null // For future use
     };
     const optionsToApply = config.outputOptions || {};
@@ -126,9 +126,8 @@ export function applyLoadedConfig(config) {
                 else { /* Standard checkbox like includeSizeMetadata - no card visual */ }
             } else if (element.tagName.toLowerCase() === 'select') {
                 element.value = value;
-                // Ensure the value actually exists as an option, otherwise fallback
                 if (element.value !== value) { element.value = outputDefaults[key]; }
-            } else { // Includes text, number inputs
+            } else {
                 element.value = (value === null || value === undefined) ? "" : value;
             }
         } else {
@@ -219,7 +218,7 @@ export function handleResetSettings() {
     if (ui.indexPipeInput) ui.indexPipeInput.value = "│   ";
     if (ui.indexSpaceInput) ui.indexSpaceInput.value = "    ";
     if (ui.tokenLimitInput) ui.tokenLimitInput.value = "";
-    if (ui.optimizeSizeLimitKBInput) ui.optimizeSizeLimitKBInput.value = ""; // Reset new input
+    if (ui.optimizeSizeLimitKBInput) ui.optimizeSizeLimitKBInput.value = "";
     // if (ui.optimizeTokenLimitInput) ui.optimizeTokenLimitInput.value = ""; // For future use
 
     const defaultShowExcluded = false;
