@@ -1,4 +1,4 @@
-// File: js/config/defaultExtensions.js - NEW FILE
+// File: js/config/defaultExtensions.js
 
 import * as ui from '../uiElements.js';
 import { showTemporaryFeedback } from '../ui/helpers.js';

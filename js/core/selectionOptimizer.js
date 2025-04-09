@@ -47,19 +47,17 @@ export function optimizeSelectionByKB() {
     let optimizationApplied = false;
 
     for (const file of currentlySelectedFiles) {
-        if (!file || typeof file.path !== 'string') continue; // Basic check
+        if (!file || typeof file.path !== 'string') continue;
 
         const fileSize = file.size ?? 0;
 
-        // Check if adding this file *exceeds* the limit
         if (currentTotalSize + fileSize <= limitBytes) {
-            // Include this file fully
             filesToIncludePaths.add(file.path);
             currentTotalSize += fileSize;
         } else {
             // Mark this file (and subsequent larger ones) as Index Only
             filesToIndexOnlyPaths.add(file.path);
-            optimizationApplied = true; // Mark that we actually changed something
+            optimizationApplied = true;
         }
     }
 

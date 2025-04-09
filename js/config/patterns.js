@@ -1,4 +1,4 @@
-// File: code_llm/js/config/patterns.js - UPDATED
+// File: code_llm/js/config/patterns.js
 
 import { setState, getCustomExclusionPatterns, getCustomIncludePatterns } from '../state.js';
 import { invalidatePresetSelection } from './settings.js';

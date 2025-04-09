@@ -1,4 +1,4 @@
-// File: code_llm/js/config/presets.js - UPDATED
+// File: code_llm/js/config/presets.js
 
 import { builtInPresets } from './presetsData.js';
 import { getState } from '../state.js';

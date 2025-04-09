@@ -1,4 +1,4 @@
-// File: js/core/textGeneration.js (Full File Content)
+// File: js/core/textGeneration.js
 
 import * as ui from '../uiElements.js';
 import { displayError, setButtonDisabledState, setGenerateButtonState, hideElement, showElement } from '../ui/helpers.js';
@@ -6,7 +6,7 @@ import { fetchFileContents } from './fileProcessing.js';
 import { getSelectedFiles } from '../ui/treeView.js';
 import { getLanguageHint, formatBytes } from '../utils.js';
 import { showLoading, updateLoadingMessage, hideLoading } from '../ui/loading.js';
-import { getState } from '../state.js'; // Import getState
+import { getState } from '../state.js';
 
 /**
  * Adds line numbers to each line of the given text.
@@ -163,10 +163,10 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
  * Main function to handle the text generation process.
  */
 export async function handleGenerateText() {
-    const editor = getState().monacoEditorInstance; // Get editor instance from state
+    const editor = getState().monacoEditorInstance;
     if (editor) {
-        editor.setValue('Generating output...'); // Use editor API
-        monaco.editor.setModelLanguage(editor.getModel(), 'plaintext'); // Set to plaintext during generation
+        editor.setValue('Generating output...');
+        monaco.editor.setModelLanguage(editor.getModel(), 'plaintext');
     }
     resetCountsAndWarning();
     setButtonDisabledState(ui.copyButton, true);
@@ -217,9 +217,9 @@ export async function handleGenerateText() {
             editor.setValue(formattedText);
             const editorLang = options.includeIndex ? 'markdown' : 'plaintext';
             monaco.editor.setModelLanguage(editor.getModel(), editorLang);
-            editor.revealLine(1); // Scroll to top after setting content
+            editor.revealLine(1);
         } else if (ui.monacoEditorContainer) {
-            ui.monacoEditorContainer.textContent = formattedText; // Fallback
+            ui.monacoEditorContainer.textContent = formattedText;
         }
 
         updateCharLineCountUI(formattedText);
