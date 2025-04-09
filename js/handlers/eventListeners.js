@@ -42,7 +42,7 @@ export function updateExclusionCardVisuals(cardElement, isChecked) {
     if (!iconEl) return;
     const newIcon = isChecked ? 'check-square' : 'square';
     cardElement.classList.toggle('active', isChecked);
-    cardElement.setAttribute('aria-checked', isChecked ? 'true' : 'false'); // Set ARIA state
+    cardElement.setAttribute('aria-checked', isChecked ? 'true' : 'false');
     if (iconEl.getAttribute('data-lucide') !== newIcon) {
         iconEl.setAttribute('data-lucide', newIcon);
         if (typeof lucide !== 'undefined') { try { lucide.createIcons({ nodes: [iconEl], attrs: { 'stroke-width': 2 } }); } catch (e) { console.error("Error updating exclusion card icon:", e); } }
@@ -59,7 +59,7 @@ export function updateToggleCardVisuals(cardElement, isChecked) {
     if (!iconEl) return;
     const newIcon = isChecked ? 'check-square' : 'square';
     cardElement.classList.toggle('active', isChecked);
-    cardElement.setAttribute('aria-checked', isChecked ? 'true' : 'false'); // Set ARIA state
+    cardElement.setAttribute('aria-checked', isChecked ? 'true' : 'false');
     if (iconEl.getAttribute('data-lucide') !== newIcon) {
         iconEl.setAttribute('data-lucide', newIcon);
         if (typeof lucide !== 'undefined') { try { lucide.createIcons({ nodes: [iconEl], attrs: { 'stroke-width': 2 } }); } catch (e) { console.error("Error updating toggle card icon:", e); } }
@@ -231,7 +231,6 @@ export function setupEventListeners() {
         console.warn("Output Options panel not found for attaching listeners.");
     }
 
-    // Listeners for Size Filters Panel (min/max file size exclusion)
     const sizeFiltersPanel = ui.panelSizeFilters;
     if (sizeFiltersPanel) {
         sizeFiltersPanel.querySelectorAll('.step-button').forEach(button => {
@@ -244,25 +243,21 @@ export function setupEventListeners() {
         console.warn("Size Filters panel not found for attaching listeners.");
     }
 
-    // Listeners for NEW Size Optimizer Panel
+    // Listeners for Size Optimizer Panel
     const sizeOptimizerPanel = ui.panelSizeOptimizer;
     if (sizeOptimizerPanel) {
-        // Attach step/reset listeners to controls WITHIN this panel
         sizeOptimizerPanel.querySelectorAll('.step-button').forEach(button => {
             button.addEventListener('click', handleStepButtonClick);
         });
         sizeOptimizerPanel.querySelectorAll('.quantum-reset-button').forEach(button => {
             button.addEventListener('click', handleQuantumResetClick);
         });
-        // Attach listener for the input changing
         if (ui.optimizeSizeLimitKBInput) {
             ui.optimizeSizeLimitKBInput.addEventListener('change', invalidatePresetSelection);
         }
-        // Attach listener for the Apply button
         if (ui.applySizeLimitBtn) {
             ui.applySizeLimitBtn.addEventListener('click', optimizeSelectionByKB);
         }
-        // Attach listener for the NEW Revert button
         if (ui.revertIndexOnlyBtn) {
             ui.revertIndexOnlyBtn.addEventListener('click', revertIndexOnlyForSelected);
         }
