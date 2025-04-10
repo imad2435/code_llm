@@ -59,43 +59,45 @@
     padding: 0.625rem 1.25rem;
 }
 
-/* Specific styles for the expanding Version Info button */
-#versionInfoBtn {
+/* Styles for buttons with hover-expanding text */
+/* Apply base styles to any button that might contain this */
+.apex-button.apex-button-compact {
+    /* Target compact buttons specifically, or adjust selector as needed */
     overflow: hidden;
-    /* Keep text contained during transition */
     transition: padding-right 0.3s ease;
-    /* Animate padding change */
+    /* Ensure consistent height if text makes it wrap temporarily */
+    line-height: 1;
 }
 
-#versionInfoBtn .button-hover-text {
+/* Style the hover text itself */
+.apex-button .button-hover-text {
     display: inline-block;
     max-width: 0;
     opacity: 0;
     margin-left: 0;
-    /* Start with no margin */
     overflow: hidden;
     white-space: nowrap;
-    /* Prevent text wrapping during transition */
     vertical-align: middle;
-    /* Align with icon */
+    /* Adjust if icon alignment needs tweaking */
     transition: max-width 0.3s ease 0.1s, opacity 0.2s ease 0.1s, margin-left 0.3s ease 0.1s;
-    /* Stagger transitions */
     font-size: 0.8rem;
-    /* Slightly smaller text */
     font-weight: 500;
 }
 
-#versionInfoBtn:hover {
-    /* Adjust padding to make space. Adjust value as needed. */
+/* Apply hover effect to the button containing the text */
+.apex-button.apex-button-compact:hover {
+    /* Adjust padding to make space. Value depends on button base padding and desired text space */
+    /* Initial compact padding is 0.4rem 0.5rem. Add space for text+margin */
     padding-right: 0.8rem;
 }
 
-#versionInfoBtn:hover .button-hover-text {
+/* Reveal the text on button hover */
+.apex-button.apex-button-compact:hover .button-hover-text {
     max-width: 100px;
-    /* Allow text to take space */
+    /* Adjust max-width as needed */
     opacity: 1;
     margin-left: 0.4rem;
-    /* Add space between icon and text on hover */
+    /* Space between icon and text */
 }
 
 /* 'New' Indicator for Version Button */
