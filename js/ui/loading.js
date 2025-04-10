@@ -3,8 +3,8 @@
 import { closeCurrentlyOpenPanel } from './panels.js';
 import * as ui from '../uiElements.js';
 import { hideElement, showElement } from './helpers.js';
-import { changelogData, LAST_VIEWED_VERSION_KEY } from './changelog.js'; // Import data and key
-
+import { changelogData, LAST_VIEWED_VERSION_KEY } from './changelog.js';
+import { setState, getState } from '../state.js'; // Import setState and getState
 
 export function showLoading(initialMessage = "Processing...") {
     updateLoadingMessage(initialMessage);
@@ -41,8 +41,9 @@ export function showAppUI() {
     if (ui.appContainer) {
         ui.appContainer.classList.add('visible');
     }
-    // Show the version button when the main app UI is shown
+    // Show header buttons when the main app UI is shown
     showElement(ui.versionInfoBtn, 'inline-flex');
+    showElement(ui.toggleVizPaneBtn, 'inline-flex'); // Show Viz Toggle Button
 
     // Check if the current version is newer than the last viewed version
     const lastViewedVersion = localStorage.getItem(LAST_VIEWED_VERSION_KEY);
@@ -57,6 +58,9 @@ export function showAppUI() {
         }
     }
 
+    // Set initial state of visualizer toggle button (optional, could be done in its own init)
+    // updateToggleVizPaneButtonState(getState().isVisualizerVisible);
+
 
     if (typeof lucide !== 'undefined') {
         setTimeout(() => {
@@ -69,8 +73,6 @@ export function showAppUI() {
                     });
                 }
                 // Specifically ensure the indicator icon is created if the class was added
-                // Note: Lucide might handle this automatically if the element becomes visible,
-                // but explicitly calling createIcons on it after class change ensures it.
                 if (ui.versionInfoBtn && ui.versionInfoBtn.classList.contains('has-new-indicator') && ui.versionInfoNewIndicator) {
                     lucide.createIcons({ nodes: [ui.versionInfoNewIndicator], attrs: { 'stroke-width': 2.5 } });
                 }
@@ -85,8 +87,13 @@ export function hideAppUI() {
     }
     if (ui.inputPortalContainer) {
         ui.inputPortalContainer.style.display = 'flex';
-        // Opacity is handled by the container itself initially, no need to set here.
-        // Pointer events are implicitly handled by display.
     }
     closeCurrentlyOpenPanel();
+
+    // Ensure optional panes/buttons are hidden when returning to portal
+    hideElement(ui.paneVisualizer); // Hide visualizer pane
+    hideElement(ui.versionInfoBtn); // Hide header buttons
+    hideElement(ui.toggleVizPaneBtn);
+    setState({ isVisualizerVisible: false }); // Reset state on hiding app
+    // updateToggleVizPaneButtonState(false); // Update button visual state
 }

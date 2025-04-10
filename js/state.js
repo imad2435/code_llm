@@ -8,6 +8,7 @@ let customExclusionPatterns = [];
 let customIncludePatterns = [];
 let showExcludedFiles = false;
 let monacoEditorInstance = null;
+let isVisualizerVisible = false; // New state for visualizer pane
 const USER_PRESET_PREFIX = 'CodeLLM_preset_';
 
 export function getState() {
@@ -20,6 +21,7 @@ export function getState() {
         customIncludePatterns,
         showExcludedFiles,
         monacoEditorInstance,
+        isVisualizerVisible, // Export new state
         USER_PRESET_PREFIX,
     };
 }
@@ -33,6 +35,7 @@ export function setState(newState) {
     if (newState.customIncludePatterns !== undefined) customIncludePatterns = newState.customIncludePatterns;
     if (newState.showExcludedFiles !== undefined) showExcludedFiles = newState.showExcludedFiles;
     if (newState.monacoEditorInstance !== undefined) monacoEditorInstance = newState.monacoEditorInstance;
+    if (newState.isVisualizerVisible !== undefined) isVisualizerVisible = newState.isVisualizerVisible; // Manage new state
 }
 
 export function getPathZipMap() {

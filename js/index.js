@@ -11,7 +11,8 @@ import * as ui from './uiElements.js';
 import { handleResetSettings } from './config/settings.js';
 import { initializeDefaultExtensions } from './config/defaultExtensions.js';
 import { getState, setState } from './state.js';
-import { initializeChangelog } from './ui/changelog.js'; // New Import
+import { initializeChangelog } from './ui/changelog.js';
+import { initializeVisualizer } from './ui/visualizer.js'; // New Visualizer Import
 
 document.addEventListener('DOMContentLoaded', function () {
     console.log("ApexUI Initializing...");
@@ -25,7 +26,8 @@ document.addEventListener('DOMContentLoaded', function () {
     renderCustomPatterns();
 
     initializeDefaultExtensions();
-    initializeChangelog(); // New Initialization
+    initializeChangelog();
+    initializeVisualizer(); // Initialize Visualizer
 
     try {
         console.log("Applying default settings on load...");

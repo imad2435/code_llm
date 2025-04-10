@@ -19,12 +19,14 @@
     <link rel="stylesheet" href="css/pills.css">
     <link rel="stylesheet" href="css/input-groups.css">
     <link rel="stylesheet" href="css/misc-components.css">
-
+    <!-- Specific View/Feature CSS -->
     <link rel="stylesheet" href="css/panels.css">
     <link rel="stylesheet" href="css/treeview.css">
-    <link rel="stylesheet" href="css/changelog.css"> <!-- New CSS Link -->
+    <link rel="stylesheet" href="css/changelog.css">
+    <link rel="stylesheet" href="css/visualizer.css">
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- External Libraries & Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script> <!-- Note: Dev only -->
     <script src="js/lucide.min.js"></script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-CYF86LN5WM"></script>
@@ -37,11 +39,14 @@
     <!-- JSZip/Tokenizer Dependencies -->
     <script src="js/jszip.min.js"></script>
     <script src="js/vendor/o200k_base.js"></script>
+    <!-- D3.js Library -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
     <!-- Monaco Editor Loader -->
     <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js"></script>
 </head>
 
 <body>
+    <!-- Initial Input Portal -->
     <div id="inputPortalContainer">
         <div id="inputPortal" role="button" aria-label="Select folder or zip file"><i data-lucide="upload-cloud"></i>
             <p>Drag Your Project Folder or Zip File Here</p>
@@ -49,63 +54,84 @@
                 webkitdirectory directory multiple><input type="file" id="zipPicker" accept=".zip">
         </div>
     </div>
+
+    <!-- Main Application Container (Using Flexbox) -->
     <div id="appContainer">
+
+        <!-- Pane 1: Project Navigator -->
         <div id="pane-navigator" class="pane">
             <div class="pane-header"><i data-lucide="folder-tree"></i><span>Project Navigator</span></div>
-            <div class="pane-content"><input type="text" id="navigatorQuickFilter"
-                    placeholder="Filter tree (e.g., *.js, src/)..." class="apex-input mb-4 flex-shrink-0">
+            <div class="pane-content">
+                <input type="text" id="navigatorQuickFilter" placeholder="Filter tree (e.g., *.js, src/)..."
+                    class="apex-input mb-4 flex-shrink-0">
                 <div id="directoryStructure" class="overflow-y-auto flex-grow mb-4">
                     <p class="text-sm text-center text-gray-500 p-4">Load a project to see the file tree.</p>
                 </div>
                 <div id="treeControls" class="pt-4 border-t border-gray-700 flex-shrink-0">
                     <h4 class="text-xs font-semibold text-gray-400 uppercase mb-2">Tree Actions</h4>
-                    <div class="flex flex-wrap gap-2"><button id="expandAllBtn" title="Expand All Folders"
-                            class="apex-button text-xs"><i data-lucide="chevron-down-square"></i> Expand</button><button
-                            id="collapseAllBtn" title="Collapse All Folders" class="apex-button text-xs"><i
-                                data-lucide="chevron-up-square"></i> Collapse</button><button id="selectAllBtn"
-                            title="Select All Files" class="apex-button text-xs"><i data-lucide="check-square"></i>
-                            Select All</button><button id="deselectAllBtn" title="Deselect All Files"
-                            class="apex-button text-xs"><i data-lucide="square"></i> Deselect All</button></div>
-                    <div class="flex flex-wrap gap-2 mt-2 items-center"><input type="text" id="patternInput"
-                            placeholder="Pattern (e.g. *.ts)" class="apex-input flex-grow text-xs h-8"><button
-                            id="selectPatternBtn" title="Select files matching pattern"
+                    <div class="flex flex-wrap gap-2">
+                        <button id="expandAllBtn" title="Expand All Folders" class="apex-button text-xs"><i
+                                data-lucide="chevron-down-square"></i> Expand</button>
+                        <button id="collapseAllBtn" title="Collapse All Folders" class="apex-button text-xs"><i
+                                data-lucide="chevron-up-square"></i> Collapse</button>
+                        <button id="selectAllBtn" title="Select All Files" class="apex-button text-xs"><i
+                                data-lucide="check-square"></i> Select All</button>
+                        <button id="deselectAllBtn" title="Deselect All Files" class="apex-button text-xs"><i
+                                data-lucide="square"></i> Deselect All</button>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mt-2 items-center">
+                        <input type="text" id="patternInput" placeholder="Pattern (e.g. *.ts)"
+                            class="apex-input flex-grow text-xs h-8">
+                        <button id="selectPatternBtn" title="Select files matching pattern"
                             class="apex-button text-xs apex-button-compact"><i
-                                data-lucide="check-circle-2"></i></button><button id="deselectPatternBtn"
-                            title="Deselect files matching pattern" class="apex-button text-xs apex-button-compact"><i
-                                data-lucide="x-circle"></i></button></div>
+                                data-lucide="check-circle-2"></i></button>
+                        <button id="deselectPatternBtn" title="Deselect files matching pattern"
+                            class="apex-button text-xs apex-button-compact"><i data-lucide="x-circle"></i></button>
+                    </div>
                 </div>
             </div>
-            <div class="pane-footer"><button id="toggleShowExcludedBtn" class="apex-button text-xs w-full justify-start"
-                    title="Toggle visibility of excluded files/folders"><i data-lucide="eye-off"
-                        class="w-4 h-4 mr-1"></i><span>Show Excluded</span></button></div>
+            <div class="pane-footer">
+                <button id="toggleShowExcludedBtn" class="apex-button text-xs w-full justify-start"
+                    title="Toggle visibility of excluded files/folders">
+                    <i data-lucide="eye-off" class="w-4 h-4 mr-1"></i><span>Show Excluded</span>
+                </button>
+            </div>
         </div>
+
+        <!-- Pane 2: Command Center -->
         <div id="pane-command-center" class="pane">
             <div class="pane-header">
                 <i data-lucide="sliders-horizontal"></i><span>Controls & Configuration</span>
-                <!-- Added Version Info Button Here -->
-                <button id="versionInfoBtn" title="View Version & Changelog"
-                    class="apex-button apex-button-compact ml-auto hidden relative"> <!-- Added relative positioning -->
-                    <i data-lucide="history" class="w-4 h-4"></i>
-                    <span class="button-hover-text">Changelogs</span> <!-- Added Text Span -->
-                    <!-- New Indicator Icon -->
-                    <i id="versionInfoNewIndicator" data-lucide="sparkles" class="new-indicator-icon"></i>
-                </button>
+                <!-- View Toggles -->
+                <div class="ml-auto flex items-center gap-2">
+                    <button id="toggleVizPaneBtn" title="Show Quantum Canvas"
+                        class="apex-button apex-button-compact hidden">
+                        <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                    </button>
+                    <button id="versionInfoBtn" title="View Version & Changelog"
+                        class="apex-button apex-button-compact hidden relative">
+                        <i data-lucide="history" class="w-4 h-4"></i>
+                        <span class="button-hover-text">Changelogs</span>
+                        <i id="versionInfoNewIndicator" data-lucide="sparkles" class="new-indicator-icon"></i>
+                    </button>
+                </div>
             </div>
             <div class="pane-content flex flex-col">
-                <div id="commandActions" class="flex gap-2 mb-6 items-center flex-shrink-0"><button
-                        id="generateTextButton"
-                        class="apex-button apex-button-primary apex-button-primary-large flex-grow justify-center"><span
-                            class="spinner hidden w-5 h-5 mr-2"></span><i data-lucide="file-text"
-                            class="icon w-5 h-5 mr-2"></i><span class="button-text">Generate Output</span></button>
-                    <div class="flex gap-2 flex-shrink-0"><button id="presetsConfigBtn" class="apex-button"
-                            title="Load/Save Presets & Config" aria-haspopup="dialog" aria-expanded="false"><i
-                                data-lucide="settings-2" class="w-4 h-4"></i><span>Presets</span></button><button
-                            id="resetSettingsBtn" title="Reset All Options to Default" class="apex-button"><i
-                                data-lucide="rotate-ccw" class="w-4 h-4"></i><span>Reset</span></button></div>
+                <div id="commandActions" class="flex gap-2 mb-6 items-center flex-shrink-0">
+                    <button id="generateTextButton"
+                        class="apex-button apex-button-primary apex-button-primary-large flex-grow justify-center">
+                        <span class="spinner hidden w-5 h-5 mr-2"></span><i data-lucide="file-text"
+                            class="icon w-5 h-5 mr-2"></i><span class="button-text">Generate Output</span>
+                    </button>
+                    <div class="flex gap-2 flex-shrink-0">
+                        <button id="presetsConfigBtn" class="apex-button" title="Load/Save Presets & Config"
+                            aria-haspopup="dialog" aria-expanded="false"><i data-lucide="settings-2"
+                                class="w-4 h-4"></i><span>Presets</span></button>
+                        <button id="resetSettingsBtn" title="Reset All Options to Default" class="apex-button"><i
+                                data-lucide="rotate-ccw" class="w-4 h-4"></i><span>Reset</span></button>
+                    </div>
                 </div>
-                <!-- Config Hub Grid Layout -->
                 <div id="configHub" class="grid grid-cols-3 gap-4 mb-auto flex-shrink-0">
-                    <!-- Row 1 -->
                     <div id="commonExclusionsBtn" class="config-card" role="button" tabindex="0"
                         title="Set common folder exclusions" aria-haspopup="dialog" aria-expanded="false"><i
                             data-lucide="list-minus"></i><span>Common Exclusions</span></div>
@@ -115,7 +141,6 @@
                     <div id="sizeFiltersBtn" class="config-card" role="button" tabindex="0" title="Filter files by size"
                         aria-haspopup="dialog" aria-expanded="false"><i data-lucide="ruler"></i><span>Size
                             Filters</span></div>
-                    <!-- Row 2 -->
                     <div id="outputOptionsBtn" class="config-card" role="button" tabindex="0"
                         title="Adjust output text formatting" aria-haspopup="dialog" aria-expanded="false"><i
                             data-lucide="align-left"></i><span>Formatting</span></div>
@@ -125,31 +150,61 @@
                     <div id="sizeOptimizerBtn" class="config-card" role="button" tabindex="0"
                         title="Optimize selection by size limit" aria-haspopup="dialog" aria-expanded="false"><i
                             data-lucide="scissors"></i><span>Size Optimizer</span></div>
-                    <!-- Row 3 -->
                     <div id="defaultSelectionBtn" class="config-card" role="button" tabindex="0"
                         title="Configure default file selection" aria-haspopup="dialog" aria-expanded="false"><i
                             data-lucide="check-check"></i><span>Initial Selection</span></div>
-                    <!-- Add Spacer Divs if needed for alignment, or adjust grid columns -->
                     <div class="config-card opacity-0 pointer-events-none"></div>
                     <div class="config-card opacity-0 pointer-events-none"></div>
                 </div>
-                <div id="countsDisplay" class="flex-shrink-0"><span id="tokenCount" class="whitespace-nowrap">Tokens:
-                        --</span><span id="lineCount" class="whitespace-nowrap">Lines: --</span><span id="charCount"
-                        class="whitespace-nowrap">Chars: --</span><span id="tokenLimitWarning"
-                        class="token-warning hidden whitespace-nowrap">⚠️ Limit Exceeded</span></div>
+                <div id="countsDisplay" class="flex-shrink-0">
+                    <span id="tokenCount" class="whitespace-nowrap">Tokens: --</span>
+                    <span id="lineCount" class="whitespace-nowrap">Lines: --</span>
+                    <span id="charCount" class="whitespace-nowrap">Chars: --</span>
+                    <span id="tokenLimitWarning" class="token-warning hidden whitespace-nowrap">⚠️ Limit Exceeded</span>
+                </div>
             </div>
         </div>
+
+        <!-- Pane 3: Output Preview -->
         <div id="pane-preview" class="pane">
             <div class="pane-header"><i data-lucide="monitor"></i><span>Output Preview</span></div>
             <div class="pane-content p-0 flex flex-col">
-                <!-- Container for Monaco Editor -->
                 <div id="monacoEditorContainer" class="flex-grow w-full h-full" aria-label="Code Output Preview"></div>
             </div>
-            <div id="previewActions" class="pane-footer"><button id="copyButton" class="apex-button" disabled><i
-                        data-lucide="copy"></i> Copy</button><button id="downloadButton" class="apex-button" disabled><i
-                        data-lucide="download"></i> Download</button></div>
+            <div id="previewActions" class="pane-footer">
+                <button id="copyButton" class="apex-button" disabled><i data-lucide="copy"></i> Copy</button>
+                <button id="downloadButton" class="apex-button" disabled><i data-lucide="download"></i>
+                    Download</button>
+            </div>
         </div>
-    </div>
+
+        <!-- Pane 4: Quantum Canvas (Visualizer) - Hidden by default -->
+        <div id="pane-visualizer" class="pane hidden">
+            <div class="pane-header">
+                <i data-lucide="pie-chart"></i><span>Quantum Canvas</span>
+                <div id="vizControls" class="viz-controls segmented-control ml-auto">
+                    <label class="segment">
+                        <input type="radio" name="vizMetric" value="size" checked>
+                        <span>Size</span>
+                    </label>
+                    <label class="segment">
+                        <input type="radio" name="vizMetric" value="tokens">
+                        <span>Tokens</span>
+                    </label>
+                </div>
+            </div>
+            <div class="pane-content p-0 flex flex-col relative">
+                <div id="visualizationContainer" class="flex-grow w-full h-full">
+                    <!-- D3 Treemap SVG will be injected here -->
+                    <div class="viz-empty-state hidden">Select files to visualize.</div>
+                </div>
+                <div id="vizTooltip" class="viz-tooltip"></div> <!-- Tooltip element -->
+            </div>
+        </div>
+
+    </div> <!-- End #appContainer -->
+
+    <!-- Configuration Panels Container -->
     <div id="configPanelsContainer">
         <div id="panelPresetsConfig" class="contextual-config-panel" role="dialog" aria-modal="true"
             aria-labelledby="presetsConfigPanelTitle">
@@ -186,68 +241,53 @@
                 </p>
                 <div class="exclusion-grid">
                     <div class="exclusion-card" data-target="commonExcludeIdea" role="checkbox" aria-checked="true"
-                        tabindex="0" aria-labelledby="pattern-text-idea">
-                        <input id="commonExcludeIdea" type="checkbox" data-pattern=".idea/"
-                            class="common-exclusion-checkbox hidden" checked>
-                        <i class="state-icon" data-lucide="check-square"></i>
-                        <code class="pattern-text" id="pattern-text-idea">.idea/</code>
-                        <i class="feature-icon" data-lucide="settings-2"></i>
+                        tabindex="0" aria-labelledby="pattern-text-idea"><input id="commonExcludeIdea" type="checkbox"
+                            data-pattern=".idea/" class="common-exclusion-checkbox hidden" checked><i class="state-icon"
+                            data-lucide="check-square"></i><code class="pattern-text"
+                            id="pattern-text-idea">.idea/</code><i class="feature-icon" data-lucide="settings-2"></i>
                     </div>
                     <div class="exclusion-card" data-target="commonExcludeVscode" role="checkbox" aria-checked="true"
-                        tabindex="0" aria-labelledby="pattern-text-vscode">
-                        <input id="commonExcludeVscode" type="checkbox" data-pattern=".vscode/"
-                            class="common-exclusion-checkbox hidden" checked>
-                        <i class="state-icon" data-lucide="check-square"></i>
-                        <code class="pattern-text" id="pattern-text-vscode">.vscode/</code>
-                        <i class="feature-icon" data-lucide="code"></i>
+                        tabindex="0" aria-labelledby="pattern-text-vscode"><input id="commonExcludeVscode"
+                            type="checkbox" data-pattern=".vscode/" class="common-exclusion-checkbox hidden" checked><i
+                            class="state-icon" data-lucide="check-square"></i><code class="pattern-text"
+                            id="pattern-text-vscode">.vscode/</code><i class="feature-icon" data-lucide="code"></i>
                     </div>
                     <div class="exclusion-card" data-target="commonExcludeNodeModules" role="checkbox"
-                        aria-checked="true" tabindex="0" aria-labelledby="pattern-text-node_modules">
-                        <input id="commonExcludeNodeModules" type="checkbox" data-pattern="node_modules/"
-                            class="common-exclusion-checkbox hidden" checked>
-                        <i class="state-icon" data-lucide="check-square"></i>
-                        <code class="pattern-text" id="pattern-text-node_modules">node_modules/</code>
-                        <i class="feature-icon" data-lucide="package"></i>
-                    </div>
+                        aria-checked="true" tabindex="0" aria-labelledby="pattern-text-node_modules"><input
+                            id="commonExcludeNodeModules" type="checkbox" data-pattern="node_modules/"
+                            class="common-exclusion-checkbox hidden" checked><i class="state-icon"
+                            data-lucide="check-square"></i><code class="pattern-text"
+                            id="pattern-text-node_modules">node_modules/</code><i class="feature-icon"
+                            data-lucide="package"></i></div>
                     <div class="exclusion-card" data-target="commonExcludeVendor" role="checkbox" aria-checked="true"
-                        tabindex="0" aria-labelledby="pattern-text-vendor">
-                        <input id="commonExcludeVendor" type="checkbox" data-pattern="vendor/"
-                            class="common-exclusion-checkbox hidden" checked>
-                        <i class="state-icon" data-lucide="check-square"></i>
-                        <code class="pattern-text" id="pattern-text-vendor">vendor/</code>
-                        <i class="feature-icon" data-lucide="library"></i>
+                        tabindex="0" aria-labelledby="pattern-text-vendor"><input id="commonExcludeVendor"
+                            type="checkbox" data-pattern="vendor/" class="common-exclusion-checkbox hidden" checked><i
+                            class="state-icon" data-lucide="check-square"></i><code class="pattern-text"
+                            id="pattern-text-vendor">vendor/</code><i class="feature-icon" data-lucide="library"></i>
                     </div>
                     <div class="exclusion-card" data-target="commonExcludePycache" role="checkbox" aria-checked="true"
-                        tabindex="0" aria-labelledby="pattern-text-pycache">
-                        <input id="commonExcludePycache" type="checkbox" data-pattern="__pycache__/"
-                            class="common-exclusion-checkbox hidden" checked>
-                        <i class="state-icon" data-lucide="check-square"></i>
-                        <code class="pattern-text" id="pattern-text-pycache">__pycache__/</code>
-                        <i class="feature-icon" data-lucide="archive"></i>
-                    </div>
+                        tabindex="0" aria-labelledby="pattern-text-pycache"><input id="commonExcludePycache"
+                            type="checkbox" data-pattern="__pycache__/" class="common-exclusion-checkbox hidden"
+                            checked><i class="state-icon" data-lucide="check-square"></i><code class="pattern-text"
+                            id="pattern-text-pycache">__pycache__/</code><i class="feature-icon"
+                            data-lucide="archive"></i></div>
                     <div class="exclusion-card" data-target="commonExcludeTarget" role="checkbox" aria-checked="true"
-                        tabindex="0" aria-labelledby="pattern-text-target">
-                        <input id="commonExcludeTarget" type="checkbox" data-pattern="target/"
-                            class="common-exclusion-checkbox hidden" checked>
-                        <i class="state-icon" data-lucide="check-square"></i>
-                        <code class="pattern-text" id="pattern-text-target">target/</code>
-                        <i class="feature-icon" data-lucide="folder-output"></i>
-                    </div>
+                        tabindex="0" aria-labelledby="pattern-text-target"><input id="commonExcludeTarget"
+                            type="checkbox" data-pattern="target/" class="common-exclusion-checkbox hidden" checked><i
+                            class="state-icon" data-lucide="check-square"></i><code class="pattern-text"
+                            id="pattern-text-target">target/</code><i class="feature-icon"
+                            data-lucide="folder-output"></i></div>
                     <div class="exclusion-card" data-target="commonExcludeBuild" role="checkbox" aria-checked="true"
-                        tabindex="0" aria-labelledby="pattern-text-build">
-                        <input id="commonExcludeBuild" type="checkbox" data-pattern="build/"
-                            class="common-exclusion-checkbox hidden" checked>
-                        <i class="state-icon" data-lucide="check-square"></i>
-                        <code class="pattern-text" id="pattern-text-build">build/</code>
-                        <i class="feature-icon" data-lucide="folder-cog"></i>
+                        tabindex="0" aria-labelledby="pattern-text-build"><input id="commonExcludeBuild" type="checkbox"
+                            data-pattern="build/" class="common-exclusion-checkbox hidden" checked><i class="state-icon"
+                            data-lucide="check-square"></i><code class="pattern-text"
+                            id="pattern-text-build">build/</code><i class="feature-icon" data-lucide="folder-cog"></i>
                     </div>
                     <div class="exclusion-card" data-target="commonExcludeDist" role="checkbox" aria-checked="true"
-                        tabindex="0" aria-labelledby="pattern-text-dist">
-                        <input id="commonExcludeDist" type="checkbox" data-pattern="dist/"
-                            class="common-exclusion-checkbox hidden" checked>
-                        <i class="state-icon" data-lucide="check-square"></i>
-                        <code class="pattern-text" id="pattern-text-dist">dist/</code>
-                        <i class="feature-icon" data-lucide="folder-symlink"></i>
+                        tabindex="0" aria-labelledby="pattern-text-dist"><input id="commonExcludeDist" type="checkbox"
+                            data-pattern="dist/" class="common-exclusion-checkbox hidden" checked><i class="state-icon"
+                            data-lucide="check-square"></i><code class="pattern-text"
+                            id="pattern-text-dist">dist/</code><i class="feature-icon" data-lucide="folder-symlink"></i>
                     </div>
                 </div>
             </div>
@@ -324,7 +364,6 @@
                     class="config-panel-close-btn" data-panel-id="panelOutputOptions"
                     aria-label="Close Output Formatting Panel"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
-                <!-- General Section -->
                 <div class="config-section">
                     <h4>General</h4>
                     <div class="toggle-card-grid-2col mb-3">
@@ -346,48 +385,38 @@
                                 Binary</span><i class="feature-icon" data-lucide="ban"></i></div>
                     </div>
                 </div>
-                <!-- Transformations Section -->
                 <div class="config-section">
                     <h4>Transformation</h4>
                     <div class="toggle-card-grid-auto mb-3">
                         <div class="toggle-card" data-target="stripComments" role="checkbox" aria-checked="false"
                             tabindex="0" aria-labelledby="label-text-stripComments"
-                            title="Remove comments (//, /* */, #, etc.)">
-                            <input id="stripComments" type="checkbox" class="toggle-checkbox hidden">
-                            <i class="state-icon" data-lucide="square"></i>
-                            <span class="label-text" id="label-text-stripComments">Strip Comments</span>
-                            <i class="feature-icon" data-lucide="message-square-x"></i> <!-- Changed icon -->
-                        </div>
+                            title="Remove comments (//, /* */, #, etc.)"><input id="stripComments" type="checkbox"
+                                class="toggle-checkbox hidden"><i class="state-icon" data-lucide="square"></i><span
+                                class="label-text" id="label-text-stripComments">Strip Comments</span><i
+                                class="feature-icon" data-lucide="message-square-x"></i></div>
                         <div class="toggle-card" data-target="minifyCode" role="checkbox" aria-checked="false"
                             tabindex="0" aria-labelledby="label-text-minifyCode"
-                            title="Basic minify JS/CSS (remove extra whitespace/newlines). Experimental.">
-                            <input id="minifyCode" type="checkbox" class="toggle-checkbox hidden">
-                            <i class="state-icon" data-lucide="square"></i>
-                            <span class="label-text" id="label-text-minifyCode">Minify JS/CSS</span>
-                            <i class="feature-icon" data-lucide="minimize-2"></i>
-                        </div>
+                            title="Basic minify JS/CSS (remove extra whitespace/newlines). Experimental."><input
+                                id="minifyCode" type="checkbox" class="toggle-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><span class="label-text" id="label-text-minifyCode">Minify
+                                JS/CSS</span><i class="feature-icon" data-lucide="minimize-2"></i></div>
                     </div>
                     <p class="text-xs text-gray-400 mt-1">Transformations run in order: Strip -> Minify.</p>
                 </div>
-                <!-- Index Section -->
                 <div class="config-section">
                     <h4>Index / File List</h4>
                     <div class="toggle-card mb-3" data-target="includeIndex" role="checkbox" aria-checked="true"
-                        tabindex="0" aria-labelledby="label-text-includeIndex">
-                        <input id="includeIndex" type="checkbox" class="toggle-checkbox hidden" checked>
-                        <i class="state-icon" data-lucide="check-square"></i>
-                        <span class="label-text" id="label-text-includeIndex">Include Index at Start</span>
-                        <i class="feature-icon" data-lucide="list-checks"></i>
-                    </div>
-                    <div id="indexOptionsContainer">
-                        <label for="indexFormatSelect" class="config-label">Index Format:</label>
-                        <select id="indexFormatSelect" class="apex-select mb-3">
+                        tabindex="0" aria-labelledby="label-text-includeIndex"><input id="includeIndex" type="checkbox"
+                            class="toggle-checkbox hidden" checked><i class="state-icon"
+                            data-lucide="check-square"></i><span class="label-text" id="label-text-includeIndex">Include
+                            Index at Start</span><i class="feature-icon" data-lucide="list-checks"></i></div>
+                    <div id="indexOptionsContainer"><label for="indexFormatSelect" class="config-label">Index
+                            Format:</label><select id="indexFormatSelect" class="apex-select mb-3">
                             <option value="Tree" selected>Tree Structure</option>
                             <option value="Markdown">Markdown List</option>
                             <option value="JSON">JSON Structure</option>
                             <option value="List">Simple File List</option>
                         </select>
-                        <!-- Index Chars Section - Moved inside Index Options -->
                         <div id="indexCharsContainer" class="mt-2">
                             <h5 class="text-xs font-semibold text-gray-400 mb-2">Tree Format Characters:</h5>
                             <div class="grid grid-cols-2 gap-x-4 gap-y-2">
@@ -407,7 +436,6 @@
                         </div>
                     </div>
                 </div>
-                <!-- Metadata Section -->
                 <div class="config-section">
                     <h4>Inject Metadata Comments (Per File)</h4>
                     <div class="toggle-card-grid-auto mb-3">
@@ -442,22 +470,18 @@
                     <p class="text-xs text-gray-400 mt-2">Adds comments before the file separator if any metadata
                         options above are checked.</p>
                 </div>
-                <!-- Separator Section -->
                 <div class="config-section">
-                    <h4>File Separator</h4>
-                    <label for="fileSeparatorPresetSelect" class="config-label">Separator Preset:</label>
-                    <select id="fileSeparatorPresetSelect" class="apex-select mb-2">
+                    <h4>File Separator</h4><label for="fileSeparatorPresetSelect" class="config-label">Separator
+                        Preset:</label><select id="fileSeparatorPresetSelect" class="apex-select mb-2">
                         <option value="default" selected>Default</option>
                         <option value="detailed">Detailed</option>
                         <option value="markdown_h2">Markdown H2</option>
                         <option value="custom">Custom</option>
-                    </select>
-                    <label for="fileSeparator" class="config-label">Custom Separator Format:</label>
-                    <input type="text" id="fileSeparator" class="apex-input font-mono text-sm"
+                    </select><label for="fileSeparator" class="config-label">Custom Separator Format:</label><input
+                        type="text" id="fileSeparator" class="apex-input font-mono text-sm"
                         value="//--- File: {path} ---//">
                     <p class="text-xs text-gray-400 mt-1">Available: <code>{path}</code>, <code>{language}</code>,
-                        <code>{extension}</code>. Add <code>{size}</code> if checkbox below is checked.
-                    </p>
+                        <code>{extension}</code>. Add <code>{size}</code> if checkbox below is checked.</p>
                     <div class="toggle-card mt-2" data-target="includeSizeMetadata" role="checkbox" aria-checked="false"
                         tabindex="0" aria-labelledby="label-text-includeSizeMetadata"><input type="checkbox"
                             id="includeSizeMetadata" class="toggle-checkbox hidden"><i class="state-icon"
@@ -465,7 +489,6 @@
                             id="label-text-includeSizeMetadata">Include Size <code>{size}</code></span><i
                             class="feature-icon" data-lucide="ruler"></i></div>
                 </div>
-                <!-- Token Limit Section -->
                 <div class="config-section">
                     <h4>Token Limit</h4><label for="tokenLimitInput" class="config-label">Warn if total tokens
                         exceed:</label>
@@ -494,12 +517,8 @@
                 <div class="config-section"><label for="defaultExtensionsTextarea" class="config-label">File extensions
                         selected by default (one per line, include '.') :</label><textarea
                         id="defaultExtensionsTextarea" rows="10" class="apex-textarea apex-input font-mono text-sm"
-                        placeholder=".js
-.py
-.html
-.css
-dockerfile
-..."></textarea><button id="saveDefaultExtensionsBtn" class="apex-button text-xs mt-2"><i data-lucide="save"></i> Save
+                        placeholder=".js\n.py\n.html\n.css\ndockerfile\n..."></textarea><button
+                        id="saveDefaultExtensionsBtn" class="apex-button text-xs mt-2"><i data-lucide="save"></i> Save
                         Defaults</button><button id="resetDefaultExtensionsBtn" class="apex-button text-xs mt-2 ml-2"><i
                             data-lucide="rotate-ccw"></i> Reset to App Defaults</button>
                     <p class="text-xs text-gray-400 mt-1">Note: 'dockerfile' (no dot) selects the Dockerfile
@@ -516,8 +535,6 @@ dockerfile
                 <p class="text-sm text-gray-500 p-1">Load files to see available extensions.</p>
             </div>
         </div>
-
-        <!-- Size Optimizer Panel -->
         <div id="panelSizeOptimizer" class="contextual-config-panel" role="dialog" aria-modal="true"
             aria-labelledby="sizeOptimizerPanelTitle">
             <div class="config-panel-header"><span id="sizeOptimizerPanelTitle">Size Optimizer</span><button
@@ -542,59 +559,51 @@ dockerfile
                                 aria-controls="optimizeSizeLimitKB"><i data-lucide="x-circle"></i></button>
                         </div>
                         <p class="text-xs text-gray-400 mt-1">Leave blank to disable optimization.</p>
-                    </div>
-                    <button id="applySizeLimitBtn" class="apex-button text-xs mt-3 w-full justify-center">
-                        <i data-lucide="scissors" class="w-4 h-4 mr-1"></i> Apply Limit & Optimize
-                    </button>
-                    <button id="revertIndexOnlyBtn" class="apex-button text-xs mt-2 w-full justify-center">
-                        <i data-lucide="rotate-ccw" class="w-4 h-4 mr-1"></i> Revert Index Only (for selected)
-                    </button>
+                    </div><button id="applySizeLimitBtn" class="apex-button text-xs mt-3 w-full justify-center"><i
+                            data-lucide="scissors" class="w-4 h-4 mr-1"></i> Apply Limit & Optimize</button><button
+                        id="revertIndexOnlyBtn" class="apex-button text-xs mt-2 w-full justify-center"><i
+                            data-lucide="rotate-ccw" class="w-4 h-4 mr-1"></i> Revert Index Only (for selected)</button>
                     <p class="text-xs text-gray-400 mt-1">Revert removes 'Index Only' from currently selected files.</p>
                 </div>
             </div>
         </div>
-
-    </div>
+    </div> <!-- End #configPanelsContainer -->
 
     <!-- Chrono-Flux Changelog Modal -->
     <div id="changelogModal" class="chrono-modal hidden" role="dialog" aria-modal="true"
         aria-labelledby="changelogTitle">
         <div class="chrono-modal-backdrop"></div>
         <div class="chrono-modal-content">
-            <button id="changelogCloseBtn" class="chrono-modal-close" aria-label="Close Changelog">
-                <i data-lucide="x"></i>
-            </button>
+            <button id="changelogCloseBtn" class="chrono-modal-close" aria-label="Close Changelog"><i
+                    data-lucide="x"></i></button>
             <div class="chrono-modal-body">
-                <!-- Left Side: Current Version -->
                 <div class="chrono-current-version-pane">
                     <h2 id="changelogTitle" class="chrono-title">Version History</h2>
-                    <div class="chrono-current-version-display">
-                        <span class="chrono-current-version-label">Current Version</span>
-                        <span id="changelogCurrentVersion" class="chrono-current-version-number">vX.Y.Z</span>
-                        <span id="changelogCurrentDate" class="chrono-current-version-date">YYYY-MM-DD</span>
-                    </div>
+                    <div class="chrono-current-version-display"><span class="chrono-current-version-label">Current
+                            Version</span><span id="changelogCurrentVersion"
+                            class="chrono-current-version-number">vX.Y.Z</span><span id="changelogCurrentDate"
+                            class="chrono-current-version-date">YYYY-MM-DD</span></div>
                     <div class="chrono-project-info">
-                        <!-- Optional: Add links or project name here -->
                         <p>CodeLLM Quantum Flow</p>
                     </div>
                 </div>
-                <!-- Right Side: Timeline -->
                 <div class="chrono-timeline-pane">
-                    <div id="changelogTimeline" class="chrono-timeline">
-                        <!-- Timeline nodes and details will be injected here by JS -->
-                    </div>
+                    <div id="changelogTimeline" class="chrono-timeline"></div>
                 </div>
             </div>
         </div>
     </div>
-    <!-- End Changelog Modal -->
 
-
+    <!-- Loading Indicator -->
     <div id="loadingIndicator" aria-live="assertive" aria-atomic="true">
         <div class="spinner" role="status" aria-label="Loading"></div><span id="loadingMessage">Processing...</span>
     </div>
+
+    <!-- GitHub Link -->
     <a href="https://github.com/AssabTigleG" target="_blank" id="githubLink" title="View on GitHub"><i
             data-lucide="github"></i></a>
+
+    <!-- Application Script -->
     <script type="module" src="js/index.js"></script>
 </body>
 

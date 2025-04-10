@@ -17,6 +17,12 @@ export const loadConfigFileInput = document.getElementById('loadConfigFileInput'
 export const paneNavigator = document.getElementById('pane-navigator');
 export const paneCommandCenter = document.getElementById('pane-command-center');
 export const panePreview = document.getElementById('pane-preview');
+export const paneVisualizer = document.getElementById('pane-visualizer'); // New Pane
+export const visualizationContainer = document.getElementById('visualizationContainer');
+export const vizControls = document.getElementById('vizControls');
+export const vizTooltip = document.getElementById('vizTooltip');
+export const vizEmptyState = visualizationContainer.querySelector('.viz-empty-state'); // New Empty State Div
+export const toggleVizPaneBtn = document.getElementById('toggleVizPaneBtn'); // New Toggle Button
 
 // --- Navigator Pane Elements ---
 export const navigatorQuickFilter = document.getElementById('navigatorQuickFilter');

@@ -69,6 +69,7 @@
 /* --- Main App Container --- */
 #appContainer {
     display: flex;
+    /* Reverted to Flexbox */
     height: 100vh;
     /* Or calc(100vh - headerHeight) if you add a header */
     width: 100%;
@@ -78,6 +79,8 @@
     padding: 1rem;
     gap: 1rem;
     box-sizing: border-box;
+    /* overflow: hidden; */
+    /* Removing overflow to allow absolute tooltips */
 }
 
 #appContainer.visible {
@@ -98,17 +101,47 @@
 
 #pane-navigator {
     flex: 0 0 28%;
+    /* Initial size */
     min-width: 280px;
+    transition: flex-basis 0.3s ease-out;
+    /* Smooth resize */
 }
 
 #pane-command-center {
-    flex: 1 1 44%;
+    flex: 1 1 auto;
+    /* Allow command center to grow/shrink most */
+    min-width: 300px;
+    /* Ensure controls are usable */
+    transition: flex-grow 0.3s ease-out;
 }
 
 #pane-preview {
     flex: 0 0 28%;
+    /* Initial size */
     min-width: 280px;
+    transition: flex-basis 0.3s ease-out;
 }
+
+/* New pane for visualizer - Initially takes no space when hidden */
+#pane-visualizer {
+    flex: 0 0 0;
+    /* Initially take no space */
+    min-width: 0;
+    /* Allow shrinking to 0 */
+    opacity: 0;
+    overflow: hidden;
+    /* Hide content while collapsed */
+    transition: flex-basis 0.4s ease-out, opacity 0.3s ease-out 0.1s, min-width 0.4s ease-out;
+}
+
+#pane-visualizer:not(.hidden) {
+    flex: 0 0 25%;
+    /* Target size when visible */
+    min-width: 280px;
+    /* Minimum usable size */
+    opacity: 1;
+}
+
 
 .pane-header {
     padding: 0.75rem 1rem;
@@ -124,7 +157,12 @@
 
 .pane-content {
     overflow-y: auto;
+    /* Allow scrolling if content overflows */
     flex-grow: 1;
+    /* Removed default padding - let specific panes control it */
+    /* padding: 1rem; */
+    position: relative;
+    /* Needed for absolute positioning within content areas like tooltips */
 }
 
 .pane-content-padded {

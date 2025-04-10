@@ -214,6 +214,27 @@ export function stripComments(text, langHint) {
 }
 
 /**
+ * Calculates token count for a given text using the loaded tokenizer.
+ * Returns 0 if tokenizer is unavailable or text is empty.
+ * @param {string} text - The text to tokenize.
+ * @returns {number} - The number of tokens.
+ */
+export function calculateTokens(text) {
+    if (!text) return 0;
+    try {
+        if (typeof GPTTokenizer_o200k_base !== 'undefined') {
+            return GPTTokenizer_o200k_base.encode(text).length;
+        } else {
+            // console.warn("calculateTokens: Tokenizer not available.");
+            return 0; // Indicate unavailability or estimate?
+        }
+    } catch (error) {
+        console.error("Error calculating tokens:", error);
+        return 0; // Indicate error
+    }
+}
+
+/**
  * Performs very basic minification (removing extra whitespace and newlines).
  * Only suitable for JS/CSS where this is generally safe.
  * @param {string} text - The code text.
