@@ -4,9 +4,10 @@ import * as ui from '../uiElements.js';
 import { displayError, setButtonDisabledState, setGenerateButtonState, hideElement, showElement } from '../ui/helpers.js';
 import { fetchFileContents } from './fileProcessing.js';
 import { getSelectedFiles } from '../ui/treeView.js';
-import { getLanguageHint, formatBytes, stripComments, basicMinify } from '../utils.js'; // Added stripComments, basicMinify
+import { getLanguageHint, formatBytes, stripComments, basicMinify, calculateTokens } from '../utils.js';
 import { showLoading, updateLoadingMessage, hideLoading } from '../ui/loading.js';
-import { getState } from '../state.js';
+import { getState, setState } from '../state.js';
+import { updateVisualization } from '../ui/visualizer.js'; // Import Visualizer update function
 
 /**
  * Adds line numbers to each line of the given text.
@@ -88,10 +89,15 @@ function buildIndexJSON(node) {
 
 /**
  * Formats the repository contents into a single string based on selected options.
+ * @param {Array} contents - Array of file content objects, including 'indexOnly' flag.
+ * @param {object} options - Formatting options from settings.
+ * @param {Function} [tokenCountUpdater=()=>{}] - Callback to update the UI with the total token count.
+ * @returns {{formattedText: string, processedFilesData: Array<object>}} - Object containing the final text and data for visualization.
  */
 function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
     let outputText = '';
     let indexText = '';
+    const processedFilesData = []; // Array to store data for visualizer
     const {
         includeIndex = true, addLineNumbers = false, wrapCodeBlocks = false, skipBinaryContent = false,
         // Transformations
@@ -182,9 +188,31 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
             } else if (shouldMinifyCode) {
                 // console.warn(`Minification skipped for non-JS/CSS file: ${item.path}`);
             }
-            // Removed the block checking and warning for shouldRunFormatter
         }
         // --- End Transformations ---
+
+        // --- Calculate Tokens AFTER transformations ---
+        let calculatedTokenCount = 0;
+        if (!isSkippedOrError) {
+            try {
+                if (typeof GPTTokenizer_o200k_base !== 'undefined') {
+                    calculatedTokenCount = calculateTokens(fileContent); // Use utility function
+                } else { calculatedTokenCount = 0; }
+            } catch (tokenError) {
+                console.error(`Token calculation error for ${item.path}:`, tokenError);
+                calculatedTokenCount = 0;
+            }
+        }
+        // --- Store data for visualizer ---
+        processedFilesData.push({
+            path: item.path,
+            size: item.size, // Keep original size for reference
+            tokenCount: calculatedTokenCount,
+            isBinary: item.isBinary,
+            isError: item.isError
+            // Add extension if needed by visualizer color scale later
+        });
+        // --- End Store data ---
 
 
         let metadataParts = [];
@@ -195,23 +223,18 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
                 metadataParts.push(`Language: ${langHint || 'unknown'}`);
             }
             if (injectLineCount) {
-                // Recalculate lines *after* potential transformations
                 const lineCount = fileContent === '' ? 0 : (fileContent.match(/\n/g) || []).length + 1;
                 metadataParts.push(`Lines: ${lineCount}`);
             }
             if (injectCharCount) {
-                // Recalculate chars *after* potential transformations
                 metadataParts.push(`Chars: ${fileContent.length}`);
             }
             if (injectTokenCount) {
-                let tokenStr = 'Tokens (o200k): N/A';
-                try {
-                    if (typeof GPTTokenizer_o200k_base !== 'undefined') {
-                        // Recalculate tokens *after* potential transformations
-                        const tokenCount = GPTTokenizer_o200k_base.encode(fileContent).length;
-                        tokenStr = `Tokens (o200k): ${tokenCount}`;
-                    } else { tokenStr = `Tokens (o200k): Error-Tokenizer`; }
-                } catch (tokenError) { tokenStr = `Tokens (o200k): Error`; }
+                // Use the already calculated token count
+                let tokenStr = `Tokens (o200k): ${calculatedTokenCount > 0 ? calculatedTokenCount : 'N/A'}`;
+                if (calculatedTokenCount <= 0 && typeof GPTTokenizer_o200k_base === 'undefined') {
+                    tokenStr = `Tokens (o200k): Error-Tokenizer`;
+                }
                 metadataParts.push(tokenStr);
             }
         }
@@ -277,7 +300,8 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
         tokenCountUpdater(null);
     }
 
-    return finalFormattedText;
+    // Return both formatted text and processed data
+    return { formattedText: finalFormattedText, processedFilesData: processedFilesData };
 }
 
 /**
@@ -294,12 +318,16 @@ export async function handleGenerateText() {
     setButtonDisabledState(ui.downloadButton, true);
     setGenerateButtonState(true);
     showLoading("Starting generation...");
+    // Clear previous processed data before starting
+    setState({ latestProcessedContents: [] });
 
     try {
         const selectedFilesData = getSelectedFiles();
         if (selectedFilesData.length === 0) {
             displayError('No files selected.');
-            setGenerateButtonState(false); hideLoading(); return;
+            setGenerateButtonState(false); hideLoading();
+            updateVisualization(); // Update visualizer to show empty state
+            return;
         }
 
         const options = {
@@ -307,20 +335,15 @@ export async function handleGenerateText() {
             addLineNumbers: ui.addLineNumbersCheckbox?.checked ?? false,
             wrapCodeBlocks: ui.wrapCodeBlocksCheckbox?.checked ?? true,
             skipBinaryContent: ui.skipBinaryContentCheckbox?.checked ?? false,
-            // Transformations
             stripComments: ui.stripCommentsCheckbox?.checked ?? false,
             minifyCode: ui.minifyCodeCheckbox?.checked ?? false,
-            runFormatter: ui.runFormatterCheckbox?.checked ?? false,
-            // Metadata
             injectLanguageHint: ui.injectLanguageHintCheckbox?.checked ?? false,
             injectLineCount: ui.injectLineCountCheckbox?.checked ?? false,
             injectCharCount: ui.injectCharCountCheckbox?.checked ?? false,
             injectTokenCount: ui.injectTokenCountCheckbox?.checked ?? false,
             metadataStyle: ui.metadataCommentStyleSelect?.value ?? 'code',
-            // Separator
             fileSeparator: ui.fileSeparatorInput?.value ?? "//--- File: {path} ---//",
             includeSizeMetadata: ui.includeSizeMetadataCheckbox?.checked ?? false,
-            // Index
             indexFormat: ui.indexFormatSelect?.value ?? 'Tree',
             indexBranch: ui.indexBranchInput?.value ?? "├── ",
             indexEnd: ui.indexEndInput?.value ?? "└── ",
@@ -330,17 +353,27 @@ export async function handleGenerateText() {
 
         updateLoadingMessage(`Fetching content for ${selectedFilesData.length} file(s)...`);
         await new Promise(resolve => setTimeout(resolve, 50));
-        const fileContents = await fetchFileContents(selectedFilesData);
+        // Filter selectedFilesData to only fetch content for non-indexOnly files
+        const filesToFetch = selectedFilesData.filter(f => !f.indexOnly);
+        const fileContents = filesToFetch.length > 0 ? await fetchFileContents(filesToFetch) : [];
 
-        const contentsWithFlags = fileContents.map(content => {
-            const matchingSelection = selectedFilesData.find(sel => sel.path === content.path);
-            return { ...content, indexOnly: matchingSelection ? matchingSelection.indexOnly : false };
+        // Combine fetched content with indexOnly files for formatting the index (if needed)
+        const contentsWithFlags = selectedFilesData.map(selFile => {
+            if (selFile.indexOnly) {
+                return { path: selFile.path, size: selFile.size, indexOnly: true, text: '' }; // Provide stub for indexOnly
+            }
+            const fetched = fileContents.find(fc => fc.path === selFile.path);
+            return { ...(fetched || { path: selFile.path, size: selFile.size, text: '### ERROR: Content not fetched ###', isError: true }), indexOnly: false };
         });
+
 
         updateLoadingMessage("Formatting output...");
         await new Promise(resolve => setTimeout(resolve, 50));
 
-        const formattedText = formatRepoContents(contentsWithFlags, options, updateTokenCountUI);
+        const { formattedText, processedFilesData } = formatRepoContents(contentsWithFlags, options, updateTokenCountUI);
+
+        // Store processed data (excluding indexOnly files) for visualizer
+        setState({ latestProcessedContents: processedFilesData.filter(f => !contentsWithFlags.find(cf => cf.path === f.path)?.indexOnly) });
 
         if (editor) {
             editor.setValue(formattedText);
@@ -366,13 +399,18 @@ export async function handleGenerateText() {
         if (formattedText && !formattedText.startsWith("❌ Error:")) {
             setButtonDisabledState(ui.copyButton, false);
             setButtonDisabledState(ui.downloadButton, false);
+            updateVisualization(); // Update visualizer AFTER successful generation
         } else {
             setButtonDisabledState(ui.copyButton, true);
             setButtonDisabledState(ui.downloadButton, true);
+            setState({ latestProcessedContents: [] }); // Clear data on error
+            updateVisualization(); // Update visualizer to show empty state
         }
     } catch (error) {
         console.error("Error generating text file:", error);
         displayError("Error during generation.", error);
+        setState({ latestProcessedContents: [] }); // Clear data on error
+        updateVisualization(); // Update visualizer to show empty state
     } finally {
         setGenerateButtonState(false);
         hideLoading();

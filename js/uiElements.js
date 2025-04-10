@@ -21,8 +21,10 @@ export const paneVisualizer = document.getElementById('pane-visualizer'); // New
 export const visualizationContainer = document.getElementById('visualizationContainer');
 export const vizControls = document.getElementById('vizControls');
 export const vizTooltip = document.getElementById('vizTooltip');
-export const vizEmptyState = visualizationContainer.querySelector('.viz-empty-state'); // New Empty State Div
-export const toggleVizPaneBtn = document.getElementById('toggleVizPaneBtn'); // New Toggle Button
+export const vizEmptyState = visualizationContainer?.querySelector('.viz-empty-state'); // Added safety check
+export const toggleVizPaneBtn = document.getElementById('toggleVizPaneBtn');
+export const toggleVizLegendBtn = document.getElementById('toggleVizLegendBtn'); // New Legend Toggle
+export const vizLegendContainer = document.getElementById('vizLegendContainer'); // New Legend Container
 
 // --- Navigator Pane Elements ---
 export const navigatorQuickFilter = document.getElementById('navigatorQuickFilter');

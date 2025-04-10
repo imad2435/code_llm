@@ -183,6 +183,12 @@
         <div id="pane-visualizer" class="pane hidden">
             <div class="pane-header">
                 <i data-lucide="pie-chart"></i><span>Quantum Canvas</span>
+                <!-- Legend Toggle Button -->
+                <button id="toggleVizLegendBtn" title="Toggle Legend" class="apex-button apex-button-compact ml-4">
+                    <!-- Added margin -->
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                </button>
+                <!-- Visualization Controls -->
                 <div id="vizControls" class="viz-controls segmented-control ml-auto">
                     <label class="segment">
                         <input type="radio" name="vizMetric" value="size" checked>
@@ -198,6 +204,10 @@
                 <div id="visualizationContainer" class="flex-grow w-full h-full">
                     <!-- D3 Treemap SVG will be injected here -->
                     <div class="viz-empty-state hidden">Select files to visualize.</div>
+                </div>
+                <!-- Legend Container (Initially Hidden) -->
+                <div id="vizLegendContainer" class="viz-legend-container hidden">
+                    <!-- Legend items injected by JS -->
                 </div>
                 <div id="vizTooltip" class="viz-tooltip"></div> <!-- Tooltip element -->
             </div>
