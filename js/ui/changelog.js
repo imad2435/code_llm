@@ -1,12 +1,21 @@
 // File: js/ui/changelog.js - ApexUI Chrono-Flux Logic
 
-import * as ui from '../uiElements.js'; // Assuming you'll add the new elements here
+import * as ui from '../uiElements.js';
 
 // --- DATA ---
-// Replace this with your actual changelog data source
-const changelogData = [
+// Export data and key for use elsewhere
+export const changelogData = [
     {
-        version: "v1.1.0", // Example - Replace with your actual current version
+        version: "v1.2.1",
+        date: "2024-07-27",
+        changes: [
+            { category: "new", text: "Added persistent 'new' indicator icon to Version Info button (disappears after viewing changelog)." },
+            { category: "improvement", text: "Added hover effect to Version Info button to reveal 'Changelogs' text." },
+            { category: "fix", text: "Further refined comment stripping logic for regex literals." },
+        ]
+    },
+    {
+        version: "v1.2.0",
         date: "2024-07-26",
         changes: [
             { category: "new", text: "Added interactive 'Chrono-Flux' changelog modal." },
@@ -16,7 +25,7 @@ const changelogData = [
         ]
     },
     {
-        version: "v1.0.2",
+        version: "v1.1.2",
         date: "2024-07-24",
         changes: [
             { category: "improvement", text: "Added support for alternative index formats (Tree, Markdown, JSON, List)." },
@@ -25,18 +34,20 @@ const changelogData = [
         ]
     },
     {
-        version: "v1.0.1",
+        version: "v1.1.1",
         date: "2024-07-22",
         changes: [
             { category: "fix", text: "Fixed comment stripping issues related to string literals." },
             { category: "new", text: "Added basic code transformation options: Strip Comments, Minify JS/CSS." },
+            { category: "new", text: "Added Monaco Editor (VSCode Style Output)." },
+            { category: "improvement", text: "Improved Accessibility." },
         ]
     },
     {
         version: "v1.0.0",
         date: "2024-07-20",
         changes: [
-            { category: "new", text: "Initial release of CodeLLM Quantum Flow." },
+            { category: "new", text: "Initial release of CodeLLM." },
             { category: "new", text: "Core features: File/Zip loading, tree view, filtering (common, custom, size), output generation." },
             { category: "new", text: "Implemented presets and configuration management." },
             { category: "new", text: "Added Size Optimizer feature." }
@@ -44,6 +55,8 @@ const changelogData = [
     }
     // Add more versions chronologically (newest first)
 ];
+
+export const LAST_VIEWED_VERSION_KEY = 'CodeLLM_lastViewedVersion';
 
 let isChangelogBuilt = false;
 let currentExpandedEntry = null;
@@ -190,6 +203,23 @@ export function openChangelogModal() {
         buildChangelog(); // Ensure content is ready
     }
     ui.changelogModal.classList.remove('hidden');
+
+    // Get current latest version from data
+    const currentLatestVersion = changelogData.length > 0 ? changelogData[0].version : null;
+
+    // Remove the 'new' indicator and store the viewed version
+    if (ui.versionInfoBtn) {
+        ui.versionInfoBtn.classList.remove('has-new-indicator');
+        if (currentLatestVersion) {
+            try {
+                localStorage.setItem(LAST_VIEWED_VERSION_KEY, currentLatestVersion);
+                console.log(`Stored last viewed version: ${currentLatestVersion}`);
+            } catch (e) {
+                console.error("Failed to save last viewed version to localStorage:", e);
+            }
+        }
+    }
+
     // Focus the close button or the modal container for accessibility
     ui.changelogCloseBtn?.focus();
 }

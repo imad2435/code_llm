@@ -3,6 +3,8 @@
 import { closeCurrentlyOpenPanel } from './panels.js';
 import * as ui from '../uiElements.js';
 import { hideElement, showElement } from './helpers.js';
+import { changelogData, LAST_VIEWED_VERSION_KEY } from './changelog.js'; // Import data and key
+
 
 export function showLoading(initialMessage = "Processing...") {
     updateLoadingMessage(initialMessage);
@@ -40,20 +42,40 @@ export function showAppUI() {
         ui.appContainer.classList.add('visible');
     }
     // Show the version button when the main app UI is shown
-    showElement(ui.versionInfoBtn, 'inline-flex'); // Show the version button
+    showElement(ui.versionInfoBtn, 'inline-flex');
+
+    // Check if the current version is newer than the last viewed version
+    const lastViewedVersion = localStorage.getItem(LAST_VIEWED_VERSION_KEY);
+    const currentLatestVersion = changelogData.length > 0 ? changelogData[0].version : null;
+    const isNewVersionAvailable = currentLatestVersion && currentLatestVersion !== lastViewedVersion;
+
+    if (ui.versionInfoBtn) {
+        // Add or remove the indicator class based on the comparison
+        ui.versionInfoBtn.classList.toggle('has-new-indicator', isNewVersionAvailable);
+        if (isNewVersionAvailable) {
+            console.log(`New version indicator shown. Current: ${currentLatestVersion}, Last Viewed: ${lastViewedVersion}`);
+        }
+    }
+
 
     if (typeof lucide !== 'undefined') {
         setTimeout(() => {
             try {
-                // Refresh icons for the whole container which now includes the new button
+                // Refresh icons for the whole container which now includes the potentially updated button
                 if (ui.appContainer) {
                     lucide.createIcons({
-                        nodes: [ui.appContainer],
+                        nodes: [ui.appContainer], // Refresh all icons in the container
                         attrs: { 'stroke-width': 1.5 }
                     });
                 }
+                // Specifically ensure the indicator icon is created if the class was added
+                // Note: Lucide might handle this automatically if the element becomes visible,
+                // but explicitly calling createIcons on it after class change ensures it.
+                if (ui.versionInfoBtn && ui.versionInfoBtn.classList.contains('has-new-indicator') && ui.versionInfoNewIndicator) {
+                    lucide.createIcons({ nodes: [ui.versionInfoNewIndicator], attrs: { 'stroke-width': 2.5 } });
+                }
             } catch (e) { console.error("Lucide error in app container:", e) }
-        }, 50); // Delay slightly to ensure elements are rendered
+        }, 50); // Delay slightly to ensure elements are rendered and class is applied
     }
 }
 

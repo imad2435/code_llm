@@ -84,8 +84,12 @@
                 <i data-lucide="sliders-horizontal"></i><span>Controls & Configuration</span>
                 <!-- Added Version Info Button Here -->
                 <button id="versionInfoBtn" title="View Version & Changelog"
-                    class="apex-button apex-button-compact ml-auto hidden"><i data-lucide="history"
-                        class="w-4 h-4"></i></button>
+                    class="apex-button apex-button-compact ml-auto hidden relative"> <!-- Added relative positioning -->
+                    <i data-lucide="history" class="w-4 h-4"></i>
+                    <span class="button-hover-text">Changelogs</span> <!-- Added Text Span -->
+                    <!-- New Indicator Icon -->
+                    <i id="versionInfoNewIndicator" data-lucide="sparkles" class="new-indicator-icon"></i>
+                </button>
             </div>
             <div class="pane-content flex flex-col">
                 <div id="commandActions" class="flex gap-2 mb-6 items-center flex-shrink-0"><button

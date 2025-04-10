@@ -58,3 +58,85 @@
     font-size: 1rem;
     padding: 0.625rem 1.25rem;
 }
+
+/* Specific styles for the expanding Version Info button */
+#versionInfoBtn {
+    overflow: hidden;
+    /* Keep text contained during transition */
+    transition: padding-right 0.3s ease;
+    /* Animate padding change */
+}
+
+#versionInfoBtn .button-hover-text {
+    display: inline-block;
+    max-width: 0;
+    opacity: 0;
+    margin-left: 0;
+    /* Start with no margin */
+    overflow: hidden;
+    white-space: nowrap;
+    /* Prevent text wrapping during transition */
+    vertical-align: middle;
+    /* Align with icon */
+    transition: max-width 0.3s ease 0.1s, opacity 0.2s ease 0.1s, margin-left 0.3s ease 0.1s;
+    /* Stagger transitions */
+    font-size: 0.8rem;
+    /* Slightly smaller text */
+    font-weight: 500;
+}
+
+#versionInfoBtn:hover {
+    /* Adjust padding to make space. Adjust value as needed. */
+    padding-right: 0.8rem;
+}
+
+#versionInfoBtn:hover .button-hover-text {
+    max-width: 100px;
+    /* Allow text to take space */
+    opacity: 1;
+    margin-left: 0.4rem;
+    /* Add space between icon and text on hover */
+}
+
+/* 'New' Indicator for Version Button */
+.new-indicator-icon {
+    position: absolute;
+    top: -6px;
+    /* Adjusted positioning for larger icon */
+    right: -6px;
+    /* Adjusted positioning for larger icon */
+    width: 1rem;
+    /* Increased size */
+    height: 1rem;
+    /* Increased size */
+    color: var(--accent-primary);
+    opacity: 0;
+    transform: scale(0);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+    filter: drop-shadow(0 0 4px var(--accent-glow));
+    /* Slightly larger base glow */
+    stroke-width: 2.5;
+}
+
+#versionInfoBtn.has-new-indicator .new-indicator-icon {
+    opacity: 1;
+    transform: scale(1);
+    animation: newIndicatorPulse 1.8s infinite ease-in-out;
+}
+
+@keyframes newIndicatorPulse {
+
+    0%,
+    100% {
+        filter: drop-shadow(0 0 4px var(--accent-glow));
+        transform: scale(1);
+    }
+
+    50% {
+        /* Increased blur radius from 10px to 15px for a bigger glow */
+        filter: drop-shadow(0 0 15px var(--accent-primary));
+        transform: scale(1.25);
+        /* Keeping scale the same */
+    }
+}
