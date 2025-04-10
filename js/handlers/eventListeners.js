@@ -12,7 +12,8 @@ import { reFilterCurrentTree } from '../core/filtering.js';
 import { getState, setState } from '../state.js';
 import { setupPanelControls } from '../ui/panels.js';
 import { optimizeSelectionByKB } from '../core/selectionOptimizer.js';
-import { SEPARATOR_PRESETS } from '../config/separatorPresets.js'; // New Import
+import { SEPARATOR_PRESETS } from '../config/separatorPresets.js';
+import { openChangelogModal } from '../ui/changelog.js'; // Import changelog opener
 
 /**
  * Updates the appearance of the "Show/Hide Excluded" button.
@@ -329,4 +330,9 @@ export function setupEventListeners() {
 
 
     console.log("ApexUI Event Listeners Initialized.");
+
+    // Listener for the new Version Info button
+    if (ui.versionInfoBtn) {
+        ui.versionInfoBtn.addEventListener('click', openChangelogModal);
+    }
 }

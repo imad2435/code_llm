@@ -11,6 +11,7 @@ import * as ui from './uiElements.js';
 import { handleResetSettings } from './config/settings.js';
 import { initializeDefaultExtensions } from './config/defaultExtensions.js';
 import { getState, setState } from './state.js';
+import { initializeChangelog } from './ui/changelog.js'; // New Import
 
 document.addEventListener('DOMContentLoaded', function () {
     console.log("ApexUI Initializing...");
@@ -24,6 +25,7 @@ document.addEventListener('DOMContentLoaded', function () {
     renderCustomPatterns();
 
     initializeDefaultExtensions();
+    initializeChangelog(); // New Initialization
 
     try {
         console.log("Applying default settings on load...");
@@ -41,6 +43,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     hideElement(ui.generateTextButton);
     hideElement(ui.treeControlsDiv);
+    hideElement(ui.versionInfoBtn); // Ensure hidden initially
 
     if (typeof lucide !== 'undefined') {
         try {

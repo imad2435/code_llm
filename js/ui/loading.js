@@ -39,9 +39,13 @@ export function showAppUI() {
     if (ui.appContainer) {
         ui.appContainer.classList.add('visible');
     }
+    // Show the version button when the main app UI is shown
+    showElement(ui.versionInfoBtn, 'inline-flex'); // Show the version button
+
     if (typeof lucide !== 'undefined') {
         setTimeout(() => {
             try {
+                // Refresh icons for the whole container which now includes the new button
                 if (ui.appContainer) {
                     lucide.createIcons({
                         nodes: [ui.appContainer],
@@ -49,7 +53,7 @@ export function showAppUI() {
                     });
                 }
             } catch (e) { console.error("Lucide error in app container:", e) }
-        }, 50);
+        }, 50); // Delay slightly to ensure elements are rendered
     }
 }
 

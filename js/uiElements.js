@@ -55,6 +55,7 @@ export const tokenCountDiv = document.getElementById('tokenCount');
 export const lineCountDiv = document.getElementById('lineCount');
 export const charCountDiv = document.getElementById('charCount');
 export const tokenLimitWarningDiv = document.getElementById('tokenLimitWarning');
+export const versionInfoBtn = document.getElementById('versionInfoBtn'); // New Export
 
 // --- Preview Pane Elements ---
 export const monacoEditorContainer = document.getElementById('monacoEditorContainer');
@@ -131,6 +132,13 @@ export const minifyCodeCheckbox = document.getElementById('minifyCode');
 export const defaultExtensionsTextarea = document.getElementById('defaultExtensionsTextarea');
 export const saveDefaultExtensionsBtn = document.getElementById('saveDefaultExtensionsBtn');
 export const resetDefaultExtensionsBtn = document.getElementById('resetDefaultExtensionsBtn');
+
+// --- Changelog Modal Elements ---
+export const changelogModal = document.getElementById('changelogModal');
+export const changelogCloseBtn = document.getElementById('changelogCloseBtn');
+export const changelogCurrentVersion = document.getElementById('changelogCurrentVersion');
+export const changelogCurrentDate = document.getElementById('changelogCurrentDate');
+export const changelogTimeline = document.getElementById('changelogTimeline');
 
 // Extension Filters Panel
 export const extensionFiltersContent = document.getElementById('extensionFiltersContent'); 
