@@ -107,6 +107,7 @@
                     <button id="toggleVizPaneBtn" title="Show Quantum Canvas"
                         class="apex-button apex-button-compact hidden">
                         <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                        <span class="button-hover-text">Canvas</span> <!-- Added Text Span -->
                     </button>
                     <button id="versionInfoBtn" title="View Version & Changelog"
                         class="apex-button apex-button-compact hidden relative">
@@ -481,7 +482,8 @@
                         type="text" id="fileSeparator" class="apex-input font-mono text-sm"
                         value="//--- File: {path} ---//">
                     <p class="text-xs text-gray-400 mt-1">Available: <code>{path}</code>, <code>{language}</code>,
-                        <code>{extension}</code>. Add <code>{size}</code> if checkbox below is checked.</p>
+                        <code>{extension}</code>. Add <code>{size}</code> if checkbox below is checked.
+                    </p>
                     <div class="toggle-card mt-2" data-target="includeSizeMetadata" role="checkbox" aria-checked="false"
                         tabindex="0" aria-labelledby="label-text-includeSizeMetadata"><input type="checkbox"
                             id="includeSizeMetadata" class="toggle-checkbox hidden"><i class="state-icon"
