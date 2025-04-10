@@ -97,3 +97,45 @@
     margin-left: 0.4rem;
     /* Add space between icon and text on hover */
 }
+
+/* 'New' Indicator for Version Button */
+.new-indicator-icon {
+    position: absolute;
+    top: -4px;
+    /* Adjust for positioning */
+    right: -4px;
+    /* Adjust for positioning */
+    width: 0.8rem;
+    /* Smaller icon */
+    height: 0.8rem;
+    color: var(--accent-primary);
+    /* Use accent color */
+    opacity: 0;
+    transform: scale(0);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+    /* Don't interfere with button clicks */
+    filter: drop-shadow(0 0 3px var(--accent-glow));
+    stroke-width: 2.5;
+}
+
+#versionInfoBtn.has-new-indicator .new-indicator-icon {
+    opacity: 1;
+    transform: scale(1);
+    animation: newIndicatorPulse 1.8s infinite ease-in-out;
+}
+
+@keyframes newIndicatorPulse {
+
+    0%,
+    100% {
+        filter: drop-shadow(0 0 3px var(--accent-glow));
+        transform: scale(1);
+    }
+
+    50% {
+        filter: drop-shadow(0 0 8px var(--accent-primary));
+        /* Brighter glow */
+        transform: scale(1.1);
+    }
+}

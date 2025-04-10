@@ -55,7 +55,8 @@ export const tokenCountDiv = document.getElementById('tokenCount');
 export const lineCountDiv = document.getElementById('lineCount');
 export const charCountDiv = document.getElementById('charCount');
 export const tokenLimitWarningDiv = document.getElementById('tokenLimitWarning');
-export const versionInfoBtn = document.getElementById('versionInfoBtn'); // New Export
+export const versionInfoBtn = document.getElementById('versionInfoBtn');
+export const versionInfoNewIndicator = document.getElementById('versionInfoNewIndicator'); // New Indicator Element
 
 // --- Preview Pane Elements ---
 export const monacoEditorContainer = document.getElementById('monacoEditorContainer');

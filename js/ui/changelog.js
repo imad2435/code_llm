@@ -197,6 +197,12 @@ export function openChangelogModal() {
         buildChangelog(); // Ensure content is ready
     }
     ui.changelogModal.classList.remove('hidden');
+
+    // Remove the 'new' indicator when the modal is opened
+    if (ui.versionInfoBtn) {
+        ui.versionInfoBtn.classList.remove('has-new-indicator');
+    }
+
     // Focus the close button or the modal container for accessibility
     ui.changelogCloseBtn?.focus();
 }

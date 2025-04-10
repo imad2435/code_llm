@@ -41,16 +41,24 @@ export function showAppUI() {
     }
     // Show the version button when the main app UI is shown
     showElement(ui.versionInfoBtn, 'inline-flex'); // Show the version button
+    // Add the 'new' indicator class initially
+    if (ui.versionInfoBtn) {
+        ui.versionInfoBtn.classList.add('has-new-indicator');
+    }
+
 
     if (typeof lucide !== 'undefined') {
         setTimeout(() => {
             try {
-                // Refresh icons for the whole container which now includes the new button
+                // Refresh icons for the whole container which now includes the new button and indicator
                 if (ui.appContainer) {
                     lucide.createIcons({
                         nodes: [ui.appContainer],
-                        attrs: { 'stroke-width': 1.5 }
+                        attrs: { 'stroke-width': 1.5 } // Refresh main icons
                     });
+                }
+                if (ui.versionInfoBtn.classList.contains('has-new-indicator') && ui.versionInfoNewIndicator) {
+                    lucide.createIcons({ nodes: [ui.versionInfoNewIndicator], attrs: { 'stroke-width': 2.5 } }); // Ensure indicator icon renders
                 }
             } catch (e) { console.error("Lucide error in app container:", e) }
         }, 50); // Delay slightly to ensure elements are rendered
