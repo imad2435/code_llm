@@ -164,21 +164,20 @@
 
 /* Tooltip Styles */
 .viz-tooltip {
-    position: absolute;
+    position: fixed;
+    /* Position relative to the viewport */
     background-color: rgba(42, 47, 62, 0.95);
-    /* Darker, less transparent */
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
     color: var(--text-primary);
     padding: 0.5rem 0.8rem;
     border-radius: 6px;
     font-size: 0.8rem;
-    line-height: 1.4;
-    /* Better readability */
+    line-height: 1.5;
+    /* Slightly more space for two lines */
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.15s ease;
-    /* Faster fade */
     z-index: 20;
     /* Ensure above SVG */
     max-width: 300px;
@@ -194,4 +193,77 @@
     margin-bottom: 0.3em;
     word-break: break-all;
     font-weight: 600;
+}
+
+/* Legend Styles */
+#toggleVizLegendBtn.active {
+    background-color: var(--accent-secondary);
+    color: var(--bg-primary);
+    border-color: var(--accent-secondary);
+}
+
+.viz-legend-container {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    max-height: 30%;
+    /* Limit height */
+    max-width: 180px;
+    /* Limit width */
+    background-color: rgba(42, 47, 62, 0.85);
+    /* --bg-tertiary slightly more transparent */
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid var(--border-secondary);
+    border-radius: 8px;
+    padding: 0.6rem;
+    overflow-y: auto;
+    z-index: 15;
+    /* Above SVG, below tooltip */
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+}
+
+.viz-legend-container:not(.hidden) {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.viz-legend-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.4rem;
+    cursor: pointer;
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+}
+
+.viz-legend-item:last-child {
+    margin-bottom: 0;
+}
+
+.viz-legend-item:hover {
+    opacity: 1;
+}
+
+.viz-legend-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-right: 0.5rem;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    /* Subtle border */
+}
+
+.viz-legend-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

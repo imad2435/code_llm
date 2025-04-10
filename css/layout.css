@@ -125,13 +125,10 @@
 /* New pane for visualizer - Initially takes no space when hidden */
 #pane-visualizer {
     flex: 0 0 0;
-    /* Initially take no space */
     min-width: 0;
-    /* Allow shrinking to 0 */
     opacity: 0;
-    overflow: hidden;
-    /* Hide content while collapsed */
-    /* THESE transitions handle the animation */
+    /* overflow: hidden; */
+    /* REMOVED: Allow tooltips/popups to potentially exceed bounds */
     transition: flex-basis 0.4s ease-out, opacity 0.3s ease-out 0.1s, min-width 0.4s ease-out;
 }
 

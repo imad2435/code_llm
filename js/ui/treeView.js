@@ -281,7 +281,7 @@ export function displayFilteredTree(processedTree, preservedState = null) {
     panelBtns.forEach(btn => { if (btn) { if (hasFiles) showElement(btn, 'inline-flex'); else hideElement(btn); } });
     if (ui.resetSettingsBtn) showElement(ui.resetSettingsBtn, 'inline-flex');
     if (typeof lucide !== 'undefined' && ui.appContainer) { try { lucide.createIcons({ nodes: [ui.appContainer], attrs: { 'stroke-width': 1.5 } }); } catch (e) { console.error("Lucide final render error:", e) } }
-    updateVisualization(); // Update visualizer after tree is displayed/updated
+    // Removed updateVisualization() call from here
 }
 
 /**
