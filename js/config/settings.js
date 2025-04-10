@@ -33,7 +33,7 @@ export function getCurrentConfig() {
             // Transformations
             stripComments: ui.stripCommentsCheckbox?.checked ?? false,
             minifyCode: ui.minifyCodeCheckbox?.checked ?? false,
-            runFormatter: ui.runFormatterCheckbox?.checked ?? false, // Note: Implementation might be limited
+            // runFormatter: ui.runFormatterCheckbox?.checked ?? false, // Removed
             // Metadata
             injectLanguageHint: ui.injectLanguageHintCheckbox?.checked ?? false,
             injectLineCount: ui.injectLineCountCheckbox?.checked ?? false,
@@ -109,7 +109,7 @@ export function applyLoadedConfig(config) {
     const outputOptionsPanel = ui.panelOutputOptions;
     const outputDefaults = {
         includeIndex: true, addLineNumbers: false, wrapCodeBlocks: true, skipBinaryContent: false,
-        stripComments: false, minifyCode: false, runFormatter: false, // New defaults
+        stripComments: false, minifyCode: false, // Removed runFormatter default
         injectLanguageHint: false, injectLineCount: false, injectCharCount: false, injectTokenCount: false,
         metadataStyle: 'code',
         fileSeparator: SEPARATOR_PRESETS.default, includeSizeMetadata: false,
@@ -121,6 +121,9 @@ export function applyLoadedConfig(config) {
     const optionsToApply = config.outputOptions || {};
 
     Object.keys(outputDefaults).forEach(key => {
+        // Skip runFormatter if it somehow exists in old config data
+        if (key === 'runFormatter') return;
+
         const checkboxId = `${key}Checkbox`;
         const inputId = `${key}Input`;
         const selectId = `${key}Select`;
@@ -234,17 +237,18 @@ export function handleResetSettings() {
         const cardCheckboxes = [
             ui.includeIndexCheckbox, ui.addLineNumbersCheckbox, ui.wrapCodeBlocksCheckbox,
             ui.skipBinaryContentCheckbox,
-            ui.stripCommentsCheckbox, ui.minifyCodeCheckbox, ui.runFormatterCheckbox, // New Transformations
+            ui.stripCommentsCheckbox, ui.minifyCodeCheckbox, // Removed runFormatterCheckbox
             ui.injectLanguageHintCheckbox, ui.injectLineCountCheckbox,
             ui.injectCharCountCheckbox, ui.injectTokenCountCheckbox, ui.includeSizeMetadataCheckbox
         ];
         const cardDefaults = {
             includeIndex: true, addLineNumbers: false, wrapCodeBlocks: true, skipBinaryContent: false,
-            stripComments: false, minifyCode: false, runFormatter: false, // New defaults
+            stripComments: false, minifyCode: false, // Removed runFormatter default
             injectLanguageHint: false, injectLineCount: false, injectCharCount: false, injectTokenCount: false,
             includeSizeMetadata: false
         };
         cardCheckboxes.forEach(checkbox => {
+            // Check if checkbox exists before accessing properties
             if (checkbox && checkbox.id) {
                 const card = outputOptionsPanel.querySelector(`.toggle-card[data-target="${checkbox.id}"]`);
                 // Derive key name from ID (e.g., 'includeIndexCheckbox' -> 'includeIndex')

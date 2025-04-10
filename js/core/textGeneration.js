@@ -97,7 +97,7 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
         // Transformations
         stripComments: shouldStripComments = false,
         minifyCode: shouldMinifyCode = false,
-        runFormatter: shouldRunFormatter = false,
+        // Removed runFormatter from options destructuring
         // Metadata
         injectLanguageHint = false, injectLineCount = false, injectCharCount = false, injectTokenCount = false,
         metadataStyle = 'code',
@@ -182,12 +182,7 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
             } else if (shouldMinifyCode) {
                 // console.warn(`Minification skipped for non-JS/CSS file: ${item.path}`);
             }
-            if (shouldRunFormatter) {
-                // Placeholder: Actual formatting requires external tools/libs
-                console.warn(`Formatting requested but not implemented for: ${item.path}`);
-                // Optionally add a comment indicating formatting was skipped
-                // fileContent = `// [Formatter Skipped: Not Implemented]\n${fileContent}`;
-            }
+            // Removed the block checking and warning for shouldRunFormatter
         }
         // --- End Transformations ---
 

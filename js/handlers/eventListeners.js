@@ -280,7 +280,7 @@ export function setupEventListeners() {
 
         // Transformations listeners (within outputOptionsPanel check)
         const transformationCheckboxes = [
-            ui.stripCommentsCheckbox, ui.minifyCodeCheckbox, ui.runFormatterCheckbox
+            ui.stripCommentsCheckbox, ui.minifyCodeCheckbox // Removed ui.runFormatterCheckbox
         ];
         transformationCheckboxes.forEach(checkbox => {
             if (checkbox) {
