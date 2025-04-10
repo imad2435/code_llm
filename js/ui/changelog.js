@@ -1,12 +1,11 @@
 // File: js/ui/changelog.js - ApexUI Chrono-Flux Logic
 
-import * as ui from '../uiElements.js'; // Assuming you'll add the new elements here
+import * as ui from '../uiElements.js';
 
 // --- DATA ---
-// Replace this with your actual changelog data source
 const changelogData = [
     {
-        version: "v1.1.0", // Example - Replace with your actual current version
+        version: "v1.2.0",
         date: "2024-07-26",
         changes: [
             { category: "new", text: "Added interactive 'Chrono-Flux' changelog modal." },
@@ -16,7 +15,7 @@ const changelogData = [
         ]
     },
     {
-        version: "v1.0.2",
+        version: "v1.1.2",
         date: "2024-07-24",
         changes: [
             { category: "improvement", text: "Added support for alternative index formats (Tree, Markdown, JSON, List)." },
@@ -25,7 +24,7 @@ const changelogData = [
         ]
     },
     {
-        version: "v1.0.1",
+        version: "v1.1.1",
         date: "2024-07-22",
         changes: [
             { category: "fix", text: "Fixed comment stripping issues related to string literals." },
@@ -33,10 +32,18 @@ const changelogData = [
         ]
     },
     {
+        version: "v1.1.1",
+        date: "2024-07-22",
+        changes: [
+            { category: "new", text: "Added Monaco Editor (VSCode Style Output)." },
+            { category: "improvement", text: "Improved Accessibility." },
+        ]
+    },
+    {
         version: "v1.0.0",
         date: "2024-07-20",
         changes: [
-            { category: "new", text: "Initial release of CodeLLM Quantum Flow." },
+            { category: "new", text: "Initial release of CodeLLM." },
             { category: "new", text: "Core features: File/Zip loading, tree view, filtering (common, custom, size), output generation." },
             { category: "new", text: "Implemented presets and configuration management." },
             { category: "new", text: "Added Size Optimizer feature." }
