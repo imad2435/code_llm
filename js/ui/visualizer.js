@@ -274,9 +274,37 @@ function handleMouseOver(event, d) {
 function handleMouseMove(event, d) {
     const sizeText = `Size: ${formatBytes(d.data.originalSize || 0)}`;
     const tokenText = `Tokens: ${(d.data.tokenCount || 0).toLocaleString()}`;
+
+    // --- New Positioning Logic ---
+    // Use clientX/clientY relative to the viewport
+    // Get viewport dimensions
+    const winWidth = window.innerWidth;
+    const winHeight = window.innerHeight;
+
+    // Estimate tooltip size (this might need adjustment based on content/CSS)
+    const tooltipWidth = tooltip.node().offsetWidth || 200; // Use actual or estimated width
+    const tooltipHeight = tooltip.node().offsetHeight || 50; // Use actual or estimated height
+
+    // Calculate initial position (offset from cursor)
+    let left = event.clientX + 15;
+    let top = event.clientY - 28;
+
+    // Adjust position if tooltip would go off-screen
+    if (left + tooltipWidth > winWidth) {
+        left = event.clientX - tooltipWidth - 15; // Flip to left of cursor
+    }
+    if (top < 0) {
+        top = event.clientY + 15; // Flip below cursor
+    }
+    if (top + tooltipHeight > winHeight) {
+        top = event.clientY - tooltipHeight - 15; // Adjust upwards if still off bottom
+    }
+    // --- End New Positioning Logic ---
+
+
     tooltip.html(`<strong>${d.data.path}</strong>${sizeText}<br>${tokenText}`)
-        .style("left", (event.pageX + 15) + "px")
-        .style("top", (event.pageY - 28) + "px");
+        .style("left", left + "px")
+        .style("top", top + "px");
 }
 
 function handleMouseOut(event, d) {
