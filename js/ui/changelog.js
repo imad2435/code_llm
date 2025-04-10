@@ -3,7 +3,17 @@
 import * as ui from '../uiElements.js';
 
 // --- DATA ---
-const changelogData = [
+// Export data and key for use elsewhere
+export const changelogData = [
+    {
+        version: "v1.2.1",
+        date: "2024-07-27",
+        changes: [
+            { category: "new", text: "Added persistent 'new' indicator icon to Version Info button (disappears after viewing changelog)." },
+            { category: "improvement", text: "Added hover effect to Version Info button to reveal 'Changelogs' text." },
+            { category: "fix", text: "Further refined comment stripping logic for regex literals." },
+        ]
+    },
     {
         version: "v1.2.0",
         date: "2024-07-26",
@@ -29,12 +39,6 @@ const changelogData = [
         changes: [
             { category: "fix", text: "Fixed comment stripping issues related to string literals." },
             { category: "new", text: "Added basic code transformation options: Strip Comments, Minify JS/CSS." },
-        ]
-    },
-    {
-        version: "v1.1.1",
-        date: "2024-07-22",
-        changes: [
             { category: "new", text: "Added Monaco Editor (VSCode Style Output)." },
             { category: "improvement", text: "Improved Accessibility." },
         ]
@@ -51,6 +55,8 @@ const changelogData = [
     }
     // Add more versions chronologically (newest first)
 ];
+
+export const LAST_VIEWED_VERSION_KEY = 'CodeLLM_lastViewedVersion';
 
 let isChangelogBuilt = false;
 let currentExpandedEntry = null;
@@ -198,9 +204,20 @@ export function openChangelogModal() {
     }
     ui.changelogModal.classList.remove('hidden');
 
-    // Remove the 'new' indicator when the modal is opened
+    // Get current latest version from data
+    const currentLatestVersion = changelogData.length > 0 ? changelogData[0].version : null;
+
+    // Remove the 'new' indicator and store the viewed version
     if (ui.versionInfoBtn) {
         ui.versionInfoBtn.classList.remove('has-new-indicator');
+        if (currentLatestVersion) {
+            try {
+                localStorage.setItem(LAST_VIEWED_VERSION_KEY, currentLatestVersion);
+                console.log(`Stored last viewed version: ${currentLatestVersion}`);
+            } catch (e) {
+                console.error("Failed to save last viewed version to localStorage:", e);
+            }
+        }
     }
 
     // Focus the close button or the modal container for accessibility
