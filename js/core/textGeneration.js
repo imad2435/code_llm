@@ -4,11 +4,13 @@ import * as ui from '../uiElements.js';
 import { displayError, setButtonDisabledState, setGenerateButtonState, hideElement, showElement } from '../ui/helpers.js';
 import { fetchFileContents } from './fileProcessing.js';
 import { getSelectedFiles } from '../ui/treeView.js';
-import { getLanguageHint, formatBytes } from '../utils.js';
+import { getLanguageHint, formatBytes, stripComments, basicMinify } from '../utils.js'; // Added stripComments, basicMinify
 import { showLoading, updateLoadingMessage, hideLoading } from '../ui/loading.js';
 import { getState } from '../state.js';
 
-
+/**
+ * Adds line numbers to each line of the given text.
+ */
 function addLineNumbersToText(text) {
     if (typeof text !== 'string' || text === '') return text;
     const lines = text.split('\n');
@@ -20,11 +22,6 @@ function addLineNumbersToText(text) {
 
 /**
  * Builds a tree-like string representation of the directory structure.
- * @param {object} node - The current node in the structure hierarchy.
- * @param {string} prefix - The prefix string for indentation.
- * @param {number} level - The current depth level.
- * @param {object} options - Formatting options including index characters.
- * @returns {string} - The formatted index string.
  */
 function buildIndexTreeString(node, prefix = '', level = 0, options) {
     let result = '';
@@ -47,9 +44,6 @@ function buildIndexTreeString(node, prefix = '', level = 0, options) {
 
 /**
  * Builds a Markdown list representation of the directory structure.
- * @param {object} node - The current node in the structure hierarchy.
- * @param {number} level - The current depth level (used for indentation).
- * @returns {string} - The formatted Markdown index string.
  */
 function buildIndexMarkdown(node, level = 0) {
     let result = '';
@@ -71,8 +65,6 @@ function buildIndexMarkdown(node, level = 0) {
 
 /**
  * Builds a simple list representation of file paths.
- * @param {Array} contents - Array of file content objects.
- * @returns {string} - The formatted list string.
  */
 function buildIndexList(contents) {
     return contents
@@ -84,8 +76,6 @@ function buildIndexList(contents) {
 
 /**
  * Builds a JSON representation of the directory structure.
- * @param {object} node - The current node in the structure hierarchy.
- * @returns {string} - The formatted JSON index string.
  */
 function buildIndexJSON(node) {
     const entries = Object.entries(node).sort(([nameA], [nameB]) => nameA.localeCompare(nameB));
@@ -93,28 +83,29 @@ function buildIndexJSON(node) {
         acc[name] = subNode === null ? null : JSON.parse(buildIndexJSON(subNode));
         return acc;
     }, {});
-    // Only stringify the top-level call
     return JSON.stringify(structuredJson, null, 2);
 }
 
-
 /**
  * Formats the repository contents into a single string based on selected options.
- * @param {Array} contents - Array of file content objects, including 'indexOnly' flag.
- * @param {object} options - Formatting options from settings.
- * @param {Function} [tokenCountUpdater=()=>{}] - Callback to update the UI with the total token count.
- * @returns {string} - The final formatted string for output.
  */
 function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
     let outputText = '';
     let indexText = '';
     const {
         includeIndex = true, addLineNumbers = false, wrapCodeBlocks = false, skipBinaryContent = false,
+        // Transformations
+        stripComments: shouldStripComments = false,
+        minifyCode: shouldMinifyCode = false,
+        runFormatter: shouldRunFormatter = false,
+        // Metadata
         injectLanguageHint = false, injectLineCount = false, injectCharCount = false, injectTokenCount = false,
         metadataStyle = 'code',
+        // Separator
         fileSeparator = '//--- File: {path} ---//', includeSizeMetadata = false,
-        indexFormat = 'Tree', // New option
-        indexBranch = '├── ', indexEnd = '└── ', indexPipe = '│   ', indexSpace = '    ', // Used only by Tree format
+        // Index
+        indexFormat = 'Tree',
+        indexBranch = '├── ', indexEnd = '└── ', indexPipe = '│   ', indexSpace = '    ',
     } = options || {};
 
     let processedContents = Array.isArray(contents) ? contents.sort((a, b) => (a?.path || '').localeCompare(b?.path || '')) : [];
@@ -141,7 +132,6 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
                 indexText = buildIndexMarkdown(treeStructure).trimEnd();
                 break;
             case 'JSON':
-                // Pass the structured object, not the stringified version yet
                 const jsonStructure = Object.entries(treeStructure).sort(([nameA], [nameB]) => nameA.localeCompare(nameB))
                     .reduce((acc, [name, subNode]) => {
                         acc[name] = subNode === null ? null : JSON.parse(buildIndexJSON(subNode));
@@ -177,28 +167,53 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
             return;
         }
 
-        let metadataParts = [];
-        let metadataComments = '';
+        let fileContent = item.text;
         const langHint = getLanguageHint(item.path);
         const extParts = item.path.split('.');
         const extension = extParts.length > 1 ? extParts.pop() : '';
+
+        // --- Apply Transformations (if not skipped/error) ---
+        if (!isSkippedOrError) {
+            if (shouldStripComments) {
+                fileContent = stripComments(fileContent, langHint);
+            }
+            if (shouldMinifyCode && (langHint === 'javascript' || langHint === 'css')) {
+                fileContent = basicMinify(fileContent, langHint);
+            } else if (shouldMinifyCode) {
+                // console.warn(`Minification skipped for non-JS/CSS file: ${item.path}`);
+            }
+            if (shouldRunFormatter) {
+                // Placeholder: Actual formatting requires external tools/libs
+                console.warn(`Formatting requested but not implemented for: ${item.path}`);
+                // Optionally add a comment indicating formatting was skipped
+                // fileContent = `// [Formatter Skipped: Not Implemented]\n${fileContent}`;
+            }
+        }
+        // --- End Transformations ---
+
+
+        let metadataParts = [];
+        let metadataComments = '';
 
         if (!isSkippedOrError) {
             if (injectLanguageHint) {
                 metadataParts.push(`Language: ${langHint || 'unknown'}`);
             }
             if (injectLineCount) {
-                const lineCount = item.text === '' ? 0 : (item.text.match(/\n/g) || []).length + 1;
+                // Recalculate lines *after* potential transformations
+                const lineCount = fileContent === '' ? 0 : (fileContent.match(/\n/g) || []).length + 1;
                 metadataParts.push(`Lines: ${lineCount}`);
             }
             if (injectCharCount) {
-                metadataParts.push(`Chars: ${item.text.length}`);
+                // Recalculate chars *after* potential transformations
+                metadataParts.push(`Chars: ${fileContent.length}`);
             }
             if (injectTokenCount) {
                 let tokenStr = 'Tokens (o200k): N/A';
                 try {
                     if (typeof GPTTokenizer_o200k_base !== 'undefined') {
-                        const tokenCount = GPTTokenizer_o200k_base.encode(item.text).length;
+                        // Recalculate tokens *after* potential transformations
+                        const tokenCount = GPTTokenizer_o200k_base.encode(fileContent).length;
                         tokenStr = `Tokens (o200k): ${tokenCount}`;
                     } else { tokenStr = `Tokens (o200k): Error-Tokenizer`; }
                 } catch (tokenError) { tokenStr = `Tokens (o200k): Error`; }
@@ -221,11 +236,11 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
             .replace('{extension}', extension);
 
         if (includeSizeMetadata) {
-            const sizeFormatted = formatBytes(item.size);
+            const sizeFormatted = formatBytes(item.size); // Original size is likely more useful than transformed size
             if (currentSeparator.includes('{size}')) {
                 currentSeparator = currentSeparator.replace('{size}', sizeFormatted);
             } else {
-                const suffix = " ---//"; // Adapt if your default separator changes
+                const suffix = " ---//";
                 if (currentSeparator.endsWith(suffix)) {
                     currentSeparator = currentSeparator.slice(0, -suffix.length) + ` (Size: ${sizeFormatted})` + suffix;
                 } else {
@@ -236,15 +251,18 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
 
         outputText += `\n\n${metadataComments ? metadataComments + '\n' : ''}${currentSeparator}\n`;
 
-        let fileContent = item.text;
-        if (addLineNumbers && !isSkippedOrError) { fileContent = addLineNumbersToText(fileContent); }
+
+        if (addLineNumbers && !isSkippedOrError) {
+            // Apply line numbers *after* transformations
+            fileContent = addLineNumbersToText(fileContent);
+        }
 
         if (wrapCodeBlocks) {
             const codeBlockLang = isSkippedOrError ? '' : langHint;
-            const trimmedContent = fileContent.trimEnd(); // Trim trailing whitespace/newlines before closing block
+            const trimmedContent = fileContent.trimEnd();
             outputText += `\n\`\`\`${codeBlockLang}\n${trimmedContent}\n\`\`\`\n`;
         } else {
-            outputText += `\n${fileContent.trimEnd()}\n`; // Trim trailing space here too
+            outputText += `\n${fileContent.trimEnd()}\n`;
         }
     });
 
@@ -294,14 +312,21 @@ export async function handleGenerateText() {
             addLineNumbers: ui.addLineNumbersCheckbox?.checked ?? false,
             wrapCodeBlocks: ui.wrapCodeBlocksCheckbox?.checked ?? true,
             skipBinaryContent: ui.skipBinaryContentCheckbox?.checked ?? false,
+            // Transformations
+            stripComments: ui.stripCommentsCheckbox?.checked ?? false,
+            minifyCode: ui.minifyCodeCheckbox?.checked ?? false,
+            runFormatter: ui.runFormatterCheckbox?.checked ?? false,
+            // Metadata
             injectLanguageHint: ui.injectLanguageHintCheckbox?.checked ?? false,
             injectLineCount: ui.injectLineCountCheckbox?.checked ?? false,
             injectCharCount: ui.injectCharCountCheckbox?.checked ?? false,
             injectTokenCount: ui.injectTokenCountCheckbox?.checked ?? false,
             metadataStyle: ui.metadataCommentStyleSelect?.value ?? 'code',
+            // Separator
             fileSeparator: ui.fileSeparatorInput?.value ?? "//--- File: {path} ---//",
             includeSizeMetadata: ui.includeSizeMetadataCheckbox?.checked ?? false,
-            indexFormat: ui.indexFormatSelect?.value ?? 'Tree', // New
+            // Index
+            indexFormat: ui.indexFormatSelect?.value ?? 'Tree',
             indexBranch: ui.indexBranchInput?.value ?? "├── ",
             indexEnd: ui.indexEndInput?.value ?? "└── ",
             indexPipe: ui.indexPipeInput?.value ?? "│   ",
@@ -330,9 +355,9 @@ export async function handleGenerateText() {
                     case 'Markdown': editorLang = 'markdown'; break;
                     case 'JSON': editorLang = 'json'; break;
                     case 'Tree': case 'List':
-                    default: editorLang = 'plaintext'; break; // Or markdown if tree is complex
+                    default: editorLang = 'plaintext'; break;
                 }
-                if (options.wrapCodeBlocks) editorLang = 'markdown'; // Wrapping overrides index format for language mode
+                if (options.wrapCodeBlocks) editorLang = 'markdown';
             }
             monaco.editor.setModelLanguage(editor.getModel(), editorLang);
             editor.revealLine(1);

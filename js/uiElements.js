@@ -123,6 +123,12 @@ export const optimizeSizeLimitKBInput = document.getElementById('optimizeSizeLim
 export const applySizeLimitBtn = document.getElementById('applySizeLimitBtn');
 export const revertIndexOnlyBtn = document.getElementById('revertIndexOnlyBtn');
 
+// New Transformation Checkboxes (inside Output Formatting Panel)
+export const stripCommentsCheckbox = document.getElementById('stripComments');
+export const minifyCodeCheckbox = document.getElementById('minifyCode');
+export const runFormatterCheckbox = document.getElementById('runFormatter');
+
+
 // Default Extensions Panel (Initial Selection Panel)
 export const defaultExtensionsTextarea = document.getElementById('defaultExtensionsTextarea');
 export const saveDefaultExtensionsBtn = document.getElementById('saveDefaultExtensionsBtn');

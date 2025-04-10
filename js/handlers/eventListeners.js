@@ -278,6 +278,16 @@ export function setupEventListeners() {
         }
         // --- End New Listeners ---
 
+        // Transformations listeners (within outputOptionsPanel check)
+        const transformationCheckboxes = [
+            ui.stripCommentsCheckbox, ui.minifyCodeCheckbox, ui.runFormatterCheckbox
+        ];
+        transformationCheckboxes.forEach(checkbox => {
+            if (checkbox) {
+                checkbox.addEventListener('change', invalidatePresetSelection);
+            }
+        });
+
 
     } else {
         console.warn("Output Options panel not found for attaching listeners.");

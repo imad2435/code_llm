@@ -335,6 +335,38 @@
                                 Binary</span><i class="feature-icon" data-lucide="ban"></i></div>
                     </div>
                 </div>
+                <!-- Transformations Section -->
+                <div class="config-section">
+                    <h4>Transformations (Apply Before Output)</h4>
+                    <div class="toggle-card-grid-auto mb-3">
+                        <div class="toggle-card" data-target="stripComments" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="label-text-stripComments"
+                            title="Remove comments (//, /* */, #, etc.)">
+                            <input id="stripComments" type="checkbox" class="toggle-checkbox hidden">
+                            <i class="state-icon" data-lucide="square"></i>
+                            <span class="label-text" id="label-text-stripComments">Strip Comments</span>
+                            <i class="feature-icon" data-lucide="comment"></i>
+                            <!-- Placeholder icon, maybe message-square-x? -->
+                        </div>
+                        <div class="toggle-card" data-target="minifyCode" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="label-text-minifyCode"
+                            title="Basic minify JS/CSS (remove extra whitespace/newlines). Experimental.">
+                            <input id="minifyCode" type="checkbox" class="toggle-checkbox hidden">
+                            <i class="state-icon" data-lucide="square"></i>
+                            <span class="label-text" id="label-text-minifyCode">Minify JS/CSS</span>
+                            <i class="feature-icon" data-lucide="minimize-2"></i>
+                        </div>
+                        <div class="toggle-card" data-target="runFormatter" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="label-text-runFormatter"
+                            title="Run external formatter (e.g., Prettier). Requires integration setup (not implemented).">
+                            <input id="runFormatter" type="checkbox" class="toggle-checkbox hidden">
+                            <i class="state-icon" data-lucide="square"></i>
+                            <span class="label-text" id="label-text-runFormatter">Format Code</span>
+                            <i class="feature-icon" data-lucide="wand-2"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-1">Transformations run in order: Strip -> Minify -> Format.</p>
+                </div>
                 <!-- Index Section -->
                 <div class="config-section">
                     <h4>Index / File List</h4>
@@ -422,8 +454,7 @@
                     <input type="text" id="fileSeparator" class="apex-input font-mono text-sm"
                         value="//--- File: {path} ---//">
                     <p class="text-xs text-gray-400 mt-1">Available: <code>{path}</code>, <code>{language}</code>,
-                        <code>{extension}</code>. Add <code>{size}</code> if checkbox below is checked.
-                    </p>
+                        <code>{extension}</code>. Add <code>{size}</code> if checkbox below is checked.</p>
                     <div class="toggle-card mt-2" data-target="includeSizeMetadata" role="checkbox" aria-checked="false"
                         tabindex="0" aria-labelledby="label-text-includeSizeMetadata"><input type="checkbox"
                             id="includeSizeMetadata" class="toggle-checkbox hidden"><i class="state-icon"

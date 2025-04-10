@@ -9,7 +9,7 @@ import { hideElement, showTemporaryFeedback } from '../ui/helpers.js';
 import { populatePresetDropdown } from './presets.js';
 import { closeCurrentlyOpenPanel } from '../ui/panels.js';
 import { updateToggleShowExcludedButton, updateExclusionCardVisuals, updateToggleCardVisuals } from '../handlers/eventListeners.js';
-import { SEPARATOR_PRESETS } from './separatorPresets.js'; // Import separator presets
+import { SEPARATOR_PRESETS } from './separatorPresets.js';
 
 /**
  * Gets the current configuration settings from the UI elements.
@@ -30,19 +30,26 @@ export function getCurrentConfig() {
             addLineNumbers: ui.addLineNumbersCheckbox?.checked ?? false,
             wrapCodeBlocks: ui.wrapCodeBlocksCheckbox?.checked ?? true,
             skipBinaryContent: ui.skipBinaryContentCheckbox?.checked ?? false,
+            // Transformations
+            stripComments: ui.stripCommentsCheckbox?.checked ?? false,
+            minifyCode: ui.minifyCodeCheckbox?.checked ?? false,
+            runFormatter: ui.runFormatterCheckbox?.checked ?? false, // Note: Implementation might be limited
+            // Metadata
             injectLanguageHint: ui.injectLanguageHintCheckbox?.checked ?? false,
             injectLineCount: ui.injectLineCountCheckbox?.checked ?? false,
             injectCharCount: ui.injectCharCountCheckbox?.checked ?? false,
             injectTokenCount: ui.injectTokenCountCheckbox?.checked ?? false,
             metadataStyle: ui.metadataCommentStyleSelect?.value ?? 'code',
-            fileSeparator: ui.fileSeparatorInput?.value ?? "//--- File: {path} ---//", // Always save the actual string
-            // fileSeparatorPreset: ui.fileSeparatorPresetSelect?.value ?? 'custom', // Not saving preset name, only the resulting string
+            // Separator
+            fileSeparator: ui.fileSeparatorInput?.value ?? SEPARATOR_PRESETS.default,
             includeSizeMetadata: ui.includeSizeMetadataCheckbox?.checked ?? false,
-            indexFormat: ui.indexFormatSelect?.value ?? 'Tree', // New
+            // Index
+            indexFormat: ui.indexFormatSelect?.value ?? 'Tree',
             indexBranch: ui.indexBranchInput?.value ?? "├── ",
             indexEnd: ui.indexEndInput?.value ?? "└── ",
             indexPipe: ui.indexPipeInput?.value ?? "│   ",
             indexSpace: ui.indexSpaceInput?.value ?? "    ",
+            // Limits & Optimization
             tokenLimit: ui.tokenLimitInput?.value ? parseInt(ui.tokenLimitInput.value, 10) : null,
             optimizeSizeLimitKB: ui.optimizeSizeLimitKBInput?.value ? parseInt(ui.optimizeSizeLimitKBInput.value, 10) : null,
         }
@@ -102,10 +109,11 @@ export function applyLoadedConfig(config) {
     const outputOptionsPanel = ui.panelOutputOptions;
     const outputDefaults = {
         includeIndex: true, addLineNumbers: false, wrapCodeBlocks: true, skipBinaryContent: false,
+        stripComments: false, minifyCode: false, runFormatter: false, // New defaults
         injectLanguageHint: false, injectLineCount: false, injectCharCount: false, injectTokenCount: false,
         metadataStyle: 'code',
-        fileSeparator: "//--- File: {path} ---//", includeSizeMetadata: false,
-        indexFormat: 'Tree', // New default
+        fileSeparator: SEPARATOR_PRESETS.default, includeSizeMetadata: false,
+        indexFormat: 'Tree',
         indexBranch: "├── ", indexEnd: "└── ", indexPipe: "│   ", indexSpace: "    ",
         tokenLimit: null,
         optimizeSizeLimitKB: null,
@@ -116,7 +124,9 @@ export function applyLoadedConfig(config) {
         const checkboxId = `${key}Checkbox`;
         const inputId = `${key}Input`;
         const selectId = `${key}Select`;
-        const element = ui[checkboxId] || ui[inputId] || ui[selectId] || document.getElementById(key); // Fallback
+        // Construct element access string dynamically
+        const uiKey = Object.keys(ui).find(k => k.toLowerCase() === checkboxId.toLowerCase() || k.toLowerCase() === inputId.toLowerCase() || k.toLowerCase() === selectId.toLowerCase());
+        const element = uiKey ? ui[uiKey] : document.getElementById(key); // Fallback
 
         if (element) {
             const value = optionsToApply[key] ?? outputDefaults[key];
@@ -146,17 +156,16 @@ export function applyLoadedConfig(config) {
                 element.value = (value === null || value === undefined) ? "" : value;
             }
         } else {
-            if (key !== 'optimizeTokenLimit') {
+            if (key !== 'optimizeTokenLimit') { // Avoid warning for future fields
                 console.warn(`UI element for output option '${key}' not found.`);
             }
         }
     });
 
-    // Update index options visibility based on includeIndex state
+    // Update UI visibility based on loaded state
     if (ui.includeIndexCheckbox && ui.indexOptionsContainer) {
         ui.indexOptionsContainer.style.display = ui.includeIndexCheckbox.checked ? 'block' : 'none';
     }
-    // Update index chars visibility based on indexFormat state
     if (ui.indexFormatSelect && ui.indexCharsContainer) {
         ui.indexCharsContainer.style.display = ui.indexFormatSelect.value === 'Tree' ? 'block' : 'none';
     }
@@ -176,7 +185,7 @@ export function invalidatePresetSelection() {
         ui.filterPresetsSelect.value = "";
         if (ui.deletePresetBtn) hideElement(ui.deletePresetBtn);
     }
-    // Also potentially mark separator as 'custom' if input changes
+    // Check separator preset consistency
     if (ui.fileSeparatorPresetSelect && ui.fileSeparatorPresetSelect.value !== 'custom') {
         const currentInput = ui.fileSeparatorInput?.value;
         const presetValue = SEPARATOR_PRESETS[ui.fileSeparatorPresetSelect.value];
@@ -224,18 +233,23 @@ export function handleResetSettings() {
     if (outputOptionsPanel) {
         const cardCheckboxes = [
             ui.includeIndexCheckbox, ui.addLineNumbersCheckbox, ui.wrapCodeBlocksCheckbox,
-            ui.skipBinaryContentCheckbox, ui.injectLanguageHintCheckbox, ui.injectLineCountCheckbox,
+            ui.skipBinaryContentCheckbox,
+            ui.stripCommentsCheckbox, ui.minifyCodeCheckbox, ui.runFormatterCheckbox, // New Transformations
+            ui.injectLanguageHintCheckbox, ui.injectLineCountCheckbox,
             ui.injectCharCountCheckbox, ui.injectTokenCountCheckbox, ui.includeSizeMetadataCheckbox
         ];
         const cardDefaults = {
             includeIndex: true, addLineNumbers: false, wrapCodeBlocks: true, skipBinaryContent: false,
+            stripComments: false, minifyCode: false, runFormatter: false, // New defaults
             injectLanguageHint: false, injectLineCount: false, injectCharCount: false, injectTokenCount: false,
             includeSizeMetadata: false
         };
         cardCheckboxes.forEach(checkbox => {
             if (checkbox && checkbox.id) {
                 const card = outputOptionsPanel.querySelector(`.toggle-card[data-target="${checkbox.id}"]`);
-                const defaultValue = cardDefaults[checkbox.id.replace('Checkbox', '')] ?? false;
+                // Derive key name from ID (e.g., 'includeIndexCheckbox' -> 'includeIndex')
+                const keyName = checkbox.id.replace('Checkbox', '');
+                const defaultValue = cardDefaults[keyName] ?? false;
                 checkbox.checked = defaultValue;
                 if (card) updateToggleCardVisuals(card, defaultValue);
             }
@@ -243,9 +257,9 @@ export function handleResetSettings() {
     } else { console.warn("Output options panel not found during reset."); }
 
     if (ui.metadataCommentStyleSelect) ui.metadataCommentStyleSelect.value = 'code';
-    if (ui.fileSeparatorPresetSelect) ui.fileSeparatorPresetSelect.value = 'default'; // Reset preset dropdown
-    if (ui.fileSeparatorInput) ui.fileSeparatorInput.value = SEPARATOR_PRESETS.default; // Reset input to default preset value
-    if (ui.indexFormatSelect) ui.indexFormatSelect.value = 'Tree'; // Reset index format
+    if (ui.fileSeparatorPresetSelect) ui.fileSeparatorPresetSelect.value = 'default';
+    if (ui.fileSeparatorInput) ui.fileSeparatorInput.value = SEPARATOR_PRESETS.default;
+    if (ui.indexFormatSelect) ui.indexFormatSelect.value = 'Tree';
     if (ui.indexBranchInput) ui.indexBranchInput.value = "├── ";
     if (ui.indexEndInput) ui.indexEndInput.value = "└── ";
     if (ui.indexPipeInput) ui.indexPipeInput.value = "│   ";
