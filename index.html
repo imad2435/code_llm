@@ -19,10 +19,10 @@
     <link rel="stylesheet" href="css/pills.css">
     <link rel="stylesheet" href="css/input-groups.css">
     <link rel="stylesheet" href="css/misc-components.css">
-    <!-- End Component CSS Files -->
+
     <link rel="stylesheet" href="css/panels.css">
     <link rel="stylesheet" href="css/treeview.css">
-    <!-- End Link External CSS Files -->
+    <link rel="stylesheet" href="css/changelog.css"> <!-- New CSS Link -->
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="js/lucide.min.js"></script>
@@ -80,7 +80,13 @@
                         class="w-4 h-4 mr-1"></i><span>Show Excluded</span></button></div>
         </div>
         <div id="pane-command-center" class="pane">
-            <div class="pane-header"><i data-lucide="sliders-horizontal"></i><span>Controls & Configuration</span></div>
+            <div class="pane-header">
+                <i data-lucide="sliders-horizontal"></i><span>Controls & Configuration</span>
+                <!-- Added Version Info Button Here -->
+                <button id="versionInfoBtn" title="View Version & Changelog"
+                    class="apex-button apex-button-compact ml-auto hidden"><i data-lucide="history"
+                        class="w-4 h-4"></i></button>
+            </div>
             <div class="pane-content flex flex-col">
                 <div id="commandActions" class="flex gap-2 mb-6 items-center flex-shrink-0"><button
                         id="generateTextButton"
@@ -93,7 +99,7 @@
                             id="resetSettingsBtn" title="Reset All Options to Default" class="apex-button"><i
                                 data-lucide="rotate-ccw" class="w-4 h-4"></i><span>Reset</span></button></div>
                 </div>
-                <!-- Updated Config Hub Grid Layout -->
+                <!-- Config Hub Grid Layout -->
                 <div id="configHub" class="grid grid-cols-3 gap-4 mb-auto flex-shrink-0">
                     <!-- Row 1 -->
                     <div id="commonExclusionsBtn" class="config-card" role="button" tabindex="0"
@@ -114,14 +120,14 @@
                             data-lucide="list-filter"></i><span>Extensions</span></div>
                     <div id="sizeOptimizerBtn" class="config-card" role="button" tabindex="0"
                         title="Optimize selection by size limit" aria-haspopup="dialog" aria-expanded="false"><i
-                            data-lucide="scissors"></i><span>Size Optimizer</span></div> <!-- NEW CARD -->
+                            data-lucide="scissors"></i><span>Size Optimizer</span></div>
                     <!-- Row 3 -->
                     <div id="defaultSelectionBtn" class="config-card" role="button" tabindex="0"
                         title="Configure default file selection" aria-haspopup="dialog" aria-expanded="false"><i
                             data-lucide="check-check"></i><span>Initial Selection</span></div>
                     <!-- Add Spacer Divs if needed for alignment, or adjust grid columns -->
-                    <div class="config-card opacity-0 pointer-events-none"></div> <!-- Spacer -->
-                    <div class="config-card opacity-0 pointer-events-none"></div> <!-- Spacer -->
+                    <div class="config-card opacity-0 pointer-events-none"></div>
+                    <div class="config-card opacity-0 pointer-events-none"></div>
                 </div>
                 <div id="countsDisplay" class="flex-shrink-0"><span id="tokenCount" class="whitespace-nowrap">Tokens:
                         --</span><span id="lineCount" class="whitespace-nowrap">Lines: --</span><span id="charCount"
@@ -317,13 +323,7 @@
                 <!-- General Section -->
                 <div class="config-section">
                     <h4>General</h4>
-                    <div class="toggle-card-grid-2col">
-                        <div class="toggle-card" data-target="includeIndex" role="checkbox" aria-checked="true"
-                            tabindex="0" aria-labelledby="label-text-includeIndex"><input id="includeIndex"
-                                type="checkbox" class="toggle-checkbox hidden" checked><i class="state-icon"
-                                data-lucide="check-square"></i><span class="label-text"
-                                id="label-text-includeIndex">Show Index</span><i class="feature-icon"
-                                data-lucide="list-checks"></i></div>
+                    <div class="toggle-card-grid-2col mb-3">
                         <div class="toggle-card" data-target="addLineNumbers" role="checkbox" aria-checked="false"
                             tabindex="0" aria-labelledby="label-text-addLineNumbers"><input id="addLineNumbers"
                                 type="checkbox" class="toggle-checkbox hidden"><i class="state-icon"
@@ -340,6 +340,67 @@
                                 type="checkbox" class="toggle-checkbox hidden"><i class="state-icon"
                                 data-lucide="square"></i><span class="label-text" id="label-text-skipBinaryContent">Skip
                                 Binary</span><i class="feature-icon" data-lucide="ban"></i></div>
+                    </div>
+                </div>
+                <!-- Transformations Section -->
+                <div class="config-section">
+                    <h4>Transformation</h4>
+                    <div class="toggle-card-grid-auto mb-3">
+                        <div class="toggle-card" data-target="stripComments" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="label-text-stripComments"
+                            title="Remove comments (//, /* */, #, etc.)">
+                            <input id="stripComments" type="checkbox" class="toggle-checkbox hidden">
+                            <i class="state-icon" data-lucide="square"></i>
+                            <span class="label-text" id="label-text-stripComments">Strip Comments</span>
+                            <i class="feature-icon" data-lucide="message-square-x"></i> <!-- Changed icon -->
+                        </div>
+                        <div class="toggle-card" data-target="minifyCode" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="label-text-minifyCode"
+                            title="Basic minify JS/CSS (remove extra whitespace/newlines). Experimental.">
+                            <input id="minifyCode" type="checkbox" class="toggle-checkbox hidden">
+                            <i class="state-icon" data-lucide="square"></i>
+                            <span class="label-text" id="label-text-minifyCode">Minify JS/CSS</span>
+                            <i class="feature-icon" data-lucide="minimize-2"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-1">Transformations run in order: Strip -> Minify.</p>
+                </div>
+                <!-- Index Section -->
+                <div class="config-section">
+                    <h4>Index / File List</h4>
+                    <div class="toggle-card mb-3" data-target="includeIndex" role="checkbox" aria-checked="true"
+                        tabindex="0" aria-labelledby="label-text-includeIndex">
+                        <input id="includeIndex" type="checkbox" class="toggle-checkbox hidden" checked>
+                        <i class="state-icon" data-lucide="check-square"></i>
+                        <span class="label-text" id="label-text-includeIndex">Include Index at Start</span>
+                        <i class="feature-icon" data-lucide="list-checks"></i>
+                    </div>
+                    <div id="indexOptionsContainer">
+                        <label for="indexFormatSelect" class="config-label">Index Format:</label>
+                        <select id="indexFormatSelect" class="apex-select mb-3">
+                            <option value="Tree" selected>Tree Structure</option>
+                            <option value="Markdown">Markdown List</option>
+                            <option value="JSON">JSON Structure</option>
+                            <option value="List">Simple File List</option>
+                        </select>
+                        <!-- Index Chars Section - Moved inside Index Options -->
+                        <div id="indexCharsContainer" class="mt-2">
+                            <h5 class="text-xs font-semibold text-gray-400 mb-2">Tree Format Characters:</h5>
+                            <div class="grid grid-cols-2 gap-x-4 gap-y-2">
+                                <div><label for="indexBranch" class="config-label !mb-0.5">Branch:</label><input
+                                        type="text" id="indexBranch" class="apex-input font-mono text-sm !w-20 !mb-0"
+                                        value="├── "></div>
+                                <div><label for="indexEnd" class="config-label !mb-0.5">End:</label><input type="text"
+                                        id="indexEnd" class="apex-input font-mono text-sm !w-20 !mb-0" value="└── ">
+                                </div>
+                                <div><label for="indexPipe" class="config-label !mb-0.5">Pipe:</label><input type="text"
+                                        id="indexPipe" class="apex-input font-mono text-sm !w-20 !mb-0" value="│   ">
+                                </div>
+                                <div><label for="indexSpace" class="config-label !mb-0.5">Space:</label><input
+                                        type="text" id="indexSpace" class="apex-input font-mono text-sm !w-20 !mb-0"
+                                        value="    "></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <!-- Metadata Section -->
@@ -379,31 +440,26 @@
                 </div>
                 <!-- Separator Section -->
                 <div class="config-section">
-                    <h4>File Separator</h4><label for="fileSeparator" class="config-label">Format:</label><input
-                        type="text" id="fileSeparator" class="apex-input font-mono text-sm"
+                    <h4>File Separator</h4>
+                    <label for="fileSeparatorPresetSelect" class="config-label">Separator Preset:</label>
+                    <select id="fileSeparatorPresetSelect" class="apex-select mb-2">
+                        <option value="default" selected>Default</option>
+                        <option value="detailed">Detailed</option>
+                        <option value="markdown_h2">Markdown H2</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                    <label for="fileSeparator" class="config-label">Custom Separator Format:</label>
+                    <input type="text" id="fileSeparator" class="apex-input font-mono text-sm"
                         value="//--- File: {path} ---//">
-                    <p class="text-xs text-gray-400 mt-1">Use <code>{path}</code>. Add <code>{size}</code> if checkbox
-                        below is checked.</p>
+                    <p class="text-xs text-gray-400 mt-1">Available: <code>{path}</code>, <code>{language}</code>,
+                        <code>{extension}</code>. Add <code>{size}</code> if checkbox below is checked.
+                    </p>
                     <div class="toggle-card mt-2" data-target="includeSizeMetadata" role="checkbox" aria-checked="false"
                         tabindex="0" aria-labelledby="label-text-includeSizeMetadata"><input type="checkbox"
                             id="includeSizeMetadata" class="toggle-checkbox hidden"><i class="state-icon"
                             data-lucide="square"></i><span class="label-text"
                             id="label-text-includeSizeMetadata">Include Size <code>{size}</code></span><i
                             class="feature-icon" data-lucide="ruler"></i></div>
-                </div>
-                <!-- Index Chars Section -->
-                <div class="config-section">
-                    <h4>Directory Index Characters</h4>
-                    <div class="grid grid-cols-2 gap-x-4 gap-y-2">
-                        <div><label for="indexBranch" class="config-label">Branch:</label><input type="text"
-                                id="indexBranch" class="apex-input font-mono text-sm !w-20" value="├── "></div>
-                        <div><label for="indexEnd" class="config-label">End:</label><input type="text" id="indexEnd"
-                                class="apex-input font-mono text-sm !w-20" value="└── "></div>
-                        <div><label for="indexPipe" class="config-label">Pipe:</label><input type="text" id="indexPipe"
-                                class="apex-input font-mono text-sm !w-20" value="│   "></div>
-                        <div><label for="indexSpace" class="config-label">Space:</label><input type="text"
-                                id="indexSpace" class="apex-input font-mono text-sm !w-20" value="    "></div>
-                    </div>
                 </div>
                 <!-- Token Limit Section -->
                 <div class="config-section">
@@ -423,7 +479,6 @@
                     <p class="text-xs text-gray-400 mt-1">Uses o200k_base encoding for total output. Leave blank to
                         disable warning.</p>
                 </div>
-                <!-- Output Size Limit Section REMOVED from here -->
             </div>
         </div>
         <div id="panelDefaultSelection" class="contextual-config-panel" role="dialog" aria-modal="true"
@@ -458,7 +513,7 @@ dockerfile
             </div>
         </div>
 
-        <!-- START: New Size Optimizer Panel -->
+        <!-- Size Optimizer Panel -->
         <div id="panelSizeOptimizer" class="contextual-config-panel" role="dialog" aria-modal="true"
             aria-labelledby="sizeOptimizerPanelTitle">
             <div class="config-panel-header"><span id="sizeOptimizerPanelTitle">Size Optimizer</span><button
@@ -488,21 +543,49 @@ dockerfile
                         <i data-lucide="scissors" class="w-4 h-4 mr-1"></i> Apply Limit & Optimize
                     </button>
                     <button id="revertIndexOnlyBtn" class="apex-button text-xs mt-2 w-full justify-center">
-                        <!-- NEW BUTTON -->
                         <i data-lucide="rotate-ccw" class="w-4 h-4 mr-1"></i> Revert Index Only (for selected)
                     </button>
                     <p class="text-xs text-gray-400 mt-1">Revert removes 'Index Only' from currently selected files.</p>
                 </div>
-                <!-- Optional: Placeholder for future token optimization -->
-                <!-- <div class="config-section mt-4 border-t border-gray-700 pt-4 opacity-50">
-                    <h4>Token Optimizer (Future)</h4>
-                    <p class="text-xs text-gray-400 mb-2">Optimize selection by token count (not yet implemented).</p>
-                </div> -->
             </div>
         </div>
-        <!-- END: New Size Optimizer Panel -->
 
     </div>
+
+    <!-- Chrono-Flux Changelog Modal -->
+    <div id="changelogModal" class="chrono-modal hidden" role="dialog" aria-modal="true"
+        aria-labelledby="changelogTitle">
+        <div class="chrono-modal-backdrop"></div>
+        <div class="chrono-modal-content">
+            <button id="changelogCloseBtn" class="chrono-modal-close" aria-label="Close Changelog">
+                <i data-lucide="x"></i>
+            </button>
+            <div class="chrono-modal-body">
+                <!-- Left Side: Current Version -->
+                <div class="chrono-current-version-pane">
+                    <h2 id="changelogTitle" class="chrono-title">Version History</h2>
+                    <div class="chrono-current-version-display">
+                        <span class="chrono-current-version-label">Current Version</span>
+                        <span id="changelogCurrentVersion" class="chrono-current-version-number">vX.Y.Z</span>
+                        <span id="changelogCurrentDate" class="chrono-current-version-date">YYYY-MM-DD</span>
+                    </div>
+                    <div class="chrono-project-info">
+                        <!-- Optional: Add links or project name here -->
+                        <p>CodeLLM Quantum Flow</p>
+                    </div>
+                </div>
+                <!-- Right Side: Timeline -->
+                <div class="chrono-timeline-pane">
+                    <div id="changelogTimeline" class="chrono-timeline">
+                        <!-- Timeline nodes and details will be injected here by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- End Changelog Modal -->
+
+
     <div id="loadingIndicator" aria-live="assertive" aria-atomic="true">
         <div class="spinner" role="status" aria-label="Loading"></div><span id="loadingMessage">Processing...</span>
     </div>

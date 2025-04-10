@@ -21,7 +21,7 @@ export const panePreview = document.getElementById('pane-preview');
 // --- Navigator Pane Elements ---
 export const navigatorQuickFilter = document.getElementById('navigatorQuickFilter');
 export const directoryStructureDiv = document.getElementById('directoryStructure');
-export const treeControlsDiv = document.getElementById('treeControls'); // Container for tree buttons
+export const treeControlsDiv = document.getElementById('treeControls');
 export const expandAllBtn = document.getElementById('expandAllBtn');
 export const collapseAllBtn = document.getElementById('collapseAllBtn');
 export const selectAllBtn = document.getElementById('selectAllBtn');
@@ -29,7 +29,7 @@ export const deselectAllBtn = document.getElementById('deselectAllBtn');
 export const patternInput = document.getElementById('patternInput');
 export const selectPatternBtn = document.getElementById('selectPatternBtn');
 export const deselectPatternBtn = document.getElementById('deselectPatternBtn');
-export const toggleShowExcludedBtn = document.getElementById('toggleShowExcludedBtn'); // Toggle Button
+export const toggleShowExcludedBtn = document.getElementById('toggleShowExcludedBtn');
 
 // --- Command Center Elements ---
 export const commandActionsDiv = document.getElementById('commandActions');
@@ -37,7 +37,7 @@ export const generateTextButton = document.getElementById('generateTextButton');
 export const generateBtnSpinner = generateTextButton.querySelector('.spinner');
 export const generateBtnIcon = generateTextButton.querySelector('.icon');
 export const generateBtnText = generateTextButton.querySelector('.button-text');
-export const presetsConfigBtn = document.getElementById('presetsConfigBtn'); // Triggers preset panel
+export const presetsConfigBtn = document.getElementById('presetsConfigBtn');
 export const resetSettingsBtn = document.getElementById('resetSettingsBtn');
 
 export const configHubDiv = document.getElementById('configHub');
@@ -48,17 +48,17 @@ export const sizeFiltersBtn = document.getElementById('sizeFiltersBtn');
 export const outputOptionsBtn = document.getElementById('outputOptionsBtn');
 export const extensionFiltersBtn = document.getElementById('extensionFiltersBtn');
 export const defaultSelectionBtn = document.getElementById('defaultSelectionBtn');
-export const sizeOptimizerBtn = document.getElementById('sizeOptimizerBtn'); // NEW CARD BUTTON
+export const sizeOptimizerBtn = document.getElementById('sizeOptimizerBtn');
 
 export const countsDisplayDiv = document.getElementById('countsDisplay');
 export const tokenCountDiv = document.getElementById('tokenCount');
 export const lineCountDiv = document.getElementById('lineCount');
 export const charCountDiv = document.getElementById('charCount');
 export const tokenLimitWarningDiv = document.getElementById('tokenLimitWarning');
+export const versionInfoBtn = document.getElementById('versionInfoBtn'); // New Export
 
 // --- Preview Pane Elements ---
 export const monacoEditorContainer = document.getElementById('monacoEditorContainer');
-// The editor instance itself will be managed in state.js
 export const previewActionsDiv = document.getElementById('previewActions');
 export const copyButton = document.getElementById('copyButton');
 export const downloadButton = document.getElementById('downloadButton');
@@ -107,9 +107,13 @@ export const injectLanguageHintCheckbox = document.getElementById('injectLanguag
 export const injectLineCountCheckbox = document.getElementById('injectLineCount');
 export const injectCharCountCheckbox = document.getElementById('injectCharCount');
 export const injectTokenCountCheckbox = document.getElementById('injectTokenCount');
-export const metadataCommentStyleSelect = document.getElementById('metadataCommentStyleSelect'); // NEW
+export const metadataCommentStyleSelect = document.getElementById('metadataCommentStyleSelect');
+export const fileSeparatorPresetSelect = document.getElementById('fileSeparatorPresetSelect'); // New
 export const fileSeparatorInput = document.getElementById('fileSeparator');
 export const includeSizeMetadataCheckbox = document.getElementById('includeSizeMetadata');
+export const indexFormatSelect = document.getElementById('indexFormatSelect'); // New
+export const indexOptionsContainer = document.getElementById('indexOptionsContainer'); // New - container for index format/chars
+export const indexCharsContainer = document.getElementById('indexCharsContainer'); // New - specific container for tree chars
 export const indexBranchInput = document.getElementById('indexBranch');
 export const indexEndInput = document.getElementById('indexEnd');
 export const indexPipeInput = document.getElementById('indexPipe');
@@ -118,12 +122,23 @@ export const tokenLimitInput = document.getElementById('tokenLimitInput');
 export const optimizeSizeLimitKBInput = document.getElementById('optimizeSizeLimitKB');
 // export const optimizeTokenLimitInput = document.getElementById('optimizeTokenLimit'); // For future use
 export const applySizeLimitBtn = document.getElementById('applySizeLimitBtn');
-export const revertIndexOnlyBtn = document.getElementById('revertIndexOnlyBtn'); // NEW REVERT BUTTON
+export const revertIndexOnlyBtn = document.getElementById('revertIndexOnlyBtn');
+
+// New Transformation Checkboxes (inside Output Formatting Panel)
+export const stripCommentsCheckbox = document.getElementById('stripComments');
+export const minifyCodeCheckbox = document.getElementById('minifyCode');
 
 // Default Extensions Panel (Initial Selection Panel)
 export const defaultExtensionsTextarea = document.getElementById('defaultExtensionsTextarea');
 export const saveDefaultExtensionsBtn = document.getElementById('saveDefaultExtensionsBtn');
 export const resetDefaultExtensionsBtn = document.getElementById('resetDefaultExtensionsBtn');
 
+// --- Changelog Modal Elements ---
+export const changelogModal = document.getElementById('changelogModal');
+export const changelogCloseBtn = document.getElementById('changelogCloseBtn');
+export const changelogCurrentVersion = document.getElementById('changelogCurrentVersion');
+export const changelogCurrentDate = document.getElementById('changelogCurrentDate');
+export const changelogTimeline = document.getElementById('changelogTimeline');
+
 // Extension Filters Panel
-export const extensionFiltersContent = document.getElementById('extensionFiltersContent'); // Content area within the panel
+export const extensionFiltersContent = document.getElementById('extensionFiltersContent'); 

@@ -9,6 +9,7 @@ import { hideElement, showTemporaryFeedback } from '../ui/helpers.js';
 import { populatePresetDropdown } from './presets.js';
 import { closeCurrentlyOpenPanel } from '../ui/panels.js';
 import { updateToggleShowExcludedButton, updateExclusionCardVisuals, updateToggleCardVisuals } from '../handlers/eventListeners.js';
+import { SEPARATOR_PRESETS } from './separatorPresets.js';
 
 /**
  * Gets the current configuration settings from the UI elements.
@@ -29,20 +30,28 @@ export function getCurrentConfig() {
             addLineNumbers: ui.addLineNumbersCheckbox?.checked ?? false,
             wrapCodeBlocks: ui.wrapCodeBlocksCheckbox?.checked ?? true,
             skipBinaryContent: ui.skipBinaryContentCheckbox?.checked ?? false,
+            // Transformations
+            stripComments: ui.stripCommentsCheckbox?.checked ?? false,
+            minifyCode: ui.minifyCodeCheckbox?.checked ?? false,
+            // runFormatter: ui.runFormatterCheckbox?.checked ?? false, // Removed
+            // Metadata
             injectLanguageHint: ui.injectLanguageHintCheckbox?.checked ?? false,
             injectLineCount: ui.injectLineCountCheckbox?.checked ?? false,
             injectCharCount: ui.injectCharCountCheckbox?.checked ?? false,
             injectTokenCount: ui.injectTokenCountCheckbox?.checked ?? false,
             metadataStyle: ui.metadataCommentStyleSelect?.value ?? 'code',
-            fileSeparator: ui.fileSeparatorInput?.value ?? "//--- File: {path} ---//",
+            // Separator
+            fileSeparator: ui.fileSeparatorInput?.value ?? SEPARATOR_PRESETS.default,
             includeSizeMetadata: ui.includeSizeMetadataCheckbox?.checked ?? false,
+            // Index
+            indexFormat: ui.indexFormatSelect?.value ?? 'Tree',
             indexBranch: ui.indexBranchInput?.value ?? "├── ",
             indexEnd: ui.indexEndInput?.value ?? "└── ",
             indexPipe: ui.indexPipeInput?.value ?? "│   ",
             indexSpace: ui.indexSpaceInput?.value ?? "    ",
+            // Limits & Optimization
             tokenLimit: ui.tokenLimitInput?.value ? parseInt(ui.tokenLimitInput.value, 10) : null,
-            optimizeSizeLimitKB: ui.optimizeSizeLimitKBInput?.value ? parseInt(ui.optimizeSizeLimitKBInput.value, 10) : null, // Added
-            // optimizeTokenLimit: ui.optimizeTokenLimitInput?.value ? parseInt(ui.optimizeTokenLimitInput.value, 10) : null, // For future use
+            optimizeSizeLimitKB: ui.optimizeSizeLimitKBInput?.value ? parseInt(ui.optimizeSizeLimitKBInput.value, 10) : null,
         }
     };
 
@@ -100,21 +109,27 @@ export function applyLoadedConfig(config) {
     const outputOptionsPanel = ui.panelOutputOptions;
     const outputDefaults = {
         includeIndex: true, addLineNumbers: false, wrapCodeBlocks: true, skipBinaryContent: false,
+        stripComments: false, minifyCode: false, // Removed runFormatter default
         injectLanguageHint: false, injectLineCount: false, injectCharCount: false, injectTokenCount: false,
         metadataStyle: 'code',
-        fileSeparator: "//--- File: {path} ---//", includeSizeMetadata: false,
+        fileSeparator: SEPARATOR_PRESETS.default, includeSizeMetadata: false,
+        indexFormat: 'Tree',
         indexBranch: "├── ", indexEnd: "└── ", indexPipe: "│   ", indexSpace: "    ",
         tokenLimit: null,
-        optimizeSizeLimitKB: null, // Added default
-        // optimizeTokenLimit: null // For future use
+        optimizeSizeLimitKB: null,
     };
     const optionsToApply = config.outputOptions || {};
+
     Object.keys(outputDefaults).forEach(key => {
-        // Construct potential IDs based on key
+        // Skip runFormatter if it somehow exists in old config data
+        if (key === 'runFormatter') return;
+
         const checkboxId = `${key}Checkbox`;
         const inputId = `${key}Input`;
         const selectId = `${key}Select`;
-        const element = ui[checkboxId] || ui[inputId] || ui[selectId] || document.getElementById(key); // Fallback to direct ID
+        // Construct element access string dynamically
+        const uiKey = Object.keys(ui).find(k => k.toLowerCase() === checkboxId.toLowerCase() || k.toLowerCase() === inputId.toLowerCase() || k.toLowerCase() === selectId.toLowerCase());
+        const element = uiKey ? ui[uiKey] : document.getElementById(key); // Fallback
 
         if (element) {
             const value = optionsToApply[key] ?? outputDefaults[key];
@@ -123,21 +138,40 @@ export function applyLoadedConfig(config) {
             if (element.type === 'checkbox') {
                 element.checked = Boolean(value);
                 if (card) { updateToggleCardVisuals(card, element.checked); }
-                else { /* Standard checkbox like includeSizeMetadata - no card visual */ }
             } else if (element.tagName.toLowerCase() === 'select') {
                 element.value = value;
-                // Ensure the value actually exists as an option, otherwise fallback
-                if (element.value !== value) { element.value = outputDefaults[key]; }
-            } else { // Includes text, number inputs
+                if (element.value !== value) { // If value is invalid for select, reset to default
+                    element.value = outputDefaults[key];
+                }
+                // Special handling for separator preset matching
+                if (element.id === 'fileSeparatorPresetSelect') {
+                    const separatorString = optionsToApply.fileSeparator ?? outputDefaults.fileSeparator;
+                    let matchedPreset = 'custom';
+                    for (const [presetKey, presetValue] of Object.entries(SEPARATOR_PRESETS)) {
+                        if (presetValue === separatorString) {
+                            matchedPreset = presetKey;
+                            break;
+                        }
+                    }
+                    element.value = matchedPreset;
+                }
+            } else {
                 element.value = (value === null || value === undefined) ? "" : value;
             }
         } else {
-            // Only log warning if the key isn't one we expect to sometimes miss (like future token optimizer)
-            if (key !== 'optimizeTokenLimit') {
+            if (key !== 'optimizeTokenLimit') { // Avoid warning for future fields
                 console.warn(`UI element for output option '${key}' not found.`);
             }
         }
     });
+
+    // Update UI visibility based on loaded state
+    if (ui.includeIndexCheckbox && ui.indexOptionsContainer) {
+        ui.indexOptionsContainer.style.display = ui.includeIndexCheckbox.checked ? 'block' : 'none';
+    }
+    if (ui.indexFormatSelect && ui.indexCharsContainer) {
+        ui.indexCharsContainer.style.display = ui.indexFormatSelect.value === 'Tree' ? 'block' : 'none';
+    }
 
     reFilterCurrentTree();
     checkTokenLimit();
@@ -153,6 +187,14 @@ export function invalidatePresetSelection() {
     if (ui.filterPresetsSelect && ui.filterPresetsSelect.value !== "") {
         ui.filterPresetsSelect.value = "";
         if (ui.deletePresetBtn) hideElement(ui.deletePresetBtn);
+    }
+    // Check separator preset consistency
+    if (ui.fileSeparatorPresetSelect && ui.fileSeparatorPresetSelect.value !== 'custom') {
+        const currentInput = ui.fileSeparatorInput?.value;
+        const presetValue = SEPARATOR_PRESETS[ui.fileSeparatorPresetSelect.value];
+        if (currentInput !== presetValue) {
+            ui.fileSeparatorPresetSelect.value = 'custom';
+        }
     }
 }
 
@@ -194,18 +236,24 @@ export function handleResetSettings() {
     if (outputOptionsPanel) {
         const cardCheckboxes = [
             ui.includeIndexCheckbox, ui.addLineNumbersCheckbox, ui.wrapCodeBlocksCheckbox,
-            ui.skipBinaryContentCheckbox, ui.injectLanguageHintCheckbox, ui.injectLineCountCheckbox,
+            ui.skipBinaryContentCheckbox,
+            ui.stripCommentsCheckbox, ui.minifyCodeCheckbox, // Removed runFormatterCheckbox
+            ui.injectLanguageHintCheckbox, ui.injectLineCountCheckbox,
             ui.injectCharCountCheckbox, ui.injectTokenCountCheckbox, ui.includeSizeMetadataCheckbox
         ];
         const cardDefaults = {
             includeIndex: true, addLineNumbers: false, wrapCodeBlocks: true, skipBinaryContent: false,
+            stripComments: false, minifyCode: false, // Removed runFormatter default
             injectLanguageHint: false, injectLineCount: false, injectCharCount: false, injectTokenCount: false,
             includeSizeMetadata: false
         };
         cardCheckboxes.forEach(checkbox => {
+            // Check if checkbox exists before accessing properties
             if (checkbox && checkbox.id) {
                 const card = outputOptionsPanel.querySelector(`.toggle-card[data-target="${checkbox.id}"]`);
-                const defaultValue = cardDefaults[checkbox.id.replace('Checkbox', '')] ?? false;
+                // Derive key name from ID (e.g., 'includeIndexCheckbox' -> 'includeIndex')
+                const keyName = checkbox.id.replace('Checkbox', '');
+                const defaultValue = cardDefaults[keyName] ?? false;
                 checkbox.checked = defaultValue;
                 if (card) updateToggleCardVisuals(card, defaultValue);
             }
@@ -213,14 +261,23 @@ export function handleResetSettings() {
     } else { console.warn("Output options panel not found during reset."); }
 
     if (ui.metadataCommentStyleSelect) ui.metadataCommentStyleSelect.value = 'code';
-    if (ui.fileSeparatorInput) ui.fileSeparatorInput.value = "//--- File: {path} ---//";
+    if (ui.fileSeparatorPresetSelect) ui.fileSeparatorPresetSelect.value = 'default';
+    if (ui.fileSeparatorInput) ui.fileSeparatorInput.value = SEPARATOR_PRESETS.default;
+    if (ui.indexFormatSelect) ui.indexFormatSelect.value = 'Tree';
     if (ui.indexBranchInput) ui.indexBranchInput.value = "├── ";
     if (ui.indexEndInput) ui.indexEndInput.value = "└── ";
     if (ui.indexPipeInput) ui.indexPipeInput.value = "│   ";
     if (ui.indexSpaceInput) ui.indexSpaceInput.value = "    ";
     if (ui.tokenLimitInput) ui.tokenLimitInput.value = "";
-    if (ui.optimizeSizeLimitKBInput) ui.optimizeSizeLimitKBInput.value = ""; // Reset new input
-    // if (ui.optimizeTokenLimitInput) ui.optimizeTokenLimitInput.value = ""; // For future use
+    if (ui.optimizeSizeLimitKBInput) ui.optimizeSizeLimitKBInput.value = "";
+
+    // Update visibility based on defaults
+    if (ui.includeIndexCheckbox && ui.indexOptionsContainer) {
+        ui.indexOptionsContainer.style.display = ui.includeIndexCheckbox.checked ? 'block' : 'none';
+    }
+    if (ui.indexFormatSelect && ui.indexCharsContainer) {
+        ui.indexCharsContainer.style.display = ui.indexFormatSelect.value === 'Tree' ? 'block' : 'none';
+    }
 
     const defaultShowExcluded = false;
     setState({ showExcludedFiles: defaultShowExcluded });

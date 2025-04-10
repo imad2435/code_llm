@@ -93,3 +93,148 @@ export function matchesPattern(path, pattern) {
 
     return false;
 }
+
+/**
+ * Strips comments from code text based on language hint.
+ * Note: Uses regex, may not be perfect for edge cases (e.g., comments in strings).
+ * @param {string} text - The code text.
+ * @param {string} langHint - Language hint (e.g., 'javascript', 'python', 'html', 'css').
+ * @returns {string} - Code text with comments removed.
+ */
+export function stripComments(text, langHint) {
+    if (!text) return '';
+    try {
+        let blockCommentRegex, lineCommentStr;
+        const isJsFamily = ['javascript', 'typescript', 'jsx', 'tsx'].includes(langHint); // Languages needing regex literal check
+
+        switch (langHint) {
+            case 'javascript':
+            case 'typescript':
+            case 'jsx': // Treat JSX like JS for comments/regex
+            case 'tsx':
+            case 'java':
+            case 'c':
+            case 'cpp':
+            case 'csharp':
+            case 'go':
+            case 'rust':
+            case 'swift':
+            case 'kotlin':
+            case 'dart':
+            case 'css':
+            case 'scss':
+            case 'sass':
+                blockCommentRegex = /\/\*[\s\S]*?\*\//g;
+                lineCommentStr = '//';
+                break;
+            case 'python':
+            case 'ruby':
+            case 'perl':
+            case 'r':
+            case 'bash':
+                blockCommentRegex = null;
+                lineCommentStr = '#';
+                break;
+            case 'html':
+            case 'xml':
+                return text.replace(/<!--[\s\S]*?-->/g, ''); // Handle these separately
+            default:
+                return text; // No specific rules known
+        }
+
+        let noBlockComments = blockCommentRegex ? text.replace(blockCommentRegex, '') : text;
+
+        if (!lineCommentStr) return noBlockComments;
+
+        const lines = noBlockComments.split('\n');
+        const processedLines = lines.map(line => {
+            let inString = null; // null, 'single', 'double', 'template'
+            let inRegex = false; // Track regex literal state for JS-like languages
+            let commentIndex = -1;
+            let lastMeaningfulChar = null; // To help detect regex vs division
+
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                const prevChar = i > 0 ? line[i - 1] : null;
+                const nextChar = line[i + 1];
+
+                if (inString === null && !inRegex && char === lineCommentStr[0] && (lineCommentStr.length === 1 || nextChar === lineCommentStr[1])) {
+                    // Check if it's part of '*/' which should have been removed already, but as safety
+                    if (prevChar === '*') continue;
+                    commentIndex = i;
+                    break; // Found line comment start
+                }
+
+                // String detection (handling basic escapes)
+                if (!inRegex) { // Don't check strings if we think we are in a regex
+                    if (char === "'" && prevChar !== '\\') {
+                        inString = (inString === 'single') ? null : (inString === null ? 'single' : inString);
+                    } else if (char === '"' && prevChar !== '\\') {
+                        inString = (inString === 'double') ? null : (inString === null ? 'double' : inString);
+                    } else if (isJsFamily && char === '`' && prevChar !== '\\') {
+                        inString = (inString === 'template') ? null : (inString === null ? 'template' : inString);
+                    }
+                }
+
+                // Regex literal detection (basic heuristic for JS-like languages)
+                // Must not be inside a string, must not be escaped
+                if (isJsFamily && inString === null && char === '/' && prevChar !== '\\') {
+                    if (inRegex) {
+                        inRegex = false; // End of regex literal
+                        lastMeaningfulChar = '/'; // Update last char
+                    } else {
+                        // Heuristic: Is it likely start of regex or division?
+                        // Regex often follows operators, keywords, (, [, {, =, :, ,, ?, !, &, |, ; or start of line
+                        const precedingCharTrimmed = line.substring(0, i).trimEnd();
+                        const lastCharBefore = precedingCharTrimmed.length > 0 ? precedingCharTrimmed[precedingCharTrimmed.length - 1] : null;
+                        const likelyRegexStartChars = '(,=:[?&|;{!'; // Include operators etc.
+                        if (i === 0 || likelyRegexStartChars.includes(lastCharBefore)) {
+                            inRegex = true;
+                        }
+                        // If not likely regex start, treat as potential division, don't enter inRegex state
+                    }
+                }
+
+                // Update last meaningful char if not whitespace (used for regex heuristic)
+                if (inString === null && !inRegex && !/\s/.test(char)) {
+                    lastMeaningfulChar = char;
+                }
+            } // End for loop
+
+            return (commentIndex !== -1) ? line.substring(0, commentIndex).trimEnd() : line;
+        }); // End map
+
+        // Join lines back, filtering fully empty lines created by comment removal
+        return processedLines.map(l => l.trimEnd()).filter((l, i, arr) => l.length > 0 || (i + 1 < arr.length && arr[i + 1].length > 0)).join('\n');
+
+    } catch (e) {
+        console.error("Error stripping comments:", e);
+        return text; // Return original on error
+    }
+}
+
+/**
+ * Performs very basic minification (removing extra whitespace and newlines).
+ * Only suitable for JS/CSS where this is generally safe.
+ * @param {string} text - The code text.
+ * @param {string} langHint - Language hint ('javascript' or 'css').
+ * @returns {string} - Minimally modified text.
+ */
+export function basicMinify(text, langHint) {
+    if (!text || (langHint !== 'javascript' && langHint !== 'css')) return text;
+    try {
+        // Replace multiple whitespace chars (including newlines) with a single space,
+        // then remove leading/trailing whitespace from each resulting line.
+        // This is very basic and might break code relying on specific whitespace.
+        let minified = text.replace(/\s+/g, ' ').trim();
+        // For CSS, we might remove spaces around specific characters like {}:;,
+        if (langHint === 'css') {
+            minified = minified.replace(/\s*{\s*/g, '{').replace(/\s*}\s*/g, '}').replace(/\s*;\s*/g, ';').replace(/\s*:\s*/g, ':').replace(/\s*,\s*/g, ',');
+        }
+        // For JS, ; are important, be careful not to remove them inadvertently. This regex is safer.
+        return minified;
+    } catch (e) {
+        console.error("Error during basic minification:", e);
+        return text; // Return original on error
+    }
+}

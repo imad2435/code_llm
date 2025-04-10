@@ -1,10 +1,9 @@
-// File: code_llm/js/core/filtering.js - FINAL with Centralized State Preservation
+// File: code_llm/js/core/filtering.js
 
 import { getCurrentRawTree, getCustomExclusionPatterns, getCustomIncludePatterns, getState } from '../state.js';
 import * as ui from '../uiElements.js';
-// Import captureTreeState and displayFilteredTree from treeView
 import { displayFilteredTree, captureTreeState } from '../ui/treeView.js';
-import { resetOutputArea, displayError, hideElement } from '../ui/helpers.js'; // Added hideElement
+import { resetOutputArea, displayError, hideElement } from '../ui/helpers.js';
 import { matchesPattern as utilMatchesPattern, formatBytes } from '../utils.js';
 
 // Wrapper for pattern matching
@@ -15,10 +14,10 @@ function matchesPattern(path, pattern) {
 
 // Helper to get active exclusion patterns (common + custom)
 function getActiveExclusionPatterns() {
-    const patterns = new Map(); // Use Map to easily store pattern and source
+    const patterns = new Map();
 
     // Common Exclusions (Use current state of checkboxes)
-    const commonDefaults = { // Define defaults here or import if refactored
+    const commonDefaults = {
         commonExcludeIdea: true, commonExcludeVscode: true, commonExcludeNodeModules: true,
         commonExcludeVendor: true, commonExcludePycache: true, commonExcludeTarget: true,
         commonExcludeBuild: true, commonExcludeDist: true,
@@ -36,14 +35,14 @@ function getActiveExclusionPatterns() {
         // Check the current state, not the default attribute
         if (checkbox.checked && checkbox.dataset.pattern && checkbox.id) {
             const pattern = checkbox.dataset.pattern;
-            const label = checkbox.closest('label')?.textContent?.trim() || pattern; // Get label text for better reason
+            const label = checkbox.closest('label')?.textContent?.trim() || pattern;
             patterns.set(pattern, `Common Exclusion: ${label}`);
         }
     });
 
     // Custom Exclusions
     getCustomExclusionPatterns().forEach(pattern => {
-        if (!patterns.has(pattern)) { // Avoid duplicates if also in common
+        if (!patterns.has(pattern)) {
             patterns.set(pattern, `Custom Exclusion: '${pattern}'`);
         }
     });
@@ -67,21 +66,20 @@ function getActiveInclusionPatterns() {
  * Accepts optional preserved state to pass to the display function.
  * @param {object | null} [preservedState=null] - Optional state captured before filtering.
  */
-function filterAndDisplayTree(preservedState = null) { // Added preservedState parameter
+function filterAndDisplayTree(preservedState = null) {
     console.log("[Filtering] Starting filterAndDisplayTree...");
     resetOutputArea();
-    if (ui.directoryStructureDiv) ui.directoryStructureDiv.innerHTML = ''; // Clear previous tree
+    if (ui.directoryStructureDiv) ui.directoryStructureDiv.innerHTML = '';
 
     const rawTree = getCurrentRawTree();
     // console.log(`[Filtering] Received rawTree with ${rawTree.length} items.`); // Less verbose logging
     if (rawTree.length === 0) {
         console.log("[Filtering] Raw tree is empty, cannot filter or display.");
         if (ui.directoryStructureDiv) ui.directoryStructureDiv.innerHTML = '<p class="text-sm text-center text-gray-500 p-4">No files loaded or processed.</p>';
-        // Ensure panel buttons are hidden if no files
         const panelButtons = [ui.commonExclusionsBtn, ui.customPatternsBtn, ui.sizeFiltersBtn, ui.outputOptionsBtn, ui.extensionFiltersBtn, ui.presetsConfigBtn, ui.defaultSelectionBtn];
-        panelButtons.forEach(btn => { if (btn) hideElement(btn); }); // Use hideElement helper
-        if (ui.resetSettingsBtn) hideElement(ui.resetSettingsBtn); // Also hide reset
-        return; // Exit if no raw tree
+        panelButtons.forEach(btn => { if (btn) hideElement(btn); });
+        if (ui.resetSettingsBtn) hideElement(ui.resetSettingsBtn);
+        return;
     }
 
     // Get active rules ONCE per filter run
@@ -97,22 +95,21 @@ function filterAndDisplayTree(preservedState = null) { // Added preservedState p
 
     try {
         processedTree = rawTree.map(file => {
-            // Ensure file and path exist
             if (!file || typeof file.path !== 'string') {
                 console.warn("[Filtering] Skipping invalid item in rawTree:", file);
-                return null; // Skip invalid items
+                return null;
             }
 
             const normalizedPath = file.path.startsWith('/') ? file.path.slice(1) : file.path;
             let isExcluded = false;
-            let exclusionReason = null; // Initialize reason
+            let exclusionReason = null;
 
             // 1. Check Exclusion Patterns (Common + Custom + .git)
             for (const [pattern, reason] of exclusionPatterns.entries()) {
                 if (matchesPattern(normalizedPath, pattern)) {
                     isExcluded = true;
                     exclusionReason = reason;
-                    break; // Stop on first exclusion match
+                    break;
                 }
             }
 
@@ -121,10 +118,8 @@ function filterAndDisplayTree(preservedState = null) { // Added preservedState p
                 const fileSize = file.size ?? 0;
                 if (minSizeBytes !== null && fileSize < minSizeBytes) {
                     isExcluded = true;
-                    // Use formatBytes for user-friendly reason
                     exclusionReason = `Size Filter: Below ${formatBytes(minSizeBytes)}`;
                 }
-                // Check max size only if min size didn't exclude it
                 if (!isExcluded && maxSizeBytes !== null && fileSize > maxSizeBytes) {
                     isExcluded = true;
                     exclusionReason = `Size Filter: Above ${formatBytes(maxSizeBytes)}`;
@@ -142,15 +137,13 @@ function filterAndDisplayTree(preservedState = null) { // Added preservedState p
                 }
                 if (!includedByRule) {
                     isExcluded = true;
-                    // Give a generic reason
                     exclusionReason = `Inclusion Filter: Does not match any inclusion pattern.`;
                 }
             }
 
-            // Return the file object with added exclusionReason, filter out nulls later
             return { ...file, isExcluded, exclusionReason };
 
-        }).filter(Boolean); // Filter out any null items skipped earlier
+        }).filter(Boolean)
 
         // console.log(`[Filtering] Processed tree generated with ${processedTree.length} items.`); // Less verbose logging
 
@@ -163,7 +156,7 @@ function filterAndDisplayTree(preservedState = null) { // Added preservedState p
 
     // console.log(`[Filtering] Calling displayFilteredTree with ${processedTree.length} items and preservedState.`); // Less verbose logging
     // --- Pass preservedState down to displayFilteredTree ---
-    displayFilteredTree(processedTree, preservedState); // Pass it here
+    displayFilteredTree(processedTree, preservedState);
 }
 
 /**
@@ -174,12 +167,12 @@ export function reFilterCurrentTree() {
     if (rawTree && rawTree.length > 0) {
         // console.log("[Filtering] reFilterCurrentTree triggered. Capturing state..."); // Less verbose logging
         // --- Capture state BEFORE filtering ---
-        const previousState = captureTreeState(); // captureTreeState is imported from treeView.js
+        const previousState = captureTreeState();
         // --- Call filter function, passing the captured state ---
         filterAndDisplayTree(previousState);
     } else {
         console.log("[Filtering] reFilterCurrentTree called, but no raw tree exists. Skipping.");
         // If no tree, ensure filter UI reflects this (hide buttons etc)
-        displayFilteredTree([]); // Call display with empty array to hide buttons etc.
+        displayFilteredTree([]);
     }
 }

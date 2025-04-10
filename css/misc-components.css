@@ -6,7 +6,6 @@
     border-radius: 50%;
     border-top-color: var(--accent-primary);
     width: 32px;
-    /* Define base size */
     height: 32px;
     animation: spin 1s linear infinite;
 }
@@ -69,17 +68,10 @@
 
 /* --- Monaco Editor Container --- */
 #monacoEditorContainer {
-    /* Ensure container takes full space - handled by flex-grow and w/h utilities in HTML */
     border: none;
-    /* Remove any potential borders */
-    /* Background color is controlled by Monaco Theme */
     border-radius: 0 0 8px 8px;
-    /* Match pane rounding */
     overflow: hidden;
-    /* Important for Monaco's internal layout */
 }
-
-/* Monaco applies its own focus styling, no need for :focus rule */
 
 /* --- Preview Actions --- */
 #previewActions {

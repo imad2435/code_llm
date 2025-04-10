@@ -26,7 +26,7 @@ function updateExtensionCardState(extension) {
 
     const enabledFileCheckboxes = data.fileCheckboxes.filter(cb => !cb.disabled);
     let isChecked = false; let isIndeterminate = false;
-    let ariaCheckedState = 'false'; // Default ARIA state
+    let ariaCheckedState = 'false';
 
     if (enabledFileCheckboxes.length > 0) {
         const checkedCount = enabledFileCheckboxes.filter(cb => cb.checked && !cb.indeterminate).length;
@@ -56,7 +56,7 @@ function updateExtensionCardState(extension) {
 
     let newIcon = 'square';
     card.classList.remove('active', 'indeterminate');
-    card.setAttribute('aria-checked', ariaCheckedState); // Set ARIA checked state
+    card.setAttribute('aria-checked', ariaCheckedState);
 
     if (isIndeterminate) { newIcon = 'minus-square'; card.classList.add('indeterminate'); }
     else if (isChecked) { newIcon = 'check-square'; card.classList.add('active'); }
@@ -159,7 +159,7 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
                 let startExpanded = false;
                 if (isPreservedExpanded === true) { startExpanded = true; }
                 else if (isPreservedExpanded === false) { startExpanded = false; }
-                else { startExpanded = (level < 1); } // Expand level 0 by default if no preserved state
+                else { startExpanded = (level < 1); }
                 ul.classList.toggle('hidden', !startExpanded);
                 collapseButton.setAttribute('aria-expanded', startExpanded ? 'true' : 'false');
                 updateCollapseIcon(collapseButton, !startExpanded);
@@ -191,14 +191,14 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
         button.type = 'button';
         button.className = 'mr-1 p-0 text-gray-500 hover:text-gray-300 focus:outline-none align-middle tree-collapse-btn bg-transparent border-none cursor-pointer';
         button.innerHTML = '<i data-lucide="chevron-down" class="w-4 h-4 align-middle"></i>';
-        button.setAttribute('aria-expanded', 'true'); // Assume expanded initially
+        button.setAttribute('aria-expanded', 'true');
         return button;
     }
     function appendIcon(element, iconName, colorClass = '') { const icon = document.createElement('i'); icon.setAttribute('data-lucide', iconName); icon.className = `inline-block w-4 h-4 mr-1.5 align-middle ${colorClass}`; element.appendChild(icon); }
     function updateCollapseIcon(button, isHidden) {
         const icon = button.querySelector('[data-lucide]');
         if (icon) icon.setAttribute('data-lucide', isHidden ? 'chevron-right' : 'chevron-down');
-        button.setAttribute('aria-expanded', isHidden ? 'false' : 'true'); // Update ARIA state
+        button.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
     }
     function addDirectoryCheckboxListener(checkbox, li) {
         checkbox.addEventListener('change', function (event) {
@@ -226,8 +226,8 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
             const stateIconEl = document.createElement('i'); stateIconEl.className = 'state-icon'; stateIconEl.setAttribute('data-lucide', 'square'); cardDiv.appendChild(stateIconEl);
             const fileTypeIconName = getIconForFile(`file.${extension === '[no extension]' ? 'txt' : extension.replace('.', '')}`); const fileTypeIconEl = document.createElement('i'); fileTypeIconEl.className = 'file-type-icon'; fileTypeIconEl.setAttribute('data-lucide', fileTypeIconName); cardDiv.appendChild(fileTypeIconEl);
             const nameSpan = document.createElement('span'); nameSpan.className = 'ext-name'; nameSpan.textContent = extension; if (extension.length > 10) { nameSpan.classList.add('long-extension-name'); }
-            nameSpan.id = `ext-name-${extension.replace(/[^a-zA-Z0-9]/g, '-')}`; // Add ID for labelling
-            cardDiv.setAttribute('aria-labelledby', nameSpan.id); // Label the card by the extension name
+            nameSpan.id = `ext-name-${extension.replace(/[^a-zA-Z0-9]/g, '-')}`;
+            cardDiv.setAttribute('aria-labelledby', nameSpan.id);
             cardDiv.appendChild(nameSpan);
             const countSpan = document.createElement('span'); countSpan.className = 'ext-count'; countSpan.textContent = `(${data.count})`; cardDiv.appendChild(countSpan);
             data.cardElement = cardDiv;
@@ -304,7 +304,7 @@ export function updateFileSelectionState(filesToIncludePaths, filesToIndexOnlyPa
             const li = cb.closest('li.file-node');
             const indexOnlyCb = li?.querySelector('.index-only-checkbox');
 
-            if (!path || !indexOnlyCb || !li) return; // Skip if essential elements are missing
+            if (!path || !indexOnlyCb || !li) return;
 
             // --- Only modify if this path was part of the optimizer's decision ---
             if (involvedPaths.has(path)) {
@@ -318,25 +318,23 @@ export function updateFileSelectionState(filesToIncludePaths, filesToIndexOnlyPa
                 } else if (filesToIndexOnlyPaths.has(path)) {
                     targetChecked = true;
                     targetIndexOnly = true;
-                    markedByOptimizer = true; // Mark this change as optimizer-driven
+                    markedByOptimizer = true;
                 }
                 // No else needed, default is false/false if only in involvedPaths but not include/indexOnly (shouldn't happen with current optimizer logic)
 
-                // Update if state differs
                 if (cb.checked !== targetChecked || indexOnlyCb.checked !== targetIndexOnly) {
                     cb.checked = targetChecked;
                     indexOnlyCb.checked = targetIndexOnly;
                     indexOnlyCb.disabled = !targetChecked;
                     li.classList.toggle('file-selected', targetChecked);
 
-                    // Add or remove the marker attribute
                     if (markedByOptimizer) {
                         li.dataset.optimizerIndexed = 'true';
                     } else {
                         delete li.dataset.optimizerIndexed;
                     }
 
-                    updateParentCheckboxState(cb); // Update hierarchy
+                    updateParentCheckboxState(cb);
                     changed = true;
                 }
             }
@@ -348,7 +346,7 @@ export function updateFileSelectionState(filesToIncludePaths, filesToIndexOnlyPa
     });
 
     if (changed) {
-        updateAllExtensionCardStates(); // Update extension cards after all changes
+        updateAllExtensionCardStates();
         console.log("Tree state update complete.");
     } else {
         console.log("No tree state changes needed based on optimizer results.");
@@ -363,7 +361,6 @@ export function revertIndexOnlyForSelected() {
     if (!ui.directoryStructureDiv) return;
     console.log("Reverting Optimizer-set 'Index Only' status...");
 
-    // Find list items marked by the optimizer AND whose main checkbox is still checked
     const optimizerIndexedItems = ui.directoryStructureDiv.querySelectorAll('li.file-node[data-optimizer-indexed="true"]:not(.excluded-node)');
     let changed = false;
     let revertedCount = 0;
@@ -372,15 +369,13 @@ export function revertIndexOnlyForSelected() {
         const mainCb = li.querySelector(':scope > input.file-checkbox');
         const indexOnlyCb = li.querySelector(':scope .index-only-checkbox');
 
-        // Only revert if the main checkbox is checked and the index only checkbox is checked
         if (mainCb && !mainCb.disabled && mainCb.checked && indexOnlyCb && indexOnlyCb.checked) {
             indexOnlyCb.checked = false;
-            delete li.dataset.optimizerIndexed; // Remove the marker
+            delete li.dataset.optimizerIndexed;
             changed = true;
             revertedCount++;
             try { console.log(`Reverted Optimizer Index Only for: ${JSON.parse(mainCb.value).path}`); } catch (e) { }
         } else if (mainCb && !mainCb.disabled && !mainCb.checked && indexOnlyCb) {
-            // If main checkbox got unchecked manually, just remove the optimizer marker silently
             delete li.dataset.optimizerIndexed;
         }
     });

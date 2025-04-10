@@ -16,11 +16,9 @@
     display: flex;
     flex-direction: column;
     transform: translateX(110%);
-    /* Start off-screen */
     opacity: 0;
     transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease;
     overflow: hidden;
-    /* Prevent content spill during transition */
 }
 
 .contextual-config-panel.visible {
@@ -55,11 +53,12 @@
     padding-top: 0.75rem;
 }
 
-#panelOutputOptions .config-panel-content,
+/* No special padding needed now as sections handle it */
+/* #panelOutputOptions .config-panel-content,
 #panelSizeFilters .config-panel-content,
 #panelCustomPatterns .config-panel-content {
-    /* No special padding needed now as sections handle it */
-}
+    
+}*/
 
 
 .config-panel-close-btn {
@@ -68,7 +67,6 @@
     color: var(--text-secondary);
     cursor: pointer;
     padding: 0.25rem;
-    /* Add padding for easier clicking */
 }
 
 .config-panel-close-btn:hover {
@@ -79,7 +77,6 @@
     width: 1.2rem;
     height: 1.2rem;
     display: block;
-    /* Ensure icon size is respected */
 }
 
 /* Sections within Panels */
@@ -103,9 +100,7 @@
 #panelSizeFilters .config-panel-content>.config-section:first-child,
 #panelCustomPatterns .config-panel-content>.config-section:first-child {
     border-top: none;
-    /* Remove top border from first section */
     padding-top: 0;
-    /* Remove top padding from first section */
 }
 
 .config-section h4 {
@@ -135,7 +130,6 @@
 .exclusion-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-    /* Adjusted minmax */
     gap: 0.75rem;
 }
 

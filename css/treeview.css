@@ -22,37 +22,30 @@
 /* Tree Structure Container */
 #directoryStructure {
     min-height: 100px;
-    /* Ensure some height even when empty */
     flex-grow: 1;
     overflow-y: auto;
     margin-bottom: 1rem;
-    /* Space before controls */
 }
 
 /* Tree UL/LI Base */
 #directoryStructure ul {
     list-style: none;
     padding-left: 1.25rem;
-    /* Indentation */
     margin: 0;
 }
 
 #directoryStructure li {
     padding: 0.15rem 0;
-    /* Vertical spacing */
     position: relative;
     font-size: 0.9rem;
 }
 
 /* Indentation Lines (Pseudo-elements) */
 #directoryStructure ul>li::before {
-    /* Only target direct children of UL */
     content: '';
     position: absolute;
     left: -0.75rem;
-    /* Position relative to padding */
     top: 0;
-    /* Extend full height - adjust if needed */
     bottom: 0;
     width: 1px;
     background-color: var(--border-primary);
@@ -61,7 +54,6 @@
 
 #directoryStructure ul:first-child>li::before {
     display: none;
-    /* No line needed for top-level items */
 }
 
 /* File/Folder Specific Nodes */
@@ -121,7 +113,6 @@
 #directoryStructure .index-only-control label {
     font-size: 0.75rem;
     color: var(--success-color);
-    /* Use success color */
     opacity: 0.8;
     cursor: pointer;
 }
@@ -169,7 +160,6 @@
     padding-top: 1rem;
     border-top: 1px solid var(--border-primary);
     flex-shrink: 0;
-    /* Prevent shrinking */
 }
 
 /* Toggle Show Excluded Button */

@@ -1,0 +1,229 @@
+// File: js/ui/changelog.js - ApexUI Chrono-Flux Logic
+
+import * as ui from '../uiElements.js'; // Assuming you'll add the new elements here
+
+// --- DATA ---
+// Replace this with your actual changelog data source
+const changelogData = [
+    {
+        version: "v1.1.0", // Example - Replace with your actual current version
+        date: "2024-07-26",
+        changes: [
+            { category: "new", text: "Added interactive 'Chrono-Flux' changelog modal." },
+            { category: "improvement", text: "Enhanced comment stripping logic to handle regex literals." },
+            { category: "fix", text: "Corrected icon name used for 'Strip Comments' toggle." },
+            { category: "note", text: "Removed non-functional 'Format Code' option." },
+        ]
+    },
+    {
+        version: "v1.0.2",
+        date: "2024-07-24",
+        changes: [
+            { category: "improvement", text: "Added support for alternative index formats (Tree, Markdown, JSON, List)." },
+            { category: "improvement", text: "Implemented more sophisticated file separators with presets and custom templating." },
+            { category: "fix", text: "Resolved padding issues in the Output Formatting panel." },
+        ]
+    },
+    {
+        version: "v1.0.1",
+        date: "2024-07-22",
+        changes: [
+            { category: "fix", text: "Fixed comment stripping issues related to string literals." },
+            { category: "new", text: "Added basic code transformation options: Strip Comments, Minify JS/CSS." },
+        ]
+    },
+    {
+        version: "v1.0.0",
+        date: "2024-07-20",
+        changes: [
+            { category: "new", text: "Initial release of CodeLLM Quantum Flow." },
+            { category: "new", text: "Core features: File/Zip loading, tree view, filtering (common, custom, size), output generation." },
+            { category: "new", text: "Implemented presets and configuration management." },
+            { category: "new", text: "Added Size Optimizer feature." }
+        ]
+    }
+    // Add more versions chronologically (newest first)
+];
+
+let isChangelogBuilt = false;
+let currentExpandedEntry = null;
+
+/**
+ * Maps category keys to Lucide icon names and CSS classes.
+ */
+const categoryMap = {
+    new: { icon: 'sparkles', cssClass: 'category-new' },
+    fix: { icon: 'bug', cssClass: 'category-fix' },
+    improvement: { icon: 'rocket', cssClass: 'category-improvement' },
+    refactor: { icon: 'recycle', cssClass: 'category-improvement' }, // Example of mapping multiple keys
+    perf: { icon: 'gauge', cssClass: 'category-improvement' },
+    note: { icon: 'alert-triangle', cssClass: 'category-note' },
+    default: { icon: 'info', cssClass: 'category-other' }
+};
+
+/**
+ * Builds the changelog HTML structure from data.
+ */
+function buildChangelog() {
+    if (!ui.changelogTimeline || !changelogData || changelogData.length === 0) return;
+    if (isChangelogBuilt) return; // Build only once
+
+    const timelineContainer = ui.changelogTimeline;
+    timelineContainer.innerHTML = ''; // Clear placeholder
+
+    // Set current version display
+    const currentVersionData = changelogData[0];
+    if (ui.changelogCurrentVersion) ui.changelogCurrentVersion.textContent = currentVersionData.version;
+    if (ui.changelogCurrentDate) ui.changelogCurrentDate.textContent = currentVersionData.date;
+
+    changelogData.forEach((entry, index) => {
+        const entryDiv = document.createElement('div');
+        entryDiv.className = 'chrono-version-entry';
+        if (index === 0) {
+            entryDiv.classList.add('is-current');
+        }
+        entryDiv.dataset.version = entry.version;
+
+        const nodeDiv = document.createElement('div');
+        nodeDiv.className = 'chrono-version-node';
+        nodeDiv.title = `View changes for ${entry.version}`;
+        entryDiv.appendChild(nodeDiv);
+
+        const headerDiv = document.createElement('div');
+        headerDiv.className = 'chrono-version-header';
+
+        const versionSpan = document.createElement('span');
+        versionSpan.className = 'chrono-version-number-date';
+        versionSpan.textContent = entry.version;
+        headerDiv.appendChild(versionSpan);
+
+        const dateSpan = document.createElement('span');
+        dateSpan.className = 'chrono-version-date-subtle';
+        dateSpan.textContent = `(${entry.date})`;
+        headerDiv.appendChild(dateSpan);
+
+        entryDiv.appendChild(headerDiv);
+
+        const detailsDiv = document.createElement('div');
+        detailsDiv.className = 'chrono-version-details';
+
+        const changesList = document.createElement('ul');
+        changesList.className = 'chrono-changes-list';
+
+        entry.changes.forEach(change => {
+            const li = document.createElement('li');
+
+            const categoryInfo = categoryMap[change.category.toLowerCase()] || categoryMap.default;
+
+            const iconEl = document.createElement('i');
+            iconEl.className = `chrono-change-category-icon ${categoryInfo.cssClass}`;
+            iconEl.setAttribute('data-lucide', categoryInfo.icon);
+            li.appendChild(iconEl);
+
+            const textSpan = document.createElement('span');
+            textSpan.className = 'chrono-change-text';
+            textSpan.textContent = change.text;
+            li.appendChild(textSpan);
+
+            changesList.appendChild(li);
+        });
+
+        detailsDiv.appendChild(changesList);
+        entryDiv.appendChild(detailsDiv);
+
+        // Event listener for expanding/collapsing
+        headerDiv.addEventListener('click', () => toggleVersionDetails(entryDiv));
+        nodeDiv.addEventListener('click', () => toggleVersionDetails(entryDiv));
+
+
+        timelineContainer.appendChild(entryDiv);
+    });
+
+    if (typeof lucide !== 'undefined') {
+        try { lucide.createIcons({ nodes: [timelineContainer] }); }
+        catch (e) { console.error("Lucide error in changelog build:", e); }
+    }
+
+    isChangelogBuilt = true;
+
+    // Optionally expand the current version by default
+    const currentEntryElement = timelineContainer.querySelector('.is-current');
+    if (currentEntryElement) {
+        toggleVersionDetails(currentEntryElement, true); // Force expand
+    }
+}
+
+/**
+ * Toggles the visibility of a version's details.
+ * @param {HTMLElement} entryElement - The .chrono-version-entry element.
+ * @param {boolean} [forceExpand] - Optional flag to force expansion.
+ */
+function toggleVersionDetails(entryElement, forceExpand = false) {
+    const isExpanded = entryElement.classList.contains('is-expanded');
+    const shouldExpand = forceExpand || !isExpanded;
+
+    // Collapse previously expanded entry if different
+    if (currentExpandedEntry && currentExpandedEntry !== entryElement) {
+        currentExpandedEntry.classList.remove('is-expanded');
+    }
+
+    if (shouldExpand) {
+        entryElement.classList.add('is-expanded');
+        currentExpandedEntry = entryElement;
+        // Scroll into view if needed, gently
+        entryElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+        entryElement.classList.remove('is-expanded');
+        if (currentExpandedEntry === entryElement) {
+            currentExpandedEntry = null;
+        }
+    }
+}
+
+
+/**
+ * Opens the changelog modal.
+ */
+export function openChangelogModal() {
+    if (!ui.changelogModal) return;
+    if (!isChangelogBuilt) {
+        buildChangelog(); // Ensure content is ready
+    }
+    ui.changelogModal.classList.remove('hidden');
+    // Focus the close button or the modal container for accessibility
+    ui.changelogCloseBtn?.focus();
+}
+
+/**
+ * Closes the changelog modal.
+ */
+export function closeChangelogModal() {
+    if (ui.changelogModal) {
+        ui.changelogModal.classList.add('hidden');
+    }
+}
+
+/**
+ * Initializes changelog functionality (event listeners).
+ */
+export function initializeChangelog() {
+    if (ui.changelogCloseBtn) {
+        ui.changelogCloseBtn.addEventListener('click', closeChangelogModal);
+    }
+    if (ui.changelogModal) {
+        // Close on backdrop click
+        const backdrop = ui.changelogModal.querySelector('.chrono-modal-backdrop');
+        if (backdrop) {
+            backdrop.addEventListener('click', closeChangelogModal);
+        }
+        // Close with Escape key (listener might already exist globally, but added here for completeness)
+        ui.changelogModal.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                closeChangelogModal();
+            }
+        });
+    }
+    // Consider delaying the build until the modal is first opened for performance
+    // buildChangelog(); // Or call this later when needed
+    console.log("Changelog UI Initialized.");
+}

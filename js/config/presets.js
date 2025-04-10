@@ -1,4 +1,4 @@
-// File: code_llm/js/config/presets.js - UPDATED
+// File: code_llm/js/config/presets.js
 
 import { builtInPresets } from './presetsData.js';
 import { getState } from '../state.js';
@@ -21,7 +21,7 @@ function getSavedPresets() {
                     presets[name] = config;
                 } else {
                     console.warn(`Ignoring invalid or outdated preset: ${key}`);
-                    // Optionally: Offer to remove invalid presets
+                    // Optionally: Remove invalid presets
                     // localStorage.removeItem(key);
                 }
             } catch (e) {
@@ -34,7 +34,7 @@ function getSavedPresets() {
 
 export function populatePresetDropdown() {
     if (!ui.filterPresetsSelect) return;
-    ui.filterPresetsSelect.innerHTML = ''; // Clear existing options
+    ui.filterPresetsSelect.innerHTML = '';
 
     const defaultOption = document.createElement('option');
     defaultOption.value = "";
@@ -48,7 +48,7 @@ export function populatePresetDropdown() {
         const option = document.createElement('option');
         option.value = key;
         option.textContent = preset.name;
-        option.dataset.type = 'builtin'; // Keep type for logic
+        option.dataset.type = 'builtin';
         builtInGroup.appendChild(option);
     });
     ui.filterPresetsSelect.appendChild(builtInGroup);
@@ -59,25 +59,23 @@ export function populatePresetDropdown() {
         const userGroup = document.createElement('optgroup');
         userGroup.label = "My Presets";
         Object.entries(userPresets)
-            .sort((a, b) => a[0].localeCompare(b[0])) // Sort alphabetically by name
+            .sort((a, b) => a[0].localeCompare(b[0]))
             .forEach(([name, config]) => {
                 const option = document.createElement('option');
-                option.value = name; // Use the name (key) as the value
+                option.value = name;
                 option.textContent = name;
                 option.dataset.type = 'custom';
                 userGroup.appendChild(option);
             });
         ui.filterPresetsSelect.appendChild(userGroup);
     }
-    // Ensure delete button is hidden initially
     if (ui.deletePresetBtn) hideElement(ui.deletePresetBtn);
 }
 
 export function handlePresetChange(event) {
     const selectedValue = event.target.value;
-    const selectedOption = event.target.selectedOptions?.[0]; // Use optional chaining
+    const selectedOption = event.target.selectedOptions?.[0];
 
-    // Hide delete button by default, show only if custom is selected
     if (ui.deletePresetBtn) hideElement(ui.deletePresetBtn);
 
     if (!selectedValue || !selectedOption) return;
@@ -91,12 +89,11 @@ export function handlePresetChange(event) {
         } else if (presetType === 'custom') {
             const savedPresets = getSavedPresets();
             configToLoad = savedPresets[selectedValue];
-            // Show delete button only for custom presets
-            if (ui.deletePresetBtn) showElement(ui.deletePresetBtn, 'inline-flex'); // Use inline-flex or appropriate display
+            if (ui.deletePresetBtn) showElement(ui.deletePresetBtn, 'inline-flex');
         }
 
         if (configToLoad) {
-            applyLoadedConfig(configToLoad); // applyLoadedConfig now handles closing the panel
+            applyLoadedConfig(configToLoad);
             console.log(`Applied ${presetType} preset: ${selectedValue}`);
             // Provide feedback on the select element itself or the panel
             // showTemporaryFeedback(ui.filterPresetsSelect, `Loaded: ${selectedOption.textContent}`, 1500);
@@ -106,21 +103,20 @@ export function handlePresetChange(event) {
     } catch (error) {
         console.error(`Error loading preset: ${selectedValue}`, error);
         displayError(`Could not load preset: ${error.message}`);
-        // Reset dropdown if loading fails?
         event.target.value = "";
         if (ui.deletePresetBtn) hideElement(ui.deletePresetBtn);
     }
 }
 
-export function handleSavePreset(getCurrentConfigFunc) { // Pass function to get config
+export function handleSavePreset(getCurrentConfigFunc) {
     if (!ui.savePresetBtn) return;
 
-    const currentConfig = getCurrentConfigFunc(); // Get fresh config state
+    const currentConfig = getCurrentConfigFunc();
     const currentPresetName = ui.filterPresetsSelect?.selectedOptions?.[0]?.dataset?.type === 'custom' ? ui.filterPresetsSelect.value : "";
     const presetName = prompt("Enter a name for this preset configuration:", currentPresetName);
 
     if (!presetName || presetName.trim().length === 0) {
-        // alert("Preset name cannot be empty."); // Avoid alert if possible
+        // alert("Preset name cannot be empty.");
         console.warn("Preset save cancelled: No name provided.");
         return;
     }
@@ -136,15 +132,13 @@ export function handleSavePreset(getCurrentConfigFunc) { // Pass function to get
     }
 
     try {
-        // Add version and timestamp before saving
         const configToSave = { ...currentConfig, version: 1, savedAt: new Date().toISOString() };
         localStorage.setItem(storageKey, JSON.stringify(configToSave));
 
-        // Update dropdown, select the new preset, and show delete button
         const previouslySelected = ui.filterPresetsSelect ? ui.filterPresetsSelect.value : null;
         populatePresetDropdown();
         if (ui.filterPresetsSelect) {
-            ui.filterPresetsSelect.value = trimmedName; // Select the newly saved/overwritten preset
+            ui.filterPresetsSelect.value = trimmedName;
             // Manually trigger change event if needed, or just ensure delete button visibility
             if (ui.deletePresetBtn) showElement(ui.deletePresetBtn, 'inline-flex');
         }
@@ -154,7 +148,7 @@ export function handleSavePreset(getCurrentConfigFunc) { // Pass function to get
         console.error("Error saving preset:", error);
         displayError("Could not save preset. Storage might be full.", error);
     } finally {
-        if (typeof lucide !== 'undefined') lucide.createIcons(); // Refresh icons in panel
+        if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 }
 
@@ -175,9 +169,9 @@ export function handleDeletePreset() {
         const storageKey = USER_PRESET_PREFIX + selectedValue;
         try {
             localStorage.removeItem(storageKey);
-            populatePresetDropdown(); // Repopulate to remove the option
+            populatePresetDropdown();
             // Dropdown value will be reset by populatePresetDropdown
-            hideElement(ui.deletePresetBtn); // Hide button after deletion
+            hideElement(ui.deletePresetBtn);
             console.log(`Deleted preset: ${selectedValue}`);
             // Optionally show feedback on the button before it disappears?
         } catch (error) {
@@ -188,7 +182,6 @@ export function handleDeletePreset() {
 }
 
 export function handleLoadConfigClick() {
-    // Trigger the hidden file input
     if (ui.loadConfigFileInput) {
         ui.loadConfigFileInput.click();
     } else {
@@ -208,7 +201,7 @@ export function handleLoadConfigFile(event) {
             // Add more robust validation if needed
             if (config?.version === 1 && typeof config.outputOptions === 'object') {
                 applyLoadedConfig(config);
-                invalidatePresetSelection(); // Mark current selection as not matching a saved preset
+                invalidatePresetSelection();
                 if (ui.loadConfigBtn) showTemporaryFeedback(ui.loadConfigBtn, '<i data-lucide="check" class="w-4 h-4 mr-1"></i> Loaded!', 1500);
             } else {
                 throw new Error("Invalid or outdated configuration file format.");
@@ -217,7 +210,7 @@ export function handleLoadConfigFile(event) {
             console.error("Error loading config:", error);
             displayError(`Failed to load config: ${error.message}`, error);
         } finally {
-            if (typeof lucide !== 'undefined') lucide.createIcons(); // Refresh icons in panel
+            if (typeof lucide !== 'undefined') lucide.createIcons();
             // Reset file input value to allow loading the same file again
             event.target.value = '';
         }
