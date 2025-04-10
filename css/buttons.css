@@ -58,3 +58,42 @@
     font-size: 1rem;
     padding: 0.625rem 1.25rem;
 }
+
+/* Specific styles for the expanding Version Info button */
+#versionInfoBtn {
+    overflow: hidden;
+    /* Keep text contained during transition */
+    transition: padding-right 0.3s ease;
+    /* Animate padding change */
+}
+
+#versionInfoBtn .button-hover-text {
+    display: inline-block;
+    max-width: 0;
+    opacity: 0;
+    margin-left: 0;
+    /* Start with no margin */
+    overflow: hidden;
+    white-space: nowrap;
+    /* Prevent text wrapping during transition */
+    vertical-align: middle;
+    /* Align with icon */
+    transition: max-width 0.3s ease 0.1s, opacity 0.2s ease 0.1s, margin-left 0.3s ease 0.1s;
+    /* Stagger transitions */
+    font-size: 0.8rem;
+    /* Slightly smaller text */
+    font-weight: 500;
+}
+
+#versionInfoBtn:hover {
+    /* Adjust padding to make space. Adjust value as needed. */
+    padding-right: 0.8rem;
+}
+
+#versionInfoBtn:hover .button-hover-text {
+    max-width: 100px;
+    /* Allow text to take space */
+    opacity: 1;
+    margin-left: 0.4rem;
+    /* Add space between icon and text on hover */
+}
