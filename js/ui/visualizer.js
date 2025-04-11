@@ -130,6 +130,11 @@ function prepareTreemapData(files, metric) {
                         value: value,
                         originalSize: file.size || 0,
                         tokenCount: file.tokenCount || 0,
+                        loc: file.loc || 0,
+                        languageHint: file.languageHint || '',
+                        contentSnippet: file.contentSnippet || '',
+                        isBinary: file.isBinary || false,
+                        isError: file.isError || false,
                         extension: file.path.includes('.') ? file.path.substring(file.path.lastIndexOf('.') + 1) : (file.path.includes('/') ? '' : file.path)
                     };
                     parentNode.children.push(currentNode);
@@ -258,35 +263,58 @@ function handleMouseOver(event, d) {
     d3.select(this).style("opacity", 0.75).style("stroke", "var(--accent-secondary)").style("stroke-width", 1.5);
 }
 
+/**
+ * Handles mouse movement over a treemap rectangle to display the tooltip.
+ * @param {Event} event - The mouse event.
+ * @param {object} d - The data bound to the hovered element.
+ */
 function handleMouseMove(event, d) {
+    const path = d.data.path || 'N/A';
     const sizeText = `Size: ${formatBytes(d.data.originalSize || 0)}`;
     const tokenText = `Tokens: ${(d.data.tokenCount || 0).toLocaleString()}`;
+    const locText = `LoC: ${(d.data.loc || 0).toLocaleString()}`;
+    const langText = `Lang: ${d.data.languageHint || 'unknown'}`;
+    const snippet = d.data.contentSnippet || '';
+    const langClass = d.data.languageHint ? `language-${d.data.languageHint}` : '';
 
-    // --- New Positioning Logic ---
+    let tooltipHTML = `<strong>${path}</strong>`;
+    tooltipHTML += `${sizeText}<br>${tokenText}<br>${locText}<br>${langText}`;
+
+    if (snippet && !d.data.isBinary && !d.data.isError) {
+        const escapedSnippet = snippet
+            .replace(/&/g, "&")
+            .replace(/</g, "<")
+            .replace(/>/g, ">");
+        tooltipHTML += `<pre class="tooltip-snippet"><code class="${langClass}">${escapedSnippet}</code></pre>`;
+    } else if (d.data.isBinary) {
+        tooltipHTML += `<span class="tooltip-binary">[Binary File]</span>`;
+    } else if (d.data.isError) {
+        tooltipHTML += `<span class="tooltip-error">[Error Reading]</span>`;
+    }
+
     const winWidth = window.innerWidth;
     const winHeight = window.innerHeight;
+    const tooltipNode = tooltip.node();
 
-    // Estimate tooltip size (this might need adjustment based on content/CSS)
-    const tooltipWidth = tooltip.node().offsetWidth || 200;
-    const tooltipHeight = tooltip.node().offsetHeight || 50;
+    tooltipNode.style.opacity = '0';
+    tooltipNode.style.display = 'block';
+    const tooltipWidth = tooltipNode.offsetWidth;
+    const tooltipHeight = tooltipNode.offsetHeight;
+    tooltipNode.style.display = '';
+    tooltipNode.style.opacity = '';
 
     let left = event.clientX + 15;
     let top = event.clientY - 28;
 
-    // Adjust position if tooltip would go off-screen
-    if (left + tooltipWidth > winWidth) {
-        left = event.clientX - tooltipWidth - 15;
-    }
-    if (top < 0) {
-        top = event.clientY + 15;
-    }
-    if (top + tooltipHeight > winHeight) {
-        top = event.clientY - tooltipHeight - 15;
-    }
+    if (left + tooltipWidth > winWidth - 10) { left = event.clientX - tooltipWidth - 15; }
+    if (left < 10) { left = 10; }
+    if (top < 10) { top = event.clientY + 15; }
+    if (top + tooltipHeight > winHeight - 10) { top = event.clientY - tooltipHeight - 15; if (top < 10) top = 10; }
 
-    tooltip.html(`<strong>${d.data.path}</strong>${sizeText}<br>${tokenText}`)
+    tooltip.html(tooltipHTML)
         .style("left", left + "px")
-        .style("top", top + "px");
+        .style("top", top + "px")
+        .style("opacity", 1);
 }
 
 function handleMouseOut(event, d) {

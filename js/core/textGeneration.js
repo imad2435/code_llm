@@ -190,28 +190,38 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
         }
         // --- End Transformations ---
 
-        // --- Calculate Tokens AFTER transformations ---
+        // --- Calculate Metrics & Snippet AFTER transformations ---
         let calculatedTokenCount = 0;
+        let calculatedLoc = 0;
+        let contentSnippet = '';
+        const SNIPPET_LINE_COUNT = 5;
+
         if (!isSkippedOrError) {
             try {
-                if (typeof GPTTokenizer_o200k_base !== 'undefined') {
-                    calculatedTokenCount = calculateTokens(fileContent);
-                } else { calculatedTokenCount = 0; }
-            } catch (tokenError) {
-                console.error(`Token calculation error for ${item.path}:`, tokenError);
+                calculatedTokenCount = calculateTokens(fileContent);
+                calculatedLoc = fileContent === '' ? 0 : (fileContent.match(/\n/g) || []).length + 1;
+                contentSnippet = fileContent.split('\n').slice(0, SNIPPET_LINE_COUNT).join('\n');
+                if (calculatedLoc > SNIPPET_LINE_COUNT) {
+                    contentSnippet += '\n...';
+                }
+            } catch (metricError) {
+                console.error(`Metric calculation error for ${item.path}:`, metricError);
                 calculatedTokenCount = 0;
+                calculatedLoc = 0;
+                contentSnippet = '[Error getting snippet]';
             }
         }
-        // --- Store data for visualizer ---
+
         processedFilesData.push({
             path: item.path,
             size: item.size,
             tokenCount: calculatedTokenCount,
+            loc: calculatedLoc,
+            languageHint: langHint,
+            contentSnippet: contentSnippet,
             isBinary: item.isBinary,
             isError: item.isError
-            // Add extension if needed by visualizer color scale later
         });
-        // --- End Store data ---
 
 
         let metadataParts = [];
