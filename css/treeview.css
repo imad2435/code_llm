@@ -66,21 +66,17 @@
     opacity: 0.5;
 }
 
-/* Target text elements within excluded node for line-through */
 #directoryStructure .excluded-node>span:not(.file-size):not(.index-only-control),
 #directoryStructure .excluded-node>code {
     text-decoration: line-through;
     color: var(--text-tertiary);
 }
 
-/* Disable interactions within excluded nodes */
 #directoryStructure .excluded-node * {
     pointer-events: none !important;
-    /* Ensure pointer events are off */
     cursor: not-allowed !important;
 }
 
-/* Ensure checkbox itself doesn't get pointer events */
 #directoryStructure .excluded-node>input[type="checkbox"] {
     pointer-events: none !important;
 }
@@ -93,18 +89,14 @@
     margin-right: 0.4rem;
     vertical-align: -0.15em;
     color: var(--accent-secondary);
-    /* Default file icon color */
 }
 
 #directoryStructure .directory-node>i[data-lucide="folder"] {
     color: var(--accent-primary);
-    /* Folder icon color */
 }
 
 /* Index Only Control */
 #directoryStructure .index-only-control {
-    /* margin-left: 0.5rem; */
-    /* Spacing is handled by flex/gap now */
     display: inline-flex;
     align-items: center;
     vertical-align: middle;
@@ -125,8 +117,6 @@
 #directoryStructure input.index-only-checkbox {
     width: 0.8em;
     height: 0.8em;
-    /* accent-color: var(--success-color); */
-    /* Custom styling overrides this */
 }
 
 #directoryStructure input.index-only-checkbox:checked {

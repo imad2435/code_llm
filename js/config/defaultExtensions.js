@@ -5,7 +5,7 @@ import { showTemporaryFeedback } from '../ui/helpers.js';
 
 const LOCAL_STORAGE_KEY = 'CodeLLM_defaultSelectedExtensions';
 
-// Hardcoded application default list
+// Default list
 const APP_DEFAULT_EXTENSIONS = [
     '.js', '.ts', '.jsx', '.tsx', '.mjs', '.cjs',
     '.py', '.pyw',
@@ -21,7 +21,7 @@ const APP_DEFAULT_EXTENSIONS = [
     '.css', '.scss', '.sass', '.less',
     '.json', '.yaml', '.yml', '.toml', '.xml',
     '.md', '.txt', '.rst',
-    'dockerfile', '.dockerignore', // Note 'dockerfile' without dot
+    'dockerfile', '.dockerignore',
     '.gitignore', '.npmignore',
     '.sh', '.bash', '.zsh',
     '.sql',
@@ -95,7 +95,7 @@ function resetToAppDefaults() {
     currentDefaultExtensions = [...APP_DEFAULT_EXTENSIONS];
     currentDefaultExtensions.sort();
     updateTextarea();
-    saveExtensions(); // Also save the reset defaults back to localStorage
+    saveExtensions();
     if (ui.resetDefaultExtensionsBtn) {
         showTemporaryFeedback(ui.resetDefaultExtensionsBtn, '<i data-lucide="check"></i> Reset!', 1500);
     }

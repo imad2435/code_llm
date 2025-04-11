@@ -9,7 +9,7 @@ let customIncludePatterns = [];
 let showExcludedFiles = false;
 let monacoEditorInstance = null;
 let isVisualizerVisible = false;
-let latestProcessedContents = []; // Store content post-transformation+tokenization
+let latestProcessedContents = [];
 const USER_PRESET_PREFIX = 'CodeLLM_preset_';
 
 export function getState() {
@@ -23,7 +23,7 @@ export function getState() {
         showExcludedFiles,
         monacoEditorInstance,
         isVisualizerVisible,
-        latestProcessedContents, // Export new state
+        latestProcessedContents,
         USER_PRESET_PREFIX,
     };
 }

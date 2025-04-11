@@ -1,39 +1,22 @@
 /* css/theme.css */
-/* APEXUI: Quantum Flow UI Styles - Celestial Dark Theme Variables */
 :root {
     --bg-primary: #0a0f1a;
-    /* Deep Navy */
     --bg-secondary: #1a1f2e;
-    /* Dark Slate Blue */
     --bg-tertiary: #2a2f3e;
-    /* Dark Grey Blue */
     --bg-glass: rgba(26, 31, 46, 0.75);
-    /* Slightly less transparent glass */
     --text-primary: #dadce0;
-    /* Slightly softer white */
     --text-secondary: #9aa0a6;
-    /* Slightly softer grey */
     --text-tertiary: #676c77;
-    /* Slightly softer dark grey */
 
     /* --- Adjusted Accent & Semantic Colors --- */
     --accent-primary: #0a84ff;
-    /* Darker, richer blue (was #00bfff) */
     --accent-secondary: #4080d2;
-    /* Darker standard blue (was #4a90e2) */
     --accent-glow: rgba(10, 132, 255, 0.25);
-    /* Adjusted glow to match new primary, slightly less intense */
     --border-primary: #3a3f4e;
-    /* Keeping borders */
     --border-secondary: #5a5f6e;
-    /* Keeping borders */
     --error-color: #e5484d;
-    /* Darker, less saturated red (was #ff4d4d) */
     --success-color: #34a853;
-    /* Darker green (was #4caf50) */
     --warning-color: #f0b90c;
-    /* Darker, slightly more orange-yellow (was #ffcc00) */
-    /* --- End Adjusted Colors --- */
 
     --font-sans: 'Inter', sans-serif;
     --font-mono: 'JetBrains Mono', 'Fira Code', monospace;

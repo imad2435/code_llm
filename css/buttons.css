@@ -60,12 +60,9 @@
 }
 
 /* Styles for buttons with hover-expanding text */
-/* Apply base styles to any button that might contain this */
 .apex-button.apex-button-compact {
-    /* Target compact buttons specifically, or adjust selector as needed */
     overflow: hidden;
     transition: padding-right 0.3s ease;
-    /* Ensure consistent height if text makes it wrap temporarily */
     line-height: 1;
 }
 
@@ -78,7 +75,6 @@
     overflow: hidden;
     white-space: nowrap;
     vertical-align: middle;
-    /* Adjust if icon alignment needs tweaking */
     transition: max-width 0.3s ease 0.1s, opacity 0.2s ease 0.1s, margin-left 0.3s ease 0.1s;
     font-size: 0.8rem;
     font-weight: 500;
@@ -86,38 +82,29 @@
 
 /* Apply hover effect to the button containing the text */
 .apex-button.apex-button-compact:hover {
-    /* Adjust padding to make space. Value depends on button base padding and desired text space */
-    /* Initial compact padding is 0.4rem 0.5rem. Add space for text+margin */
     padding-right: 0.8rem;
 }
 
 /* Reveal the text on button hover */
 .apex-button.apex-button-compact:hover .button-hover-text {
     max-width: 100px;
-    /* Adjust max-width as needed */
     opacity: 1;
     margin-left: 0.4rem;
-    /* Space between icon and text */
 }
 
 /* 'New' Indicator for Version Button */
 .new-indicator-icon {
     position: absolute;
     top: -6px;
-    /* Adjusted positioning for larger icon */
     right: -6px;
-    /* Adjusted positioning for larger icon */
     width: 1rem;
-    /* Increased size */
     height: 1rem;
-    /* Increased size */
     color: var(--accent-primary);
     opacity: 0;
     transform: scale(0);
     transition: opacity 0.3s ease, transform 0.3s ease;
     pointer-events: none;
     filter: drop-shadow(0 0 4px var(--accent-glow));
-    /* Slightly larger base glow */
     stroke-width: 2.5;
 }
 
@@ -136,9 +123,9 @@
     }
 
     50% {
-        /* Increased blur radius from 10px to 15px for a bigger glow */
+
         filter: drop-shadow(0 0 15px var(--accent-primary));
         transform: scale(1.25);
-        /* Keeping scale the same */
+
     }
 }

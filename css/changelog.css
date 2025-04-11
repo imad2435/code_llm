@@ -4,7 +4,6 @@
     position: fixed;
     inset: 0;
     z-index: 150;
-    /* Above loading, below potential system alerts */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -22,7 +21,6 @@
     position: absolute;
     inset: 0;
     background-color: rgba(10, 15, 26, 0.7);
-    /* --bg-primary with alpha */
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
 }
@@ -75,7 +73,6 @@
     display: flex;
     flex-grow: 1;
     height: 100%;
-    /* Ensure body takes full height */
 }
 
 /* Left Pane: Current Version */
@@ -113,7 +110,6 @@
 .chrono-current-version-number {
     display: block;
     font-size: 3rem;
-    /* Large and impactful */
     font-weight: 700;
     color: var(--accent-primary);
     line-height: 1.1;
@@ -138,23 +134,19 @@
 .chrono-timeline-pane {
     width: 70%;
     position: relative;
-    /* For timeline absolute positioning */
     overflow-y: auto;
     padding: 2rem 2rem 2rem 3rem;
-    /* Padding left for timeline line */
 }
 
 .chrono-timeline {
     position: relative;
     padding-left: 20px;
-    /* Space for nodes */
 }
 
 .chrono-timeline::before {
     content: '';
     position: absolute;
     left: 4px;
-    /* Centered on node radius */
     top: 10px;
     bottom: 10px;
     width: 2px;
@@ -170,15 +162,12 @@
 .chrono-version-node {
     position: absolute;
     left: -20px;
-    /* Position relative to timeline padding */
     top: 5px;
-    /* Align with text */
     width: 10px;
     height: 10px;
     border-radius: 50%;
     background-color: var(--border-secondary);
     border: 2px solid var(--bg-secondary);
-    /* Creates cutout effect */
     cursor: pointer;
     transition: all 0.2s ease;
     z-index: 2;
@@ -227,7 +216,6 @@
     overflow: hidden;
     transition: max-height 0.4s ease-in-out, padding-top 0.4s ease-in-out, padding-bottom 0.4s ease-in-out, opacity 0.3s ease-in-out 0.1s;
     padding-left: 10px;
-    /* Indent details slightly */
     opacity: 0;
     padding-top: 0;
     padding-bottom: 0;
@@ -235,7 +223,6 @@
 
 .chrono-version-entry.is-expanded .chrono-version-details {
     max-height: 1000px;
-    /* Adjust if needed for very long logs */
     opacity: 1;
     padding-top: 0.75rem;
     padding-bottom: 1rem;
@@ -261,7 +248,6 @@
     height: 1rem;
     flex-shrink: 0;
     margin-top: 0.15em;
-    /* Align icon better with first line of text */
     stroke-width: 1.75;
 }
 
