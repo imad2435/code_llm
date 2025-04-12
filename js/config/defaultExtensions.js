@@ -5,7 +5,6 @@ import { showTemporaryFeedback } from '../ui/helpers.js';
 
 const LOCAL_STORAGE_KEY = 'CodeLLM_defaultSelectedExtensions';
 
-// Default list
 const APP_DEFAULT_EXTENSIONS = [
     '.js', '.ts', '.jsx', '.tsx', '.mjs', '.cjs',
     '.py', '.pyw',
@@ -34,8 +33,6 @@ const APP_DEFAULT_EXTENSIONS = [
 ].sort();
 
 let currentDefaultExtensions = [];
-
-// --- Functions ---
 
 /**
  * Loads extensions from LocalStorage or uses app defaults.

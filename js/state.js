@@ -38,7 +38,7 @@ export function setState(newState) {
     if (newState.showExcludedFiles !== undefined) showExcludedFiles = newState.showExcludedFiles;
     if (newState.monacoEditorInstance !== undefined) monacoEditorInstance = newState.monacoEditorInstance;
     if (newState.isVisualizerVisible !== undefined) isVisualizerVisible = newState.isVisualizerVisible;
-    if (newState.latestProcessedContents !== undefined) latestProcessedContents = newState.latestProcessedContents; // Manage new state
+    if (newState.latestProcessedContents !== undefined) latestProcessedContents = newState.latestProcessedContents;
 }
 
 export function getPathZipMap() {

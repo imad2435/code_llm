@@ -1,6 +1,5 @@
 /* css/layout.css */
 
-/* --- Input Portal --- */
 #inputPortalContainer {
     position: fixed;
     inset: 0;
@@ -65,8 +64,6 @@
     display: none;
 }
 
-
-/* --- Main App Container --- */
 #appContainer {
     display: flex;
     height: 100vh;
@@ -83,7 +80,6 @@
     opacity: 1;
 }
 
-/* --- Panes --- */
 .pane {
     display: flex;
     flex-direction: column;
@@ -113,7 +109,6 @@
     transition: flex-basis 0.3s ease-out;
 }
 
-/* New pane for visualizer - Initially takes no space when hidden */
 #pane-visualizer {
     flex: 0 0 0;
     min-width: 0;
@@ -157,7 +152,6 @@
     background-color: rgba(0, 0, 0, 0.1);
 }
 
-/* Specific Pane Content Layouts */
 #pane-navigator .pane-content {
     padding: 1rem;
     display: flex;
@@ -176,12 +170,10 @@
 }
 
 
-/* Specific Pane Footers */
 #pane-navigator .pane-footer {
     background-color: transparent;
 }
 
-/* --- Loading Indicator --- */
 #loadingIndicator {
     position: fixed;
     inset: 0;

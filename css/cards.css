@@ -1,5 +1,5 @@
 /* css/cards.css */
-/* Config Hub, Extension, Exclusion, Toggle Cards */
+
 
 .config-card {
     background-color: var(--bg-tertiary);
@@ -157,7 +157,6 @@
     color: var(--text-tertiary);
 }
 
-/* --- Exclusion Card --- */
 .exclusion-card {
     background-color: var(--bg-tertiary);
     border: 1px solid var(--border-primary);
@@ -257,7 +256,6 @@
     color: var(--text-tertiary);
 }
 
-/* --- Toggle Card --- */
 .toggle-card {
     background-color: var(--bg-tertiary);
     border: 1px solid var(--border-primary);

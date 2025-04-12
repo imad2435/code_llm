@@ -30,25 +30,20 @@ export function getCurrentConfig() {
             addLineNumbers: ui.addLineNumbersCheckbox?.checked ?? false,
             wrapCodeBlocks: ui.wrapCodeBlocksCheckbox?.checked ?? true,
             skipBinaryContent: ui.skipBinaryContentCheckbox?.checked ?? false,
-            // Transformations
             stripComments: ui.stripCommentsCheckbox?.checked ?? false,
             minifyCode: ui.minifyCodeCheckbox?.checked ?? false,
-            // Metadata
             injectLanguageHint: ui.injectLanguageHintCheckbox?.checked ?? false,
             injectLineCount: ui.injectLineCountCheckbox?.checked ?? false,
             injectCharCount: ui.injectCharCountCheckbox?.checked ?? false,
             injectTokenCount: ui.injectTokenCountCheckbox?.checked ?? false,
             metadataStyle: ui.metadataCommentStyleSelect?.value ?? 'code',
-            // Separator
             fileSeparator: ui.fileSeparatorInput?.value ?? SEPARATOR_PRESETS.default,
             includeSizeMetadata: ui.includeSizeMetadataCheckbox?.checked ?? false,
-            // Index
             indexFormat: ui.indexFormatSelect?.value ?? 'Tree',
             indexBranch: ui.indexBranchInput?.value ?? "├── ",
             indexEnd: ui.indexEndInput?.value ?? "└── ",
             indexPipe: ui.indexPipeInput?.value ?? "│   ",
             indexSpace: ui.indexSpaceInput?.value ?? "    ",
-            // Limits & Optimization
             tokenLimit: ui.tokenLimitInput?.value ? parseInt(ui.tokenLimitInput.value, 10) : null,
             optimizeSizeLimitKB: ui.optimizeSizeLimitKBInput?.value ? parseInt(ui.optimizeSizeLimitKBInput.value, 10) : null,
         }
@@ -155,13 +150,13 @@ export function applyLoadedConfig(config) {
                 element.value = (value === null || value === undefined) ? "" : value;
             }
         } else {
-            if (key !== 'optimizeTokenLimit') {
+            // Clarification comment needed here as optimizeTokenLimit is intentionally ignored
+            if (key !== 'optimizeTokenLimit') { // WARNING: optimizeTokenLimit is currently ignored
                 console.warn(`UI element for output option '${key}' not found.`);
             }
         }
     });
 
-    // Update UI visibility based on loaded state
     if (ui.includeIndexCheckbox && ui.indexOptionsContainer) {
         ui.indexOptionsContainer.style.display = ui.includeIndexCheckbox.checked ? 'block' : 'none';
     }
@@ -264,7 +259,6 @@ export function handleResetSettings() {
     if (ui.tokenLimitInput) ui.tokenLimitInput.value = "";
     if (ui.optimizeSizeLimitKBInput) ui.optimizeSizeLimitKBInput.value = "";
 
-    // Update visibility based on defaults
     if (ui.includeIndexCheckbox && ui.indexOptionsContainer) {
         ui.indexOptionsContainer.style.display = ui.includeIndexCheckbox.checked ? 'block' : 'none';
     }

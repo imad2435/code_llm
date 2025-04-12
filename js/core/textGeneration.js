@@ -11,6 +11,8 @@ import { updateVisualization } from '../ui/visualizer.js';
 
 /**
  * Adds line numbers to each line of the given text.
+ * @param {string} text - The input text block.
+ * @returns {string} The text with line numbers prepended.
  */
 function addLineNumbersToText(text) {
     if (typeof text !== 'string' || text === '') return text;
@@ -23,6 +25,11 @@ function addLineNumbersToText(text) {
 
 /**
  * Builds a tree-like string representation of the directory structure.
+ * @param {object} node - The current node in the structure tree.
+ * @param {string} [prefix=''] - The prefix string for the current level.
+ * @param {number} [level=0] - The current depth level.
+ * @param {object} options - Formatting options (indexBranch, indexEnd, indexPipe, indexSpace).
+ * @returns {string} The formatted tree string.
  */
 function buildIndexTreeString(node, prefix = '', level = 0, options) {
     let result = '';
@@ -45,6 +52,9 @@ function buildIndexTreeString(node, prefix = '', level = 0, options) {
 
 /**
  * Builds a Markdown list representation of the directory structure.
+ * @param {object} node - The current node in the structure tree.
+ * @param {number} [level=0] - The current depth level.
+ * @returns {string} The formatted Markdown list string.
  */
 function buildIndexMarkdown(node, level = 0) {
     let result = '';
@@ -66,6 +76,8 @@ function buildIndexMarkdown(node, level = 0) {
 
 /**
  * Builds a simple list representation of file paths.
+ * @param {Array} contents - Array of file content objects.
+ * @returns {string} A newline-separated string of file paths.
  */
 function buildIndexList(contents) {
     return contents
@@ -77,6 +89,8 @@ function buildIndexList(contents) {
 
 /**
  * Builds a JSON representation of the directory structure.
+ * @param {object} node - The current node in the structure tree.
+ * @returns {string} A JSON string representing the structure.
  */
 function buildIndexJSON(node) {
     const entries = Object.entries(node).sort(([nameA], [nameB]) => nameA.localeCompare(nameB));
@@ -100,15 +114,11 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
     const processedFilesData = [];
     const {
         includeIndex = true, addLineNumbers = false, wrapCodeBlocks = false, skipBinaryContent = false,
-        // Transformations
         stripComments: shouldStripComments = false,
         minifyCode: shouldMinifyCode = false,
-        // Metadata
         injectLanguageHint = false, injectLineCount = false, injectCharCount = false, injectTokenCount = false,
         metadataStyle = 'code',
-        // Separator
         fileSeparator = '//--- File: {path} ---//', includeSizeMetadata = false,
-        // Index
         indexFormat = 'Tree',
         indexBranch = '├── ', indexEnd = '└── ', indexPipe = '│   ', indexSpace = '    ',
     } = options || {};
@@ -177,20 +187,17 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
         const extParts = item.path.split('.');
         const extension = extParts.length > 1 ? extParts.pop() : '';
 
-        // --- Apply Transformations (if not skipped/error) ---
+        // --- Apply Transformations ---
         if (!isSkippedOrError) {
             if (shouldStripComments) {
                 fileContent = stripComments(fileContent, langHint);
             }
             if (shouldMinifyCode && (langHint === 'javascript' || langHint === 'css')) {
                 fileContent = basicMinify(fileContent, langHint);
-            } else if (shouldMinifyCode) {
-                // console.warn(`Minification skipped for non-JS/CSS file: ${item.path}`);
             }
         }
-        // --- End Transformations ---
 
-        // --- Calculate Metrics & Snippet AFTER transformations ---
+        // --- Calculate Metrics & Snippet ---
         let calculatedTokenCount = 0;
         let calculatedLoc = 0;
         let contentSnippet = '';
@@ -299,7 +306,6 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
             const totalTokensCount = encode(finalFormattedText).length;
             tokenCountUpdater(totalTokensCount);
         } else {
-            console.warn("GPTTokenizer_o200k_base not found for final count.");
             tokenCountUpdater(undefined);
         }
     } catch (error) {
@@ -312,6 +318,7 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
 
 /**
  * Main function to handle the text generation process.
+ * Fetches selected file contents, applies formatting options, and updates the UI.
  */
 export async function handleGenerateText() {
     const editor = getState().monacoEditorInstance;
@@ -421,6 +428,7 @@ export async function handleGenerateText() {
 
 /**
  * Updates the token count display in the UI.
+ * @param {number | undefined | null} count - The calculated token count, undefined if tokenizer missing, null if error.
  */
 function updateTokenCountUI(count) {
     if (!ui.tokenCountDiv) return;
@@ -434,7 +442,8 @@ function updateTokenCountUI(count) {
 }
 
 /**
- * Updates the line and character count display in the UI.
+ * Updates the line and character count display in the UI based on the final output text.
+ * @param {string} text - The final formatted output text.
  */
 function updateCharLineCountUI(text) {
     if (!text) text = '';

@@ -34,7 +34,6 @@ export function setupPanelControls() {
         }
     });
 
-    // Close panel if clicking outside of it
     document.addEventListener('click', (event) => {
         if (currentlyOpenPanelId) {
             const panel = document.getElementById(currentlyOpenPanelId);
@@ -49,7 +48,6 @@ export function setupPanelControls() {
         }
     });
 
-    // Close panel with Escape key
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && currentlyOpenPanelId) {
             closePanel(currentlyOpenPanelId);

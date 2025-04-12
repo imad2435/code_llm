@@ -1,6 +1,5 @@
 /* css/forms.css */
 
-/* --- Inputs, Selects, Textareas --- */
 .apex-input,
 .apex-select,
 .apex-textarea {
@@ -30,7 +29,6 @@
     resize: vertical;
 }
 
-/* --- Labels (Generic / Checkbox) --- */
 .apex-checkbox-label {
     display: inline-flex;
     align-items: center;

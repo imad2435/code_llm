@@ -59,14 +59,12 @@
     padding: 0.625rem 1.25rem;
 }
 
-/* Styles for buttons with hover-expanding text */
 .apex-button.apex-button-compact {
     overflow: hidden;
     transition: padding-right 0.3s ease;
     line-height: 1;
 }
 
-/* Style the hover text itself */
 .apex-button .button-hover-text {
     display: inline-block;
     max-width: 0;
@@ -80,19 +78,16 @@
     font-weight: 500;
 }
 
-/* Apply hover effect to the button containing the text */
 .apex-button.apex-button-compact:hover {
     padding-right: 0.8rem;
 }
 
-/* Reveal the text on button hover */
 .apex-button.apex-button-compact:hover .button-hover-text {
     max-width: 100px;
     opacity: 1;
     margin-left: 0.4rem;
 }
 
-/* 'New' Indicator for Version Button */
 .new-indicator-icon {
     position: absolute;
     top: -6px;

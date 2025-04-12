@@ -6,6 +6,10 @@ import { hideElement, showElement } from './helpers.js';
 import { changelogData, LAST_VIEWED_VERSION_KEY } from './changelog.js';
 import { setState, getState } from '../state.js';
 
+/**
+ * Shows the main loading indicator overlay.
+ * @param {string} [initialMessage="Processing..."] - The initial message to display.
+ */
 export function showLoading(initialMessage = "Processing...") {
     updateLoadingMessage(initialMessage);
     if (ui.loadingIndicator) {
@@ -17,12 +21,19 @@ export function showLoading(initialMessage = "Processing...") {
     if (ui.generateTextButton) ui.generateTextButton.disabled = true;
 }
 
+/**
+ * Updates the text content of the loading indicator.
+ * @param {string} message - The message to display.
+ */
 export function updateLoadingMessage(message) {
     if (ui.loadingMessage) {
         ui.loadingMessage.textContent = message;
     }
 }
 
+/**
+ * Hides the main loading indicator overlay.
+ */
 export function hideLoading() {
     if (ui.loadingIndicator) {
         ui.loadingIndicator.classList.remove('visible');
@@ -31,8 +42,10 @@ export function hideLoading() {
     if (ui.generateTextButton) ui.generateTextButton.disabled = false;
 }
 
-// --- New functions for App/Portal Visibility ---
-
+/**
+ * Shows the main application UI and hides the initial input portal.
+ * Also handles the 'new version' indicator logic.
+ */
 export function showAppUI() {
     if (ui.inputPortalContainer) {
         ui.inputPortalContainer.style.display = 'none';
@@ -55,10 +68,6 @@ export function showAppUI() {
         }
     }
 
-    // Set initial state of visualizer toggle button (optional, could be done in its own init)
-    // updateToggleVizPaneButtonState(getState().isVisualizerVisible);
-
-
     if (typeof lucide !== 'undefined') {
         setTimeout(() => {
             try {
@@ -76,6 +85,10 @@ export function showAppUI() {
     }
 }
 
+/**
+ * Hides the main application UI and shows the initial input portal.
+ * Closes any open panels and resets visualizer state.
+ */
 export function hideAppUI() {
     if (ui.appContainer) {
         ui.appContainer.classList.remove('visible');
@@ -89,5 +102,4 @@ export function hideAppUI() {
     hideElement(ui.versionInfoBtn);
     hideElement(ui.toggleVizPaneBtn);
     setState({ isVisualizerVisible: false });
-    // updateToggleVizPaneButtonState(false);
 }

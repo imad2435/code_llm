@@ -7,6 +7,10 @@ import { applyLoadedConfig, invalidatePresetSelection } from './settings.js';
 import { showElement, hideElement, displayError, showTemporaryFeedback } from '../ui/helpers.js';
 import { closeCurrentlyOpenPanel } from '../ui/panels.js';
 
+/**
+ * Retrieves saved user presets from localStorage.
+ * @returns {object} An object where keys are preset names and values are config objects.
+ */
 function getSavedPresets() {
     const { USER_PRESET_PREFIX } = getState();
     const presets = {};
@@ -16,13 +20,10 @@ function getSavedPresets() {
             try {
                 const name = key.substring(USER_PRESET_PREFIX.length);
                 const config = JSON.parse(localStorage.getItem(key));
-                // Basic validation (can be enhanced)
                 if (config && config.version === 1 && typeof config.outputOptions === 'object') {
                     presets[name] = config;
                 } else {
                     console.warn(`Ignoring invalid or outdated preset: ${key}`);
-                    // Optionally: Remove invalid presets
-                    // localStorage.removeItem(key);
                 }
             } catch (e) {
                 console.warn(`Error parsing preset: ${key}`, e);
@@ -32,6 +33,9 @@ function getSavedPresets() {
     return presets;
 }
 
+/**
+ * Populates the preset selection dropdown with built-in and user-saved presets.
+ */
 export function populatePresetDropdown() {
     if (!ui.filterPresetsSelect) return;
     ui.filterPresetsSelect.innerHTML = '';
@@ -72,6 +76,11 @@ export function populatePresetDropdown() {
     if (ui.deletePresetBtn) hideElement(ui.deletePresetBtn);
 }
 
+/**
+ * Handles the selection change event for the preset dropdown.
+ * Loads and applies the selected preset configuration.
+ * @param {Event} event - The change event object.
+ */
 export function handlePresetChange(event) {
     const selectedValue = event.target.value;
     const selectedOption = event.target.selectedOptions?.[0];
@@ -95,8 +104,6 @@ export function handlePresetChange(event) {
         if (configToLoad) {
             applyLoadedConfig(configToLoad);
             console.log(`Applied ${presetType} preset: ${selectedValue}`);
-            // Provide feedback on the select element itself or the panel
-            // showTemporaryFeedback(ui.filterPresetsSelect, `Loaded: ${selectedOption.textContent}`, 1500);
         } else {
             throw new Error(`Configuration not found for preset: ${selectedValue}`);
         }
@@ -108,6 +115,11 @@ export function handlePresetChange(event) {
     }
 }
 
+/**
+ * Handles the click event to save the current configuration as a user preset.
+ * Prompts the user for a preset name.
+ * @param {Function} getCurrentConfigFunc - A function that returns the current configuration object.
+ */
 export function handleSavePreset(getCurrentConfigFunc) {
     if (!ui.savePresetBtn) return;
 
@@ -116,7 +128,6 @@ export function handleSavePreset(getCurrentConfigFunc) {
     const presetName = prompt("Enter a name for this preset configuration:", currentPresetName);
 
     if (!presetName || presetName.trim().length === 0) {
-        // alert("Preset name cannot be empty.");
         console.warn("Preset save cancelled: No name provided.");
         return;
     }
@@ -124,7 +135,7 @@ export function handleSavePreset(getCurrentConfigFunc) {
     const trimmedName = presetName.trim();
     const storageKey = USER_PRESET_PREFIX + trimmedName;
 
-    // (case-sensitive)
+    // Check for overwrite (case-sensitive)
     if (localStorage.getItem(storageKey)) {
         if (!confirm(`A preset named "${trimmedName}" already exists. Overwrite it?`)) {
             return;
@@ -151,6 +162,9 @@ export function handleSavePreset(getCurrentConfigFunc) {
     }
 }
 
+/**
+ * Handles the click event to delete the currently selected custom preset.
+ */
 export function handleDeletePreset() {
     if (!ui.deletePresetBtn || !ui.filterPresetsSelect) return;
 
@@ -159,7 +173,6 @@ export function handleDeletePreset() {
 
     if (!selectedValue || selectedOption?.dataset.type !== 'custom') {
         console.warn("Delete cancelled: No custom preset selected.");
-        // alert("Please select a custom preset to delete.");
         return;
     }
 
@@ -178,6 +191,9 @@ export function handleDeletePreset() {
     }
 }
 
+/**
+ * Handles the click event for the 'Load File' button, triggering the file input.
+ */
 export function handleLoadConfigClick() {
     if (ui.loadConfigFileInput) {
         ui.loadConfigFileInput.click();
@@ -186,6 +202,11 @@ export function handleLoadConfigClick() {
     }
 }
 
+/**
+ * Handles the file selection event when a configuration file is chosen.
+ * Reads, parses, and applies the configuration from the JSON file.
+ * @param {Event} event - The change event object from the file input.
+ */
 export function handleLoadConfigFile(event) {
     const file = event.target.files?.[0];
     if (!file) return;

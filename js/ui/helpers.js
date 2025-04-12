@@ -19,8 +19,6 @@ export function showElement(element, displayType = 'block') {
 export function hideElement(element) {
     if (element) {
         element.classList.add('hidden');
-        // Optionally reset display style if needed, but 'hidden' usually suffices
-        // element.style.display = 'none';
     }
 }
 

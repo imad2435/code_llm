@@ -4,6 +4,11 @@ import * as ui from '../uiElements.js';
 import { showTemporaryFeedback, displayError } from '../ui/helpers.js';
 import { getState } from '../state.js';
 
+/**
+ * Copies the text content from the Monaco editor to the clipboard.
+ * Handles disabled state and provides user feedback.
+ * @returns {void}
+ */
 export function handleCopyText() {
     const editor = getState().monacoEditorInstance;
     const textToCopy = editor ? editor.getValue() : '';
@@ -20,6 +25,11 @@ export function handleCopyText() {
         });
 }
 
+/**
+ * Initiates a download of the Monaco editor's content as a text file.
+ * Handles disabled state.
+ * @returns {void}
+ */
 export function handleDownloadText() {
     const editor = getState().monacoEditorInstance;
     const textToDownload = editor ? editor.getValue() : '';
@@ -44,22 +54,36 @@ export function handleDownloadText() {
     }
 }
 
+/**
+ * Attempts to copy the provided text to the clipboard using the modern Clipboard API,
+ * with a fallback to the deprecated `document.execCommand`.
+ * @param {string} text - The text to copy.
+ * @returns {Promise<void>} A promise that resolves on successful copy or rejects on failure.
+ */
 function copyToClipboard(text) {
     if (navigator.clipboard && window.isSecureContext) {
+        // Use modern Clipboard API if available and in secure context
         return navigator.clipboard.writeText(text).catch(err => {
             console.warn("Clipboard API failed, attempting fallback:", err);
             return fallbackCopyToClipboard(text);
         });
     } else {
+        // Fallback for insecure contexts or older browsers
         return fallbackCopyToClipboard(text);
     }
 }
 
+/**
+ * Fallback method to copy text using `document.execCommand('copy')`.
+ * Creates a temporary textarea element.
+ * @param {string} text - The text to copy.
+ * @returns {Promise<void>} A promise that resolves on successful copy or rejects on failure.
+ */
 function fallbackCopyToClipboard(text) {
     return new Promise((resolve, reject) => {
         const ta = document.createElement('textarea');
         ta.value = text;
-        ta.style.position = 'fixed';
+        ta.style.position = 'fixed'; // Prevent scrolling to bottom
         ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.focus();

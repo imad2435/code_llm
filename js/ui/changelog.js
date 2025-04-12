@@ -271,6 +271,6 @@ export function initializeChangelog() {
         });
     }
     // Consider delaying the build until the modal is first opened for performance
-    // buildChangelog(); // Or call this later when needed
+    // buildChangelog();
     console.log("Changelog UI Initialized.");
 }

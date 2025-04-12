@@ -75,7 +75,6 @@
     height: 100%;
 }
 
-/* Left Pane: Current Version */
 .chrono-current-version-pane {
     width: 30%;
     padding: 2rem 1.5rem;
@@ -130,7 +129,6 @@
     text-align: center;
 }
 
-/* Right Pane: Timeline */
 .chrono-timeline-pane {
     width: 70%;
     position: relative;
@@ -251,7 +249,6 @@
     stroke-width: 1.75;
 }
 
-/* Category specific colors */
 .chrono-change-category-icon.category-new {
     color: var(--accent-primary);
 }

@@ -12,7 +12,6 @@ body {
     height: 100vh;
     width: 100vw;
     overflow: hidden;
-    /* Keep this if you want the body not to scroll */
     display: flex;
     flex-direction: column;
 }
@@ -47,7 +46,6 @@ a:hover {
     text-decoration: underline;
 }
 
-/* Utility Classes */
 .hidden {
     display: none !important;
 }
