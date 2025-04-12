@@ -1,5 +1,4 @@
 /* css/checkboxes.css */
-/* Contains the complex custom styling for ALL checkboxes */
 
 .apex-checkbox,
 #directoryStructure input.file-checkbox,
@@ -67,8 +66,6 @@ input.extension-filter-checkbox:checked {
     border-color: var(--accent-secondary);
 }
 
-/* Add more overrides if needed for other specific checkbox types */
-
 
 .apex-checkbox:checked::before,
 #directoryStructure input.file-checkbox:checked::before,
@@ -84,8 +81,6 @@ input.toggle-checkbox:checked::before {
     box-shadow: inset 1em 1em var(--text-primary);
 }
 
-
-/* Indeterminate State */
 .apex-checkbox:indeterminate,
 #directoryStructure input.file-checkbox:indeterminate,
 #directoryStructure input.directory-checkbox:indeterminate,
@@ -110,7 +105,6 @@ input.toggle-checkbox:indeterminate::before {
     box-shadow: none;
 }
 
-/* Focus State */
 .apex-checkbox:focus-visible,
 #directoryStructure input.file-checkbox:focus-visible,
 #directoryStructure input.directory-checkbox:focus-visible,
@@ -122,7 +116,6 @@ input.toggle-checkbox:focus-visible {
     box-shadow: 0 0 0 2px var(--bg-primary), 0 0 0 4px var(--accent-glow);
 }
 
-/* Disabled State */
 .apex-checkbox:disabled,
 #directoryStructure input.file-checkbox:disabled,
 #directoryStructure input.directory-checkbox:disabled,

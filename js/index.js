@@ -13,6 +13,8 @@ import { initializeDefaultExtensions } from './config/defaultExtensions.js';
 import { getState, setState } from './state.js';
 import { initializeChangelog } from './ui/changelog.js';
 import { initializeVisualizer } from './ui/visualizer.js';
+import { initializeResizablePanes } from './ui/resizablePanes.js';
+import { initializeCommandPalette } from './ui/commandPalette.js';
 
 document.addEventListener('DOMContentLoaded', function () {
     console.log("ApexUI Initializing...");
@@ -28,6 +30,8 @@ document.addEventListener('DOMContentLoaded', function () {
     initializeDefaultExtensions();
     initializeChangelog();
     initializeVisualizer();
+    initializeResizablePanes();
+    initializeCommandPalette();
 
     try {
         console.log("Applying default settings on load...");

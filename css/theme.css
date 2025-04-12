@@ -7,8 +7,6 @@
     --text-primary: #dadce0;
     --text-secondary: #9aa0a6;
     --text-tertiary: #676c77;
-
-    /* --- Adjusted Accent & Semantic Colors --- */
     --accent-primary: #0a84ff;
     --accent-secondary: #4080d2;
     --accent-glow: rgba(10, 132, 255, 0.25);

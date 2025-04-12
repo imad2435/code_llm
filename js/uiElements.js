@@ -149,4 +149,10 @@ export const changelogCurrentDate = document.getElementById('changelogCurrentDat
 export const changelogTimeline = document.getElementById('changelogTimeline');
 
 // Extension Filters Panel
-export const extensionFiltersContent = document.getElementById('extensionFiltersContent'); 
+export const extensionFiltersContent = document.getElementById('extensionFiltersContent');
+
+// --- Command Palette Elements ---
+export const commandPaletteModal = document.getElementById('commandPaletteModal');
+export const commandPaletteInput = document.getElementById('commandPaletteInput');
+export const commandPaletteResults = document.getElementById('commandPaletteResults');
+export const commandPaletteShortcut = document.getElementById('commandPaletteShortcut');

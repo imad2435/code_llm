@@ -1,6 +1,5 @@
 /* css/input-groups.css */
 
-/* --- Quantum Input (Number Stepper) --- */
 .quantum-input-container {
     display: flex;
     align-items: center;
@@ -110,7 +109,6 @@
     display: block;
 }
 
-/* --- Integrated Input Group (Pattern Input + Add Buttons) --- */
 .integrated-input-group {
     display: flex;
     align-items: center;

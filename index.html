@@ -7,11 +7,9 @@
     <link rel="icon" href="favicon.ico" type="image/x-icon">
     <title>CodeLLM Quantum Flow</title>
 
-    <!-- Link External CSS Files -->
     <link rel="stylesheet" href="css/theme.css">
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/layout.css">
-    <!-- Component CSS Files -->
     <link rel="stylesheet" href="css/buttons.css">
     <link rel="stylesheet" href="css/forms.css">
     <link rel="stylesheet" href="css/checkboxes.css">
@@ -19,16 +17,13 @@
     <link rel="stylesheet" href="css/pills.css">
     <link rel="stylesheet" href="css/input-groups.css">
     <link rel="stylesheet" href="css/misc-components.css">
-    <!-- Specific View/Feature CSS -->
     <link rel="stylesheet" href="css/panels.css">
     <link rel="stylesheet" href="css/treeview.css">
     <link rel="stylesheet" href="css/changelog.css">
     <link rel="stylesheet" href="css/visualizer.css">
 
-    <!-- External Libraries & Fonts -->
     <script src="https://cdn.tailwindcss.com"></script> <!-- Note: Dev only -->
     <script src="js/lucide.min.js"></script>
-    <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-CYF86LN5WM"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -36,17 +31,14 @@
         gtag('js', new Date());
         gtag('config', 'G-CYF86LN5WM');
     </script>
-    <!-- JSZip/Tokenizer Dependencies -->
     <script src="js/jszip.min.js"></script>
     <script src="js/vendor/o200k_base.js"></script>
-    <!-- D3.js Library -->
     <script src="https://d3js.org/d3.v7.min.js"></script>
-    <!-- Monaco Editor Loader -->
     <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js"></script>
 </head>
 
 <body>
-    <!-- Initial Input Portal -->
+    <!-- Input Portal -->
     <div id="inputPortalContainer">
         <div id="inputPortal" role="button" aria-label="Select folder or zip file"><i data-lucide="upload-cloud"></i>
             <p>Drag Your Project Folder or Zip File Here</p>
@@ -55,9 +47,7 @@
         </div>
     </div>
 
-    <!-- Main Application Container (Using Flexbox) -->
     <div id="appContainer">
-
         <!-- Pane 1: Project Navigator -->
         <div id="pane-navigator" class="pane">
             <div class="pane-header"><i data-lucide="folder-tree"></i><span>Project Navigator</span></div>
@@ -98,11 +88,12 @@
             </div>
         </div>
 
+        <div class="resizer-vertical" data-resizer-id="1"></div>
+
         <!-- Pane 2: Command Center -->
         <div id="pane-command-center" class="pane">
             <div class="pane-header">
                 <i data-lucide="sliders-horizontal"></i><span>Controls & Configuration</span>
-                <!-- View Toggles -->
                 <div class="ml-auto flex items-center gap-2">
                     <button id="toggleVizPaneBtn" title="Show Quantum Canvas"
                         class="apex-button apex-button-compact hidden">
@@ -166,6 +157,8 @@
             </div>
         </div>
 
+        <div class="resizer-vertical" data-resizer-id="2"></div>
+
         <!-- Pane 3: Output Preview -->
         <div id="pane-preview" class="pane">
             <div class="pane-header"><i data-lucide="monitor"></i><span>Output Preview</span></div>
@@ -179,15 +172,15 @@
             </div>
         </div>
 
-        <!-- Pane 4: Quantum Canvas (Visualizer) - Hidden by default -->
+        <div class="resizer-vertical" data-resizer-id="3"></div>
+
+        <!-- Pane 4: Quantum Canvas -->
         <div id="pane-visualizer" class="pane hidden">
             <div class="pane-header">
                 <i data-lucide="pie-chart"></i><span>Quantum Canvas</span>
-                <!-- Legend Toggle Button -->
                 <button id="toggleVizLegendBtn" title="Toggle Legend" class="apex-button apex-button-compact ml-4">
                     <i data-lucide="layers" class="w-4 h-4"></i>
                 </button>
-                <!-- Visualization Controls -->
                 <div id="vizControls" class="viz-controls segmented-control ml-auto">
                     <label class="segment">
                         <input type="radio" name="vizMetric" value="size" checked>
@@ -203,14 +196,13 @@
                 <div id="visualizationContainer" class="flex-grow w-full h-full">
                     <div class="viz-empty-state hidden">Select files to visualize.</div>
                 </div>
-                <!-- Legend Container (Initially Hidden) -->
                 <div id="vizLegendContainer" class="viz-legend-container hidden">
                 </div>
                 <div id="vizTooltip" class="viz-tooltip"></div>
             </div>
         </div>
 
-    </div> <!-- End #appContainer -->
+    </div>
 
     <!-- Configuration Panels Container -->
     <div id="configPanelsContainer">
@@ -576,9 +568,9 @@
                 </div>
             </div>
         </div>
-    </div> <!-- End #configPanelsContainer -->
+    </div>
 
-    <!-- Chrono-Flux Changelog Modal -->
+    <!-- Changelog Modal -->
     <div id="changelogModal" class="chrono-modal hidden" role="dialog" aria-modal="true"
         aria-labelledby="changelogTitle">
         <div class="chrono-modal-backdrop"></div>
@@ -603,16 +595,29 @@
         </div>
     </div>
 
-    <!-- Loading Indicator -->
     <div id="loadingIndicator" aria-live="assertive" aria-atomic="true">
         <div class="spinner" role="status" aria-label="Loading"></div><span id="loadingMessage">Processing...</span>
     </div>
 
-    <!-- GitHub Link -->
+    <!-- Command Palette -->
+    <div id="commandPaletteModal" class="command-palette-modal hidden" role="dialog" aria-modal="true"
+        aria-labelledby="commandPaletteTitle">
+        <div class="command-palette-backdrop"></div>
+        <div class="command-palette-content">
+            <div class="command-palette-input-wrapper">
+                <i data-lucide="search" class="command-palette-search-icon"></i>
+                <input type="text" id="commandPaletteInput" placeholder="Type a command or search..."
+                    class="command-palette-input" aria-label="Command Palette Input">
+                <span id="commandPaletteShortcut" class="command-palette-shortcut">Ctrl+K</span>
+            </div>
+            <ul id="commandPaletteResults" class="command-palette-results-list" role="listbox">
+            </ul>
+        </div>
+    </div>
+
     <a href="https://github.com/AssabTigleG" target="_blank" id="githubLink" title="View on GitHub"><i
             data-lucide="github"></i></a>
 
-    <!-- Application Script -->
     <script type="module" src="js/index.js"></script>
 </body>
 

@@ -5,6 +5,17 @@ import * as ui from '../uiElements.js';
 // --- DATA ---
 export const changelogData = [
     {
+        version: "v1.4.0",
+        date: "2024-04-30",
+        changes: [
+            { category: "new", text: "Implemented Resizable Panes using draggable vertical dividers." },
+            { category: "new", text: "Added Command Palette (Ctrl+K / Cmd+K) for quick access to actions and panel openings." },
+            { category: "improvement", text: "Updated layout CSS and HTML structure to support resizable panes and command palette." },
+            { category: "improvement", text: "Added new JS modules for resizable panes and command palette logic." },
+            { category: "note", text: "Introduced new CSS file for command palette styling." },
+        ]
+    },
+    {
         version: "v1.3.1",
         date: "2024-04-29",
         changes: [
@@ -12,7 +23,6 @@ export const changelogData = [
             { category: "improvement", text: "Data for visualization now includes post-transformation LoC and snippets." },
             { category: "fix", text: "Improved tooltip positioning to prevent off-screen display." },
             { category: "fix", text: "Fixed ReferenceErrors for `setState` and `updateVisualization`." },
-            { category: "note", text: "Strict adherence to code commenting rules enforced." },
         ]
     },
     {
@@ -184,7 +194,7 @@ function buildChangelog() {
 
     const currentEntryElement = timelineContainer.querySelector('.is-current');
     if (currentEntryElement) {
-        toggleVersionDetails(currentEntryElement, true); // Force expand
+        toggleVersionDetails(currentEntryElement, true);
     }
 }
 
@@ -263,7 +273,6 @@ export function initializeChangelog() {
         if (backdrop) {
             backdrop.addEventListener('click', closeChangelogModal);
         }
-        // Close with Escape key (listener might already exist globally, but added here for completeness)
         ui.changelogModal.addEventListener('keydown', (event) => {
             if (event.key === 'Escape') {
                 closeChangelogModal();
@@ -271,6 +280,6 @@ export function initializeChangelog() {
         });
     }
     // Consider delaying the build until the modal is first opened for performance
-    // buildChangelog(); // Or call this later when needed
+    // buildChangelog();
     console.log("Changelog UI Initialized.");
 }

@@ -6,12 +6,20 @@ import { displayFilteredTree, captureTreeState } from '../ui/treeView.js';
 import { resetOutputArea, displayError, hideElement } from '../ui/helpers.js';
 import { matchesPattern as utilMatchesPattern, formatBytes } from '../utils.js';
 
-// Wrapper for pattern matching
+/**
+ * Checks if a path matches a given pattern (wildcard or literal).
+ * @param {string} path - The file or directory path.
+ * @param {string} pattern - The pattern to match against.
+ * @returns {boolean} True if the path matches the pattern, false otherwise.
+ */
 function matchesPattern(path, pattern) {
     return utilMatchesPattern(path, pattern);
 }
 
-// Helper to get active exclusion patterns (common + custom)
+/**
+ * Retrieves all active exclusion patterns (common, custom, and system).
+ * @returns {Map<string, string>} A map where keys are patterns and values are reasons.
+ */
 function getActiveExclusionPatterns() {
     const patterns = new Map();
 
@@ -50,15 +58,18 @@ function getActiveExclusionPatterns() {
     return patterns;
 }
 
-// Helper to get active inclusion patterns
+/**
+ * Retrieves the list of custom inclusion patterns.
+ * @returns {string[]} An array of inclusion patterns.
+ */
 function getActiveInclusionPatterns() {
     return getCustomIncludePatterns();
 }
 
 /**
- * Filters the raw file tree based on current settings.
- * Accepts optional preserved state to pass to the display function.
- * @param {object | null} [preservedState=null] - Optional state captured before filtering.
+ * Filters the raw file tree based on current settings and displays it.
+ * Accepts optional preserved state to maintain UI state (e.g., folder expansion).
+ * @param {object | null} [preservedState=null] - Optional state captured before filtering (expansionState, checkboxState).
  */
 function filterAndDisplayTree(preservedState = null) {
     console.log("[Filtering] Starting filterAndDisplayTree...");
@@ -66,7 +77,6 @@ function filterAndDisplayTree(preservedState = null) {
     if (ui.directoryStructureDiv) ui.directoryStructureDiv.innerHTML = '';
 
     const rawTree = getCurrentRawTree();
-    // console.log(`[Filtering] Received rawTree with ${rawTree.length} items.`);
     if (rawTree.length === 0) {
         console.log("[Filtering] Raw tree is empty, cannot filter or display.");
         if (ui.directoryStructureDiv) ui.directoryStructureDiv.innerHTML = '<p class="text-sm text-center text-gray-500 p-4">No files loaded or processed.</p>';
@@ -96,7 +106,7 @@ function filterAndDisplayTree(preservedState = null) {
             let isExcluded = false;
             let exclusionReason = null;
 
-            // 1. Check Exclusion Patterns (Common + Custom + .git)
+            // Apply Exclusion Patterns
             for (const [pattern, reason] of exclusionPatterns.entries()) {
                 if (matchesPattern(normalizedPath, pattern)) {
                     isExcluded = true;
@@ -105,7 +115,7 @@ function filterAndDisplayTree(preservedState = null) {
                 }
             }
 
-            // 2. Check Size Filters (only if not already excluded and is a file)
+            // Apply Size Filters (only if not excluded and is a file)
             if (!isExcluded && file.type === 'blob') {
                 const fileSize = file.size ?? 0;
                 if (minSizeBytes !== null && fileSize < minSizeBytes) {
@@ -118,7 +128,7 @@ function filterAndDisplayTree(preservedState = null) {
                 }
             }
 
-            // 3. Check Inclusion Patterns (only if not already excluded AND inclusions are defined AND is a file)
+            // Apply Inclusion Patterns (if defined, overrides previous if not excluded)
             if (!isExcluded && inclusionPatterns.length > 0 && file.type === 'blob') {
                 let includedByRule = false;
                 for (const pattern of inclusionPatterns) {
@@ -137,8 +147,6 @@ function filterAndDisplayTree(preservedState = null) {
 
         }).filter(Boolean)
 
-        // console.log(`[Filtering] Processed tree generated with ${processedTree.length} items.`);
-
     } catch (filterError) {
         console.error("[Filtering] Error applying filters:", filterError);
         displayError("Error applying filters.", filterError);
@@ -146,18 +154,15 @@ function filterAndDisplayTree(preservedState = null) {
         processedTree = rawTree.map(f => ({ ...(f || {}), isExcluded: false, exclusionReason: null }));
     }
 
-    // console.log(`[Filtering] Calling displayFilteredTree with ${processedTree.length} items and preservedState.`);
-    // --- Pass preservedState down to displayFilteredTree ---
     displayFilteredTree(processedTree, preservedState);
 }
 
 /**
- * Triggers a re-filtering and display update, preserving UI state.
+ * Triggers a re-filtering and display update, preserving UI state (expansion, selection).
  */
 export function reFilterCurrentTree() {
     const rawTree = getCurrentRawTree();
     if (rawTree && rawTree.length > 0) {
-        // console.log("[Filtering] reFilterCurrentTree triggered. Capturing state...");
         const previousState = captureTreeState();
         filterAndDisplayTree(previousState);
     } else {

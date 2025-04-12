@@ -11,7 +11,6 @@
     justify-content: center;
 }
 
-/* Segmented Controls Styling */
 .segmented-control {
     display: inline-flex;
     border: 1px solid var(--border-primary);
@@ -70,7 +69,6 @@
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
-/* Visualization Container */
 #visualizationContainer {
     overflow: hidden;
     position: relative;
@@ -83,7 +81,6 @@
     font-family: var(--font-sans);
 }
 
-/* Empty State Message */
 .viz-empty-state {
     position: absolute;
     inset: 0;
@@ -103,7 +100,6 @@
 }
 
 
-/* Treemap Rect Styles */
 .treemap-rect {
     stroke: var(--bg-primary);
     stroke-width: 0.5px;
@@ -117,7 +113,6 @@
     stroke-width: 1.5px;
 }
 
-/* Treemap Text Styles */
 .treemap-label {
     fill: rgba(224, 225, 230, 0.9);
     font-size: 10px;
@@ -137,7 +132,6 @@
 }
 
 
-/* Tooltip Styles */
 .viz-tooltip {
     position: fixed;
     background-color: rgba(42, 47, 62, 0.95);
@@ -165,7 +159,6 @@
     font-weight: 600;
 }
 
-/* Legend Styles */
 #toggleVizLegendBtn.active {
     background-color: var(--accent-secondary);
     color: var(--bg-primary);
@@ -233,7 +226,6 @@
     text-overflow: ellipsis;
 }
 
-/* Tooltip Content Enhancements */
 .viz-tooltip pre.tooltip-snippet {
     margin-top: 0.5em;
     padding: 0.4em 0.6em;

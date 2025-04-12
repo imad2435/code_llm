@@ -5,6 +5,10 @@ import { invalidatePresetSelection } from './settings.js';
 import { reFilterCurrentTree } from '../core/filtering.js';
 import * as ui from '../uiElements.js';
 
+/**
+ * Handles adding a custom exclusion pattern from the input field.
+ * @returns {void}
+ */
 export function handleAddCustomExclusion() {
     if (!ui.customExclusionInput) return;
     const pattern = ui.customExclusionInput.value.trim();
@@ -13,6 +17,10 @@ export function handleAddCustomExclusion() {
     ui.customExclusionInput.value = '';
 }
 
+/**
+ * Handles adding a custom inclusion pattern from the input field.
+ * @returns {void}
+ */
 export function handleAddCustomInclude() {
     if (!ui.customIncludeInput) return;
     const pattern = ui.customIncludeInput.value.trim();
@@ -21,6 +29,13 @@ export function handleAddCustomInclude() {
     ui.customIncludeInput.value = '';
 }
 
+/**
+ * Adds a custom pattern to either the inclusion or exclusion list in the state.
+ * Updates the UI and triggers a tree re-filter if the pattern was added.
+ * @param {string} pattern - The pattern string to add.
+ * @param {'include' | 'exclude'} type - The type of pattern to add.
+ * @returns {void}
+ */
 function addCustomPattern(pattern, type) {
     let patterns;
     let changed = false;
@@ -52,6 +67,12 @@ function addCustomPattern(pattern, type) {
     }
 }
 
+/**
+ * Removes a specified custom pattern from the state and updates the UI.
+ * @param {string} patternToRemove - The pattern string to remove.
+ * @param {'include' | 'exclude'} type - The type of pattern to remove.
+ * @returns {void}
+ */
 function removeCustomPattern(patternToRemove, type) {
     let patterns;
     if (type === 'include') {
@@ -66,7 +87,10 @@ function removeCustomPattern(patternToRemove, type) {
     reFilterCurrentTree();
 }
 
-// Renders pattern pills inside the Custom Patterns panel
+/**
+ * Renders the current custom inclusion and exclusion patterns as pills in their respective UI containers.
+ * @returns {void}
+ */
 export function renderCustomPatterns() {
     const exclusionListDiv = ui.customExclusionsListDiv;
     const inclusionListDiv = ui.customInclusionsListDiv;
@@ -94,7 +118,13 @@ export function renderCustomPatterns() {
     }
 }
 
-// Helper to render list of pattern pills
+/**
+ * Renders a list of pattern pills into a specified container div.
+ * @param {HTMLElement} listDiv - The container element to render into.
+ * @param {string[]} patterns - An array of pattern strings.
+ * @param {'include' | 'exclude'} type - The type of patterns being rendered.
+ * @returns {void}
+ */
 function renderPatternList(listDiv, patterns, type) {
     listDiv.innerHTML = '';
     if (!Array.isArray(patterns) || patterns.length === 0) {
