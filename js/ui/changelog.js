@@ -5,8 +5,19 @@ import * as ui from '../uiElements.js';
 // --- DATA ---
 export const changelogData = [
     {
+        version: "v1.3.1",
+        date: "2024-04-29",
+        changes: [
+            { category: "improvement", text: "Enhanced Quantum Canvas tooltips to show Language, LoC, and Code Snippet." },
+            { category: "improvement", text: "Data for visualization now includes post-transformation LoC and snippets." },
+            { category: "fix", text: "Improved tooltip positioning to prevent off-screen display." },
+            { category: "fix", text: "Fixed ReferenceErrors for `setState` and `updateVisualization`." },
+            { category: "note", text: "Strict adherence to code commenting rules enforced." },
+        ]
+    },
+    {
         version: "v1.3.0",
-        date: "2024-07-28",
+        date: "2024-04-28",
         changes: [
             { category: "new", text: "Introduced optional 'Quantum Canvas' visualization pane." },
             { category: "new", text: "Implemented D3.js Treemap visualization showing selected files by Size or Token count." },
@@ -21,7 +32,7 @@ export const changelogData = [
     },
     {
         version: "v1.2.1",
-        date: "2024-07-27",
+        date: "2024-04-27",
         changes: [
             { category: "new", text: "Added persistent 'new' indicator icon to Version Info button (disappears after viewing changelog)." },
             { category: "improvement", text: "Added hover effect to Version Info button to reveal 'Changelogs' text." },
@@ -30,7 +41,7 @@ export const changelogData = [
     },
     {
         version: "v1.2.0",
-        date: "2024-07-26",
+        date: "2024-04-26",
         changes: [
             { category: "new", text: "Added interactive 'Chrono-Flux' changelog modal." },
             { category: "improvement", text: "Enhanced comment stripping logic to handle regex literals." },
@@ -40,7 +51,7 @@ export const changelogData = [
     },
     {
         version: "v1.1.2",
-        date: "2024-07-24",
+        date: "2024-04-24",
         changes: [
             { category: "improvement", text: "Added support for alternative index formats (Tree, Markdown, JSON, List)." },
             { category: "improvement", text: "Implemented more sophisticated file separators with presets and custom templating." },
@@ -49,7 +60,7 @@ export const changelogData = [
     },
     {
         version: "v1.1.1",
-        date: "2024-07-22",
+        date: "2024-04-22",
         changes: [
             { category: "new", text: "Added basic code transformation options: Strip Comments, Minify JS/CSS." },
             { category: "new", text: "Added Monaco Editor (VSCode Style Output)." },
@@ -59,7 +70,7 @@ export const changelogData = [
     },
     {
         version: "v1.0.0",
-        date: "2024-07-20",
+        date: "2024-04-20",
         changes: [
             { category: "new", text: "Initial release of CodeLLM." },
             { category: "new", text: "Core features: File/Zip loading, tree view, filtering (common, custom, size), output generation." },
