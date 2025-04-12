@@ -599,6 +599,22 @@
         <div class="spinner" role="status" aria-label="Loading"></div><span id="loadingMessage">Processing...</span>
     </div>
 
+    <!-- Command Palette -->
+    <div id="commandPaletteModal" class="command-palette-modal hidden" role="dialog" aria-modal="true"
+        aria-labelledby="commandPaletteTitle">
+        <div class="command-palette-backdrop"></div>
+        <div class="command-palette-content">
+            <div class="command-palette-input-wrapper">
+                <i data-lucide="search" class="command-palette-search-icon"></i>
+                <input type="text" id="commandPaletteInput" placeholder="Type a command or search..."
+                    class="command-palette-input" aria-label="Command Palette Input">
+                <span id="commandPaletteShortcut" class="command-palette-shortcut">Ctrl+K</span>
+            </div>
+            <ul id="commandPaletteResults" class="command-palette-results-list" role="listbox">
+            </ul>
+        </div>
+    </div>
+
     <a href="https://github.com/AssabTigleG" target="_blank" id="githubLink" title="View on GitHub"><i
             data-lucide="github"></i></a>
 

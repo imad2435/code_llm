@@ -1,4 +1,5 @@
 /* css/layout.css */
+@import url('command-palette.css');
 
 #inputPortalContainer {
     position: fixed;

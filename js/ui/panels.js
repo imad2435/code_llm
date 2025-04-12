@@ -3,6 +3,7 @@
 import * as ui from '../uiElements.js';
 
 let currentlyOpenPanelId = null;
+let justOpenedPanelViaPalette = false;
 const panelButtonMap = {
     'presetsConfigBtn': 'panelPresetsConfig',
     'commonExclusionsBtn': 'panelCommonExclusions',
@@ -14,6 +15,10 @@ const panelButtonMap = {
     'sizeOptimizerBtn': 'panelSizeOptimizer',
 };
 
+/**
+Sets up event listeners for panel trigger buttons and close buttons.
+Also adds global listeners for closing panels on outside click or Escape key.
+*/
 export function setupPanelControls() {
     Object.entries(panelButtonMap).forEach(([btnId, panelId]) => {
         const button = document.getElementById(btnId);
@@ -42,7 +47,7 @@ export function setupPanelControls() {
                 return button && button.contains(event.target);
             });
 
-            if (panel && !panel.contains(event.target) && !isModuleButtonClick) {
+            if (panel && !panel.contains(event.target) && !isModuleButtonClick && !justOpenedPanelViaPalette) {
                 closePanel(currentlyOpenPanelId);
             }
         }
@@ -55,17 +60,26 @@ export function setupPanelControls() {
     });
 }
 
-export function openPanel(panelId) {
+/**
+ * Opens a specific configuration panel.
+ * @param {string} panelId - The ID of the panel element to open.
+ * @param {boolean} [openedViaPalette=false] - Flag indicating if opened via command palette.
+ */
+export function openPanel(panelId, openedViaPalette = false) {
     if (!panelId) return;
-
     if (currentlyOpenPanelId && currentlyOpenPanelId !== panelId) {
         closePanel(currentlyOpenPanelId);
     }
-
     const panel = document.getElementById(panelId);
     if (panel && currentlyOpenPanelId !== panelId) {
         panel.classList.add('visible');
         currentlyOpenPanelId = panelId;
+        if (openedViaPalette) {
+            justOpenedPanelViaPalette = true;
+            // Clear the flag shortly after to allow normal closing behavior
+            setTimeout(() => { justOpenedPanelViaPalette = false; }, 50);
+        }
+
         const triggerBtnId = Object.keys(panelButtonMap).find(key => panelButtonMap[key] === panelId);
         const triggerBtn = triggerBtnId ? document.getElementById(triggerBtnId) : null;
         if (triggerBtn) {
@@ -76,14 +90,16 @@ export function openPanel(panelId) {
         if (typeof lucide !== 'undefined') {
             setTimeout(() => {
                 try {
-                    if (document.getElementById(panelId)) {
+                    // Re-check if panel still exists in DOM before rendering icons
+                    const currentPanel = document.getElementById(panelId);
+                    if (currentPanel && currentPanel.classList.contains('visible')) {
                         lucide.createIcons({
-                            nodes: [document.getElementById(panelId)],
+                            nodes: [currentPanel],
                             attrs: { 'stroke-width': 1.5 }
                         });
                     }
-                } catch (e) { console.error("Lucide error in panel:", e) }
-            }, 50);
+                } catch (e) { console.error("Lucide error in panel:", e); }
+            }, 50); // Delay slightly to allow panel animation/rendering
         }
     } else if (!panel) {
         console.error(`Panel element not found: ${panelId}`);
