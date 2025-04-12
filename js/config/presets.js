@@ -5,7 +5,7 @@ import { getState } from '../state.js';
 import * as ui from '../uiElements.js';
 import { applyLoadedConfig, invalidatePresetSelection } from './settings.js';
 import { showElement, hideElement, displayError, showTemporaryFeedback } from '../ui/helpers.js';
-import { closeCurrentlyOpenPanel } from '../ui/panels.js'; // Added
+import { closeCurrentlyOpenPanel } from '../ui/panels.js';
 
 function getSavedPresets() {
     const { USER_PRESET_PREFIX } = getState();
@@ -124,7 +124,7 @@ export function handleSavePreset(getCurrentConfigFunc) {
     const trimmedName = presetName.trim();
     const storageKey = USER_PRESET_PREFIX + trimmedName;
 
-    // Check if preset exists (case-sensitive)
+    // (case-sensitive)
     if (localStorage.getItem(storageKey)) {
         if (!confirm(`A preset named "${trimmedName}" already exists. Overwrite it?`)) {
             return;
@@ -139,7 +139,6 @@ export function handleSavePreset(getCurrentConfigFunc) {
         populatePresetDropdown();
         if (ui.filterPresetsSelect) {
             ui.filterPresetsSelect.value = trimmedName;
-            // Manually trigger change event if needed, or just ensure delete button visibility
             if (ui.deletePresetBtn) showElement(ui.deletePresetBtn, 'inline-flex');
         }
 
@@ -170,10 +169,8 @@ export function handleDeletePreset() {
         try {
             localStorage.removeItem(storageKey);
             populatePresetDropdown();
-            // Dropdown value will be reset by populatePresetDropdown
             hideElement(ui.deletePresetBtn);
             console.log(`Deleted preset: ${selectedValue}`);
-            // Optionally show feedback on the button before it disappears?
         } catch (error) {
             console.error("Error deleting preset:", error);
             displayError("Could not delete preset.", error);
@@ -198,7 +195,6 @@ export function handleLoadConfigFile(event) {
     reader.onload = (e) => {
         try {
             const config = JSON.parse(e.target.result);
-            // Add more robust validation if needed
             if (config?.version === 1 && typeof config.outputOptions === 'object') {
                 applyLoadedConfig(config);
                 invalidatePresetSelection();
@@ -211,7 +207,6 @@ export function handleLoadConfigFile(event) {
             displayError(`Failed to load config: ${error.message}`, error);
         } finally {
             if (typeof lucide !== 'undefined') lucide.createIcons();
-            // Reset file input value to allow loading the same file again
             event.target.value = '';
         }
     };

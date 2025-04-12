@@ -9,17 +9,15 @@ import { extractZipContents } from '../zip-utils.js';
 import { displayError, resetUI, resetOutputArea } from '../ui/helpers.js';
 import { readFileAsText } from '../core/fileProcessing.js';
 
-// Function to be called after files are selected/dropped and initial processing begins
 function onFilesSelected() {
     showLoading("Processing input...");
     resetOutputArea();
     showAppUI();
     cleanupObjectUrls();
     cleanupDroppedFileObjects();
-    // Reset input elements visually if needed (though they are hidden)
     if (ui.directoryPicker) ui.directoryPicker.value = '';
     if (ui.zipPicker) ui.zipPicker.value = '';
-    setState({ pathZipMap: {} }); // Clear zip map if new input occurs
+    setState({ pathZipMap: {} });
 }
 
 /**
@@ -29,8 +27,8 @@ function onFilesSelected() {
 export async function handleDirectorySelection(event) {
     console.log("[InputHandler] handleDirectorySelection triggered.");
     console.log("[InputHandler] Event target:", event.target);
-    const fileList = event.target.files; // Get the FileList
-    // console.log("[InputHandler] Target files object:", fileList); // Can be very verbose
+    const fileList = event.target.files;
+    // console.log("[InputHandler] Target files object:", fileList);
 
     const initialFileCount = fileList ? fileList.length : 0;
     console.log(`[InputHandler] Initial fileList.length: ${initialFileCount}`);
@@ -42,7 +40,6 @@ export async function handleDirectorySelection(event) {
         return;
     }
 
-    // Convert FileList to a standard Array immediately to avoid potential issues
     const filesArray = [];
     console.log("[InputHandler] Converting FileList to standard Array...");
     try {
@@ -65,11 +62,11 @@ export async function handleDirectorySelection(event) {
 
     try {
         updateLoadingMessage("Scanning directory files...");
-        await new Promise(resolve => setTimeout(resolve, 50)); // Allow UI update
+        await new Promise(resolve => setTimeout(resolve, 50));
 
         console.log(`[InputHandler] Starting file processing loop for ${filesArray.length} files (from array)...`);
-        for (let file of filesArray) { // Iterate the standard array
-            // console.log(`[InputHandler] Processing File from Array: ${file.name}, Size: ${file.size}, Type: ${file.type}, Path: ${file.webkitRelativePath}`); // Verbose log
+        for (let file of filesArray) {
+            // console.log(`[InputHandler] Processing File from Array: ${file.name}, Size: ${file.size}, Type: ${file.type}, Path: ${file.webkitRelativePath}`);
             if (file.size === 0 && file.type === "") {
                 // console.log(`[InputHandler] Skipping zero-byte file: ${file.webkitRelativePath}`);
                 continue;
@@ -85,7 +82,7 @@ export async function handleDirectorySelection(event) {
                 console.warn(`[InputHandler] Skipping file with empty clean path: ${file.name}, Original Path: ${relativePath}`);
                 continue;
             }
-            // console.log(`[InputHandler] Adding clean path: ${cleanPath}`); // Verbose log
+            // console.log(`[InputHandler] Adding clean path: ${cleanPath}`);
 
             const objectUrl = URL.createObjectURL(file);
             addObjectUrl(objectUrl);
@@ -93,7 +90,7 @@ export async function handleDirectorySelection(event) {
         }
 
         console.log(`[InputHandler] POST-LOOP rawTree.length: ${rawTree.length}`);
-        // console.log('[InputHandler] First 5 items:', JSON.stringify(rawTree.slice(0, 5), null, 2)); // Verbose log
+        // console.log('[InputHandler] First 5 items:', JSON.stringify(rawTree.slice(0, 5), null, 2));
 
         if (rawTree.length === 0 && initialFileCount > 0) {
             console.error("[InputHandler] CRITICAL: filesArray loop finished but rawTree is empty. Check loop logic/filtering.");
@@ -116,7 +113,7 @@ export async function handleDirectorySelection(event) {
         displayError(`Error processing directory: ${error.message}`, error);
     } finally {
         hideLoading();
-        fileMap.clear(); // Clear local map if used
+        fileMap.clear();
         if (ui.directoryPicker) ui.directoryPicker.value = '';
     }
 }
@@ -131,7 +128,7 @@ export async function handleZipSelection(file) {
         return;
     }
 
-    onFilesSelected(); // Show UI and loading indicator
+    onFilesSelected();
 
     try {
         updateLoadingMessage("Extracting zip archive...");
@@ -150,14 +147,14 @@ export async function handleZipSelection(file) {
         await new Promise(resolve => setTimeout(resolve, 50));
 
         console.log("[InputHandler] Calling reFilterCurrentTree for Zip...");
-        reFilterCurrentTree(); // Call the exported function
+        reFilterCurrentTree();
 
     } catch (error) {
         console.error("Error processing zip file:", error);
         displayError(`Failed to process zip: ${error.message}`, error);
     } finally {
         hideLoading();
-        if (ui.zipPicker) ui.zipPicker.value = ''; // Clear input value
+        if (ui.zipPicker) ui.zipPicker.value = '';
     }
 }
 
@@ -182,7 +179,6 @@ export function setupDragDropListeners() {
     } else {
         console.error("Input Portal element not found, cannot attach drag/drop listeners.");
     }
-    // Prevent default browser drag behavior for the whole window
     window.addEventListener("dragover", function (e) { e.preventDefault(); }, false);
     window.addEventListener("drop", function (e) { e.preventDefault(); }, false);
 }
@@ -311,7 +307,7 @@ async function handleDroppedDirectory(directoryEntry) {
  * @param {Function} updateLoadingCallback - Function to update loading messages.
  */
 async function readDirectoryEntriesRecursive(directoryEntry, currentPath, tree, updateLoadingCallback) {
-    // console.log(`[InputHandler] Reading entries for: ${currentPath}${directoryEntry.name}`); // Verbose log
+    // console.log(`[InputHandler] Reading entries for: ${currentPath}${directoryEntry.name}`);
     return new Promise(async (resolve, reject) => {
         const directoryReader = directoryEntry.createReader();
         let allEntries = [];
@@ -326,12 +322,11 @@ async function readDirectoryEntriesRecursive(directoryEntry, currentPath, tree, 
             }
 
             directoryReader.readEntries(async (entries) => {
-                // console.log(`[InputHandler] Read ${entries.length} entries in batch for: ${currentPath}${directoryEntry.name}`); // Verbose log
+                // console.log(`[InputHandler] Read ${entries.length} entries in batch for: ${currentPath}${directoryEntry.name}`);
                 if (!entries.length) {
-                    // Done reading this directory
-                    // console.log(`[InputHandler] Finished reading directory: ${currentPath}${directoryEntry.name}. Processing ${allEntries.length} found entries.`); // Verbose log
+                    // console.log(`[InputHandler] Finished reading directory: ${currentPath}${directoryEntry.name}. Processing ${allEntries.length} found entries.`);
                     try {
-                        allEntries.sort((a, b) => { // Sort entries consistently
+                        allEntries.sort((a, b) => {
                             if (a.isDirectory && !b.isDirectory) return -1;
                             if (!a.isDirectory && b.isDirectory) return 1;
                             return a.name.localeCompare(b.name);
@@ -379,12 +374,12 @@ async function processDroppedFileEntry(fileEntry, currentPath, tree) {
     return new Promise((resolve, reject) => {
         fileEntry.file(file => {
             if (file.size === 0 && file.type === "") {
-                // console.log(`[InputHandler] Skipping zero-byte placeholder file via drop: ${currentPath}${file.name}`); // Verbose log
+                // console.log(`[InputHandler] Skipping zero-byte placeholder file via drop: ${currentPath}${file.name}`);
                 resolve();
                 return;
             }
             const cleanPath = `${currentPath}${file.name}`;
-            // console.log(`[InputHandler] Adding dropped file: ${cleanPath} (Size: ${file.size})`); // Verbose log
+            // console.log(`[InputHandler] Adding dropped file: ${cleanPath} (Size: ${file.size})`);
             addDroppedFileObject(cleanPath, file);
             tree.push({ path: cleanPath, type: 'blob', urlType: 'dropped', url: null, size: file.size });
             resolve();

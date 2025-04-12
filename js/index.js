@@ -12,7 +12,7 @@ import { handleResetSettings } from './config/settings.js';
 import { initializeDefaultExtensions } from './config/defaultExtensions.js';
 import { getState, setState } from './state.js';
 import { initializeChangelog } from './ui/changelog.js';
-import { initializeVisualizer } from './ui/visualizer.js'; // New Visualizer Import
+import { initializeVisualizer } from './ui/visualizer.js';
 
 document.addEventListener('DOMContentLoaded', function () {
     console.log("ApexUI Initializing...");
@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     initializeDefaultExtensions();
     initializeChangelog();
-    initializeVisualizer(); // Initialize Visualizer
+    initializeVisualizer();
 
     try {
         console.log("Applying default settings on load...");
@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     hideElement(ui.generateTextButton);
     hideElement(ui.treeControlsDiv);
-    hideElement(ui.versionInfoBtn); // Ensure hidden initially
+    hideElement(ui.versionInfoBtn);
 
     if (typeof lucide !== 'undefined') {
         try {
@@ -78,7 +78,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
                 setState({ monacoEditorInstance: editorInstance });
                 console.log("Monaco Editor Initialized and stored in state.");
-                // resetOutputArea is called within the Monaco callback now if needed, or called later.
             } catch (editorError) {
                 console.error("Failed to initialize Monaco Editor:", editorError);
                 if (ui.monacoEditorContainer) {

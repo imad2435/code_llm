@@ -107,7 +107,7 @@
                     <button id="toggleVizPaneBtn" title="Show Quantum Canvas"
                         class="apex-button apex-button-compact hidden">
                         <i data-lucide="pie-chart" class="w-4 h-4"></i>
-                        <span class="button-hover-text">Canvas</span> <!-- Added Text Span -->
+                        <span class="button-hover-text">Canvas</span>
                     </button>
                     <button id="versionInfoBtn" title="View Version & Changelog"
                         class="apex-button apex-button-compact hidden relative">
@@ -185,7 +185,6 @@
                 <i data-lucide="pie-chart"></i><span>Quantum Canvas</span>
                 <!-- Legend Toggle Button -->
                 <button id="toggleVizLegendBtn" title="Toggle Legend" class="apex-button apex-button-compact ml-4">
-                    <!-- Added margin -->
                     <i data-lucide="layers" class="w-4 h-4"></i>
                 </button>
                 <!-- Visualization Controls -->
@@ -202,14 +201,12 @@
             </div>
             <div class="pane-content p-0 flex flex-col relative">
                 <div id="visualizationContainer" class="flex-grow w-full h-full">
-                    <!-- D3 Treemap SVG will be injected here -->
                     <div class="viz-empty-state hidden">Select files to visualize.</div>
                 </div>
                 <!-- Legend Container (Initially Hidden) -->
                 <div id="vizLegendContainer" class="viz-legend-container hidden">
-                    <!-- Legend items injected by JS -->
                 </div>
-                <div id="vizTooltip" class="viz-tooltip"></div> <!-- Tooltip element -->
+                <div id="vizTooltip" class="viz-tooltip"></div>
             </div>
         </div>
 

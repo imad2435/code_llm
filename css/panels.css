@@ -44,7 +44,6 @@
     flex-grow: 1;
 }
 
-/* Style adjustments for specific panels */
 #panelExtensionFilters .config-panel-content {
     padding-top: 0.5rem;
 }
@@ -88,7 +87,6 @@
     margin-bottom: 0;
 }
 
-/* Add borders between sections in specific panels */
 #panelOutputOptions .config-section,
 #panelSizeFilters .config-section,
 #panelCustomPatterns .config-section {

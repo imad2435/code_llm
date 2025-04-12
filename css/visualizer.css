@@ -1,15 +1,12 @@
 /* css/visualizer.css - ApexUI Quantum Canvas Styles */
 
 #pane-visualizer .pane-header {
-    /* Ensure header elements align nicely */
     align-items: center;
 }
 
 #pane-visualizer .pane-content {
     background-color: var(--bg-primary);
-    /* Slightly darker background for contrast */
     display: flex;
-    /* Use flex for centering empty state */
     align-items: center;
     justify-content: center;
 }
@@ -20,20 +17,15 @@
     border: 1px solid var(--border-primary);
     border-radius: 6px;
     overflow: hidden;
-    /* Clip corners */
     padding: 0;
-    /* Remove default padding */
     background-color: var(--bg-tertiary);
 }
 
 .segmented-control .segment {
     display: inline-block;
-    /* Use inline-block for proper spacing handling */
     position: relative;
-    /* For absolute positioning of indicator if needed */
     border-right: 1px solid var(--border-primary);
     padding: 0;
-    /* Remove default label padding */
 }
 
 .segmented-control .segment:last-child {
@@ -52,13 +44,11 @@
     margin: 0;
     padding: 0;
     opacity: 0;
-    /* Hide the actual radio button */
 }
 
 .segmented-control .segment span {
     display: block;
     padding: 0.3rem 0.8rem;
-    /* Adjust padding for desired button size */
     font-size: 0.8rem;
     font-weight: 500;
     color: var(--text-secondary);
@@ -66,7 +56,6 @@
     user-select: none;
     text-align: center;
     min-width: 60px;
-    /* Ensure segments have some width */
 }
 
 .segmented-control .segment:hover span {
@@ -76,9 +65,7 @@
 
 .segmented-control .segment input[type="radio"]:checked+span {
     background-color: var(--accent-secondary);
-    /* Use accent for selected */
     color: var(--bg-primary);
-    /* Contrast text */
     font-weight: 600;
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
 }
@@ -86,9 +73,7 @@
 /* Visualization Container */
 #visualizationContainer {
     overflow: hidden;
-    /* Prevent SVG overflow issues */
     position: relative;
-    /* For positioning empty state */
 }
 
 #visualizationContainer svg {
@@ -110,7 +95,6 @@
     text-align: center;
     padding: 1rem;
     pointer-events: none;
-    /* Don't block potential future interactions */
     opacity: 0.7;
 }
 
@@ -123,17 +107,12 @@
 .treemap-rect {
     stroke: var(--bg-primary);
     stroke-width: 0.5px;
-    /* Thinner lines for denser maps */
-    /* shape-rendering: crispEdges; */
-    /* Can look jagged, consider removing */
     transition: fill 0.3s ease, opacity 0.2s ease;
     cursor: default;
-    /* Indicate non-clickable nature by default */
 }
 
 .treemap-rect:hover {
     opacity: 0.75;
-    /* Less aggressive hover opacity */
     stroke: var(--accent-secondary);
     stroke-width: 1.5px;
 }
@@ -141,14 +120,11 @@
 /* Treemap Text Styles */
 .treemap-label {
     fill: rgba(224, 225, 230, 0.9);
-    /* --text-primary with slight alpha */
     font-size: 10px;
     pointer-events: none;
     opacity: 1;
-    /* Make text slightly more visible */
     white-space: pre;
     text-shadow: 0 0 3px rgba(10, 15, 26, 0.5);
-    /* Subtle shadow for readability */
 }
 
 .treemap-label tspan.label-path {
@@ -157,7 +133,6 @@
 
 .treemap-label tspan.label-value {
     fill: rgba(160, 163, 175, 0.8);
-    /* --text-secondary with slight alpha */
     font-size: 9px;
 }
 
@@ -165,7 +140,6 @@
 /* Tooltip Styles */
 .viz-tooltip {
     position: fixed;
-    /* Position relative to the viewport */
     background-color: rgba(42, 47, 62, 0.95);
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
@@ -174,21 +148,17 @@
     border-radius: 6px;
     font-size: 0.8rem;
     line-height: 1.5;
-    /* Slightly more space for two lines */
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.15s ease;
     z-index: 20;
-    /* Ensure above SVG */
     max-width: 300px;
     border: 1px solid var(--border-secondary);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-    /* Slightly stronger shadow */
 }
 
 .viz-tooltip strong {
     color: var(--accent-primary);
-    /* Use primary accent */
     display: block;
     margin-bottom: 0.3em;
     word-break: break-all;
@@ -207,11 +177,8 @@
     bottom: 10px;
     left: 10px;
     max-height: 30%;
-    /* Limit height */
     max-width: 180px;
-    /* Limit width */
     background-color: rgba(42, 47, 62, 0.85);
-    /* --bg-tertiary slightly more transparent */
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     border: 1px solid var(--border-secondary);
@@ -219,7 +186,6 @@
     padding: 0.6rem;
     overflow-y: auto;
     z-index: 15;
-    /* Above SVG, below tooltip */
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
     opacity: 0;
     transform: translateY(10px);
@@ -257,7 +223,6 @@
     margin-right: 0.5rem;
     flex-shrink: 0;
     border: 1px solid rgba(255, 255, 255, 0.1);
-    /* Subtle border */
 }
 
 .viz-legend-label {
@@ -266,4 +231,35 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+/* Tooltip Content Enhancements */
+.viz-tooltip pre.tooltip-snippet {
+    margin-top: 0.5em;
+    padding: 0.4em 0.6em;
+    background-color: rgba(10, 15, 26, 0.6);
+    border-radius: 4px;
+    max-height: 100px;
+    overflow: hidden;
+    border: 1px solid var(--border-primary);
+}
+
+.viz-tooltip code {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    white-space: pre;
+}
+
+.viz-tooltip span.tooltip-binary,
+.viz-tooltip span.tooltip-error {
+    display: block;
+    margin-top: 0.5em;
+    font-style: italic;
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+}
+
+.viz-tooltip span.tooltip-error {
+    color: var(--error-color);
 }

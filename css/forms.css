@@ -31,8 +31,6 @@
 }
 
 /* --- Labels (Generic / Checkbox) --- */
-/* Specific labels like .config-label are in panels.css */
-/* This is for the general checkbox label styling */
 .apex-checkbox-label {
     display: inline-flex;
     align-items: center;

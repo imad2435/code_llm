@@ -38,7 +38,6 @@ export function optimizeSelectionByKB() {
         return;
     }
 
-    // Sort selected files by size, smallest first
     currentlySelectedFiles.sort((a, b) => (a.size ?? 0) - (b.size ?? 0));
 
     let currentTotalSize = 0;
@@ -55,7 +54,6 @@ export function optimizeSelectionByKB() {
             filesToIncludePaths.add(file.path);
             currentTotalSize += fileSize;
         } else {
-            // Mark this file (and subsequent larger ones) as Index Only
             filesToIndexOnlyPaths.add(file.path);
             optimizationApplied = true;
         }
@@ -63,7 +61,6 @@ export function optimizeSelectionByKB() {
 
     console.log(`Optimization complete: Including ${filesToIncludePaths.size} files, Indexing ${filesToIndexOnlyPaths.size} files. Total size: ${currentTotalSize} Bytes`);
 
-    // Update the tree view based on the calculated sets
     updateFileSelectionState(filesToIncludePaths, filesToIndexOnlyPaths);
 
     if (optimizationApplied) {

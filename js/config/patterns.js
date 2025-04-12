@@ -116,7 +116,7 @@ function renderPatternList(listDiv, patterns, type) {
         removeBtn.className = 'remove-pattern-btn';
         removeBtn.innerHTML = '<i data-lucide="x" class="w-3 h-3"></i>';
         removeBtn.onclick = (e) => {
-            e.stopPropagation(); // Prevent potential event bubbling issues
+            e.stopPropagation();
             removeCustomPattern(pattern, type);
         };
         itemDiv.appendChild(removeBtn);

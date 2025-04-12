@@ -47,7 +47,6 @@ export function sortContents(a, b) {
     const aPath = a.path.replace(/\\/g, '/');
     const bPath = b.path.replace(/\\/g, '/');
 
-    // Handle folder vs file sorting: folders first
     const isDirA = typeof a === 'object' && a !== null && (!a.type || a.type !== 'blob');
     const isDirB = typeof b === 'object' && b !== null && (!b.type || b.type !== 'blob');
 
@@ -105,7 +104,7 @@ export function stripComments(text, langHint) {
     if (!text) return '';
     try {
         let blockCommentRegex, lineCommentStr;
-        const isJsFamily = ['javascript', 'typescript', 'jsx', 'tsx'].includes(langHint); // Languages needing regex literal check
+        const isJsFamily = ['javascript', 'typescript', 'jsx', 'tsx'].includes(langHint);
 
         switch (langHint) {
             case 'javascript':
@@ -137,9 +136,9 @@ export function stripComments(text, langHint) {
                 break;
             case 'html':
             case 'xml':
-                return text.replace(/<!--[\s\S]*?-->/g, ''); // Handle these separately
+                return text.replace(/<!--[\s\S]*?-->/g, '');
             default:
-                return text; // No specific rules known
+                return text;
         }
 
         let noBlockComments = blockCommentRegex ? text.replace(blockCommentRegex, '') : text;
@@ -148,10 +147,10 @@ export function stripComments(text, langHint) {
 
         const lines = noBlockComments.split('\n');
         const processedLines = lines.map(line => {
-            let inString = null; // null, 'single', 'double', 'template'
-            let inRegex = false; // Track regex literal state for JS-like languages
+            let inString = null;
+            let inRegex = false;
             let commentIndex = -1;
-            let lastMeaningfulChar = null; // To help detect regex vs division
+            let lastMeaningfulChar = null;
 
             for (let i = 0; i < line.length; i++) {
                 const char = line[i];
@@ -162,11 +161,11 @@ export function stripComments(text, langHint) {
                     // Check if it's part of '*/' which should have been removed already, but as safety
                     if (prevChar === '*') continue;
                     commentIndex = i;
-                    break; // Found line comment start
+                    break;
                 }
 
                 // String detection (handling basic escapes)
-                if (!inRegex) { // Don't check strings if we think we are in a regex
+                if (!inRegex) {
                     if (char === "'" && prevChar !== '\\') {
                         inString = (inString === 'single') ? null : (inString === null ? 'single' : inString);
                     } else if (char === '"' && prevChar !== '\\') {
@@ -176,12 +175,10 @@ export function stripComments(text, langHint) {
                     }
                 }
 
-                // Regex literal detection (basic heuristic for JS-like languages)
-                // Must not be inside a string, must not be escaped
                 if (isJsFamily && inString === null && char === '/' && prevChar !== '\\') {
                     if (inRegex) {
-                        inRegex = false; // End of regex literal
-                        lastMeaningfulChar = '/'; // Update last char
+                        inRegex = false;
+                        lastMeaningfulChar = '/';
                     } else {
                         // Heuristic: Is it likely start of regex or division?
                         // Regex often follows operators, keywords, (, [, {, =, :, ,, ?, !, &, |, ; or start of line
@@ -195,21 +192,20 @@ export function stripComments(text, langHint) {
                     }
                 }
 
-                // Update last meaningful char if not whitespace (used for regex heuristic)
                 if (inString === null && !inRegex && !/\s/.test(char)) {
                     lastMeaningfulChar = char;
                 }
-            } // End for loop
+            }
 
             return (commentIndex !== -1) ? line.substring(0, commentIndex).trimEnd() : line;
-        }); // End map
+        });
 
         // Join lines back, filtering fully empty lines created by comment removal
         return processedLines.map(l => l.trimEnd()).filter((l, i, arr) => l.length > 0 || (i + 1 < arr.length && arr[i + 1].length > 0)).join('\n');
 
     } catch (e) {
         console.error("Error stripping comments:", e);
-        return text; // Return original on error
+        return text;
     }
 }
 
@@ -226,11 +222,11 @@ export function calculateTokens(text) {
             return GPTTokenizer_o200k_base.encode(text).length;
         } else {
             // console.warn("calculateTokens: Tokenizer not available.");
-            return 0; // Indicate unavailability or estimate?
+            return 0;
         }
     } catch (error) {
         console.error("Error calculating tokens:", error);
-        return 0; // Indicate error
+        return 0;
     }
 }
 
@@ -256,6 +252,6 @@ export function basicMinify(text, langHint) {
         return minified;
     } catch (e) {
         console.error("Error during basic minification:", e);
-        return text; // Return original on error
+        return text;
     }
 }

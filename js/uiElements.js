@@ -1,4 +1,4 @@
-// File: code_llm/js/uiElements.js - FINAL with Metadata Style Select
+// File: code_llm/js/uiElements.js
 
 // --- Core App Structure ---
 export const inputPortalContainer = document.getElementById('inputPortalContainer');
@@ -17,14 +17,14 @@ export const loadConfigFileInput = document.getElementById('loadConfigFileInput'
 export const paneNavigator = document.getElementById('pane-navigator');
 export const paneCommandCenter = document.getElementById('pane-command-center');
 export const panePreview = document.getElementById('pane-preview');
-export const paneVisualizer = document.getElementById('pane-visualizer'); // New Pane
+export const paneVisualizer = document.getElementById('pane-visualizer');
 export const visualizationContainer = document.getElementById('visualizationContainer');
 export const vizControls = document.getElementById('vizControls');
 export const vizTooltip = document.getElementById('vizTooltip');
-export const vizEmptyState = visualizationContainer?.querySelector('.viz-empty-state'); // Added safety check
+export const vizEmptyState = visualizationContainer?.querySelector('.viz-empty-state');
 export const toggleVizPaneBtn = document.getElementById('toggleVizPaneBtn');
-export const toggleVizLegendBtn = document.getElementById('toggleVizLegendBtn'); // New Legend Toggle
-export const vizLegendContainer = document.getElementById('vizLegendContainer'); // New Legend Container
+export const toggleVizLegendBtn = document.getElementById('toggleVizLegendBtn');
+export const vizLegendContainer = document.getElementById('vizLegendContainer');
 
 // --- Navigator Pane Elements ---
 export const navigatorQuickFilter = document.getElementById('navigatorQuickFilter');
@@ -64,7 +64,7 @@ export const lineCountDiv = document.getElementById('lineCount');
 export const charCountDiv = document.getElementById('charCount');
 export const tokenLimitWarningDiv = document.getElementById('tokenLimitWarning');
 export const versionInfoBtn = document.getElementById('versionInfoBtn');
-export const versionInfoNewIndicator = document.getElementById('versionInfoNewIndicator'); // New Indicator Element
+export const versionInfoNewIndicator = document.getElementById('versionInfoNewIndicator');
 
 // --- Preview Pane Elements ---
 export const monacoEditorContainer = document.getElementById('monacoEditorContainer');
@@ -74,7 +74,6 @@ export const downloadButton = document.getElementById('downloadButton');
 
 // --- Config Panels ---
 export const configPanelsContainer = document.getElementById('configPanelsContainer');
-// Specific Panels
 export const panelPresetsConfig = document.getElementById('panelPresetsConfig');
 export const panelCommonExclusions = document.getElementById('panelCommonExclusions');
 export const panelCustomPatterns = document.getElementById('panelCustomPatterns');
@@ -117,12 +116,12 @@ export const injectLineCountCheckbox = document.getElementById('injectLineCount'
 export const injectCharCountCheckbox = document.getElementById('injectCharCount');
 export const injectTokenCountCheckbox = document.getElementById('injectTokenCount');
 export const metadataCommentStyleSelect = document.getElementById('metadataCommentStyleSelect');
-export const fileSeparatorPresetSelect = document.getElementById('fileSeparatorPresetSelect'); // New
+export const fileSeparatorPresetSelect = document.getElementById('fileSeparatorPresetSelect');
 export const fileSeparatorInput = document.getElementById('fileSeparator');
 export const includeSizeMetadataCheckbox = document.getElementById('includeSizeMetadata');
-export const indexFormatSelect = document.getElementById('indexFormatSelect'); // New
-export const indexOptionsContainer = document.getElementById('indexOptionsContainer'); // New - container for index format/chars
-export const indexCharsContainer = document.getElementById('indexCharsContainer'); // New - specific container for tree chars
+export const indexFormatSelect = document.getElementById('indexFormatSelect');
+export const indexOptionsContainer = document.getElementById('indexOptionsContainer');
+export const indexCharsContainer = document.getElementById('indexCharsContainer');
 export const indexBranchInput = document.getElementById('indexBranch');
 export const indexEndInput = document.getElementById('indexEnd');
 export const indexPipeInput = document.getElementById('indexPipe');

@@ -14,7 +14,7 @@ import { setupPanelControls } from '../ui/panels.js';
 import { optimizeSelectionByKB } from '../core/selectionOptimizer.js';
 import { SEPARATOR_PRESETS } from '../config/separatorPresets.js';
 import { openChangelogModal } from '../ui/changelog.js';
-import { updateVisualization, toggleVisualizerPane, toggleLegend } from '../ui/visualizer.js'; // Added toggleLegend
+import { updateVisualization, toggleVisualizerPane, toggleLegend } from '../ui/visualizer.js';
 
 /**
  * Updates the appearance of the "Show/Hide Excluded" button.
@@ -97,7 +97,7 @@ function handleStepButtonClick(event) {
     const decimalPlaces = stepString.includes('.') ? stepString.split('.').pop().length : 0;
     newValue = parseFloat(newValue.toFixed(decimalPlaces));
     targetInput.value = newValue;
-    const eventType = ['tokenLimitInput', 'optimizeSizeLimitKB'].includes(targetInputId) ? 'input' : 'change'; // Use input for limits
+    const eventType = ['tokenLimitInput', 'optimizeSizeLimitKB'].includes(targetInputId) ? 'input' : 'change';
     targetInput.dispatchEvent(new Event(eventType, { bubbles: true }));
 }
 
@@ -149,7 +149,7 @@ export function setupEventListeners() {
     if (ui.resetSettingsBtn) ui.resetSettingsBtn.addEventListener('click', handleResetSettings);
 
     // --- Panel Management ---
-    setupPanelControls(); // Sets up listeners for opening/closing config panels
+    setupPanelControls();
 
     // --- Navigator Tree Controls ---
     if (ui.expandAllBtn) ui.expandAllBtn.addEventListener('click', () => toggleAllFolders(true));
@@ -190,7 +190,7 @@ export function setupEventListeners() {
             const checkboxId = card.dataset.target;
             const checkbox = checkboxId ? commonExclusionsPanel.querySelector(`#${checkboxId}`) : null;
             if (checkbox) {
-                updateExclusionCardVisuals(card, checkbox.checked); // Initial visual state
+                updateExclusionCardVisuals(card, checkbox.checked);
                 card.addEventListener('click', () => {
                     if (checkbox) { checkbox.checked = !checkbox.checked; updateExclusionCardVisuals(card, checkbox.checked); reFilterOnChange(); }
                     else { console.warn("Target checkbox not found for exclusion card:", card); }
@@ -221,12 +221,11 @@ export function setupEventListeners() {
     // --- Output Formatting Panel Listeners ---
     const outputOptionsPanel = ui.panelOutputOptions;
     if (outputOptionsPanel) {
-        // Toggle Card Checkboxes (General, Transformations, Metadata, Separator Size)
         outputOptionsPanel.querySelectorAll('.toggle-card').forEach(card => {
             const checkboxId = card.dataset.target;
             const checkbox = checkboxId ? document.getElementById(checkboxId) : null;
             if (checkbox) {
-                updateToggleCardVisuals(card, checkbox.checked); // Set initial visual state
+                updateToggleCardVisuals(card, checkbox.checked);
                 card.addEventListener('click', () => {
                     checkbox.checked = !checkbox.checked;
                     updateToggleCardVisuals(card, checkbox.checked);
@@ -254,12 +253,10 @@ export function setupEventListeners() {
             if (el) {
                 const eventType = (el.tagName.toLowerCase() === 'select') ? 'change' : 'input';
                 el.addEventListener(eventType, invalidatePresetSelection);
-                // Special handling for dropdowns affecting other elements
                 if (el.id === 'indexFormatSelect') {
                     el.addEventListener('change', () => {
                         if (ui.indexCharsContainer) ui.indexCharsContainer.style.display = el.value === 'Tree' ? 'block' : 'none';
                     });
-                    // Set initial state for index chars visibility
                     if (ui.indexCharsContainer) ui.indexCharsContainer.style.display = el.value === 'Tree' ? 'block' : 'none';
                 }
                 if (el.id === 'fileSeparatorPresetSelect') {
@@ -280,7 +277,6 @@ export function setupEventListeners() {
                         }
                     });
                 }
-                // Initial sync for separator input and preset dropdown
                 if (el.id === 'fileSeparatorPresetSelect' && ui.fileSeparatorInput) {
                     const separatorString = ui.fileSeparatorInput.value;
                     let matchedPreset = 'custom';

@@ -33,7 +33,6 @@ export function getCurrentConfig() {
             // Transformations
             stripComments: ui.stripCommentsCheckbox?.checked ?? false,
             minifyCode: ui.minifyCodeCheckbox?.checked ?? false,
-            // runFormatter: ui.runFormatterCheckbox?.checked ?? false, // Removed
             // Metadata
             injectLanguageHint: ui.injectLanguageHintCheckbox?.checked ?? false,
             injectLineCount: ui.injectLineCountCheckbox?.checked ?? false,
@@ -109,7 +108,7 @@ export function applyLoadedConfig(config) {
     const outputOptionsPanel = ui.panelOutputOptions;
     const outputDefaults = {
         includeIndex: true, addLineNumbers: false, wrapCodeBlocks: true, skipBinaryContent: false,
-        stripComments: false, minifyCode: false, // Removed runFormatter default
+        stripComments: false, minifyCode: false,
         injectLanguageHint: false, injectLineCount: false, injectCharCount: false, injectTokenCount: false,
         metadataStyle: 'code',
         fileSeparator: SEPARATOR_PRESETS.default, includeSizeMetadata: false,
@@ -121,15 +120,13 @@ export function applyLoadedConfig(config) {
     const optionsToApply = config.outputOptions || {};
 
     Object.keys(outputDefaults).forEach(key => {
-        // Skip runFormatter if it somehow exists in old config data
         if (key === 'runFormatter') return;
 
         const checkboxId = `${key}Checkbox`;
         const inputId = `${key}Input`;
         const selectId = `${key}Select`;
-        // Construct element access string dynamically
         const uiKey = Object.keys(ui).find(k => k.toLowerCase() === checkboxId.toLowerCase() || k.toLowerCase() === inputId.toLowerCase() || k.toLowerCase() === selectId.toLowerCase());
-        const element = uiKey ? ui[uiKey] : document.getElementById(key); // Fallback
+        const element = uiKey ? ui[uiKey] : document.getElementById(key);
 
         if (element) {
             const value = optionsToApply[key] ?? outputDefaults[key];
@@ -140,10 +137,9 @@ export function applyLoadedConfig(config) {
                 if (card) { updateToggleCardVisuals(card, element.checked); }
             } else if (element.tagName.toLowerCase() === 'select') {
                 element.value = value;
-                if (element.value !== value) { // If value is invalid for select, reset to default
+                if (element.value !== value) {
                     element.value = outputDefaults[key];
                 }
-                // Special handling for separator preset matching
                 if (element.id === 'fileSeparatorPresetSelect') {
                     const separatorString = optionsToApply.fileSeparator ?? outputDefaults.fileSeparator;
                     let matchedPreset = 'custom';
@@ -159,7 +155,7 @@ export function applyLoadedConfig(config) {
                 element.value = (value === null || value === undefined) ? "" : value;
             }
         } else {
-            if (key !== 'optimizeTokenLimit') { // Avoid warning for future fields
+            if (key !== 'optimizeTokenLimit') {
                 console.warn(`UI element for output option '${key}' not found.`);
             }
         }
@@ -188,7 +184,6 @@ export function invalidatePresetSelection() {
         ui.filterPresetsSelect.value = "";
         if (ui.deletePresetBtn) hideElement(ui.deletePresetBtn);
     }
-    // Check separator preset consistency
     if (ui.fileSeparatorPresetSelect && ui.fileSeparatorPresetSelect.value !== 'custom') {
         const currentInput = ui.fileSeparatorInput?.value;
         const presetValue = SEPARATOR_PRESETS[ui.fileSeparatorPresetSelect.value];
@@ -237,21 +232,19 @@ export function handleResetSettings() {
         const cardCheckboxes = [
             ui.includeIndexCheckbox, ui.addLineNumbersCheckbox, ui.wrapCodeBlocksCheckbox,
             ui.skipBinaryContentCheckbox,
-            ui.stripCommentsCheckbox, ui.minifyCodeCheckbox, // Removed runFormatterCheckbox
+            ui.stripCommentsCheckbox, ui.minifyCodeCheckbox,
             ui.injectLanguageHintCheckbox, ui.injectLineCountCheckbox,
             ui.injectCharCountCheckbox, ui.injectTokenCountCheckbox, ui.includeSizeMetadataCheckbox
         ];
         const cardDefaults = {
             includeIndex: true, addLineNumbers: false, wrapCodeBlocks: true, skipBinaryContent: false,
-            stripComments: false, minifyCode: false, // Removed runFormatter default
+            stripComments: false, minifyCode: false,
             injectLanguageHint: false, injectLineCount: false, injectCharCount: false, injectTokenCount: false,
             includeSizeMetadata: false
         };
         cardCheckboxes.forEach(checkbox => {
-            // Check if checkbox exists before accessing properties
             if (checkbox && checkbox.id) {
                 const card = outputOptionsPanel.querySelector(`.toggle-card[data-target="${checkbox.id}"]`);
-                // Derive key name from ID (e.g., 'includeIndexCheckbox' -> 'includeIndex')
                 const keyName = checkbox.id.replace('Checkbox', '');
                 const defaultValue = cardDefaults[keyName] ?? false;
                 checkbox.checked = defaultValue;

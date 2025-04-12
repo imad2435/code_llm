@@ -1,13 +1,38 @@
-// File: js/ui/changelog.js - ApexUI Chrono-Flux Logic
+// File: js/ui/changelog.js
 
 import * as ui from '../uiElements.js';
 
 // --- DATA ---
-// Export data and key for use elsewhere
 export const changelogData = [
     {
+        version: "v1.3.1",
+        date: "2024-04-29",
+        changes: [
+            { category: "improvement", text: "Enhanced Quantum Canvas tooltips to show Language, LoC, and Code Snippet." },
+            { category: "improvement", text: "Data for visualization now includes post-transformation LoC and snippets." },
+            { category: "fix", text: "Improved tooltip positioning to prevent off-screen display." },
+            { category: "fix", text: "Fixed ReferenceErrors for `setState` and `updateVisualization`." },
+            { category: "note", text: "Strict adherence to code commenting rules enforced." },
+        ]
+    },
+    {
+        version: "v1.3.0",
+        date: "2024-04-28",
+        changes: [
+            { category: "new", text: "Introduced optional 'Quantum Canvas' visualization pane." },
+            { category: "new", text: "Implemented D3.js Treemap visualization showing selected files by Size or Token count." },
+            { category: "new", text: "Added theme-aware 'Lumina' color mapping based on file extension for Treemap." },
+            { category: "new", text: "Added dynamic, interactive, collapsible legend to Quantum Canvas." },
+            { category: "new", text: "Added toggle button in Command Center header to show/hide Quantum Canvas." },
+            { category: "improvement", text: "Visualization uses accurate post-transformation token counts." },
+            { category: "improvement", text: "Enhanced tooltips ('Nexus Tooltips') in visualization to show path, size, and tokens." },
+            { category: "improvement", text: "Visualization pane animates smoothly on toggle." },
+            { category: "fix", text: "Resolved tooltip positioning issues within scrolling panes." },
+        ]
+    },
+    {
         version: "v1.2.1",
-        date: "2024-07-27",
+        date: "2024-04-27",
         changes: [
             { category: "new", text: "Added persistent 'new' indicator icon to Version Info button (disappears after viewing changelog)." },
             { category: "improvement", text: "Added hover effect to Version Info button to reveal 'Changelogs' text." },
@@ -16,7 +41,7 @@ export const changelogData = [
     },
     {
         version: "v1.2.0",
-        date: "2024-07-26",
+        date: "2024-04-26",
         changes: [
             { category: "new", text: "Added interactive 'Chrono-Flux' changelog modal." },
             { category: "improvement", text: "Enhanced comment stripping logic to handle regex literals." },
@@ -26,7 +51,7 @@ export const changelogData = [
     },
     {
         version: "v1.1.2",
-        date: "2024-07-24",
+        date: "2024-04-24",
         changes: [
             { category: "improvement", text: "Added support for alternative index formats (Tree, Markdown, JSON, List)." },
             { category: "improvement", text: "Implemented more sophisticated file separators with presets and custom templating." },
@@ -35,17 +60,17 @@ export const changelogData = [
     },
     {
         version: "v1.1.1",
-        date: "2024-07-22",
+        date: "2024-04-22",
         changes: [
-            { category: "fix", text: "Fixed comment stripping issues related to string literals." },
             { category: "new", text: "Added basic code transformation options: Strip Comments, Minify JS/CSS." },
             { category: "new", text: "Added Monaco Editor (VSCode Style Output)." },
             { category: "improvement", text: "Improved Accessibility." },
+            { category: "fix", text: "Fixed comment stripping issues related to string literals." },
         ]
     },
     {
         version: "v1.0.0",
-        date: "2024-07-20",
+        date: "2024-04-20",
         changes: [
             { category: "new", text: "Initial release of CodeLLM." },
             { category: "new", text: "Core features: File/Zip loading, tree view, filtering (common, custom, size), output generation." },
@@ -53,7 +78,6 @@ export const changelogData = [
             { category: "new", text: "Added Size Optimizer feature." }
         ]
     }
-    // Add more versions chronologically (newest first)
 ];
 
 export const LAST_VIEWED_VERSION_KEY = 'CodeLLM_lastViewedVersion';
@@ -68,7 +92,7 @@ const categoryMap = {
     new: { icon: 'sparkles', cssClass: 'category-new' },
     fix: { icon: 'bug', cssClass: 'category-fix' },
     improvement: { icon: 'rocket', cssClass: 'category-improvement' },
-    refactor: { icon: 'recycle', cssClass: 'category-improvement' }, // Example of mapping multiple keys
+    refactor: { icon: 'recycle', cssClass: 'category-improvement' },
     perf: { icon: 'gauge', cssClass: 'category-improvement' },
     note: { icon: 'alert-triangle', cssClass: 'category-note' },
     default: { icon: 'info', cssClass: 'category-other' }
@@ -79,12 +103,11 @@ const categoryMap = {
  */
 function buildChangelog() {
     if (!ui.changelogTimeline || !changelogData || changelogData.length === 0) return;
-    if (isChangelogBuilt) return; // Build only once
+    if (isChangelogBuilt) return;
 
     const timelineContainer = ui.changelogTimeline;
-    timelineContainer.innerHTML = ''; // Clear placeholder
+    timelineContainer.innerHTML = '';
 
-    // Set current version display
     const currentVersionData = changelogData[0];
     if (ui.changelogCurrentVersion) ui.changelogCurrentVersion.textContent = currentVersionData.version;
     if (ui.changelogCurrentDate) ui.changelogCurrentDate.textContent = currentVersionData.date;
@@ -159,7 +182,6 @@ function buildChangelog() {
 
     isChangelogBuilt = true;
 
-    // Optionally expand the current version by default
     const currentEntryElement = timelineContainer.querySelector('.is-current');
     if (currentEntryElement) {
         toggleVersionDetails(currentEntryElement, true); // Force expand
@@ -175,7 +197,6 @@ function toggleVersionDetails(entryElement, forceExpand = false) {
     const isExpanded = entryElement.classList.contains('is-expanded');
     const shouldExpand = forceExpand || !isExpanded;
 
-    // Collapse previously expanded entry if different
     if (currentExpandedEntry && currentExpandedEntry !== entryElement) {
         currentExpandedEntry.classList.remove('is-expanded');
     }
@@ -183,7 +204,6 @@ function toggleVersionDetails(entryElement, forceExpand = false) {
     if (shouldExpand) {
         entryElement.classList.add('is-expanded');
         currentExpandedEntry = entryElement;
-        // Scroll into view if needed, gently
         entryElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } else {
         entryElement.classList.remove('is-expanded');
@@ -200,11 +220,10 @@ function toggleVersionDetails(entryElement, forceExpand = false) {
 export function openChangelogModal() {
     if (!ui.changelogModal) return;
     if (!isChangelogBuilt) {
-        buildChangelog(); // Ensure content is ready
+        buildChangelog();
     }
     ui.changelogModal.classList.remove('hidden');
 
-    // Get current latest version from data
     const currentLatestVersion = changelogData.length > 0 ? changelogData[0].version : null;
 
     // Remove the 'new' indicator and store the viewed version
@@ -220,7 +239,6 @@ export function openChangelogModal() {
         }
     }
 
-    // Focus the close button or the modal container for accessibility
     ui.changelogCloseBtn?.focus();
 }
 
@@ -241,7 +259,6 @@ export function initializeChangelog() {
         ui.changelogCloseBtn.addEventListener('click', closeChangelogModal);
     }
     if (ui.changelogModal) {
-        // Close on backdrop click
         const backdrop = ui.changelogModal.querySelector('.chrono-modal-backdrop');
         if (backdrop) {
             backdrop.addEventListener('click', closeChangelogModal);

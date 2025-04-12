@@ -5,7 +5,7 @@ import { formatBytes, getIconForFile, sortContents, matchesPattern as utilMatche
 import { showElement, hideElement, showTemporaryFeedback } from './helpers.js';
 import { getState } from '../state.js';
 import { getCurrentDefaultExtensions } from '../config/defaultExtensions.js';
-import { updateVisualization } from './visualizer.js'; // Import Visualizer Update
+import { updateVisualization } from './visualizer.js';
 
 let currentExtensionData = {};
 
@@ -255,7 +255,7 @@ export function captureTreeState() {
             const path = dirLi.dataset.fullPath; if (path) {
                 const collapseButton = dirLi.querySelector(':scope > button.tree-collapse-btn'); const isExpanded = collapseButton ? collapseButton.getAttribute('aria-expanded') === 'true' : true; // Default to expanded if no button? Or check ul? Safer to check button.
                 const ul = dirLi.querySelector(':scope > ul.tree-folder-ul');
-                const actualIsExpanded = ul ? !ul.classList.contains('hidden') : (collapseButton ? isExpanded : true); // Use button state if ul exists, else button state, else true?
+                const actualIsExpanded = ul ? !ul.classList.contains('hidden') : (collapseButton ? isExpanded : true);
                 expansionState.set(path, actualIsExpanded);
             } else { console.warn("Missing path on dir node", dirLi); }
         });
@@ -274,14 +274,13 @@ export function displayFilteredTree(processedTree, preservedState = null) {
     treeContainer.innerHTML = ''; extContainer.innerHTML = '<p class="text-sm text-gray-500 p-1">Processing...</p>';
     const { showExcludedFiles, currentRawTree } = getState(); const hasFiles = currentRawTree?.length > 0;
     const validProcessedTree = Array.isArray(processedTree) ? processedTree : []; const displayTree = showExcludedFiles ? validProcessedTree : validProcessedTree.filter(item => !item?.isExcluded);
-    // if (preservedState) { console.log("[TreeView] Using preserved state"); } // Less verbose
+    // if (preservedState) { console.log("[TreeView] Using preserved state"); }
     if (!Array.isArray(displayTree) || displayTree.length === 0) { const msg = hasFiles ? 'No files remaining.' : 'No files loaded.'; treeContainer.innerHTML = `<p class="text-sm text-center p-4">${msg}</p>`; extContainer.innerHTML = '<p class="text-sm p-1">No extensions found.</p>'; hideElement(ui.generateTextButton); hideElement(ui.treeControlsDiv); }
     else { displayTree.sort(sortContents); renderDirectoryStructureInternal(displayTree, treeContainer, extContainer, preservedState); showElement(ui.generateTextButton, 'flex'); showElement(ui.treeControlsDiv); }
     const panelBtns = [ui.commonExclusionsBtn, ui.customPatternsBtn, ui.sizeFiltersBtn, ui.outputOptionsBtn, ui.extensionFiltersBtn, ui.presetsConfigBtn, ui.defaultSelectionBtn];
     panelBtns.forEach(btn => { if (btn) { if (hasFiles) showElement(btn, 'inline-flex'); else hideElement(btn); } });
     if (ui.resetSettingsBtn) showElement(ui.resetSettingsBtn, 'inline-flex');
     if (typeof lucide !== 'undefined' && ui.appContainer) { try { lucide.createIcons({ nodes: [ui.appContainer], attrs: { 'stroke-width': 1.5 } }); } catch (e) { console.error("Lucide final render error:", e) } }
-    // Removed updateVisualization() call from here
 }
 
 /**
@@ -294,7 +293,6 @@ export function updateFileSelectionState(filesToIncludePaths, filesToIndexOnlyPa
     if (!ui.directoryStructureDiv) return;
     console.log(`Updating tree state based on optimizer: Include ${filesToIncludePaths.size}, IndexOnly ${filesToIndexOnlyPaths.size}`);
 
-    // Select only the checkboxes whose paths are relevant to the optimization action
     const involvedPaths = new Set([...filesToIncludePaths, ...filesToIndexOnlyPaths]);
     const relevantCheckboxes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node) > input.file-checkbox:not(:disabled)');
     let changed = false;
@@ -340,7 +338,6 @@ export function updateFileSelectionState(filesToIncludePaths, filesToIndexOnlyPa
                     changed = true;
                 }
             }
-            // --- Else: Path was NOT involved, do NOT change its state ---
 
         } catch (e) {
             console.error("Error updating checkbox state:", e, cb.value);
@@ -432,7 +429,7 @@ export function toggleSelectAllFiles(select) {
 export function handleSelectByPattern(selectState) {
     if (!ui.directoryStructureDiv || !ui.patternInput) return; const pattern = ui.patternInput.value.trim();
     if (!pattern) { console.warn("Empty pattern"); ui.patternInput.focus(); ui.patternInput.placeholder = "Enter pattern!"; setTimeout(() => { if (ui.patternInput) ui.patternInput.placeholder = "Pattern..."; }, 2000); return; }
-    // console.log(`${selectState ? 'Selecting' : 'Deselecting'} pattern: ${pattern}`); // Less verbose
+    // console.log(`${selectState ? 'Selecting' : 'Deselecting'} pattern: ${pattern}`); 
     const fileCheckboxes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node) > input.file-checkbox:not(:disabled)'); let changed = false;
     fileCheckboxes.forEach(checkbox => { try { const d = JSON.parse(checkbox.value); if (matchesPattern(d.path, pattern)) { if (checkbox.checked !== selectState) { checkbox.checked = selectState; checkbox.indeterminate = false; const ev = new Event('change', { bubbles: true }); ev.isTrigger = true; checkbox.dispatchEvent(ev); changed = true; } } } catch (e) { console.error("Error during pattern selection:", e); } });
     if (!changed) { showTemporaryFeedback(selectState ? ui.selectPatternBtn : ui.deselectPatternBtn, `No changes for "${pattern}"`, 1500); }

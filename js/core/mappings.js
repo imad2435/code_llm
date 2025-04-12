@@ -2,14 +2,14 @@
 export const languageHints = { js: 'javascript', jsx: 'javascript', ts: 'typescript', tsx: 'typescript', py: 'python', java: 'java', c: 'c', h: 'c', cpp: 'cpp', hpp: 'cpp', cxx: 'cpp', cs: 'csharp', html: 'html', htm: 'html', css: 'css', scss: 'scss', sass: 'sass', rb: 'ruby', php: 'php', go: 'go', rs: 'rust', swift: 'swift', kt: 'kotlin', kts: 'kotlin', md: 'markdown', json: 'json', yaml: 'yaml', yml: 'yaml', xml: 'xml', sh: 'bash', bash: 'bash', zsh: 'bash', sql: 'sql', dockerfile: 'dockerfile', ps1: 'powershell', lua: 'lua', pl: 'perl', r: 'r', dart: 'dart', jl: 'julia' };
 
 export const fileIconMapping = {
-    js: 'file-json-2', jsx: 'file-json-2', ts: 'file-type', tsx: 'file-type', // Using 'file-type' for TS
+    js: 'file-json-2', jsx: 'file-json-2', ts: 'file-type', tsx: 'file-type',
     py: 'file-code', java: 'file-code', c: 'file-code', h: 'file-code', cpp: 'file-code', hpp: 'file-code', cxx: 'file-code', cs: 'file-code',
     html: 'file-code-2', htm: 'file-code-2',
     css: 'file-cog', scss: 'file-cog', sass: 'file-cog',
     rb: 'gem',
     php: 'file-code',
     go: 'file-code',
-    rs: 'file-code', // Rust - no specific icon, use generic code
+    rs: 'file-code',
     swift: 'file-code',
     kt: 'file-code', kts: 'file-code',
     md: 'file-text', rst: 'file-text', txt: 'file-text',

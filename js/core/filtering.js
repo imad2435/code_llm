@@ -8,7 +8,6 @@ import { matchesPattern as utilMatchesPattern, formatBytes } from '../utils.js';
 
 // Wrapper for pattern matching
 function matchesPattern(path, pattern) {
-    // Using the version from utils.js
     return utilMatchesPattern(path, pattern);
 }
 
@@ -16,7 +15,6 @@ function matchesPattern(path, pattern) {
 function getActiveExclusionPatterns() {
     const patterns = new Map();
 
-    // Common Exclusions (Use current state of checkboxes)
     const commonDefaults = {
         commonExcludeIdea: true, commonExcludeVscode: true, commonExcludeNodeModules: true,
         commonExcludeVendor: true, commonExcludePycache: true, commonExcludeTarget: true,
@@ -27,12 +25,10 @@ function getActiveExclusionPatterns() {
     if (commonExclusionPanel) {
         commonCheckboxes = commonExclusionPanel.querySelectorAll('.common-exclusion-checkbox');
     } else {
-        // Fallback to initial query if panel isn't found (less ideal)
         commonCheckboxes = ui.commonExclusionCheckboxes;
     }
 
     commonCheckboxes.forEach(checkbox => {
-        // Check the current state, not the default attribute
         if (checkbox.checked && checkbox.dataset.pattern && checkbox.id) {
             const pattern = checkbox.dataset.pattern;
             const label = checkbox.closest('label')?.textContent?.trim() || pattern;
@@ -47,17 +43,15 @@ function getActiveExclusionPatterns() {
         }
     });
 
-    // Always exclude .git
     if (!patterns.has('.git/')) {
         patterns.set('.git/', `System Rule: '.git/'`);
     }
 
-    return patterns; // Returns Map<pattern, reasonString>
+    return patterns;
 }
 
 // Helper to get active inclusion patterns
 function getActiveInclusionPatterns() {
-    // Returns array of patterns, reason is implicitly "Inclusion Rule"
     return getCustomIncludePatterns();
 }
 
@@ -72,7 +66,7 @@ function filterAndDisplayTree(preservedState = null) {
     if (ui.directoryStructureDiv) ui.directoryStructureDiv.innerHTML = '';
 
     const rawTree = getCurrentRawTree();
-    // console.log(`[Filtering] Received rawTree with ${rawTree.length} items.`); // Less verbose logging
+    // console.log(`[Filtering] Received rawTree with ${rawTree.length} items.`);
     if (rawTree.length === 0) {
         console.log("[Filtering] Raw tree is empty, cannot filter or display.");
         if (ui.directoryStructureDiv) ui.directoryStructureDiv.innerHTML = '<p class="text-sm text-center text-gray-500 p-4">No files loaded or processed.</p>';
@@ -82,12 +76,10 @@ function filterAndDisplayTree(preservedState = null) {
         return;
     }
 
-    // Get active rules ONCE per filter run
-    const exclusionPatterns = getActiveExclusionPatterns(); // Map<pattern, reason>
-    const inclusionPatterns = getActiveInclusionPatterns(); // string[]
+    const exclusionPatterns = getActiveExclusionPatterns();
+    const inclusionPatterns = getActiveInclusionPatterns();
     const minSizeInputVal = ui.minSizeInput?.value;
     const maxSizeInputVal = ui.maxSizeInput?.value;
-    // Ensure parsing handles empty strings correctly (parseInt returns NaN)
     const minSizeBytes = minSizeInputVal && !isNaN(parseInt(minSizeInputVal, 10)) ? parseInt(minSizeInputVal, 10) * 1024 : null;
     const maxSizeBytes = maxSizeInputVal && !isNaN(parseInt(maxSizeInputVal, 10)) ? parseInt(maxSizeInputVal, 10) * 1024 : null;
 
@@ -145,7 +137,7 @@ function filterAndDisplayTree(preservedState = null) {
 
         }).filter(Boolean)
 
-        // console.log(`[Filtering] Processed tree generated with ${processedTree.length} items.`); // Less verbose logging
+        // console.log(`[Filtering] Processed tree generated with ${processedTree.length} items.`);
 
     } catch (filterError) {
         console.error("[Filtering] Error applying filters:", filterError);
@@ -154,7 +146,7 @@ function filterAndDisplayTree(preservedState = null) {
         processedTree = rawTree.map(f => ({ ...(f || {}), isExcluded: false, exclusionReason: null }));
     }
 
-    // console.log(`[Filtering] Calling displayFilteredTree with ${processedTree.length} items and preservedState.`); // Less verbose logging
+    // console.log(`[Filtering] Calling displayFilteredTree with ${processedTree.length} items and preservedState.`);
     // --- Pass preservedState down to displayFilteredTree ---
     displayFilteredTree(processedTree, preservedState);
 }
@@ -165,14 +157,11 @@ function filterAndDisplayTree(preservedState = null) {
 export function reFilterCurrentTree() {
     const rawTree = getCurrentRawTree();
     if (rawTree && rawTree.length > 0) {
-        // console.log("[Filtering] reFilterCurrentTree triggered. Capturing state..."); // Less verbose logging
-        // --- Capture state BEFORE filtering ---
+        // console.log("[Filtering] reFilterCurrentTree triggered. Capturing state...");
         const previousState = captureTreeState();
-        // --- Call filter function, passing the captured state ---
         filterAndDisplayTree(previousState);
     } else {
         console.log("[Filtering] reFilterCurrentTree called, but no raw tree exists. Skipping.");
-        // If no tree, ensure filter UI reflects this (hide buttons etc)
         displayFilteredTree([]);
     }
 }

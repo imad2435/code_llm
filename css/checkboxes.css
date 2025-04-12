@@ -107,7 +107,6 @@ input.toggle-checkbox:indeterminate::before {
     transform: scale(1);
     background-color: var(--text-primary);
     clip-path: polygon(15% 45%, 85% 45%, 85% 55%, 15% 55%);
-    /* Minus sign */
     box-shadow: none;
 }
 

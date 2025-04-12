@@ -10,8 +10,6 @@
     animation: spin 1s linear infinite;
 }
 
-/* Allow size overrides via utility classes if needed e.g., w-5 h-5 */
-
 @keyframes spin {
     to {
         transform: rotate(360deg);
@@ -25,7 +23,6 @@
     right: 1rem;
     color: var(--text-tertiary);
     z-index: 10;
-    /* Ensure it's above panes but below panels/modals */
     transition: color 0.3s ease;
 }
 
