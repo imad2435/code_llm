@@ -4,7 +4,17 @@ import * as ui from '../uiElements.js';
 
 export const changelogData = [
     {
-        version: "v1.4.1", 
+        version: "v1.4.2",
+        date: "2024-05-02",
+        changes: [
+            { category: "improvement", text: "Enhanced command palette feedback with 'Holographic Command Receipt' (centered, styled confirmation)." },
+            { category: "improvement", text: "Added 'Ambient Aura Shift' (peripheral pulse) synchronized with command receipt." },
+            { category: "fix", text: "Corrected command echo text logic to accurately reflect the completed action/state, instead of the next potential action." },
+            { category: "fix", text: "Ensured ambient aura animation resets correctly to trigger on subsequent command executions." },
+        ]
+    },
+    {
+        version: "v1.4.1",
         date: "2024-05-01",
         changes: [
             { category: "new", text: "Added Command Palette trigger button to Command Center header for improved discoverability." },
