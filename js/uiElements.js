@@ -157,3 +157,9 @@ export const commandPaletteInput = document.getElementById('commandPaletteInput'
 export const commandPaletteResults = document.getElementById('commandPaletteResults');
 export const commandPaletteShortcut = document.getElementById('commandPaletteShortcut');
 export const commandPaletteBtn = document.getElementById('commandPaletteBtn');
+
+// --- Command Echo Elements ---
+export const commandEcho = document.getElementById('commandEcho');
+export const commandEchoIcon = document.getElementById('commandEchoIcon');
+export const commandEchoText = document.getElementById('commandEchoText');
+export const commandAura = document.getElementById('commandAura');

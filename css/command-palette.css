@@ -167,3 +167,116 @@
     padding: 0.05em 0.1em;
     border-radius: 2px;
 }
+
+/* Command Echo Styles - Quantum Echo Burst */
+.command-echo {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.95);
+    /* Start slightly smaller for pop-in */
+    background-color: rgba(32, 37, 50, 0.92);
+    /* Slightly darker, more opaque */
+    color: var(--text-primary);
+    padding: 1rem 2rem;
+    /* Larger padding */
+    border-radius: 12px;
+    /* Larger radius */
+    border: 1px solid var(--border-secondary);
+    /* Slightly stronger border */
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
+    z-index: 170;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    /* Increased gap */
+    opacity: 0;
+    pointer-events: none;
+    font-size: 1.25rem;
+    /* Significantly larger font */
+    font-weight: 600;
+    /* Bolder */
+    transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+    /* Faster pop-in */
+    white-space: nowrap;
+}
+
+.command-echo:not(.hidden) {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    /* Pop to full size */
+}
+
+/* Applied by JS to trigger the expand/fade animation */
+.command-echo.burst-out {
+    animation: echoBurst 0.6s ease-out forwards;
+}
+
+@keyframes echoBurst {
+    0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.35);
+        /* Expand significantly */
+    }
+}
+
+.command-echo-icon {
+    width: 1.6rem;
+    /* Larger icon */
+    height: 1.6rem;
+    color: var(--accent-primary);
+    flex-shrink: 0;
+}
+
+.command-echo-text {
+    white-space: nowrap;
+}
+
+/* Ensure hidden takes precedence */
+.command-echo.hidden {
+    display: none !important;
+    opacity: 0 !important;
+}
+
+/* Ambient Aura Styles */
+.command-aura {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center,
+            rgba(10, 132, 255, 0) 0%,
+
+            rgba(10, 132, 255, 0.15) 30%,
+
+            rgba(10, 132, 255, 0) 70%);
+    opacity: 0;
+    transform: scale(0.5);
+    z-index: 165;
+    pointer-events: none;
+    display: none;
+}
+
+.command-aura.aura-active {
+    display: block;
+    animation: auraPulse 0.7s ease-out forwards;
+}
+
+@keyframes auraPulse {
+    0% {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(1.5);
+        opacity: 0;
+    }
+}
