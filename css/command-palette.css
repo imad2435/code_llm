@@ -168,79 +168,78 @@
     border-radius: 2px;
 }
 
-/* Command Echo Styles - Quantum Echo Burst */
+/* Command Echo Styles - Holographic Command Receipt */
 .command-echo {
     position: fixed;
     top: 50%;
+    /* Center vertically */
     left: 50%;
-    transform: translate(-50%, -50%) scale(0.95);
-    /* Start slightly smaller for pop-in */
-    background-color: rgba(32, 37, 50, 0.92);
-    /* Slightly darker, more opaque */
+    /* Center horizontally */
+    /* Initial state for animation */
+    opacity: 0;
+    transform: translate(-50%, -50%) perspective(600px) rotateX(-20deg) scale(0.9);
+    background-color: rgba(40, 45, 60, 0.8);
+    /* Translucent background */
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    /* Safari */
     color: var(--text-primary);
-    padding: 1rem 2rem;
-    /* Larger padding */
-    border-radius: 12px;
-    /* Larger radius */
-    border: 1px solid var(--border-secondary);
-    /* Slightly stronger border */
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
+    padding: 1rem 1.8rem;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    /* Subtle white border */
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    /* Inner highlight */
     z-index: 170;
     display: flex;
     align-items: center;
-    gap: 1rem;
-    /* Increased gap */
-    opacity: 0;
+    gap: 0.8rem;
     pointer-events: none;
-    font-size: 1.25rem;
-    /* Significantly larger font */
-    font-weight: 600;
-    /* Bolder */
-    transition: opacity 0.15s ease-out, transform 0.15s ease-out;
-    /* Faster pop-in */
+    font-size: 1.1rem;
+    /* Slightly smaller than burst, more refined */
+    font-weight: 500;
     white-space: nowrap;
+    transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+    /* Default transition */
 }
 
-.command-echo:not(.hidden) {
+/* State when visible/materialized */
+.command-echo.receipt-visible {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-    /* Pop to full size */
+    transform: translate(-50%, -50%) perspective(600px) rotateX(0deg) scale(1);
+    /* Animate to final state */
 }
 
-/* Applied by JS to trigger the expand/fade animation */
-.command-echo.burst-out {
-    animation: echoBurst 0.6s ease-out forwards;
-}
-
-@keyframes echoBurst {
-    0% {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1);
-    }
-
-    100% {
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(1.35);
-        /* Expand significantly */
-    }
+/* State for dematerializing */
+.command-echo.receipt-hiding {
+    opacity: 0;
+    /* Reverse the materialize animation slightly */
+    transform: translate(-50%, -50%) perspective(600px) rotateX(10deg) scale(0.95);
+    transition: opacity 0.4s ease-in, transform 0.4s ease-in;
+    /* Fade out transition */
 }
 
 .command-echo-icon {
-    width: 1.6rem;
-    /* Larger icon */
-    height: 1.6rem;
+    width: 1.8rem;
+    /* Slightly larger icon */
+    height: 1.8rem;
     color: var(--accent-primary);
-    flex-shrink: 0;
+    filter: drop-shadow(0 0 5px var(--accent-glow));
+    /* Subtle glow */
 }
 
 .command-echo-text {
-    white-space: nowrap;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    /* Add depth */
 }
 
 /* Ensure hidden takes precedence */
 .command-echo.hidden {
     display: none !important;
     opacity: 0 !important;
+    /* Reset transform when fully hidden */
+    transform: translate(-50%, -50%) perspective(600px) rotateX(-20deg) scale(0.9);
 }
 
 /* Ambient Aura Styles */

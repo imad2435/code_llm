@@ -349,87 +349,78 @@ function updateSelection(newIndex) {
 
 /**
  * Displays the ephemeral command echo feedback.
- * * @param {{name: string, icon: string}} commandInfo - Info about the executed command.
+ * @param {{name: string, icon: string}} commandInfo - Info about the executed command.
  */
 function triggerEcho(commandInfo) {
-    // --- Central Echo Logic ---
+    // --- Holographic Receipt Logic ---
     if (!ui.commandEcho || !ui.commandEchoIcon || !ui.commandEchoText) {
         console.error("Command Echo elements not found.");
-        // Continue to potentially show Aura even if central echo fails
     } else {
         if (echoTimeoutId) clearTimeout(echoTimeoutId);
         if (echoHideTimeoutId) clearTimeout(echoHideTimeoutId);
 
+        // Update content
         ui.commandEchoText.textContent = commandInfo.name;
         ui.commandEchoIcon.setAttribute('data-lucide', commandInfo.icon || 'check');
         if (typeof lucide !== 'undefined') {
             try { lucide.createIcons({ nodes: [ui.commandEchoIcon] }); } catch (e) { console.error("Lucide echo icon error:", e); }
         }
 
-        ui.commandEcho.classList.remove('hidden', 'burst-out');
-        void ui.commandEcho.offsetWidth;
+        // Prepare for materialize animation
+        ui.commandEcho.classList.remove('hidden', 'receipt-hiding'); // Remove hiding class if present
+        ui.commandEcho.classList.add('receipt-visible'); // Trigger materialize animation
 
-        const holdDuration = 750;
-        const burstAnimationDuration = 600;
+        const holdDuration = 1200; // Slightly longer hold for the receipt style
+        const hideAnimationDuration = 400; // Matches CSS transition duration
 
+        // Timeout to HOLD the receipt before starting hide animation
         echoTimeoutId = setTimeout(() => {
-            ui.commandEcho.classList.add('burst-out');
+            if (ui.commandEcho) { // Check element exists
+                ui.commandEcho.classList.remove('receipt-visible');
+                ui.commandEcho.classList.add('receipt-hiding'); // Trigger hide animation
+            }
+
+            // Set timeout to hide completely after fade-out finishes
             echoHideTimeoutId = setTimeout(() => {
-                if (ui.commandEcho) { // Check if element still exists
+                if (ui.commandEcho) { // Check element exists
                     ui.commandEcho.classList.add('hidden');
-                    ui.commandEcho.classList.remove('burst-out');
+                    ui.commandEcho.classList.remove('receipt-hiding'); // Clean up class
                 }
                 echoTimeoutId = null;
                 echoHideTimeoutId = null;
-            }, burstAnimationDuration);
+            }, hideAnimationDuration);
+
         }, holdDuration);
     }
 
-    // --- Ambient Aura Logic ---
+    // --- Ambient Aura Logic (Remains the same) ---
     if (!ui.commandAura) {
         console.error("Command Aura element not found.");
-        return; // Exit if aura element is missing
+        return;
     }
-
-    const auraAnimationDuration = 700; // Matches CSS animation duration
-
-    // 1. Explicitly remove the animation class and hide
+    const auraAnimationDuration = 700;
     ui.commandAura.classList.remove('aura-active');
-    ui.commandAura.style.display = 'none'; // Ensure it's hidden initially
-
-    // 2. Use a minimal timeout (or requestAnimationFrame) to ensure the removal is processed
-    //    before re-adding the class. setTimeout(0) is often sufficient.
+    ui.commandAura.style.display = 'none';
     setTimeout(() => {
-        if (!ui.commandAura) return; // Check element exists before proceeding
-
-        // 3. Make it visible *before* adding the animation class
+        if (!ui.commandAura) return;
         ui.commandAura.style.display = 'block';
-
-        // 4. Force reflow - Crucial step after display change and before adding class
         void ui.commandAura.offsetWidth;
-
-        // 5. Add class to trigger animation
         ui.commandAura.classList.add('aura-active');
-
-        // 6. Event listener for cleanup (using {once: true} is efficient)
         const handleAuraEnd = () => {
-            if (ui.commandAura) { // Check element exists before cleanup
+            if (ui.commandAura) {
                 ui.commandAura.classList.remove('aura-active');
-                ui.commandAura.style.display = 'none'; // Hide after animation
+                ui.commandAura.style.display = 'none';
             }
-            // No need to explicitly remove the listener due to {once: true}
         };
-        ui.commandAura.removeEventListener('animationend', handleAuraEnd); // Remove any potentially lingering listener first
+        ui.commandAura.removeEventListener('animationend', handleAuraEnd);
         ui.commandAura.addEventListener('animationend', handleAuraEnd, { once: true });
-
-        // Fallback timeout remains a good idea
         setTimeout(() => {
             if (ui.commandAura && ui.commandAura.classList.contains('aura-active')) {
                 console.warn("Aura animationend event fallback triggered.");
                 handleAuraEnd();
             }
-        }, auraAnimationDuration + 100); // Add a small buffer
-    }, 0); // Timeout 0 pushes execution to the next event loop cycle
+        }, auraAnimationDuration + 100);
+    }, 0);
 }
 
 /**
