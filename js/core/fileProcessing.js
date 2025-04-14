@@ -53,7 +53,7 @@ export async function fetchFileContents(files) {
         }
     }));
 
-    return contents.filter(Boolean); // Filter out any null/undefined results from errors
+    return contents.filter(Boolean);
 }
 
 /**

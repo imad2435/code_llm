@@ -7,7 +7,7 @@ import * as settingsOps from '../config/settings.js';
 import * as presetOps from '../config/presets.js';
 import { handleGenerateText } from '../core/textGeneration.js';
 import { handleCopyText, handleDownloadText } from '../core/clipboardDownload.js';
-import { getCurrentConfig } from '../config/settings.js'; // Import getCurrentConfig
+import { getCurrentConfig } from '../config/settings.js';
 
 let isOpen = false;
 let commands = [];
@@ -19,7 +19,6 @@ let filteredCommands = [];
  * Actions should be functions that perform the desired operation.
  */
 function defineCommands() {
-    // Helper to check if a button/element is currently visible and enabled
     const isActionAvailable = (element) => element && !element.classList.contains('hidden') && !element.disabled;
 
     const commandList = [
@@ -55,7 +54,6 @@ function defineCommands() {
         { name: "Palette: Close", action: closePalette, category: "Palette", icon: "x" },
     ];
 
-    // Filter out commands whose conditions are not met
     commands = commandList.filter(cmd => !cmd.condition || cmd.condition());
     console.log(`Defined ${commands.length} available commands.`);
 }
@@ -66,8 +64,9 @@ function defineCommands() {
  * @param {boolean} selectState - True to select, false to deselect.
  */
 function promptAndExecuteTreePattern(selectState) {
-    closePalette(); // Close palette before prompt
-    setTimeout(() => { // Timeout to allow palette closing animation
+    closePalette();
+    // Timeout to allow palette closing animation
+    setTimeout(() => { 
         const pattern = prompt(`Enter pattern to ${selectState ? 'select' : 'deselect'}:`, "*.js");
         if (pattern !== null && pattern.trim() !== "") {
             if (ui.patternInput) {
@@ -82,17 +81,23 @@ function promptAndExecuteTreePattern(selectState) {
 /**
  * Opens the command palette modal.
  */
-function openPalette() {
-    if (!ui.commandPaletteModal || isOpen) return;
+export function openPalette() {
+    if (!ui.commandPaletteModal) {
+        console.error("Command Palette Modal element not found in openPalette!");
+        return;
+    }
+    if (isOpen) {
+         return;
+    }
     console.log("Opening Command Palette");
-    defineCommands(); // Redefine commands each time to check conditions
+    defineCommands();
     isOpen = true;
     ui.commandPaletteModal.classList.remove('hidden');
     ui.commandPaletteInput.value = '';
     filterCommands('');
     renderResults();
     ui.commandPaletteInput.focus();
-    selectedIndex = -1; // Reset selection
+    selectedIndex = -1;
 }
 
 /**
@@ -103,8 +108,8 @@ function closePalette() {
     console.log("Closing Command Palette");
     isOpen = false;
     ui.commandPaletteModal.classList.add('hidden');
-    ui.commandPaletteInput.value = ''; // Clear input on close
-    ui.commandPaletteResults.innerHTML = ''; // Clear results
+    ui.commandPaletteInput.value = ''; 
+    ui.commandPaletteResults.innerHTML = ''; 
     selectedIndex = -1;
     filteredCommands = [];
 }
@@ -127,7 +132,7 @@ function filterCommands(query) {
         const keywordMatch = cmd.keywords?.some(kw => kw.toLowerCase().includes(lowerQuery));
         return nameMatch || categoryMatch || keywordMatch;
     });
-    selectedIndex = -1; // Reset selection on new filter
+    selectedIndex = -1;
 }
 
 /**
@@ -135,7 +140,7 @@ function filterCommands(query) {
  */
 function renderResults() {
     if (!ui.commandPaletteResults) return;
-    ui.commandPaletteResults.innerHTML = ''; // Clear previous results
+    ui.commandPaletteResults.innerHTML = '';
 
     filteredCommands.forEach((cmd, index) => {
         const li = document.createElement('li');
@@ -146,7 +151,7 @@ function renderResults() {
         li.dataset.index = index;
 
         const icon = document.createElement('i');
-        icon.setAttribute('data-lucide', cmd.icon || 'zap'); // Default icon if none provided
+        icon.setAttribute('data-lucide', cmd.icon || 'zap');
         li.appendChild(icon);
 
         const nameSpan = document.createElement('span');
@@ -179,9 +184,8 @@ function renderResults() {
         ui.commandPaletteResults.appendChild(li);
     });
 
-    updateSelection(selectedIndex); // Highlight the initial selection (or none)
+    updateSelection(selectedIndex); 
 
-    // Render icons after adding elements to DOM
     if (typeof lucide !== 'undefined') {
         try {
             lucide.createIcons({ nodes: ui.commandPaletteResults.querySelectorAll('[data-lucide]') });
@@ -231,7 +235,7 @@ function executeCommand(index) {
         }
     } catch (error) {
         console.error(`Error executing command "${command.name}":`, error);
-        // Maybe show an error message to the user
+        // TODO: Maybe show an error message to the user
     }
 }
 
@@ -241,7 +245,7 @@ function executeCommand(index) {
  * @param {KeyboardEvent} event - The keyboard event.
  */
 function handleKeyDown(event) {
-    // Global listener for Ctrl+K (or Cmd+K on Mac)
+    // Ctrl+K (or Cmd+K on Mac)
     if ((event.ctrlKey || event.metaKey) && event.key === 'k') {
         event.preventDefault();
         if (isOpen) {
@@ -252,7 +256,6 @@ function handleKeyDown(event) {
         return;
     }
 
-    // Handle keys only when the palette is open
     if (!isOpen) return;
 
     switch (event.key) {
@@ -279,14 +282,13 @@ function handleKeyDown(event) {
             executeCommand(selectedIndex);
             break;
         case 'Tab':
-            // Prevent tabbing out of the modal when it's open
             event.preventDefault();
             // Basic focus trapping (can be improved)
             if (event.shiftKey) {
-                // Shift+Tab - potentially move focus backward, but for now just stay on input
+                // Shift+Tab - potentially move focus backward
                 ui.commandPaletteInput.focus();
             } else {
-                // Tab - potentially move focus forward, but for now just stay on input
+                // Tab - potentially move focus forward
                 ui.commandPaletteInput.focus();
             }
             break;
@@ -316,13 +318,11 @@ export function initializeCommandPalette() {
     document.addEventListener('keydown', handleKeyDown);
     ui.commandPaletteInput.addEventListener('input', handleInput);
 
-    // Close palette if backdrop is clicked
     const backdrop = ui.commandPaletteModal.querySelector('.command-palette-backdrop');
     if (backdrop) {
         backdrop.addEventListener('click', closePalette);
     }
 
-    // Ensure initial lucide render for search icon etc.
     if (typeof lucide !== 'undefined') {
         try {
             const wrapper = ui.commandPaletteModal.querySelector('.command-palette-input-wrapper');

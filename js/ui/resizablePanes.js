@@ -51,29 +51,23 @@ export function initializeResizablePanes() {
         const minWidthLeft = parseInt(getComputedStyle(leftPane).minWidth, 10) || 150;
         const minWidthRight = parseInt(getComputedStyle(rightPane).minWidth, 10) || 150;
 
-        // Apply minimum width constraints
         if (newLeftWidth < minWidthLeft) {
-            newRightWidth += (newLeftWidth - minWidthLeft); // Adjust right pane
+            newRightWidth += (newLeftWidth - minWidthLeft);
             newLeftWidth = minWidthLeft;
         }
         if (newRightWidth < minWidthRight) {
-            newLeftWidth += (newRightWidth - minWidthRight); // Adjust left pane
+            newLeftWidth += (newRightWidth - minWidthRight);
             newRightWidth = minWidthRight;
         }
-        // Final check to prevent negative widths after adjustments
         newLeftWidth = Math.max(minWidthLeft, newLeftWidth);
         newRightWidth = Math.max(minWidthRight, newRightWidth);
 
-
-        // Use flex-basis in pixels for direct control
         leftPane.style.flexBasis = `${newLeftWidth}px`;
         rightPane.style.flexBasis = `${newRightWidth}px`;
-        // Ensure panes don't grow/shrink beyond their basis during drag
         leftPane.style.flexGrow = '0';
         leftPane.style.flexShrink = '0';
         rightPane.style.flexGrow = '0';
         rightPane.style.flexShrink = '0';
-
     }
 
     /**
@@ -103,7 +97,6 @@ export function initializeResizablePanes() {
         leftPane = null;
         rightPane = null;
 
-        // Trigger Monaco editor layout refresh if applicable
         const editorInstance = window.monaco?.editor?.getModels()?.[0]?.getAttachedEditor();
         if (editorInstance) {
             editorInstance.layout();

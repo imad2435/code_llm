@@ -61,7 +61,7 @@ export async function handleDirectorySelection(event) {
     onFilesSelected();
 
     let rawTree = [];
-    const fileMap = new Map(); // Not used currently, kept for potential future use
+    const fileMap = new Map();
 
     try {
         updateLoadingMessage("Scanning directory files...");
@@ -158,8 +158,6 @@ export async function handleZipSelection(file) {
     }
 }
 
-// --- Drag and Drop ---
-
 /**
  * Sets up drag and drop event listeners on the input portal.
  */
@@ -210,7 +208,6 @@ function handleDragOver(e) {
 function handleDragLeave(e) {
     e.preventDefault(); e.stopPropagation();
     const portal = ui.inputPortal;
-    // Only remove class if leaving the portal itself, not just moving over children
     if (portal && ((e.relatedTarget && !portal.contains(e.relatedTarget)) || !e.relatedTarget)) {
         portal.classList.remove('dragging-over');
     }
@@ -233,7 +230,6 @@ async function handleDrop(e) {
         console.log("[InputHandler] Drop detected: Using webkitGetAsEntry.");
         droppedEntry = items[0].webkitGetAsEntry();
     } else if (e.dataTransfer.files?.length > 0) {
-        // Fallback for browsers not supporting webkitGetAsEntry (less reliable for folders)
         console.log("[InputHandler] Drop detected: Using dataTransfer.files fallback.");
         const file = e.dataTransfer.files[0];
         if (file && file.name.toLowerCase().endsWith('.zip')) {
@@ -343,22 +339,18 @@ async function readDirectoryEntriesRecursive(directoryEntry, currentPath, tree, 
 
             directoryReader.readEntries(async (entries) => {
                 if (!entries.length) {
-                    // End of directory reading
                     try {
-                        // Sort entries: directories first, then alphabetically
                         allEntries.sort((a, b) => {
                             if (a.isDirectory && !b.isDirectory) return -1;
                             if (!a.isDirectory && b.isDirectory) return 1;
                             return a.name.localeCompare(b.name);
                         });
 
-                        // Process all collected entries for this directory level
                         for (const entry of allEntries) {
                             if (entry.isFile) {
                                 await processDroppedFileEntry(entry, currentPath, tree);
                             } else if (entry.isDirectory) {
-                                if (entry.name === '.' || entry.name === '..') continue; // Skip system dirs
-                                // Recursively read subdirectory
+                                if (entry.name === '.' || entry.name === '..') continue;
                                 await readDirectoryEntriesRecursive(entry, `${currentPath}${entry.name}/`, tree, updateLoadingCallback);
                             }
                         }
@@ -368,7 +360,6 @@ async function readDirectoryEntriesRecursive(directoryEntry, currentPath, tree, 
                         reject(error);
                     }
                 } else {
-                    // More entries to read, collect them and read next batch
                     allEntries = allEntries.concat(entries);
                     readBatch();
                 }
@@ -377,7 +368,7 @@ async function readDirectoryEntriesRecursive(directoryEntry, currentPath, tree, 
                 reject(new Error(`Error reading directory ${directoryEntry.name}. Permissions? ${err.message}`));
             });
         };
-        readBatch(); // Start reading the first batch
+        readBatch();
     });
 }
 
@@ -391,18 +382,18 @@ async function processDroppedFileEntry(fileEntry, currentPath, tree) {
     return new Promise((resolve, reject) => {
         fileEntry.file(file => {
             if (file.size === 0 && file.type === "") {
-                // Skip zero-byte files often indicating placeholders
                 resolve();
                 return;
             }
             const cleanPath = `${currentPath}${file.name}`;
-            addDroppedFileObject(cleanPath, file); // Store the actual File object
+            addDroppedFileObject(cleanPath, file);
             tree.push({ path: cleanPath, type: 'blob', urlType: 'dropped', url: null, size: file.size });
             resolve();
         }, (err) => {
             console.error(`[InputHandler] Error accessing file ${fileEntry.fullPath} via drop:`, err);
             console.warn(`[InputHandler] Skipping dropped file due to error: ${currentPath}${fileEntry.name}`);
-            resolve(); // Resolve anyway to continue processing other files
+            // WARNING: This allows processing to continue, skipping the problematic file.
+            resolve();
         });
     });
 }

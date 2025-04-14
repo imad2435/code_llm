@@ -156,3 +156,4 @@ export const commandPaletteModal = document.getElementById('commandPaletteModal'
 export const commandPaletteInput = document.getElementById('commandPaletteInput');
 export const commandPaletteResults = document.getElementById('commandPaletteResults');
 export const commandPaletteShortcut = document.getElementById('commandPaletteShortcut');
+export const commandPaletteBtn = document.getElementById('commandPaletteBtn');

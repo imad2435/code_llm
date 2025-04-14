@@ -246,7 +246,7 @@ export function handleResetSettings() {
                 if (card) updateToggleCardVisuals(card, defaultValue);
             }
         });
-    } else { console.warn("Output options panel not found during reset."); }
+    } else { console.warn("Output Options panel not found during reset."); }
 
     if (ui.metadataCommentStyleSelect) ui.metadataCommentStyleSelect.value = 'code';
     if (ui.fileSeparatorPresetSelect) ui.fileSeparatorPresetSelect.value = 'default';

@@ -2,8 +2,16 @@
 
 import * as ui from '../uiElements.js';
 
-// --- DATA ---
 export const changelogData = [
+    {
+        version: "v1.4.1", 
+        date: "2024-05-01",
+        changes: [
+            { category: "new", text: "Added Command Palette trigger button to Command Center header for improved discoverability." },
+            { category: "fix", text: "Resolved issue where Command Palette button click event listener was not attaching correctly due to missing 'export'." },
+            { category: "fix", text: "Corrected async/await usage during event listener setup for dynamic imports (later refactored to static import)." },
+        ]
+    },
     {
         version: "v1.4.0",
         date: "2024-04-30",
@@ -177,7 +185,6 @@ function buildChangelog() {
         detailsDiv.appendChild(changesList);
         entryDiv.appendChild(detailsDiv);
 
-        // Event listener for expanding/collapsing
         headerDiv.addEventListener('click', () => toggleVersionDetails(entryDiv));
         nodeDiv.addEventListener('click', () => toggleVersionDetails(entryDiv));
 
@@ -236,7 +243,6 @@ export function openChangelogModal() {
 
     const currentLatestVersion = changelogData.length > 0 ? changelogData[0].version : null;
 
-    // Remove the 'new' indicator and store the viewed version
     if (ui.versionInfoBtn) {
         ui.versionInfoBtn.classList.remove('has-new-indicator');
         if (currentLatestVersion) {
@@ -279,6 +285,7 @@ export function initializeChangelog() {
             }
         });
     }
+
     // Consider delaying the build until the modal is first opened for performance
     // buildChangelog();
     console.log("Changelog UI Initialized.");

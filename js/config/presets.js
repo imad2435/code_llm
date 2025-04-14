@@ -135,7 +135,6 @@ export function handleSavePreset(getCurrentConfigFunc) {
     const trimmedName = presetName.trim();
     const storageKey = USER_PRESET_PREFIX + trimmedName;
 
-    // Check for overwrite (case-sensitive)
     if (localStorage.getItem(storageKey)) {
         if (!confirm(`A preset named "${trimmedName}" already exists. Overwrite it?`)) {
             return;

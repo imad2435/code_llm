@@ -44,7 +44,6 @@ function getActiveExclusionPatterns() {
         }
     });
 
-    // Custom Exclusions
     getCustomExclusionPatterns().forEach(pattern => {
         if (!patterns.has(pattern)) {
             patterns.set(pattern, `Custom Exclusion: '${pattern}'`);
@@ -106,7 +105,6 @@ function filterAndDisplayTree(preservedState = null) {
             let isExcluded = false;
             let exclusionReason = null;
 
-            // Apply Exclusion Patterns
             for (const [pattern, reason] of exclusionPatterns.entries()) {
                 if (matchesPattern(normalizedPath, pattern)) {
                     isExcluded = true;
@@ -115,7 +113,6 @@ function filterAndDisplayTree(preservedState = null) {
                 }
             }
 
-            // Apply Size Filters (only if not excluded and is a file)
             if (!isExcluded && file.type === 'blob') {
                 const fileSize = file.size ?? 0;
                 if (minSizeBytes !== null && fileSize < minSizeBytes) {
@@ -128,7 +125,6 @@ function filterAndDisplayTree(preservedState = null) {
                 }
             }
 
-            // Apply Inclusion Patterns (if defined, overrides previous if not excluded)
             if (!isExcluded && inclusionPatterns.length > 0 && file.type === 'blob') {
                 let includedByRule = false;
                 for (const pattern of inclusionPatterns) {

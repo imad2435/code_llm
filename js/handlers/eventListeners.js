@@ -15,6 +15,7 @@ import { optimizeSelectionByKB } from '../core/selectionOptimizer.js';
 import { SEPARATOR_PRESETS } from '../config/separatorPresets.js';
 import { openChangelogModal } from '../ui/changelog.js';
 import { updateVisualization, toggleVisualizerPane, toggleLegend } from '../ui/visualizer.js';
+import * as commandPaletteModule from '../ui/commandPalette.js'; // Static import
 
 /**
  * Updates the appearance of the "Show/Hide Excluded" button.
@@ -135,7 +136,7 @@ export function updateToggleVizPaneButtonState(isVisible) {
 /**
  * Sets up all primary event listeners for the application UI.
  */
-export function setupEventListeners() {
+export function setupEventListeners() { // Removed async
 
     // --- Input Handling ---
     if (ui.directoryPicker) ui.directoryPicker.addEventListener('change', handleDirectorySelection);
@@ -280,7 +281,7 @@ export function setupEventListeners() {
                 if (el.id === 'fileSeparatorPresetSelect' && ui.fileSeparatorInput) {
                     const separatorString = ui.fileSeparatorInput.value;
                     let matchedPreset = 'custom';
-                    for (const [presetKey, presetValue] of Object.entries(SEPARATOR_PRESETS)) { if (presetValue === separatorString) { matchedPreset = presetKey; break; } }
+                    for (const [presetKey, presetValue] of Object.entries(SEPARATOR_PRESETS)) { if (presetValue === separatorString) { matchedPreset = presetKey; break; } } // Fixed: Used 'presetKey'
                     el.value = matchedPreset;
                 }
             }
@@ -311,6 +312,17 @@ export function setupEventListeners() {
     // --- Visualizer Legend Toggle Listener ---
     if (ui.toggleVizLegendBtn) { ui.toggleVizLegendBtn.addEventListener('click', toggleLegend); }
 
+    // --- Command Palette Button Listener ---
+    if (ui.commandPaletteBtn && commandPaletteModule.openPalette) {
+        ui.commandPaletteBtn.addEventListener('click', commandPaletteModule.openPalette);
+    } else {
+         if (!ui.commandPaletteBtn) {
+            console.error("Command Palette Button (ui.commandPaletteBtn) not found when attaching listener.");
+        }
+        if (!commandPaletteModule.openPalette) {
+            console.error("commandPaletteModule.openPalette function not found when attaching listener.");
+        }
+    }
 
     console.log("ApexUI Event Listeners Initialized.");
 }
