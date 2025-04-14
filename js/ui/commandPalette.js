@@ -19,8 +19,8 @@ let isOpen = false;
 let commands = [];
 let selectedIndex = -1;
 let filteredCommands = [];
-let echoTimeoutId = null; // Timeout ID for echo fade-out
-let echoHideTimeoutId = null; // Timeout ID for echo hiding
+let echoTimeoutId = null;
+let echoHideTimeoutId = null;
 
 /**
  * Simulates a click on a UI element if it exists.
@@ -35,11 +35,13 @@ function simulateClick(element) {
 }
 
 /**
- * Gets the current display name for a toggle command based on the application state.
- * @param {string} commandId - A unique identifier for the command (e.g., 'toggleStripComments').
+ * Gets the current display name for a toggle command *before* execution,
+ * reflecting what the action *will* do.
+ * @param {string} commandId - A unique identifier for the command.
  * @returns {string} The dynamically generated command name.
  */
 function getDynamicCommandName(commandId) {
+    // This function determines the label shown *in the list*
     switch (commandId) {
         case 'toggleShowExcluded':
             return `Tree: ${getState().showExcludedFiles ? "Hide" : "Show"} Excluded Files`;
@@ -52,13 +54,41 @@ function getDynamicCommandName(commandId) {
         case 'toggleIncludeIndex':
             return `Toggle: ${ui.includeIndexCheckbox?.checked ? "Exclude" : "Include"} Index`;
         default:
-            return "Unknown Command";
+            const cmd = commands.find(c => c.id === commandId);
+            return cmd ? cmd.name : "Unknown Command";
     }
 }
 
 /**
+ * Gets the confirmation text for the echo *after* a toggle action,
+ * reflecting the state *achieved*.
+ * @param {string} commandId - A unique identifier for the command.
+ * @returns {string} The dynamically generated confirmation text.
+ */
+function getConfirmationText(commandId) {
+    // This function determines the label shown *in the echo*
+    // Removed the " ✓" suffix from all returns
+    switch (commandId) {
+        case 'toggleShowExcluded':
+            return `Excluded Files ${getState().showExcludedFiles ? "Shown" : "Hidden"}`;
+        case 'toggleVizPane':
+            return `Quantum Canvas ${getState().isVisualizerVisible ? "Shown" : "Hidden"}`;
+        case 'toggleStripComments':
+            return `Comments ${ui.stripCommentsCheckbox?.checked ? "Stripped" : "Kept"}`;
+        case 'toggleWrapCodeBlocks':
+            return `Code Blocks ${ui.wrapCodeBlocksCheckbox?.checked ? "Wrapped" : "Not Wrapped"}`;
+        case 'toggleIncludeIndex':
+            return `Index ${ui.includeIndexCheckbox?.checked ? "Included" : "Excluded"}`;
+        default:
+            const cmd = commands.find(c => c.id === commandId);
+            // Use original name for non-toggles, or a generic confirmation
+            return cmd ? cmd.name : "Action Completed";
+    }
+}
+
+
+/**
  * Defines the available commands for the palette.
- * Actions should be functions that perform the desired operation.
  */
 function defineCommands() {
     const isActionAvailable = (element) => element && !element.classList.contains('hidden') && !element.disabled;
@@ -92,14 +122,13 @@ function defineCommands() {
         { id: "treeSelectPattern", name: "Tree: Filter Select Pattern...", action: () => { promptAndExecuteTreePattern(true); }, category: "Tree", icon: "check-circle-2", condition: () => isActionAvailable(ui.selectPatternBtn) && isTreeLoaded() },
         { id: "treeDeselectPattern", name: "Tree: Filter Deselect Pattern...", action: () => { promptAndExecuteTreePattern(false); }, category: "Tree", icon: "x-circle", condition: () => isActionAvailable(ui.deselectPatternBtn) && isTreeLoaded() },
         {
-            id: 'toggleShowExcluded', // Static ID
-            name: getDynamicCommandName('toggleShowExcluded'), // Dynamic Name
+            id: 'toggleShowExcluded',
+            name: getDynamicCommandName('toggleShowExcluded'),
             action: () => {
                 const newState = !getState().showExcludedFiles;
                 setState({ showExcludedFiles: newState });
                 updateToggleShowExcludedButton(newState);
                 reFilterCurrentTree();
-                // No defineCommands needed here, handled by triggerEcho
             },
             category: "Tree",
             icon: getState().showExcludedFiles ? "eye-off" : "eye",
@@ -112,11 +141,10 @@ function defineCommands() {
 
         // View/Meta Actions
         {
-            id: 'toggleVizPane', // Static ID
-            name: getDynamicCommandName('toggleVizPane'), // Dynamic Name
+            id: 'toggleVizPane',
+            name: getDynamicCommandName('toggleVizPane'),
             action: () => {
                 toggleVisualizerPane(!getState().isVisualizerVisible);
-                // No defineCommands needed here, handled by triggerEcho
             },
             category: "View",
             icon: "pie-chart",
@@ -129,37 +157,36 @@ function defineCommands() {
         { id: "focusOutput", name: "Focus: Output Preview", action: () => getState().monacoEditorInstance?.focus(), category: "Focus", icon: "monitor", condition: () => isActionAvailable(ui.monacoEditorContainer) },
 
 
-        // Quick Toggles (Simulate clicking the card)
+        // Quick Toggles
         {
-            id: 'toggleStripComments', // Static ID
-            name: getDynamicCommandName('toggleStripComments'), // Dynamic Name
+            id: 'toggleStripComments',
+            name: getDynamicCommandName('toggleStripComments'),
             action: () => simulateClick(ui.panelOutputOptions?.querySelector('.toggle-card[data-target="stripComments"]')),
             category: "Toggle",
             icon: "message-square-x",
-            condition: () => !!ui.stripCommentsCheckbox // Just check existence
+            condition: () => !!ui.stripCommentsCheckbox
         },
         {
-            id: 'toggleWrapCodeBlocks', // Static ID
-            name: getDynamicCommandName('toggleWrapCodeBlocks'), // Dynamic Name
+            id: 'toggleWrapCodeBlocks',
+            name: getDynamicCommandName('toggleWrapCodeBlocks'),
             action: () => simulateClick(ui.panelOutputOptions?.querySelector('.toggle-card[data-target="wrapCodeBlocks"]')),
             category: "Toggle",
             icon: "code-2",
-            condition: () => !!ui.wrapCodeBlocksCheckbox // Just check existence
+            condition: () => !!ui.wrapCodeBlocksCheckbox
         },
         {
-            id: 'toggleIncludeIndex', // Static ID
-            name: getDynamicCommandName('toggleIncludeIndex'), // Dynamic Name
+            id: 'toggleIncludeIndex',
+            name: getDynamicCommandName('toggleIncludeIndex'),
             action: () => simulateClick(ui.panelOutputOptions?.querySelector('.toggle-card[data-target="includeIndex"]')),
             category: "Toggle",
             icon: "list-checks",
-            condition: () => !!ui.includeIndexCheckbox // Just check existence
+            condition: () => !!ui.includeIndexCheckbox
         },
 
         // Palette Actions
         { id: "closePalette", name: "Palette: Close", action: closePalette, category: "Palette", icon: "x" },
     ];
 
-    // Filter out commands whose conditions are not met *at the time of definition*
     commands = commandList.filter(cmd => !cmd.condition || cmd.condition());
     console.log(`Defined ${commands.length} available commands.`);
 }
@@ -170,17 +197,15 @@ function defineCommands() {
  * @param {boolean} selectState - True to select, false to deselect.
  */
 function promptAndExecuteTreePattern(selectState) {
-    closePalette(); // Close palette first
-    // Timeout to allow palette closing animation before prompt blocks rendering
+    closePalette();
     setTimeout(() => {
         const pattern = prompt(`Enter pattern to ${selectState ? 'select' : 'deselect'}:`, "*.js");
         if (pattern !== null && pattern.trim() !== "") {
             if (ui.patternInput) {
                 ui.patternInput.value = pattern.trim();
                 treeOps.handleSelectByPattern(selectState);
-                // Trigger echo manually after prompt interaction
                 triggerEcho({
-                    name: `Tree: ${selectState ? 'Selected' : 'Deselected'} pattern "${pattern.trim()}"`,
+                    name: `Tree: ${selectState ? 'Selected' : 'Deselected'} pattern "${pattern.trim()}"`, // No checkmark
                     icon: selectState ? 'check-circle-2' : 'x-circle'
                 });
             }
@@ -201,14 +226,14 @@ export function openPalette() {
         return;
     }
     console.log("Opening Command Palette");
-    defineCommands(); // Define/refresh commands *before* opening
+    defineCommands();
     isOpen = true;
     ui.commandPaletteModal.classList.remove('hidden');
     ui.commandPaletteInput.value = '';
-    filterCommands(''); // Filter with empty query initially
-    renderResults(); // Render all available commands
+    filterCommands('');
+    renderResults();
     ui.commandPaletteInput.focus();
-    selectedIndex = -1; // Reset selection
+    selectedIndex = -1;
 }
 
 /**
@@ -231,19 +256,16 @@ function closePalette() {
  */
 function filterCommands(query) {
     const lowerQuery = query.toLowerCase().trim();
-    // Use the *currently defined* `commands` list for filtering
     if (!lowerQuery) {
         filteredCommands = [...commands];
     } else {
         filteredCommands = commands.filter(cmd => {
             const nameMatch = cmd.name.toLowerCase().includes(lowerQuery);
             const categoryMatch = cmd.category?.toLowerCase().includes(lowerQuery);
-            // Simple keyword matching could be added here if needed
-            // const keywordMatch = cmd.keywords?.some(kw => kw.toLowerCase().includes(lowerQuery));
-            return nameMatch || categoryMatch; // || keywordMatch;
+            return nameMatch || categoryMatch;
         });
     }
-    selectedIndex = -1; // Reset selection after filtering
+    selectedIndex = -1;
 }
 
 /**
@@ -251,7 +273,7 @@ function filterCommands(query) {
  */
 function renderResults() {
     if (!ui.commandPaletteResults) return;
-    ui.commandPaletteResults.innerHTML = ''; // Clear previous results
+    ui.commandPaletteResults.innerHTML = '';
 
     filteredCommands.forEach((cmd, index) => {
         const li = document.createElement('li');
@@ -267,19 +289,16 @@ function renderResults() {
 
         const nameSpan = document.createElement('span');
         nameSpan.className = 'item-name';
-        // Basic highlighting
         const lowerQuery = ui.commandPaletteInput.value.toLowerCase().trim();
         if (lowerQuery) {
             try {
-                // Escape regex special characters in the query
                 const escapedQuery = lowerQuery.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
                 const regex = new RegExp(`(${escapedQuery})`, 'gi');
-                // Use textContent to prevent potential XSS if cmd.name could ever contain HTML
                 const text = cmd.name;
                 nameSpan.innerHTML = text.replace(regex, '<mark>$1</mark>');
             } catch (e) {
                 console.warn("Highlighting regex error:", e);
-                nameSpan.textContent = cmd.name; // Fallback to plain text
+                nameSpan.textContent = cmd.name;
             }
         } else {
             nameSpan.textContent = cmd.name;
@@ -304,7 +323,7 @@ function renderResults() {
         ui.commandPaletteResults.appendChild(li);
     });
 
-    updateSelection(selectedIndex); // Apply initial selection (usually -1)
+    updateSelection(selectedIndex);
 
     if (typeof lucide !== 'undefined') {
         try {
@@ -321,26 +340,22 @@ function renderResults() {
  */
 function updateSelection(newIndex) {
     const items = ui.commandPaletteResults.children;
-    // Deselect previous item
     if (selectedIndex >= 0 && selectedIndex < items.length) {
         items[selectedIndex].classList.remove('selected');
         items[selectedIndex].setAttribute('aria-selected', 'false');
     }
 
-    // Calculate new valid index
     if (filteredCommands.length === 0) {
         selectedIndex = -1;
     } else {
         selectedIndex = Math.max(-1, Math.min(newIndex, filteredCommands.length - 1));
     }
 
-    // Select new item
+
     if (selectedIndex >= 0 && selectedIndex < items.length) {
         items[selectedIndex].classList.add('selected');
         items[selectedIndex].setAttribute('aria-selected', 'true');
-        // Ensure item is visible
         items[selectedIndex].scrollIntoView({ block: 'nearest' });
-        // Update ARIA for accessibility
         ui.commandPaletteInput.setAttribute('aria-activedescendant', items[selectedIndex].id);
     } else {
         ui.commandPaletteInput.removeAttribute('aria-activedescendant');
@@ -359,32 +374,28 @@ function triggerEcho(commandInfo) {
         if (echoTimeoutId) clearTimeout(echoTimeoutId);
         if (echoHideTimeoutId) clearTimeout(echoHideTimeoutId);
 
-        // Update content
-        ui.commandEchoText.textContent = commandInfo.name;
-        ui.commandEchoIcon.setAttribute('data-lucide', commandInfo.icon || 'check');
+        ui.commandEchoText.textContent = commandInfo.name; // Use the passed name (without checkmark)
+        ui.commandEchoIcon.setAttribute('data-lucide', commandInfo.icon || 'info'); // Default to 'info' if no icon
         if (typeof lucide !== 'undefined') {
             try { lucide.createIcons({ nodes: [ui.commandEchoIcon] }); } catch (e) { console.error("Lucide echo icon error:", e); }
         }
 
-        // Prepare for materialize animation
-        ui.commandEcho.classList.remove('hidden', 'receipt-hiding'); // Remove hiding class if present
-        ui.commandEcho.classList.add('receipt-visible'); // Trigger materialize animation
+        ui.commandEcho.classList.remove('hidden', 'receipt-hiding');
+        ui.commandEcho.classList.add('receipt-visible');
 
-        const holdDuration = 1200; // Slightly longer hold for the receipt style
-        const hideAnimationDuration = 400; // Matches CSS transition duration
+        const holdDuration = 1200;
+        const hideAnimationDuration = 400;
 
-        // Timeout to HOLD the receipt before starting hide animation
         echoTimeoutId = setTimeout(() => {
-            if (ui.commandEcho) { // Check element exists
+            if (ui.commandEcho) {
                 ui.commandEcho.classList.remove('receipt-visible');
-                ui.commandEcho.classList.add('receipt-hiding'); // Trigger hide animation
+                ui.commandEcho.classList.add('receipt-hiding');
             }
 
-            // Set timeout to hide completely after fade-out finishes
             echoHideTimeoutId = setTimeout(() => {
-                if (ui.commandEcho) { // Check element exists
+                if (ui.commandEcho) {
                     ui.commandEcho.classList.add('hidden');
-                    ui.commandEcho.classList.remove('receipt-hiding'); // Clean up class
+                    ui.commandEcho.classList.remove('receipt-hiding');
                 }
                 echoTimeoutId = null;
                 echoHideTimeoutId = null;
@@ -393,7 +404,7 @@ function triggerEcho(commandInfo) {
         }, holdDuration);
     }
 
-    // --- Ambient Aura Logic (Remains the same) ---
+    // --- Ambient Aura Logic ---
     if (!ui.commandAura) {
         console.error("Command Aura element not found.");
         return;
@@ -423,6 +434,7 @@ function triggerEcho(commandInfo) {
     }, 0);
 }
 
+
 /**
  * Executes the command at the specified index.
  * @param {number} index - The index of the command in the filtered list.
@@ -443,14 +455,17 @@ function executeCommand(index) {
             closePalette();
         }
 
-        const finalName = commandId.startsWith('toggle') || commandId === 'toggleShowExcluded' || commandId === 'toggleVizPane'
-            ? getDynamicCommandName(commandId)
-            : command.name;
-
-        const finalIcon = command.category === 'Actions' ? 'check' : originalIcon;
-
         setTimeout(() => {
-            triggerEcho({ name: finalName, icon: finalIcon });
+            // Get confirmation text based on the NEW state, WITHOUT the checkmark
+            const confirmationText = (commandId.startsWith('toggle') || ['toggleShowExcluded', 'toggleVizPane'].includes(commandId))
+                ? getConfirmationText(commandId)
+                : command.name; // Use original name for non-toggles
+
+            // Use original icon unless it's an action where 'check' might be preferred (optional)
+            // Let's default to original icon for consistency now.
+            const finalIcon = originalIcon;
+
+            triggerEcho({ name: confirmationText, icon: finalIcon });
         }, 50);
 
     } catch (error) {
@@ -466,7 +481,6 @@ function executeCommand(index) {
  * @param {KeyboardEvent} event - The keyboard event.
  */
 function handleKeyDown(event) {
-    // Ctrl+K (or Cmd+K on Mac)
     if ((event.ctrlKey || event.metaKey) && event.key === 'k') {
         event.preventDefault();
         if (isOpen) {
@@ -477,7 +491,7 @@ function handleKeyDown(event) {
         return;
     }
 
-    if (!isOpen) return; // Only handle specific keys if palette is open
+    if (!isOpen) return;
 
     switch (event.key) {
         case 'Escape':
@@ -502,7 +516,7 @@ function handleKeyDown(event) {
             event.preventDefault();
             executeCommand(selectedIndex);
             break;
-        case 'Tab': // Treat Tab like ArrowDown for cycling
+        case 'Tab':
             event.preventDefault();
             if (filteredCommands.length > 0) {
                 const nextIndex = (selectedIndex + 1) % filteredCommands.length;
@@ -532,24 +546,20 @@ export function initializeCommandPalette() {
         return;
     }
 
-    // Global listener for shortcut key
     document.addEventListener('keydown', handleKeyDown);
-
-    // Input listener
     ui.commandPaletteInput.addEventListener('input', handleInput);
 
-    // Backdrop click listener
     const backdrop = ui.commandPaletteModal.querySelector('.command-palette-backdrop');
     if (backdrop) {
         backdrop.addEventListener('click', closePalette);
     }
 
-    // Initial icon rendering
     if (typeof lucide !== 'undefined') {
         try {
             const wrapper = ui.commandPaletteModal.querySelector('.command-palette-input-wrapper');
             if (wrapper) lucide.createIcons({ nodes: [wrapper] });
             if (ui.commandEchoIcon) lucide.createIcons({ nodes: [ui.commandEchoIcon] });
+            if (ui.commandAura) { /* Aura doesn't have icons */ }
         } catch (e) {
             console.error("Lucide error initializing command palette elements:", e);
         }
