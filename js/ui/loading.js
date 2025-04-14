@@ -56,7 +56,6 @@ export function showAppUI() {
     showElement(ui.versionInfoBtn, 'inline-flex');
     showElement(ui.toggleVizPaneBtn, 'inline-flex');
 
-    // Check if the current version is newer than the last viewed version
     const lastViewedVersion = localStorage.getItem(LAST_VIEWED_VERSION_KEY);
     const currentLatestVersion = changelogData.length > 0 ? changelogData[0].version : null;
     const isNewVersionAvailable = currentLatestVersion && currentLatestVersion !== lastViewedVersion;

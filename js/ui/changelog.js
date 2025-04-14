@@ -2,7 +2,6 @@
 
 import * as ui from '../uiElements.js';
 
-// --- DATA ---
 export const changelogData = [
     {
         version: "v1.4.0",
@@ -177,7 +176,6 @@ function buildChangelog() {
         detailsDiv.appendChild(changesList);
         entryDiv.appendChild(detailsDiv);
 
-        // Event listener for expanding/collapsing
         headerDiv.addEventListener('click', () => toggleVersionDetails(entryDiv));
         nodeDiv.addEventListener('click', () => toggleVersionDetails(entryDiv));
 
@@ -236,7 +234,6 @@ export function openChangelogModal() {
 
     const currentLatestVersion = changelogData.length > 0 ? changelogData[0].version : null;
 
-    // Remove the 'new' indicator and store the viewed version
     if (ui.versionInfoBtn) {
         ui.versionInfoBtn.classList.remove('has-new-indicator');
         if (currentLatestVersion) {
@@ -279,6 +276,7 @@ export function initializeChangelog() {
             }
         });
     }
+
     // Consider delaying the build until the modal is first opened for performance
     // buildChangelog();
     console.log("Changelog UI Initialized.");

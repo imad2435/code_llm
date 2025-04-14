@@ -68,7 +68,6 @@ function copyToClipboard(text) {
             return fallbackCopyToClipboard(text);
         });
     } else {
-        // Fallback for insecure contexts or older browsers
         return fallbackCopyToClipboard(text);
     }
 }

@@ -76,7 +76,6 @@ export function openPanel(panelId, openedViaPalette = false) {
         currentlyOpenPanelId = panelId;
         if (openedViaPalette) {
             justOpenedPanelViaPalette = true;
-            // Clear the flag shortly after to allow normal closing behavior
             setTimeout(() => { justOpenedPanelViaPalette = false; }, 50);
         }
 
@@ -99,7 +98,7 @@ export function openPanel(panelId, openedViaPalette = false) {
                         });
                     }
                 } catch (e) { console.error("Lucide error in panel:", e); }
-            }, 50); // Delay slightly to allow panel animation/rendering
+            }, 50);
         }
     } else if (!panel) {
         console.error(`Panel element not found: ${panelId}`);

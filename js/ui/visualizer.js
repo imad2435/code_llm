@@ -11,7 +11,6 @@ let treemapLayout;
 let currentMetric = 'size';
 let isLegendVisible = false;
 
-// --- Lumina Color Mapping ---
 const luminaColorMap = {
     js: 'var(--accent-primary)',
     ts: 'var(--accent-secondary)',
@@ -65,7 +64,6 @@ export function initializeVisualizer() {
             if (newWidth > 0 && newHeight > 0 && (newWidth !== width || newHeight !== height)) {
                 width = newWidth - margin.left - margin.right;
                 height = newHeight - margin.top - margin.bottom;
-                // console.log(`Visualizer resized to ${width}x${height}. Triggering update.`);
                 updateVisualization();
             }
         }
@@ -116,7 +114,6 @@ function prepareTreemapData(files, metric) {
             if (!currentNode) {
                 const parentNode = nodeMap.get(currentPath);
                 if (!parentNode) {
-                    // console.warn("Parent node not found for", nodePath);
                     continue;
                 }
                 if (!parentNode.children) {
@@ -173,8 +170,6 @@ function renderTreemap() {
     const metricRadio = ui.vizControls?.querySelector('input[name="vizMetric"]:checked');
     currentMetric = metricRadio ? metricRadio.value : 'size';
 
-    // Token calculation should happen *before* calling prepareTreemapData if metric is 'tokens'
-    // Assuming tokenCount is pre-populated in latestProcessedContents now
     if (currentMetric === 'tokens' && files.some(f => f.tokenCount === undefined || f.tokenCount === null)) {
         console.warn("Token counts missing in processed data for visualization.");
     }
@@ -252,10 +247,8 @@ function renderTreemap() {
         .attr("width", d => Math.max(0, d.x1 - d.x0))
         .attr("height", d => Math.max(0, d.y1 - d.y0));
 
-    // console.log("Treemap rendered/updated.");
 }
 
-// --- Tooltip Handlers ---
 const tooltip = d3.select(ui.vizTooltip);
 
 function handleMouseOver(event, d) {
@@ -322,8 +315,6 @@ function handleMouseOut(event, d) {
     d3.select(this).style("opacity", 1).style("stroke", "var(--bg-primary)").style("stroke-width", 0.5);
 }
 
-// --- Legend Logic ---
-
 /**
  * Updates the legend based on currently displayed extensions.
  * @param {string[]} extensions - Array of unique extensions currently visible.
@@ -363,19 +354,15 @@ function updateLegend(extensions) {
     });
 }
 
-/** Handles clicking on a legend item */
 function handleLegendItemClick(extension) {
     console.log("Legend clicked:", extension);
-    // Implement behavior: e.g., filter tree view, toggle selection, etc.
     highlightVizItems(extension);
 }
 
-/** Handles hovering over a legend item */
 function handleLegendItemHover(extension, isHovering) {
     highlightVizItems(extension, isHovering);
 }
 
-/** Highlights/de-highlights treemap items corresponding to an extension */
 function highlightVizItems(extension, makeHighlighted = true) {
     if (!svg) return;
     svg.selectAll(".treemap-rect")
@@ -398,7 +385,6 @@ function highlightVizItems(extension, makeHighlighted = true) {
         });
 }
 
-/** Toggles the visibility of the legend */
 export function toggleLegend() {
     if (!ui.vizLegendContainer) return;
     isLegendVisible = !isLegendVisible;
@@ -406,7 +392,6 @@ export function toggleLegend() {
     updateToggleLegendButtonState();
 }
 
-/** Updates the visual state of the legend toggle button */
 function updateToggleLegendButtonState() {
     if (ui.toggleVizLegendBtn) {
         ui.toggleVizLegendBtn.classList.toggle('active', isLegendVisible);
@@ -414,7 +399,6 @@ function updateToggleLegendButtonState() {
     }
 }
 
-// --- Public Update/Toggle Functions ---
 export function updateVisualization() {
     if (getState().isVisualizerVisible) {
         renderTreemap();
