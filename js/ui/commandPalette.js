@@ -81,8 +81,14 @@ function promptAndExecuteTreePattern(selectState) {
 /**
  * Opens the command palette modal.
  */
-function openPalette() {
-    if (!ui.commandPaletteModal || isOpen) return;
+export function openPalette() {
+    if (!ui.commandPaletteModal) {
+        console.error("Command Palette Modal element not found in openPalette!");
+        return;
+    }
+    if (isOpen) {
+         return;
+    }
     console.log("Opening Command Palette");
     defineCommands();
     isOpen = true;
