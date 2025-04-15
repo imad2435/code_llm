@@ -1,5 +1,7 @@
 // File: js/ui/resizablePanes.js
 
+import { getState } from '../state.js';
+
 /**
  * Initializes the resizable functionality for vertical pane dividers.
  */
@@ -31,7 +33,6 @@ export function initializeResizablePanes() {
         document.addEventListener('mousemove', onMouseMove);
         document.addEventListener('mouseup', onMouseUp);
         document.body.classList.add('resizing-vertical');
-        // Disable transitions during resize for smoother feel
         leftPane.style.transition = 'none';
         rightPane.style.transition = 'none';
         if (currentResizer) currentResizer.style.transition = 'none';
@@ -78,16 +79,11 @@ export function initializeResizablePanes() {
         document.removeEventListener('mouseup', onMouseUp);
         document.body.classList.remove('resizing-vertical');
 
-        // Restore transitions and allow flex grow/shrink if desired (or keep at 0)
         if (leftPane) {
             leftPane.style.removeProperty('transition');
-            // Decide if flex-grow should be restored based on original CSS
-            // leftPane.style.flexGrow = '...'; // Or remove style to revert to CSS
         }
         if (rightPane) {
             rightPane.style.removeProperty('transition');
-            // Decide if flex-grow should be restored based on original CSS
-            // rightPane.style.flexGrow = '...'; // Or remove style to revert to CSS
         }
         if (currentResizer) {
             currentResizer.style.removeProperty('transition');
@@ -97,9 +93,14 @@ export function initializeResizablePanes() {
         leftPane = null;
         rightPane = null;
 
-        const editorInstance = window.monaco?.editor?.getModels()?.[0]?.getAttachedEditor();
-        if (editorInstance) {
+        // Trigger layout recalc for Monaco editor if present
+        const editorInstance = getState().monacoEditorInstance; // Correct way: Get from state
+        if (editorInstance && typeof editorInstance.layout === 'function') { // Check if layout exists
+            // Call layout without timeout first, often works fine
             editorInstance.layout();
+            console.log("Triggered Monaco Editor layout recalc after resize.");
+        } else if (editorInstance) {
+            console.warn("Monaco editor instance found, but layout() method missing?");
         }
     }
 
@@ -108,4 +109,63 @@ export function initializeResizablePanes() {
     });
 
     console.log("Resizable Pane dividers initialized.");
+}
+/* (End of file) */
+
+/**
+ * Resets the pane layout to default proportions.
+ * Assumes specific initial flex-basis percentages or hardcoded defaults.
+ */
+export function resetPaneLayout() {
+    console.log("Resetting pane layout...");
+    const navigator = document.getElementById('pane-navigator');
+    const command = document.getElementById('pane-command-center');
+    const preview = document.getElementById('pane-preview');
+    const visualizer = document.getElementById('pane-visualizer');
+
+    const defaultBasis = {
+        navigator: '28%',
+        command: '18%',
+        preview: '28%',
+        visualizerVisible: '25%',
+        visualizerHidden: '0%'
+    };
+
+    if (navigator) {
+        navigator.style.flexBasis = defaultBasis.navigator;
+        navigator.style.flexGrow = '0';
+        navigator.style.flexShrink = '0';
+    }
+    if (command) {
+        command.style.flexBasis = defaultBasis.command;
+        command.style.flexGrow = '1';
+        command.style.flexShrink = '0';
+    }
+    if (preview) {
+        preview.style.flexBasis = defaultBasis.preview;
+        preview.style.flexGrow = '0';
+        preview.style.flexShrink = '0';
+    }
+    if (visualizer) {
+        const isHidden = visualizer.classList.contains('hidden');
+        visualizer.style.flexBasis = isHidden ? defaultBasis.visualizerHidden : defaultBasis.visualizerVisible;
+        visualizer.style.flexGrow = '0';
+        visualizer.style.flexShrink = '0';
+        visualizer.style.opacity = isHidden ? '0' : '1';
+    }
+
+    // Trigger layout recalc for Monaco editor if present
+    const editorInstance = getState().monacoEditorInstance; // Correct way: Get from state
+    if (editorInstance && typeof editorInstance.layout === 'function') { // Check if layout exists
+        // Using a slight delay can sometimes help if the DOM update isn't immediate
+        setTimeout(() => {
+            if (getState().monacoEditorInstance) { // Check again inside timeout
+                getState().monacoEditorInstance.layout();
+                console.log("Triggered Monaco Editor layout recalc after reset.");
+            }
+        }, 50);
+    } else if (editorInstance) {
+        console.warn("Monaco editor instance found during reset, but layout() method missing?");
+    }
+    console.log("Pane layout reset.");
 }

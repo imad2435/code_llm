@@ -34,9 +34,11 @@ export const expandAllBtn = document.getElementById('expandAllBtn');
 export const collapseAllBtn = document.getElementById('collapseAllBtn');
 export const selectAllBtn = document.getElementById('selectAllBtn');
 export const deselectAllBtn = document.getElementById('deselectAllBtn');
+export const invertSelectionBtn = document.getElementById('invertSelectionBtn'); // New
 export const patternInput = document.getElementById('patternInput');
 export const selectPatternBtn = document.getElementById('selectPatternBtn');
 export const deselectPatternBtn = document.getElementById('deselectPatternBtn');
+export const copyPathsBtn = document.getElementById('copyPathsBtn'); // New
 export const toggleShowExcludedBtn = document.getElementById('toggleShowExcludedBtn');
 
 // --- Command Center Elements ---
@@ -46,7 +48,10 @@ export const generateBtnSpinner = generateTextButton.querySelector('.spinner');
 export const generateBtnIcon = generateTextButton.querySelector('.icon');
 export const generateBtnText = generateTextButton.querySelector('.button-text');
 export const presetsConfigBtn = document.getElementById('presetsConfigBtn');
+export const exportConfigBtn = document.getElementById('exportConfigBtn'); // New
+export const resetLayoutBtn = document.getElementById('resetLayoutBtn'); // New
 export const resetSettingsBtn = document.getElementById('resetSettingsBtn');
+export const clearProjectBtn = document.getElementById('clearProjectBtn'); // New
 
 export const configHubDiv = document.getElementById('configHub');
 // Config Hub Trigger "Cards" (divs acting as buttons)
@@ -63,8 +68,12 @@ export const tokenCountDiv = document.getElementById('tokenCount');
 export const lineCountDiv = document.getElementById('lineCount');
 export const charCountDiv = document.getElementById('charCount');
 export const tokenLimitWarningDiv = document.getElementById('tokenLimitWarning');
+
+// Header Buttons
+export const commandPaletteBtn = document.getElementById('commandPaletteBtn');
 export const versionInfoBtn = document.getElementById('versionInfoBtn');
 export const versionInfoNewIndicator = document.getElementById('versionInfoNewIndicator');
+export const shortcutsHelpBtn = document.getElementById('shortcutsHelpBtn'); // New
 
 // --- Preview Pane Elements ---
 export const monacoEditorContainer = document.getElementById('monacoEditorContainer');
@@ -128,11 +137,10 @@ export const indexPipeInput = document.getElementById('indexPipe');
 export const indexSpaceInput = document.getElementById('indexSpace');
 export const tokenLimitInput = document.getElementById('tokenLimitInput');
 export const optimizeSizeLimitKBInput = document.getElementById('optimizeSizeLimitKB');
-// export const optimizeTokenLimitInput = document.getElementById('optimizeTokenLimit'); // For future use
 export const applySizeLimitBtn = document.getElementById('applySizeLimitBtn');
 export const revertIndexOnlyBtn = document.getElementById('revertIndexOnlyBtn');
 
-// New Transformation Checkboxes (inside Output Formatting Panel)
+// Transformation Checkboxes (inside Output Formatting Panel)
 export const stripCommentsCheckbox = document.getElementById('stripComments');
 export const minifyCodeCheckbox = document.getElementById('minifyCode');
 
@@ -156,7 +164,7 @@ export const commandPaletteModal = document.getElementById('commandPaletteModal'
 export const commandPaletteInput = document.getElementById('commandPaletteInput');
 export const commandPaletteResults = document.getElementById('commandPaletteResults');
 export const commandPaletteShortcut = document.getElementById('commandPaletteShortcut');
-export const commandPaletteBtn = document.getElementById('commandPaletteBtn');
+
 
 // --- Command Echo Elements ---
 export const commandEcho = document.getElementById('commandEcho');

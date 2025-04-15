@@ -47,13 +47,17 @@ export function hideLoading() {
  * Also handles the 'new version' indicator logic.
  */
 export function showAppUI() {
+    console.log("showAppUI: Function called."); // Log: Function entry
     if (ui.inputPortalContainer) {
         ui.inputPortalContainer.style.display = 'none';
     }
     if (ui.appContainer) {
         ui.appContainer.classList.add('visible');
     }
+    console.log("showAppUI: Attempting to show Version/Viz buttons..."); // Log: Action attempt
+    console.log("showAppUI: ui.versionInfoBtn exists?", !!ui.versionInfoBtn); // Log: Element check
     showElement(ui.versionInfoBtn, 'inline-flex');
+    console.log("showAppUI: ui.toggleVizPaneBtn exists?", !!ui.toggleVizPaneBtn); // Log: Element check
     showElement(ui.toggleVizPaneBtn, 'inline-flex');
 
     const lastViewedVersion = localStorage.getItem(LAST_VIEWED_VERSION_KEY);
