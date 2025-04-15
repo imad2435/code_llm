@@ -4,6 +4,17 @@ import * as ui from '../uiElements.js';
 
 export const changelogData = [
     {
+        version: "v1.4.3",
+        date: "2024-05-03",
+        changes: [
+            { category: "new", text: "Added UI buttons for actions previously only in Command Palette: Invert Selection, Copy Selected Paths (Navigator Pane); Export Settings, Reset Layout, Clear Project, Help (Command Center)." },
+            { category: "improvement", text: "Adjusted button layout in Command Center for better spacing and expansion." },
+            { category: "fix", text: "Corrected 'Reset Layout' function to properly resize Monaco Editor instance." },
+            { category: "fix", text: "Restored missing text elements required for compact button hover animations." },
+            { category: "fix", text: "Resolved CSS positioning conflicts that prevented configuration panels from opening correctly." }
+        ]
+    },
+    {
         version: "v1.4.2",
         date: "2024-05-02",
         changes: [
@@ -245,7 +256,11 @@ function toggleVersionDetails(entryElement, forceExpand = false) {
  * Opens the changelog modal.
  */
 export function openChangelogModal() {
-    if (!ui.changelogModal) return;
+    console.log(">>> openChangelogModal called"); // Log: Function entry
+    if (!ui.changelogModal) {
+        console.error("openChangelogModal: Changelog modal element not found!");
+        return;
+    }
     if (!isChangelogBuilt) {
         buildChangelog();
     }

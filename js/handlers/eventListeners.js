@@ -4,8 +4,8 @@ import * as ui from '../uiElements.js';
 import { handleDirectorySelection, handleZipSelection, setupDragDropListeners } from './inputHandlers.js';
 import { handleGenerateText, checkTokenLimit } from '../core/textGeneration.js';
 import { handleCopyText, handleDownloadText } from '../core/clipboardDownload.js';
-import { toggleAllFolders, toggleSelectAllFiles, handleSelectByPattern, captureTreeState, revertIndexOnlyForSelected } from '../ui/treeView.js';
-import { handleResetSettings, invalidatePresetSelection, getCurrentConfig } from '../config/settings.js';
+import { toggleAllFolders, toggleSelectAllFiles, handleSelectByPattern, captureTreeState, revertIndexOnlyForSelected, invertSelection, copySelectedPaths } from '../ui/treeView.js'; // Added invertSelection, copySelectedPaths
+import { handleResetSettings, invalidatePresetSelection, getCurrentConfig, exportConfigToFile } from '../config/settings.js'; // Added exportConfigToFile
 import { handlePresetChange, handleSavePreset, handleLoadConfigClick, handleLoadConfigFile, handleDeletePreset } from '../config/presets.js';
 import { handleAddCustomExclusion, handleAddCustomInclude } from '../config/patterns.js';
 import { reFilterCurrentTree } from '../core/filtering.js';
@@ -15,7 +15,10 @@ import { optimizeSelectionByKB } from '../core/selectionOptimizer.js';
 import { SEPARATOR_PRESETS } from '../config/separatorPresets.js';
 import { openChangelogModal } from '../ui/changelog.js';
 import { updateVisualization, toggleVisualizerPane, toggleLegend } from '../ui/visualizer.js';
-import * as commandPaletteModule from '../ui/commandPalette.js'; // Static import
+import * as commandPaletteModule from '../ui/commandPalette.js';
+import { resetPaneLayout } from '../ui/resizablePanes.js'; // Added
+import { resetUI, showTemporaryFeedback } from '../ui/helpers.js'; // Added resetUI, showTemporaryFeedback
+
 
 /**
  * Updates the appearance of the "Show/Hide Excluded" button.
@@ -86,6 +89,7 @@ function handleStepButtonClick(event) {
     if (targetInputId === 'tokenLimitInput' && step < 1000) { step = 1000; }
     if (targetInputId === 'maxSizeInput' && step < 100) { step = 100; }
     if (targetInputId === 'minSizeInput' && step < 10) { step = 10; }
+    if (targetInputId === 'optimizeSizeLimitKB' && step < 100) { step = 100; } // Step for optimizer
     const minVal = minAttr && !isNaN(parseFloat(minAttr)) ? parseFloat(minAttr) : null;
     const isDecrement = button.classList.contains('step-down');
     const currentValue = parseFloat(targetInput.value);
@@ -93,7 +97,14 @@ function handleStepButtonClick(event) {
     if (isNaN(currentValue)) { newValue = (isDecrement) ? (minVal !== null ? minVal : 0) : (minVal !== null ? Math.max(minVal, step) : step); }
     else { newValue = isDecrement ? currentValue - step : currentValue + step; }
     if (minVal !== null && newValue < minVal) { newValue = minVal; }
-    if (minVal === 0 || minVal === null) { newValue = Math.max(0, newValue); }
+    if ((minVal === 0 || minVal === null) && !targetInputId.includes('Limit')) { // Allow 0 for size, not limits
+        newValue = Math.max(0, newValue);
+    } else if (minVal !== null && targetInputId.includes('Limit')) { // Ensure limits >= minVal (e.g., 1)
+        newValue = Math.max(minVal, newValue);
+    } else if (!minVal && targetInputId.includes('Limit')) { // Ensure limits are positive if no min specified
+        newValue = Math.max(1, newValue);
+    }
+
     const stepString = step.toString();
     const decimalPlaces = stepString.includes('.') ? stepString.split('.').pop().length : 0;
     newValue = parseFloat(newValue.toFixed(decimalPlaces));
@@ -129,14 +140,13 @@ export function updateToggleVizPaneButtonState(isVisible) {
     if (ui.toggleVizPaneBtn) {
         ui.toggleVizPaneBtn.classList.toggle('active', isVisible);
         ui.toggleVizPaneBtn.title = isVisible ? "Hide Quantum Canvas" : "Show Quantum Canvas";
-        // Optional icon change can be added here if desired
     }
 }
 
 /**
  * Sets up all primary event listeners for the application UI.
  */
-export function setupEventListeners() { // Removed async
+export function setupEventListeners() {
 
     // --- Input Handling ---
     if (ui.directoryPicker) ui.directoryPicker.addEventListener('change', handleDirectorySelection);
@@ -148,6 +158,16 @@ export function setupEventListeners() { // Removed async
     if (ui.copyButton) ui.copyButton.addEventListener('click', handleCopyText);
     if (ui.downloadButton) ui.downloadButton.addEventListener('click', handleDownloadText);
     if (ui.resetSettingsBtn) ui.resetSettingsBtn.addEventListener('click', handleResetSettings);
+    if (ui.exportConfigBtn) ui.exportConfigBtn.addEventListener('click', exportConfigToFile); // New Export Config
+    if (ui.resetLayoutBtn) ui.resetLayoutBtn.addEventListener('click', resetPaneLayout); // New Reset Layout
+    if (ui.clearProjectBtn) { // New Clear Project
+        ui.clearProjectBtn.addEventListener('click', () => {
+            if (confirm("Are you sure you want to clear the current project and reset all settings?")) {
+                resetUI();
+            }
+        });
+    }
+
 
     // --- Panel Management ---
     setupPanelControls();
@@ -157,6 +177,21 @@ export function setupEventListeners() { // Removed async
     if (ui.collapseAllBtn) ui.collapseAllBtn.addEventListener('click', () => toggleAllFolders(false));
     if (ui.selectAllBtn) ui.selectAllBtn.addEventListener('click', () => toggleSelectAllFiles(true));
     if (ui.deselectAllBtn) ui.deselectAllBtn.addEventListener('click', () => toggleSelectAllFiles(false));
+    if (ui.invertSelectionBtn) ui.invertSelectionBtn.addEventListener('click', invertSelection); // New Invert Selection
+    if (ui.copyPathsBtn) { // New Copy Paths
+        ui.copyPathsBtn.addEventListener('click', async () => {
+            const resultMessage = await copySelectedPaths();
+            // Optionally show feedback based on resultMessage
+            if (resultMessage === "Selected Paths Copied") {
+                showTemporaryFeedback(ui.copyPathsBtn, '<i data-lucide="check" class="w-4 h-4 mr-1"></i> Paths Copied!', 1500);
+            } else if (resultMessage !== "No paths copied") {
+                showTemporaryFeedback(ui.copyPathsBtn, '<i data-lucide="alert-circle" class="w-4 h-4 mr-1"></i> Error Copying', 1500);
+            } else {
+                showTemporaryFeedback(ui.copyPathsBtn, 'Nothing to Copy', 1500);
+            }
+        });
+    }
+
     if (ui.toggleShowExcludedBtn) {
         ui.toggleShowExcludedBtn.addEventListener('click', () => {
             const newState = !getState().showExcludedFiles;
@@ -258,6 +293,7 @@ export function setupEventListeners() { // Removed async
                     el.addEventListener('change', () => {
                         if (ui.indexCharsContainer) ui.indexCharsContainer.style.display = el.value === 'Tree' ? 'block' : 'none';
                     });
+                    // Set initial visibility based on default value
                     if (ui.indexCharsContainer) ui.indexCharsContainer.style.display = el.value === 'Tree' ? 'block' : 'none';
                 }
                 if (el.id === 'fileSeparatorPresetSelect') {
@@ -273,15 +309,20 @@ export function setupEventListeners() { // Removed async
                         if (ui.fileSeparatorPresetSelect && ui.fileSeparatorPresetSelect.value !== 'custom') {
                             const currentValue = el.value;
                             let matchedPreset = 'custom';
-                            for (const [key, value] of Object.entries(SEPARATOR_PRESETS)) { if (value === currentValue) { matchedPreset = key; break; } }
+                            for (const [presetKey, presetValue] of Object.entries(SEPARATOR_PRESETS)) {
+                                if (presetValue === currentValue) { matchedPreset = presetKey; break; }
+                            }
                             ui.fileSeparatorPresetSelect.value = matchedPreset;
                         }
                     });
                 }
+                // Initialize preset dropdown based on input value on load
                 if (el.id === 'fileSeparatorPresetSelect' && ui.fileSeparatorInput) {
                     const separatorString = ui.fileSeparatorInput.value;
                     let matchedPreset = 'custom';
-                    for (const [presetKey, presetValue] of Object.entries(SEPARATOR_PRESETS)) { if (presetValue === separatorString) { matchedPreset = presetKey; break; } } // Fixed: Used 'presetKey'
+                    for (const [presetKey, presetValue] of Object.entries(SEPARATOR_PRESETS)) {
+                        if (presetValue === separatorString) { matchedPreset = presetKey; break; }
+                    }
                     el.value = matchedPreset;
                 }
             }
@@ -302,8 +343,25 @@ export function setupEventListeners() { // Removed async
     } else { console.warn("Size Optimizer panel not found for attaching listeners."); }
 
     // --- Header Button Listeners ---
-    if (ui.versionInfoBtn) { ui.versionInfoBtn.addEventListener('click', openChangelogModal); }
-    if (ui.toggleVizPaneBtn) { ui.toggleVizPaneBtn.addEventListener('click', () => { toggleVisualizerPane(!getState().isVisualizerVisible); }); }
+    if (ui.commandPaletteBtn) ui.commandPaletteBtn.addEventListener('click', commandPaletteModule.openPalette);
+    // Version Info Button Listener
+    console.log("Attaching listener: ui.versionInfoBtn exists?", !!ui.versionInfoBtn); // Log: Element check
+    if (ui.versionInfoBtn) {
+        ui.versionInfoBtn.addEventListener('click', openChangelogModal);
+        console.log("Listener attached to versionInfoBtn."); // Log: Success
+    }
+    // Viz Toggle Button Listener
+    console.log("Attaching listener: ui.toggleVizPaneBtn exists?", !!ui.toggleVizPaneBtn); // Log: Element check
+    if (ui.toggleVizPaneBtn) {
+        ui.toggleVizPaneBtn.addEventListener('click', () => { toggleVisualizerPane(!getState().isVisualizerVisible); });
+        console.log("Listener attached to toggleVizPaneBtn."); // Log: Success
+    }
+    // Shortcuts Help Button Listener
+    console.log("Attaching listener: ui.shortcutsHelpBtn exists?", !!ui.shortcutsHelpBtn); // Log: Element check
+    if (ui.shortcutsHelpBtn) {
+        ui.shortcutsHelpBtn.addEventListener('click', commandPaletteModule.showShortcutsHelp);
+        console.log("Listener attached to shortcutsHelpBtn."); // Log: Success
+    }
 
     // --- Visualizer Pane Controls Listener ---
     if (ui.vizControls) {
@@ -311,18 +369,6 @@ export function setupEventListeners() { // Removed async
     }
     // --- Visualizer Legend Toggle Listener ---
     if (ui.toggleVizLegendBtn) { ui.toggleVizLegendBtn.addEventListener('click', toggleLegend); }
-
-    // --- Command Palette Button Listener ---
-    if (ui.commandPaletteBtn && commandPaletteModule.openPalette) {
-        ui.commandPaletteBtn.addEventListener('click', commandPaletteModule.openPalette);
-    } else {
-         if (!ui.commandPaletteBtn) {
-            console.error("Command Palette Button (ui.commandPaletteBtn) not found when attaching listener.");
-        }
-        if (!commandPaletteModule.openPalette) {
-            console.error("commandPaletteModule.openPalette function not found when attaching listener.");
-        }
-    }
 
     console.log("ApexUI Event Listeners Initialized.");
 }

@@ -407,7 +407,11 @@ export function updateVisualization() {
 
 /** Toggles the visibility of the Visualizer pane. */
 export function toggleVisualizerPane(show) {
-    if (!ui.paneVisualizer || !ui.toggleVizPaneBtn) return;
+    console.log(`>>> toggleVisualizerPane called with show=${show}`); // Log: Function entry
+    if (!ui.paneVisualizer || !ui.toggleVizPaneBtn) {
+        console.error("toggleVisualizerPane: Missing required UI elements!");
+        return;
+    }
     const isVisible = !ui.paneVisualizer.classList.contains('hidden');
     if (show === isVisible) return;
 

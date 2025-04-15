@@ -471,3 +471,27 @@ export function invertSelection() {
         console.log("No eligible files found to invert selection.");
     }
 }
+
+/**
+ * Helper function to copy selected file paths to the clipboard.
+ * @returns {Promise<string>} A promise resolving to a status message for echo feedback.
+ */
+export async function copySelectedPaths() {
+    // Import dynamically or ensure copyToClipboard is globally available/imported elsewhere
+    // For simplicity, assuming copyToClipboard is accessible (e.g., imported in eventListeners)
+    const { copyToClipboard } = await import('../core/clipboardDownload.js');
+
+    const selectedFiles = getSelectedFiles(); // Uses the existing function in this module
+    if (selectedFiles.length === 0) {
+        console.log("No files selected to copy paths.");
+        return Promise.resolve("No paths copied"); // Indicate no action needed for echo
+    }
+    const paths = selectedFiles.map(f => f.path).sort().join('\n');
+    return copyToClipboard(paths)
+        .then(() => "Selected Paths Copied") // Message for echo
+        .catch(err => {
+            console.error("Failed to copy paths:", err);
+            alert('Failed to copy paths automatically.'); // Fallback
+            return "Error Copying Paths"; // Error message for echo
+        });
+}
