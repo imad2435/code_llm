@@ -109,3 +109,56 @@ export function initializeResizablePanes() {
 
     console.log("Resizable Pane dividers initialized.");
 }
+
+/**
+ * Resets the pane layout to default proportions.
+ * Assumes specific initial flex-basis percentages or hardcoded defaults.
+ */
+export function resetPaneLayout() {
+    console.log("Resetting pane layout...");
+    const navigator = document.getElementById('pane-navigator');
+    const command = document.getElementById('pane-command-center');
+    const preview = document.getElementById('pane-preview');
+    const visualizer = document.getElementById('pane-visualizer'); // Consider visualizer state
+
+    // Define default flex-basis values (adjust these if needed)
+    const defaultBasis = {
+        navigator: '28%',
+        command: '18%',
+        preview: '28%',
+        // Visualizer default depends on whether it's currently shown
+        visualizerVisible: '25%',
+        visualizerHidden: '0%'
+    };
+
+    if (navigator) {
+        navigator.style.flexBasis = defaultBasis.navigator;
+        navigator.style.flexGrow = '0';
+        navigator.style.flexShrink = '0';
+    }
+    if (command) {
+        command.style.flexBasis = defaultBasis.command;
+        command.style.flexGrow = '1'; // Allow command center to grow
+        command.style.flexShrink = '0';
+    }
+    if (preview) {
+        preview.style.flexBasis = defaultBasis.preview;
+        preview.style.flexGrow = '0';
+        preview.style.flexShrink = '0';
+    }
+    if (visualizer) {
+        const isHidden = visualizer.classList.contains('hidden');
+        visualizer.style.flexBasis = isHidden ? defaultBasis.visualizerHidden : defaultBasis.visualizerVisible;
+        visualizer.style.flexGrow = '0';
+        visualizer.style.flexShrink = '0';
+        // Also reset opacity if needed based on hidden state
+        visualizer.style.opacity = isHidden ? '0' : '1';
+    }
+
+    // Trigger layout recalc for Monaco editor if present
+    const editorInstance = window.monaco?.editor?.getModels()?.[0]?.getAttachedEditor();
+    if (editorInstance) {
+        setTimeout(() => editorInstance.layout(), 50); // Slight delay might help
+    }
+    console.log("Pane layout reset.");
+}

@@ -60,7 +60,7 @@ export function handleDownloadText() {
  * @param {string} text - The text to copy.
  * @returns {Promise<void>} A promise that resolves on successful copy or rejects on failure.
  */
-function copyToClipboard(text) {
+export function copyToClipboard(text) {
     if (navigator.clipboard && window.isSecureContext) {
         // Use modern Clipboard API if available and in secure context
         return navigator.clipboard.writeText(text).catch(err => {

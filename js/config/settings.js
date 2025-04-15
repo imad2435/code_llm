@@ -283,3 +283,32 @@ export function handleResetSettings() {
     }
     console.log('Settings reset complete.');
 }
+
+/**
+ * Exports the current configuration to a JSON file download.
+ */
+export function exportConfigToFile() {
+    try {
+        const currentConfig = getCurrentConfig();
+        // Add timestamp to config object before exporting
+        currentConfig.exportedAt = new Date().toISOString();
+        const configString = JSON.stringify(currentConfig, null, 2); // Pretty print JSON
+        const blob = new Blob([configString], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        // Generate filename with date/time
+        const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+        a.download = `codellm_config_${timestamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        console.log("Configuration exported successfully.");
+        // Optional: Show feedback to user
+        // showTemporaryFeedback(someButtonElement, 'Config Exported!', 1500); // Need a suitable element for feedback
+    } catch (error) {
+        console.error("Error exporting configuration:", error);
+        displayError("Could not export configuration.", error); // Assuming displayError is available
+    }
+}

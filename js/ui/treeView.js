@@ -435,3 +435,39 @@ export function handleSelectByPattern(selectState) {
     if (!changed) { showTemporaryFeedback(selectState ? ui.selectPatternBtn : ui.deselectPatternBtn, `No changes for "${pattern}"`, 1500); }
     else { updateAllExtensionCardStates(); showTemporaryFeedback(selectState ? ui.selectPatternBtn : ui.deselectPatternBtn, `<i data-lucide="check" class="w-4 h-4"></i> Done`, 1000); }
 }
+
+/**
+ * Inverts the current file selection in the tree view.
+ * Excluded nodes are ignored.
+ */
+export function invertSelection() {
+    if (!ui.directoryStructureDiv) return;
+    console.log("Inverting file selection...");
+    const checkboxes = ui.directoryStructureDiv.querySelectorAll('li:not(.excluded-node) > input.file-checkbox:not(:disabled)');
+    let changed = false;
+    checkboxes.forEach(cb => {
+        // We only toggle the main checked state, leave indexOnly as is for now
+        cb.checked = !cb.checked;
+        cb.indeterminate = false; // Clear indeterminate state on explicit toggle
+        const li = cb.closest('li.file-node');
+        if (li) {
+            li.classList.toggle('file-selected', cb.checked);
+            const indexOnlyCb = li.querySelector('.index-only-checkbox');
+            if (indexOnlyCb) indexOnlyCb.disabled = !cb.checked;
+        }
+        // We need to trigger updates, but doing it individually might be slow.
+        // Let's rely on a bulk update after the loop.
+        changed = true; // Assume change happened
+    });
+
+    if (changed) {
+        // Update parent states starting from files that *might* have changed parent status
+        const fileCheckboxes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node) > input.file-checkbox:not(:disabled)');
+        fileCheckboxes.forEach(updateParentCheckboxState);
+        updateAllExtensionCardStates(); // Update extension filter cards
+        updateVisualization(); // Update visualizer if open
+        console.log("Selection inversion complete.");
+    } else {
+        console.log("No eligible files found to invert selection.");
+    }
+}

@@ -6,14 +6,16 @@ import * as treeOps from './treeView.js';
 import * as settingsOps from '../config/settings.js';
 import * as presetOps from '../config/presets.js';
 import { handleGenerateText } from '../core/textGeneration.js';
-import { handleCopyText, handleDownloadText } from '../core/clipboardDownload.js';
-import { getCurrentConfig } from '../config/settings.js';
+import { handleCopyText, handleDownloadText, copyToClipboard } from '../core/clipboardDownload.js'; // Import copyToClipboard
+import { getCurrentConfig, exportConfigToFile } from '../config/settings.js'; // Import exportConfigToFile
 import { getState, setState } from '../state.js';
 import { updateToggleShowExcludedButton } from '../handlers/eventListeners.js';
 import { reFilterCurrentTree } from '../core/filtering.js';
 import { toggleVisualizerPane, toggleLegend, updateVisualization } from './visualizer.js';
 import { openChangelogModal } from './changelog.js';
 import { optimizeSelectionByKB } from '../core/selectionOptimizer.js';
+import { resetPaneLayout } from './resizablePanes.js'; // Import resetPaneLayout
+import { resetUI } from './helpers.js'; // Import resetUI
 
 let isOpen = false;
 let commands = [];
@@ -21,7 +23,7 @@ let selectedIndex = -1;
 let filteredCommands = [];
 let echoTimeoutId = null;
 let echoHideTimeoutId = null;
-let isInlinePromptActive = false; // Flag to track inline prompt state
+let isInlinePromptActive = false;
 
 /**
  * Simulates a click on a UI element if it exists.
@@ -52,6 +54,10 @@ function getDynamicCommandName(commandId) {
             return `Toggle: ${ui.wrapCodeBlocksCheckbox?.checked ? "Don't Wrap" : "Wrap"} Code Blocks`;
         case 'toggleIncludeIndex':
             return `Toggle: ${ui.includeIndexCheckbox?.checked ? "Exclude" : "Include"} Index`;
+        case 'toggleAddLineNumbers': // New
+            return `Toggle: ${ui.addLineNumbersCheckbox?.checked ? "Remove" : "Add"} Line Numbers`;
+        case 'toggleSkipBinary': // New
+            return `Toggle: ${ui.skipBinaryContentCheckbox?.checked ? "Include" : "Skip"} Binary Files`;
         default:
             const cmd = commands.find(c => c.id === commandId);
             return cmd ? cmd.name : "Unknown Command";
@@ -75,10 +81,45 @@ function getConfirmationText(commandId) {
             return `Code Blocks ${ui.wrapCodeBlocksCheckbox?.checked ? "Wrapped" : "Not Wrapped"}`;
         case 'toggleIncludeIndex':
             return `Index ${ui.includeIndexCheckbox?.checked ? "Included" : "Excluded"}`;
+        case 'toggleAddLineNumbers': // New
+            return `Line Numbers ${ui.addLineNumbersCheckbox?.checked ? "Added" : "Removed"}`;
+        case 'toggleSkipBinary': // New
+            return `Binary Files ${ui.skipBinaryContentCheckbox?.checked ? "Skipped" : "Included"}`;
         default:
             const cmd = commands.find(c => c.id === commandId);
             return cmd ? cmd.name : "Action Completed";
     }
+}
+
+/**
+ * Helper function to show shortcuts (replace with modal later if desired).
+ */
+function showShortcutsHelp() {
+    const message = `Common Shortcuts:\n\n` +
+        `- Open/Close Command Palette: Ctrl+K / Cmd+K\n` +
+        `- Close Modals/Palette: Escape`;
+    console.info("CodeLLM Shortcuts:\n", message);
+    // For a modal: Find or create a modal element and populate it.
+    alert(message); // Simple alert for now
+}
+
+/**
+ * Helper function to copy selected file paths.
+ */
+function copySelectedPaths() {
+    const selectedFiles = treeOps.getSelectedFiles(); // Assumes this function exists and returns correct format
+    if (selectedFiles.length === 0) {
+        console.log("No files selected to copy paths.");
+        return Promise.resolve("No paths copied"); // Indicate no action needed for echo
+    }
+    const paths = selectedFiles.map(f => f.path).sort().join('\n');
+    return copyToClipboard(paths)
+        .then(() => "Selected Paths Copied") // Message for echo
+        .catch(err => {
+            console.error("Failed to copy paths:", err);
+            alert('Failed to copy paths automatically.'); // Fallback
+            return "Error Copying Paths"; // Error message for echo
+        });
 }
 
 
@@ -86,11 +127,11 @@ function getConfirmationText(commandId) {
  * Defines the available commands for the palette.
  */
 function defineCommands() {
-    // Reset prompt flag when redefining commands
     isInlinePromptActive = false;
     const isActionAvailable = (element) => element && !element.classList.contains('hidden') && !element.disabled;
     const isVizVisible = () => getState().isVisualizerVisible;
     const isTreeLoaded = () => (getState().currentRawTree || []).length > 0;
+    const areFilesSelected = () => treeOps.getSelectedFiles().length > 0; // Check if any files are selected
 
     const commandList = [
         // Core Actions
@@ -98,10 +139,11 @@ function defineCommands() {
         { id: "copyOutput", name: "Action: Copy Output", action: handleCopyText, category: "Actions", icon: "copy", condition: () => isActionAvailable(ui.copyButton) },
         { id: "downloadOutput", name: "Action: Download Output", action: handleDownloadText, category: "Actions", icon: "download", condition: () => isActionAvailable(ui.downloadButton) },
         { id: "resetSettings", name: "Action: Reset All Settings", action: settingsOps.handleResetSettings, category: "Actions", icon: "rotate-ccw", condition: () => isActionAvailable(ui.resetSettingsBtn) },
-        { id: "applySizeOpt", name: "Action: Apply Size Limit Optimization", action: optimizeSelectionByKB, category: "Actions", icon: "scissors", condition: () => isActionAvailable(ui.applySizeLimitBtn) },
-        { id: "revertSizeOpt", name: "Action: Revert Size Optimizer Changes", action: treeOps.revertIndexOnlyForSelected, category: "Actions", icon: "rotate-ccw", condition: () => isActionAvailable(ui.revertIndexOnlyBtn) },
+        { id: "applySizeOpt", name: "Action: Apply Size Limit Optimization", action: optimizeSelectionByKB, category: "Actions", icon: "scissors", condition: () => isActionAvailable(ui.applySizeLimitBtn) && isTreeLoaded() },
+        { id: "revertSizeOpt", name: "Action: Revert Size Optimizer Changes", action: treeOps.revertIndexOnlyForSelected, category: "Actions", icon: "rotate-ccw", condition: () => isActionAvailable(ui.revertIndexOnlyBtn) && isTreeLoaded() },
+        { id: "clearProject", name: "App: Clear Project & Reset All", action: resetUI, category: "App", icon: "trash-2", condition: () => isTreeLoaded() }, // New Reset
 
-        // Panel Toggles/Openers
+        // Panel Toggles/Openers (Keep as is)
         { id: "openPresets", name: "Open: Presets & Config", action: () => panelOps.openPanel('panelPresetsConfig', true), category: "Panels", icon: "settings-2", condition: () => isActionAvailable(ui.presetsConfigBtn) },
         { id: "openCommonExclusions", name: "Open: Common Exclusions", action: () => panelOps.openPanel('panelCommonExclusions', true), category: "Panels", icon: "list-minus", condition: () => isActionAvailable(ui.commonExclusionsBtn) },
         { id: "openCustomPatterns", name: "Open: Custom Patterns", action: () => panelOps.openPanel('panelCustomPatterns', true), category: "Panels", icon: "filter", condition: () => isActionAvailable(ui.customPatternsBtn) },
@@ -116,6 +158,7 @@ function defineCommands() {
         { id: "treeCollapseAll", name: "Tree: Collapse All", action: () => treeOps.toggleAllFolders(false), category: "Tree", icon: "chevron-up-square", condition: () => isActionAvailable(ui.collapseAllBtn) && isTreeLoaded() },
         { id: "treeSelectAll", name: "Tree: Select All Files", action: () => treeOps.toggleSelectAllFiles(true), category: "Tree", icon: "check-square", condition: () => isActionAvailable(ui.selectAllBtn) && isTreeLoaded() },
         { id: "treeDeselectAll", name: "Tree: Deselect All Files", action: () => treeOps.toggleSelectAllFiles(false), category: "Tree", icon: "square", condition: () => isActionAvailable(ui.deselectAllBtn) && isTreeLoaded() },
+        { id: "treeInvertSelection", name: "Tree: Invert Selection", action: treeOps.invertSelection, category: "Tree", icon: "shuffle", condition: () => isTreeLoaded() }, // New Invert
         { id: "treeSelectPattern", name: "Tree: Filter Select Pattern...", action: () => { promptAndExecuteTreePattern(true); }, category: "Tree", icon: "check-circle-2", condition: () => isActionAvailable(ui.selectPatternBtn) && isTreeLoaded() },
         { id: "treeDeselectPattern", name: "Tree: Filter Deselect Pattern...", action: () => { promptAndExecuteTreePattern(false); }, category: "Tree", icon: "x-circle", condition: () => isActionAvailable(ui.deselectPatternBtn) && isTreeLoaded() },
         {
@@ -132,9 +175,10 @@ function defineCommands() {
             condition: () => isActionAvailable(ui.toggleShowExcludedBtn) && isTreeLoaded()
         },
 
-        // Presets
+        // Presets & Config
         { id: "presetSave", name: "Preset: Save Current...", action: () => presetOps.handleSavePreset(getCurrentConfig), category: "Presets", icon: "save", condition: () => isActionAvailable(ui.savePresetBtn) },
         { id: "presetLoadFile", name: "Preset: Load from File...", action: () => presetOps.handleLoadConfigClick(), category: "Presets", icon: "folder-open", condition: () => isActionAvailable(ui.loadConfigBtn) },
+        { id: "exportConfig", name: "Config: Export Current Settings...", action: exportConfigToFile, category: "Config", icon: "download-cloud", condition: () => isTreeLoaded() }, // New Export
 
         // View/Meta Actions
         {
@@ -149,12 +193,29 @@ function defineCommands() {
         },
         { id: "toggleVizLegend", name: "View: Toggle Visualization Legend", action: toggleLegend, category: "View", icon: "layers", condition: () => isActionAvailable(ui.toggleVizLegendBtn) && isVizVisible() },
         { id: "showChangelog", name: "View: Show Changelog", action: openChangelogModal, category: "View", icon: "history", condition: () => isActionAvailable(ui.versionInfoBtn) },
+        { id: "resetLayout", name: "UI: Reset Pane Layout", action: resetPaneLayout, category: "View", icon: "layout-template" }, // New Layout Reset
         { id: "focusFilterInput", name: "Focus: File Filter Input", action: () => ui.navigatorQuickFilter?.focus(), category: "Focus", icon: "search", condition: () => isActionAvailable(ui.navigatorQuickFilter) },
         { id: "focusPatternInput", name: "Focus: Tree Pattern Input", action: () => ui.patternInput?.focus(), category: "Focus", icon: "type", condition: () => isActionAvailable(ui.patternInput) },
         { id: "focusOutput", name: "Focus: Output Preview", action: () => getState().monacoEditorInstance?.focus(), category: "Focus", icon: "monitor", condition: () => isActionAvailable(ui.monacoEditorContainer) },
 
 
-        // Quick Toggles
+        // Quick Toggles (Output Formatting)
+        {
+            id: 'toggleAddLineNumbers', // New
+            name: getDynamicCommandName('toggleAddLineNumbers'),
+            action: () => simulateClick(ui.panelOutputOptions?.querySelector('.toggle-card[data-target="addLineNumbers"]')),
+            category: "Toggle",
+            icon: "list-ordered",
+            condition: () => !!ui.addLineNumbersCheckbox
+        },
+        {
+            id: 'toggleSkipBinary', // New
+            name: getDynamicCommandName('toggleSkipBinary'),
+            action: () => simulateClick(ui.panelOutputOptions?.querySelector('.toggle-card[data-target="skipBinaryContent"]')),
+            category: "Toggle",
+            icon: "ban",
+            condition: () => !!ui.skipBinaryContentCheckbox
+        },
         {
             id: 'toggleStripComments',
             name: getDynamicCommandName('toggleStripComments'),
@@ -179,6 +240,12 @@ function defineCommands() {
             icon: "list-checks",
             condition: () => !!ui.includeIndexCheckbox
         },
+
+        // Clipboard Actions
+        { id: "copyPaths", name: "Clipboard: Copy Selected File Paths", action: copySelectedPaths, category: "Clipboard", icon: "clipboard-list", condition: () => areFilesSelected() }, // New Copy Paths
+
+        // Meta / Help
+        { id: "showHelp", name: "Help: Show Keyboard Shortcuts", action: showShortcutsHelp, category: "Help", icon: "help-circle" }, // New Help
 
         // Palette Actions
         { id: "closePalette", name: "Palette: Close", action: closePalette, category: "Palette", icon: "x" },
@@ -238,9 +305,8 @@ export function openPalette() {
  */
 function closePalette() {
     if (!ui.commandPaletteModal || !isOpen) return;
-    // If an inline prompt was active, cancel it by re-rendering
     if (isInlinePromptActive) {
-        renderResults(); // Restore original items
+        renderResults();
         isInlinePromptActive = false;
     }
     console.log("Closing Command Palette");
@@ -257,7 +323,7 @@ function closePalette() {
  * @param {string} query - The search query from the input field.
  */
 function filterCommands(query) {
-    if (isInlinePromptActive) return; // Don't filter when prompt is active
+    if (isInlinePromptActive) return;
     const lowerQuery = query.toLowerCase().trim();
     if (!lowerQuery) {
         filteredCommands = [...commands];
@@ -276,9 +342,8 @@ function filterCommands(query) {
  */
 function renderResults() {
     if (!ui.commandPaletteResults) return;
-    // Store scroll position before clearing
     const scrollTop = ui.commandPaletteResults.scrollTop;
-    ui.commandPaletteResults.innerHTML = ''; // Clear previous results
+    ui.commandPaletteResults.innerHTML = '';
 
     filteredCommands.forEach((cmd, index) => {
         const li = document.createElement('li');
@@ -287,7 +352,6 @@ function renderResults() {
         li.id = `cmd-item-${index}`;
         li.setAttribute('aria-selected', 'false');
         li.dataset.index = index;
-        // Store original content data for potential restoration
         li.dataset.originalName = cmd.name;
         li.dataset.originalIcon = cmd.icon || 'zap';
         li.dataset.originalCategory = cmd.category || '';
@@ -299,7 +363,7 @@ function renderResults() {
         const nameSpan = document.createElement('span');
         nameSpan.className = 'item-name';
         const lowerQuery = ui.commandPaletteInput.value.toLowerCase().trim();
-        if (lowerQuery && !isInlinePromptActive) { // Don't highlight during prompt
+        if (lowerQuery && !isInlinePromptActive) {
             try {
                 const escapedQuery = lowerQuery.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
                 const regex = new RegExp(`(${escapedQuery})`, 'gi');
@@ -332,7 +396,6 @@ function renderResults() {
         ui.commandPaletteResults.appendChild(li);
     });
 
-    // Restore scroll position
     ui.commandPaletteResults.scrollTop = scrollTop;
 
     updateSelection(selectedIndex);
@@ -351,7 +414,7 @@ function renderResults() {
  * @param {number} newIndex - The index of the item to select.
  */
 function updateSelection(newIndex) {
-    if (isInlinePromptActive) return; // Don't change selection during prompt
+    if (isInlinePromptActive) return;
     const items = ui.commandPaletteResults.children;
     if (selectedIndex >= 0 && selectedIndex < items.length) {
         items[selectedIndex].classList.remove('selected');
@@ -452,75 +515,65 @@ function triggerEcho(commandInfo) {
  */
 function injectInlinePrompt(listItem, onSubmit) {
     if (!listItem) return;
-    isInlinePromptActive = true; // Set flag
-    listItem.classList.add('inline-prompt-active'); // Add specific styling class
+    isInlinePromptActive = true;
+    listItem.classList.add('inline-prompt-active');
 
-    // Clear existing content (icons, spans)
     listItem.innerHTML = '';
 
-    // Create wrapper
     const wrapper = document.createElement('div');
     wrapper.className = 'inline-prompt-wrapper';
 
-    // Add label
     const label = document.createElement('span');
     label.className = 'inline-prompt-label';
     label.textContent = 'Limit:';
     wrapper.appendChild(label);
 
-    // Add input field
     const input = document.createElement('input');
     input.type = 'number';
     input.className = 'inline-prompt-input';
     input.placeholder = 'e.g., 1000';
-    input.min = '1'; // Require a positive number
+    input.min = '1';
     input.step = '100';
-    input.id = 'command-palette-inline-input'; // Unique ID
+    input.id = 'command-palette-inline-input';
     wrapper.appendChild(input);
 
-    // Add unit
     const unit = document.createElement('span');
     unit.className = 'inline-prompt-unit';
     unit.textContent = 'KB';
     wrapper.appendChild(unit);
 
-    // Add confirm button
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'inline-prompt-button';
     button.title = 'Confirm Limit';
-    button.innerHTML = '<i data-lucide="check"></i>'; // Use Lucide check icon
+    button.innerHTML = '<i data-lucide="check"></i>';
     wrapper.appendChild(button);
 
-    // Append wrapper to list item
     listItem.appendChild(wrapper);
 
-    // Render Lucide icon for the button
     if (typeof lucide !== 'undefined') {
         try { lucide.createIcons({ nodes: [button] }); } catch (e) { }
     }
 
-    // Focus the input field
     input.focus();
     input.select();
 
-    // Add event listeners
     const handleKeyDown = (event) => {
         if (event.key === 'Enter') {
             event.preventDefault();
-            event.stopPropagation(); // Prevent palette's default Enter action
+            event.stopPropagation();
             cleanupAndSubmit();
         } else if (event.key === 'Escape') {
             event.preventDefault();
-            event.stopPropagation(); // Prevent palette's default Escape action
-            restoreListItem(listItem); // Restore original item on Escape
+            event.stopPropagation();
+            restoreListItem(listItem);
         }
     };
 
     const cleanupAndSubmit = () => {
         input.removeEventListener('keydown', handleKeyDown);
         button.removeEventListener('click', cleanupAndSubmit);
-        onSubmit(input.value); // Pass the input value to the callback
+        onSubmit(input.value);
     };
 
     input.addEventListener('keydown', handleKeyDown);
@@ -534,11 +587,10 @@ function injectInlinePrompt(listItem, onSubmit) {
 function restoreListItem(listItem) {
     if (!listItem || !listItem.dataset.originalName) return;
 
-    isInlinePromptActive = false; // Reset flag
+    isInlinePromptActive = false;
     listItem.classList.remove('inline-prompt-active');
-    listItem.innerHTML = ''; // Clear prompt elements
+    listItem.innerHTML = '';
 
-    // Recreate original content using stored data attributes
     const icon = document.createElement('i');
     icon.setAttribute('data-lucide', listItem.dataset.originalIcon);
     listItem.appendChild(icon);
@@ -555,21 +607,20 @@ function restoreListItem(listItem) {
         listItem.appendChild(categorySpan);
     }
 
-    // Re-render icons
     if (typeof lucide !== 'undefined') {
         try { lucide.createIcons({ nodes: [listItem] }); } catch (e) { }
     }
-    // Restore focus to main palette input
     ui.commandPaletteInput.focus();
 }
 
 
 /**
  * Executes the command at the specified index.
+ * Handles standard actions, toggle actions, and the special size optimizer prompt.
  * @param {number} index - The index of the command in the filtered list.
  */
-function executeCommand(index) {
-    if (isInlinePromptActive) return; // Prevent execution if prompt is active
+async function executeCommand(index) { // Added async for potential await in helpers
+    if (isInlinePromptActive) return;
     if (index < 0 || index >= filteredCommands.length) return;
 
     const command = filteredCommands[index];
@@ -577,6 +628,7 @@ function executeCommand(index) {
 
     const originalIcon = command.icon;
     const commandId = command.id;
+    let echoOverride = null; // To store custom echo message from async actions
 
     try {
         // --- Special handling for Size Optimizer ---
@@ -585,74 +637,73 @@ function executeCommand(index) {
             const limitValue = limitInput ? parseInt(limitInput.value, 10) : NaN;
 
             if (!limitInput || isNaN(limitValue) || limitValue <= 0) {
-                // Limit is missing or invalid - Inject Prompt
                 console.log("Size limit missing/invalid. Injecting inline prompt.");
                 const listItem = ui.commandPaletteResults.children[index];
                 if (listItem) {
                     injectInlinePrompt(listItem, (inputValue) => {
-                        // This callback runs when the inline prompt is submitted
                         const newLimit = parseInt(inputValue, 10);
                         if (!isNaN(newLimit) && newLimit > 0) {
                             console.log(`Inline prompt submitted with value: ${newLimit}`);
                             if (ui.optimizeSizeLimitKBInput) {
-                                ui.optimizeSizeLimitKBInput.value = newLimit; // Update the actual input
-                                // Trigger change event on the main input if needed by other parts of app
+                                ui.optimizeSizeLimitKBInput.value = newLimit;
                                 ui.optimizeSizeLimitKBInput.dispatchEvent(new Event('input', { bubbles: true }));
                             }
-                            optimizeSelectionByKB(); // Now run the actual optimization
-                            closePalette(); // Close after successful submission
-                            // Trigger success echo (using original command name)
+                            optimizeSelectionByKB();
+                            closePalette();
                             setTimeout(() => {
-                                triggerEcho({ name: command.name, icon: originalIcon });
+                                triggerEcho({ name: "Size Limit Applied", icon: "scissors" }); // Specific confirmation
                             }, 50);
                         } else {
                             console.warn("Invalid value entered in inline prompt:", inputValue);
-                            restoreListItem(listItem); // Restore on invalid input
-                            // Optionally show an error echo or focus main input again
+                            restoreListItem(listItem);
                             setTimeout(() => {
                                 triggerEcho({ name: "Invalid Limit Entered", icon: "alert-circle" });
                             }, 50);
                         }
                     });
                 }
-                return; // Stop further execution for this command TURN
+                return; // Stop further execution
             }
-            // If limit is valid, fall through to normal execution
+            // If limit is valid, fall through to normal execution below
         }
 
         // --- Standard Action Execution ---
-        command.action(); // Execute the optimization or other action
+        let actionResult = command.action(); // Execute the optimization or other action
+
+        // --- Handle potential async actions returning echo messages ---
+        if (actionResult instanceof Promise) {
+            echoOverride = await actionResult; // Wait for promise and get echo message
+        }
+
 
         // --- Close Palette (Immediately after action, before echo) ---
-        // Close unless it's the close command itself or a command that uses an external prompt
         if (command.action !== closePalette && !command.name.includes('Pattern...')) {
             closePalette();
         }
 
         // --- Trigger Echo Feedback (Allow state changes to settle) ---
-        // Trigger echo for all commands except the one that opens the inline prompt
-        // (the inline prompt callback handles its own echo)
         const shouldTriggerStandardEcho = !(commandId === 'applySizeOpt' && (
             !ui.optimizeSizeLimitKBInput || isNaN(parseInt(ui.optimizeSizeLimitKBInput.value, 10)) || parseInt(ui.optimizeSizeLimitKBInput.value, 10) <= 0
         ));
 
         if (shouldTriggerStandardEcho) {
             setTimeout(() => {
-                // Get confirmation text based on the NEW state, WITHOUT the checkmark
-                const confirmationText = (commandId.startsWith('toggle') || ['toggleShowExcluded', 'toggleVizPane'].includes(commandId))
-                    ? getConfirmationText(commandId)
-                    : command.name; // Use original name for non-toggles
+                const confirmationText = echoOverride || ( // Use override if available
+                    (commandId.startsWith('toggle') || ['toggleShowExcluded', 'toggleVizPane'].includes(commandId))
+                        ? getConfirmationText(commandId)
+                        : command.name // Use original name for non-toggles/non-async
+                );
 
-                const finalIcon = originalIcon; // Default to original icon
+                // Use original icon by default, check for error override
+                let finalIcon = echoOverride === "Error Copying Paths" ? "alert-circle" : originalIcon;
 
                 triggerEcho({ name: confirmationText, icon: finalIcon });
             }, 50);
         }
 
-
     } catch (error) {
         console.error(`Error executing command "${command.name}":`, error);
-        closePalette(); // Ensure palette closes on error
+        closePalette();
         triggerEcho({ name: `Error: ${command.name}`, icon: 'alert-circle' });
     }
 }
@@ -666,8 +717,6 @@ function handleKeyDown(event) {
     if ((event.ctrlKey || event.metaKey) && event.key === 'k') {
         event.preventDefault();
         if (isOpen) {
-            // If inline prompt is active, Escape within handleKeyDown for the input handles it.
-            // Otherwise, Ctrl+K closes the palette.
             if (!isInlinePromptActive) {
                 closePalette();
             }
@@ -677,15 +726,26 @@ function handleKeyDown(event) {
         return;
     }
 
-    if (!isOpen || isInlinePromptActive) return; // Only handle specific keys if palette is open AND no inline prompt
+    // Handle Escape even when inline prompt is active
+    if (isOpen && event.key === 'Escape') {
+        event.preventDefault();
+        if (isInlinePromptActive) {
+            // Find the active prompt item and restore it
+            const activeItem = document.querySelector('.command-palette-item.inline-prompt-active');
+            if (activeItem) restoreListItem(activeItem);
+        } else {
+            closePalette();
+        }
+        return; // Stop further processing for Escape
+    }
+
+    // Only handle other keys if palette is open AND no inline prompt
+    if (!isOpen || isInlinePromptActive) return;
 
     switch (event.key) {
-        case 'Escape':
-            event.preventDefault();
-            closePalette();
-            break;
+        // case 'Escape': handled above
         case 'ArrowDown':
-        case 'Tab': // Treat Tab like ArrowDown
+        case 'Tab':
             event.preventDefault();
             if (filteredCommands.length > 0) {
                 const nextIndex = selectedIndex >= filteredCommands.length - 1 ? 0 : selectedIndex + 1;
@@ -711,7 +771,7 @@ function handleKeyDown(event) {
  * @param {Event} event - The input event.
  */
 function handleInput(event) {
-    if (!isOpen || isInlinePromptActive) return; // Don't filter while prompt is active
+    if (!isOpen || isInlinePromptActive) return;
     filterCommands(event.target.value);
     renderResults();
 }
