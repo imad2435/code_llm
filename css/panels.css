@@ -1,10 +1,17 @@
 /* css/panels.css */
 
+/* Ensure the container itself doesn't interfere with layout */
+/* #configPanelsContainer rule removed. Panels inside will be positioned
+   relative to the nearest ancestor with non-static positioning. */
+
 .contextual-config-panel {
     position: absolute;
+    /* Position relative to nearest positioned ancestor (now potentially #configPanelsContainer or #appContainer) */
     top: 1rem;
     right: 1rem;
     bottom: 1rem;
+    /* Removed left */
+    /* Removed bottom */
     width: clamp(320px, 25vw, 400px);
     background-color: var(--bg-glass);
     backdrop-filter: blur(10px);
@@ -13,17 +20,27 @@
     border: 1px solid var(--border-primary);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
     z-index: 50;
+    /* Restore original z-index */
     display: flex;
     flex-direction: column;
     transform: translateX(110%);
     opacity: 0;
-    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease;
+    visibility: hidden;
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease, visibility 0s linear 0.4s;
+    /* Restore original transitions */
     overflow: hidden;
 }
 
 .contextual-config-panel.visible {
     transform: translateX(0);
+    /* Restore original visible transform */
     opacity: 1;
+    /* Restore original visible opacity */
+    visibility: visible;
+    /* Restore original visible visibility */
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease, visibility 0s;
+    /* Restore original visible transition */
+    /* Removed !important and z-index overrides */
 }
 
 .config-panel-header {

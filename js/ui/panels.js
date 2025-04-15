@@ -66,30 +66,44 @@ export function setupPanelControls() {
  * @param {boolean} [openedViaPalette=false] - Flag indicating if opened via command palette.
  */
 export function openPanel(panelId, openedViaPalette = false) {
-    if (!panelId) return;
+    console.log(`>>> openPanel called for: ${panelId}, viaPalette: ${openedViaPalette}`); // Log: Function entry
+    if (!panelId) {
+        console.log("openPanel: No panelId provided, returning.");
+        return;
+    }
+    // Close other panel if needed
     if (currentlyOpenPanelId && currentlyOpenPanelId !== panelId) {
+        console.log(`openPanel: Closing currently open panel: ${currentlyOpenPanelId}`);
         closePanel(currentlyOpenPanelId);
     }
+
     const panel = document.getElementById(panelId);
+    console.log(`openPanel: Found panel element?`, panel ? 'Yes' : 'NO'); // Log: Element check
+
+    // Check if panel exists and is not already the currently open one
     if (panel && currentlyOpenPanelId !== panelId) {
+        console.log(`openPanel: Adding 'visible' class to ${panelId}`);
         panel.classList.add('visible');
         currentlyOpenPanelId = panelId;
+        console.log(`openPanel: Set currentlyOpenPanelId to ${panelId}`);
+
         if (openedViaPalette) {
             justOpenedPanelViaPalette = true;
             setTimeout(() => { justOpenedPanelViaPalette = false; }, 50);
         }
 
+        // Update trigger button ARIA state
         const triggerBtnId = Object.keys(panelButtonMap).find(key => panelButtonMap[key] === panelId);
         const triggerBtn = triggerBtnId ? document.getElementById(triggerBtnId) : null;
         if (triggerBtn) {
             triggerBtn.setAttribute('aria-expanded', 'true');
+            console.log(`openPanel: Updated aria-expanded for button ${triggerBtnId}`);
         }
 
-        console.log(`Opened panel: ${panelId}`);
+        // Render icons (existing logic)
         if (typeof lucide !== 'undefined') {
             setTimeout(() => {
                 try {
-                    // Re-check if panel still exists in DOM before rendering icons
                     const currentPanel = document.getElementById(panelId);
                     if (currentPanel && currentPanel.classList.contains('visible')) {
                         lucide.createIcons({
@@ -102,6 +116,8 @@ export function openPanel(panelId, openedViaPalette = false) {
         }
     } else if (!panel) {
         console.error(`Panel element not found: ${panelId}`);
+    } else if (currentlyOpenPanelId === panelId) {
+        console.log(`openPanel: Panel ${panelId} is already open.`);
     }
 }
 
