@@ -11,6 +11,7 @@ let monacoEditorInstance = null;
 let isVisualizerVisible = false;
 let latestProcessedContents = [];
 const USER_PRESET_PREFIX = 'CodeLLM_preset_';
+let defaultEditorFontSize = 13;
 
 export function getState() {
     return {
@@ -25,6 +26,7 @@ export function getState() {
         isVisualizerVisible,
         latestProcessedContents,
         USER_PRESET_PREFIX,
+        defaultEditorFontSize,
     };
 }
 
@@ -39,6 +41,7 @@ export function setState(newState) {
     if (newState.monacoEditorInstance !== undefined) monacoEditorInstance = newState.monacoEditorInstance;
     if (newState.isVisualizerVisible !== undefined) isVisualizerVisible = newState.isVisualizerVisible;
     if (newState.latestProcessedContents !== undefined) latestProcessedContents = newState.latestProcessedContents;
+    if (newState.defaultEditorFontSize !== undefined) defaultEditorFontSize = newState.defaultEditorFontSize;
 }
 
 export function getPathZipMap() {

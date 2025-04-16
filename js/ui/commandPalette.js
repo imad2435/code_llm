@@ -5,9 +5,9 @@ import * as panelOps from './panels.js';
 import * as treeOps from './treeView.js';
 import * as settingsOps from '../config/settings.js';
 import * as presetOps from '../config/presets.js';
-import { handleGenerateText, resetCountsAndWarning } from '../core/textGeneration.js'; // Import resetCountsAndWarning
+import { handleGenerateText, resetCountsAndWarning } from '../core/textGeneration.js';
 import { handleCopyText, handleDownloadText, copyToClipboard } from '../core/clipboardDownload.js';
-import { getCurrentConfig, exportConfigToFile } from '../config/settings.js';
+import { getCurrentConfig, exportConfigToFile, applyLoadedConfig } from '../config/settings.js'; // Import applyLoadedConfig
 import { getState, setState } from '../state.js';
 import { updateToggleShowExcludedButton } from '../handlers/eventListeners.js';
 import { reFilterCurrentTree } from '../core/filtering.js';
@@ -16,6 +16,7 @@ import { openChangelogModal } from './changelog.js';
 import { optimizeSelectionByKB } from '../core/selectionOptimizer.js';
 import { resetPaneLayout } from './resizablePanes.js';
 import { resetUI } from './helpers.js';
+import { builtInPresets } from '../config/presetsData.js'; // Import preset data
 
 let isOpen = false;
 let commands = [];
@@ -45,15 +46,21 @@ function simulateClick(element) {
 function focusElement(element, fallbackSelector = 'input, button, select, [tabindex]') {
     if (!element) return;
     if (typeof element.focus === 'function') {
-        element.focus();
-    } else if (fallbackSelector) {
-        // If the element itself isn't focusable, try focusing the first focusable child
+        // Check if it's the editor instance directly
+        if (element === getState().monacoEditorInstance) {
+            element.focus();
+        } else if (element instanceof HTMLElement) { // Check if it's an HTML element
+            element.focus();
+        }
+    } else if (fallbackSelector && element instanceof HTMLElement) {
         const focusableChild = element.querySelector(fallbackSelector);
         if (focusableChild && typeof focusableChild.focus === 'function') {
             focusableChild.focus();
         } else {
             console.warn("Could not find focusable element:", element);
         }
+    } else {
+        console.warn("Element provided to focusElement is not focusable:", element);
     }
 }
 
@@ -89,6 +96,14 @@ function getDynamicCommandName(commandId) {
             return `Toggle: ${ui.injectTokenCountCheckbox?.checked ? "Don't Add" : "Add"} Token Count`;
         case 'toggleInjectSize':
             return `Toggle: ${ui.includeSizeMetadataCheckbox?.checked ? "Don't Add" : "Add"} Size Separator`;
+        case 'toggleAllMetadata': // New Bulk Toggle Name
+            // Check if *any* relevant checkbox is currently checked
+            const anyMetadataChecked = [
+                ui.injectLanguageHintCheckbox, ui.injectLineCountCheckbox,
+                ui.injectCharCountCheckbox, ui.injectTokenCountCheckbox,
+                ui.includeSizeMetadataCheckbox
+            ].some(cb => cb && cb.checked);
+            return `Toggle: ${anyMetadataChecked ? "Disable" : "Enable"} All Metadata Injection`;
         default:
             const cmd = commands.find(c => c.id === commandId);
             return cmd ? cmd.name : "Unknown Command";
@@ -126,8 +141,21 @@ function getConfirmationText(commandId) {
             return `Token Count ${ui.injectTokenCountCheckbox?.checked ? "Added" : "Removed"}`;
         case 'toggleInjectSize':
             return `Separator Size ${ui.includeSizeMetadataCheckbox?.checked ? "Included" : "Excluded"}`;
+        case 'toggleAllMetadata': // New Bulk Toggle Confirmation
+            const anyMetadataNowChecked = [
+                ui.injectLanguageHintCheckbox, ui.injectLineCountCheckbox,
+                ui.injectCharCountCheckbox, ui.injectTokenCountCheckbox,
+                ui.includeSizeMetadataCheckbox
+            ].some(cb => cb && cb.checked);
+            return `All Metadata Injection ${anyMetadataNowChecked ? "Enabled" : "Disabled"}`;
         default:
             const cmd = commands.find(c => c.id === commandId);
+            // Add specific confirmations for new actions
+            if (commandId === 'editorIncFont') return 'Editor Font Size Increased';
+            if (commandId === 'editorDecFont') return 'Editor Font Size Decreased';
+            if (commandId === 'editorResetFont') return 'Editor Font Size Reset';
+            if (commandId === 'selectInverseCommon') return 'Selected All Except Common';
+            if (commandId === 'openGithub') return 'Opened GitHub Repository'; // Note: Action doesn't wait
             return cmd ? cmd.name : "Action Completed";
     }
 }
@@ -144,16 +172,49 @@ export function showShortcutsHelp() {
 }
 
 /**
- * Helper function to clear the output preview.
+ * Helper to toggle all metadata injection checkboxes.
  */
-function clearOutput() {
-    const editor = getState().monacoEditorInstance;
-    if (editor) {
-        editor.setValue('');
-    }
-    resetCountsAndWarning();
+function toggleAllMetadataInjection() {
+    const checkboxes = [
+        ui.injectLanguageHintCheckbox, ui.injectLineCountCheckbox,
+        ui.injectCharCountCheckbox, ui.injectTokenCountCheckbox,
+        ui.includeSizeMetadataCheckbox
+    ];
+    // Determine target state: if any are checked, turn all off; otherwise, turn all on.
+    const turnOn = checkboxes.every(cb => !cb || !cb.checked);
+    checkboxes.forEach(cb => {
+        if (cb) {
+            // Find the corresponding toggle card and simulate click IF state needs changing
+            const card = ui.panelOutputOptions?.querySelector(`.toggle-card[data-target="${cb.id}"]`);
+            if (card && cb.checked !== turnOn) {
+                simulateClick(card); // This will trigger the visual update via the card's listener
+            }
+        }
+    });
+    settingsOps.invalidatePresetSelection(); // Mark settings as changed
 }
 
+/**
+ * Helper to adjust Monaco editor font size.
+ * @param {number} delta - Amount to change font size by (+1, -1). 0 resets.
+ */
+function adjustEditorFontSize(delta) {
+    const editor = getState().monacoEditorInstance;
+    if (!editor || typeof editor.getOption !== 'function' || typeof editor.updateOptions !== 'function') return;
+
+    if (delta === 0) {
+        // Reset to default
+        editor.updateOptions({ fontSize: getState().defaultEditorFontSize });
+        console.log(`Editor font size reset to ${getState().defaultEditorFontSize}`);
+    } else {
+        const currentSize = editor.getOption(monaco.editor.EditorOption.fontSize);
+        const newSize = Math.max(8, Math.min(30, currentSize + delta)); // Clamp between 8 and 30
+        if (newSize !== currentSize) {
+            editor.updateOptions({ fontSize: newSize });
+            console.log(`Editor font size changed to ${newSize}`);
+        }
+    }
+}
 
 /**
  * Defines the available commands for the palette.
@@ -164,14 +225,32 @@ function defineCommands() {
     const isVizVisible = () => getState().isVisualizerVisible;
     const isTreeLoaded = () => (getState().currentRawTree || []).length > 0;
     const areFilesSelected = () => treeOps.getSelectedFiles().length > 0;
-    const outputPanelExists = () => !!ui.panelOutputOptions; // Check if the panel exists
+    const outputPanelExists = () => !!ui.panelOutputOptions;
+    const isEditorAvailable = () => !!getState().monacoEditorInstance;
+
+    // Dynamically create preset commands
+    const presetCommands = Object.entries(builtInPresets).map(([key, preset]) => ({
+        id: `applyPreset_${key}`,
+        name: `Apply Preset: ${preset.name}`,
+        action: () => {
+            if (preset.config) {
+                applyLoadedConfig(preset.config);
+                // Manually update the dropdown selection for consistency
+                if (ui.filterPresetsSelect) ui.filterPresetsSelect.value = key;
+            } else { console.warn(`Config not found for preset: ${key}`); }
+        },
+        category: "Presets",
+        icon: "wand-2", // Using wand icon for presets
+        condition: () => isTreeLoaded() // Presets usually apply filters/options relevant to loaded trees
+    }));
+
 
     const commandList = [
         // Core Actions
         { id: "generateOutput", name: "Action: Generate Output", action: handleGenerateText, category: "Actions", icon: "file-text", condition: () => isActionAvailable(ui.generateTextButton) },
         { id: "copyOutput", name: "Action: Copy Output", action: handleCopyText, category: "Actions", icon: "copy", condition: () => isActionAvailable(ui.copyButton) },
         { id: "downloadOutput", name: "Action: Download Output", action: handleDownloadText, category: "Actions", icon: "download", condition: () => isActionAvailable(ui.downloadButton) },
-        { id: "clearOutput", name: "Action: Clear Output Preview", action: clearOutput, category: "Actions", icon: "eraser", condition: () => isActionAvailable(ui.monacoEditorContainer) }, // New Clear Output
+        { id: "clearOutput", name: "Action: Clear Output Preview", action: () => clearOutput(), category: "Actions", icon: "eraser", condition: () => isEditorAvailable() },
         { id: "resetSettings", name: "Action: Reset All Settings", action: settingsOps.handleResetSettings, category: "Actions", icon: "rotate-ccw", condition: () => isActionAvailable(ui.resetSettingsBtn) },
         { id: "applySizeOpt", name: "Action: Apply Size Limit Optimization", action: optimizeSelectionByKB, category: "Actions", icon: "scissors", condition: () => isActionAvailable(ui.applySizeLimitBtn) && isTreeLoaded() },
         { id: "revertSizeOpt", name: "Action: Revert Size Optimizer Changes", action: treeOps.revertIndexOnlyForSelected, category: "Actions", icon: "rotate-ccw", condition: () => isActionAvailable(ui.revertIndexOnlyBtn) && isTreeLoaded() },
@@ -193,6 +272,7 @@ function defineCommands() {
         { id: "treeSelectAll", name: "Tree: Select All Files", action: () => treeOps.toggleSelectAllFiles(true), category: "Tree", icon: "check-square", condition: () => isActionAvailable(ui.selectAllBtn) && isTreeLoaded() },
         { id: "treeDeselectAll", name: "Tree: Deselect All Files", action: () => treeOps.toggleSelectAllFiles(false), category: "Tree", icon: "square", condition: () => isActionAvailable(ui.deselectAllBtn) && isTreeLoaded() },
         { id: "treeInvertSelection", name: "Tree: Invert Selection", action: treeOps.invertSelection, category: "Tree", icon: "shuffle", condition: () => isTreeLoaded() },
+        { id: "selectInverseCommon", name: "Select: All Except Common Exclusions", action: treeOps.selectInverseCommonExclusions, category: "Tree", icon: "list-checks", condition: () => isTreeLoaded() }, // New Select Inverse
         { id: "treeSelectPattern", name: "Tree: Filter Select Pattern...", action: () => { promptAndExecuteTreePattern(true); }, category: "Tree", icon: "check-circle-2", condition: () => isActionAvailable(ui.selectPatternBtn) && isTreeLoaded() },
         { id: "treeDeselectPattern", name: "Tree: Filter Deselect Pattern...", action: () => { promptAndExecuteTreePattern(false); }, category: "Tree", icon: "x-circle", condition: () => isActionAvailable(ui.deselectPatternBtn) && isTreeLoaded() },
         {
@@ -210,6 +290,7 @@ function defineCommands() {
         },
 
         // Presets & Config
+        ...presetCommands, // Add dynamic preset commands
         { id: "presetSave", name: "Preset: Save Current...", action: () => presetOps.handleSavePreset(getCurrentConfig), category: "Presets", icon: "save", condition: () => isActionAvailable(ui.savePresetBtn) },
         { id: "presetLoadFile", name: "Preset: Load from File...", action: () => presetOps.handleLoadConfigClick(), category: "Presets", icon: "folder-open", condition: () => isActionAvailable(ui.loadConfigBtn) },
         { id: "exportConfig", name: "Config: Export Current Settings...", action: exportConfigToFile, category: "Config", icon: "download-cloud", condition: () => isTreeLoaded() },
@@ -228,11 +309,16 @@ function defineCommands() {
         { id: "toggleVizLegend", name: "View: Toggle Visualization Legend", action: toggleLegend, category: "View", icon: "layers", condition: () => isActionAvailable(ui.toggleVizLegendBtn) && isVizVisible() },
         { id: "showChangelog", name: "View: Show Changelog", action: openChangelogModal, category: "View", icon: "history", condition: () => isActionAvailable(ui.versionInfoBtn) },
         { id: "resetLayout", name: "UI: Reset Pane Layout", action: resetPaneLayout, category: "View", icon: "layout-template" },
-        { id: "focusNavigator", name: "Focus: Navigator Pane", action: () => focusElement(ui.navigatorQuickFilter), category: "Focus", icon: "folder-tree", condition: () => isActionAvailable(ui.paneNavigator) }, // New Focus
-        { id: "focusCommandCenter", name: "Focus: Command Center Pane", action: () => focusElement(ui.generateTextButton), category: "Focus", icon: "sliders-horizontal", condition: () => isActionAvailable(ui.paneCommandCenter) }, // New Focus
-        { id: "focusPreview", name: "Focus: Preview Pane", action: () => focusElement(getState().monacoEditorInstance), category: "Focus", icon: "monitor", condition: () => isActionAvailable(ui.panePreview) }, // Updated Focus
-        { id: "focusVisualizer", name: "Focus: Visualizer Pane", action: () => focusElement(ui.visualizationContainer), category: "Focus", icon: "pie-chart", condition: () => isActionAvailable(ui.paneVisualizer) && !ui.paneVisualizer.classList.contains('hidden') }, // New Focus (conditional)
+        { id: "focusNavigator", name: "Focus: Navigator Pane", action: () => focusElement(ui.navigatorQuickFilter), category: "Focus", icon: "folder-tree", condition: () => isActionAvailable(ui.paneNavigator) },
+        { id: "focusCommandCenter", name: "Focus: Command Center Pane", action: () => focusElement(ui.generateTextButton), category: "Focus", icon: "sliders-horizontal", condition: () => isActionAvailable(ui.paneCommandCenter) },
+        { id: "focusPreview", name: "Focus: Preview Pane", action: () => focusElement(getState().monacoEditorInstance), category: "Focus", icon: "monitor", condition: () => isActionAvailable(ui.panePreview) },
+        { id: "focusVisualizer", name: "Focus: Visualizer Pane", action: () => focusElement(ui.visualizationContainer), category: "Focus", icon: "pie-chart", condition: () => isActionAvailable(ui.paneVisualizer) && !ui.paneVisualizer.classList.contains('hidden') },
+        { id: "openGithub", name: "Open: GitHub Repository", action: () => window.open('https://github.com/AssabTigleG', '_blank'), category: "Links", icon: "github" }, // New Link
 
+        // Editor Controls
+        { id: "editorIncFont", name: "Editor: Increase Font Size", action: () => adjustEditorFontSize(1), category: "Editor", icon: "zoom-in", condition: isEditorAvailable }, // New Editor Font
+        { id: "editorDecFont", name: "Editor: Decrease Font Size", action: () => adjustEditorFontSize(-1), category: "Editor", icon: "zoom-out", condition: isEditorAvailable }, // New Editor Font
+        { id: "editorResetFont", name: "Editor: Reset Font Size", action: () => adjustEditorFontSize(0), category: "Editor", icon: "refresh-cw", condition: isEditorAvailable }, // New Editor Font
 
         // Quick Toggles (Output Formatting)
         {
@@ -275,7 +361,19 @@ function defineCommands() {
             icon: "list-checks",
             condition: () => outputPanelExists() && !!ui.includeIndexCheckbox
         },
-        // New Metadata Toggles
+        // Metadata Toggles
+        {
+            id: 'toggleAllMetadata', // New Bulk Toggle
+            name: getDynamicCommandName('toggleAllMetadata'),
+            action: toggleAllMetadataInjection,
+            category: "Toggle",
+            icon: "settings", // Generic settings icon
+            condition: () => outputPanelExists() && [ // Check if *any* related checkbox exists
+                ui.injectLanguageHintCheckbox, ui.injectLineCountCheckbox,
+                ui.injectCharCountCheckbox, ui.injectTokenCountCheckbox,
+                ui.includeSizeMetadataCheckbox
+            ].some(cb => !!cb)
+        },
         {
             id: 'toggleInjectLang',
             name: getDynamicCommandName('toggleInjectLang'),
@@ -765,7 +863,7 @@ async function executeCommand(index) {
         if (shouldTriggerStandardEcho) {
             setTimeout(() => {
                 const confirmationText = echoOverride || (
-                    (commandId.startsWith('toggle') || ['toggleShowExcluded', 'toggleVizPane'].includes(commandId))
+                    (commandId.startsWith('toggle') || ['toggleShowExcluded', 'toggleVizPane', 'toggleAllMetadata'].includes(commandId)) // Include bulk toggle
                         ? getConfirmationText(commandId)
                         : command.name
                 );
