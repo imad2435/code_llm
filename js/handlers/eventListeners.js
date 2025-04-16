@@ -4,7 +4,7 @@ import * as ui from '../uiElements.js';
 import { handleDirectorySelection, handleZipSelection, setupDragDropListeners } from './inputHandlers.js';
 import { handleGenerateText, checkTokenLimit } from '../core/textGeneration.js';
 import { handleCopyText, handleDownloadText } from '../core/clipboardDownload.js';
-import { toggleAllFolders, toggleSelectAllFiles, handleSelectByPattern, captureTreeState, revertIndexOnlyForSelected, invertSelection, copySelectedPaths } from '../ui/treeView.js'; // Added invertSelection, copySelectedPaths
+import { toggleAllFolders, toggleSelectAllFiles, handleSelectByPattern, captureTreeState, revertIndexOnlyForSelected, invertSelection, copySelectedPaths, selectFilesBySize, deselectEmptyFiles } from '../ui/treeView.js';
 import { handleResetSettings, invalidatePresetSelection, getCurrentConfig, exportConfigToFile } from '../config/settings.js'; // Added exportConfigToFile
 import { handlePresetChange, handleSavePreset, handleLoadConfigClick, handleLoadConfigFile, handleDeletePreset } from '../config/presets.js';
 import { handleAddCustomExclusion, handleAddCustomInclude } from '../config/patterns.js';
@@ -177,11 +177,10 @@ export function setupEventListeners() {
     if (ui.collapseAllBtn) ui.collapseAllBtn.addEventListener('click', () => toggleAllFolders(false));
     if (ui.selectAllBtn) ui.selectAllBtn.addEventListener('click', () => toggleSelectAllFiles(true));
     if (ui.deselectAllBtn) ui.deselectAllBtn.addEventListener('click', () => toggleSelectAllFiles(false));
-    if (ui.invertSelectionBtn) ui.invertSelectionBtn.addEventListener('click', invertSelection); // New Invert Selection
-    if (ui.copyPathsBtn) { // New Copy Paths
+    if (ui.invertSelectionBtn) ui.invertSelectionBtn.addEventListener('click', invertSelection);
+    if (ui.copyPathsBtn) {
         ui.copyPathsBtn.addEventListener('click', async () => {
             const resultMessage = await copySelectedPaths();
-            // Optionally show feedback based on resultMessage
             if (resultMessage === "Selected Paths Copied") {
                 showTemporaryFeedback(ui.copyPathsBtn, '<i data-lucide="check" class="w-4 h-4 mr-1"></i> Paths Copied!', 1500);
             } else if (resultMessage !== "No paths copied") {
@@ -191,6 +190,37 @@ export function setupEventListeners() {
             }
         });
     }
+    // New Size Selection Listeners
+    const handleSizeSelect = (comparison) => {
+        if (!ui.sizeSelectThresholdInput) return;
+        const sizeKB = parseInt(ui.sizeSelectThresholdInput.value, 10);
+        if (!isNaN(sizeKB) && sizeKB >= 0) {
+            const changed = selectFilesBySize(comparison, sizeKB);
+            const btn = comparison === 'greater' ? ui.selectLargerBtn : ui.selectSmallerBtn;
+            if (changed > 0) {
+                showTemporaryFeedback(btn, `<i data-lucide="check" class="w-4 h-4"></i> ${changed} Changed`, 1000);
+            } else {
+                showTemporaryFeedback(btn, `No Files Matched`, 1000);
+            }
+        } else {
+            alert("Please enter a valid non-negative number for the size threshold (KB).");
+            ui.sizeSelectThresholdInput.focus();
+        }
+    };
+    if (ui.selectLargerBtn) ui.selectLargerBtn.addEventListener('click', () => handleSizeSelect('greater'));
+    if (ui.selectSmallerBtn) ui.selectSmallerBtn.addEventListener('click', () => handleSizeSelect('less'));
+    // New Deselect Empty Listener
+    if (ui.deselectEmptyBtn) {
+        ui.deselectEmptyBtn.addEventListener('click', () => {
+            const changed = deselectEmptyFiles();
+            if (changed > 0) {
+                showTemporaryFeedback(ui.deselectEmptyBtn, `<i data-lucide="check" class="w-4 h-4 mr-1"></i> ${changed} Deselected`, 1000);
+            } else {
+                showTemporaryFeedback(ui.deselectEmptyBtn, `No Empty Files Selected`, 1000);
+            }
+        });
+    }
+
 
     if (ui.toggleShowExcludedBtn) {
         ui.toggleShowExcludedBtn.addEventListener('click', () => {

@@ -39,6 +39,10 @@ export const patternInput = document.getElementById('patternInput');
 export const selectPatternBtn = document.getElementById('selectPatternBtn');
 export const deselectPatternBtn = document.getElementById('deselectPatternBtn');
 export const copyPathsBtn = document.getElementById('copyPathsBtn');
+export const selectLargerBtn = document.getElementById('selectLargerBtn');
+export const selectSmallerBtn = document.getElementById('selectSmallerBtn');
+export const sizeSelectThresholdInput = document.getElementById('sizeSelectThresholdInput');
+export const deselectEmptyBtn = document.getElementById('deselectEmptyBtn');
 export const toggleShowExcludedBtn = document.getElementById('toggleShowExcludedBtn');
 
 // --- Command Center Elements ---

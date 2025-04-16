@@ -81,12 +81,30 @@
                         <button id="selectPatternBtn" title="Select files matching pattern"
                             class="apex-button text-xs apex-button-compact">
                             <i data-lucide="check-circle-2"></i>
-                            <span class="button-hover-text">Select</span> <!-- Restored Text -->
+                            <span class="button-hover-text">Select</span>
                         </button>
                         <button id="deselectPatternBtn" title="Deselect files matching pattern"
                             class="apex-button text-xs apex-button-compact">
                             <i data-lucide="x-circle"></i>
-                            <span class="button-hover-text">Deselect</span> <!-- Restored Text -->
+                            <span class="button-hover-text">Deselect</span>
+                        </button>
+                    </div>
+                    <!-- Size Selection Row -->
+                    <h4 class="text-xs font-semibold text-gray-400 uppercase mb-2 mt-3">Size Selection</h4>
+                    <div class="flex flex-wrap gap-2 mb-2 items-center">
+                        <button id="selectLargerBtn" title="Select files LARGER than size"
+                            class="apex-button text-xs apex-button-compact"><i data-lucide="scaling"></i></button>
+                        <button id="selectSmallerBtn" title="Select files SMALLER than size"
+                            class="apex-button text-xs apex-button-compact"><i data-lucide="shrink"></i></button>
+                        <input type="number" id="sizeSelectThresholdInput" placeholder="Size"
+                            class="apex-input text-xs h-8 flex-grow w-16" min="0" step="10">
+                        <span class="text-xs text-gray-400">KB</span>
+                    </div>
+                    <!-- Clean Up Selection Row -->
+                    <div class="flex flex-wrap gap-2 mb-2">
+                        <button id="deselectEmptyBtn" title="Deselect files with size 0 Bytes"
+                            class="apex-button text-xs w-full justify-start">
+                            <i data-lucide="file-x" class="w-4 h-4 mr-1"></i><span>Deselect Empty Files</span>
                         </button>
                     </div>
                     <!-- Copy Paths Button -->
