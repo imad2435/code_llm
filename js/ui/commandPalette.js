@@ -228,21 +228,20 @@ function defineCommands() {
     const outputPanelExists = () => !!ui.panelOutputOptions;
     const isEditorAvailable = () => !!getState().monacoEditorInstance;
 
-    // Dynamically create preset commands
-    const presetCommands = Object.entries(builtInPresets).map(([key, preset]) => ({
-        id: `applyPreset_${key}`,
-        name: `Apply Preset: ${preset.name}`,
-        action: () => {
-            if (preset.config) {
-                applyLoadedConfig(preset.config);
-                // Manually update the dropdown selection for consistency
-                if (ui.filterPresetsSelect) ui.filterPresetsSelect.value = key;
-            } else { console.warn(`Config not found for preset: ${key}`); }
-        },
-        category: "Presets",
-        icon: "wand-2", // Using wand icon for presets
-        condition: () => isTreeLoaded() // Presets usually apply filters/options relevant to loaded trees
-    }));
+    // Dynamically create preset commands (REMOVED FOR NOW)
+    // const presetCommands = Object.entries(builtInPresets).map(([key, preset]) => ({
+    //     id: `applyPreset_${key}`,
+    //     name: `Apply Preset: ${preset.name}`,
+    //     action: () => {
+    //         if (preset.config) {
+    //             applyLoadedConfig(preset.config);
+    //              if(ui.filterPresetsSelect) ui.filterPresetsSelect.value = key;
+    //         } else { console.warn(`Config not found for preset: ${key}`); }
+    //     },
+    //     category: "Presets",
+    //     icon: "wand-2",
+    //     condition: () => isTreeLoaded()
+    // }));
 
 
     const commandList = [
@@ -272,7 +271,7 @@ function defineCommands() {
         { id: "treeSelectAll", name: "Tree: Select All Files", action: () => treeOps.toggleSelectAllFiles(true), category: "Tree", icon: "check-square", condition: () => isActionAvailable(ui.selectAllBtn) && isTreeLoaded() },
         { id: "treeDeselectAll", name: "Tree: Deselect All Files", action: () => treeOps.toggleSelectAllFiles(false), category: "Tree", icon: "square", condition: () => isActionAvailable(ui.deselectAllBtn) && isTreeLoaded() },
         { id: "treeInvertSelection", name: "Tree: Invert Selection", action: treeOps.invertSelection, category: "Tree", icon: "shuffle", condition: () => isTreeLoaded() },
-        { id: "selectInverseCommon", name: "Select: All Except Common Exclusions", action: treeOps.selectInverseCommonExclusions, category: "Tree", icon: "list-checks", condition: () => isTreeLoaded() }, // New Select Inverse
+        { id: "selectInverseCommon", name: "Select: All Except Common Exclusions", action: treeOps.selectInverseCommonExclusions, category: "Tree", icon: "list-checks", condition: () => isTreeLoaded() },
         { id: "treeSelectPattern", name: "Tree: Filter Select Pattern...", action: () => { promptAndExecuteTreePattern(true); }, category: "Tree", icon: "check-circle-2", condition: () => isActionAvailable(ui.selectPatternBtn) && isTreeLoaded() },
         { id: "treeDeselectPattern", name: "Tree: Filter Deselect Pattern...", action: () => { promptAndExecuteTreePattern(false); }, category: "Tree", icon: "x-circle", condition: () => isActionAvailable(ui.deselectPatternBtn) && isTreeLoaded() },
         {
@@ -289,8 +288,7 @@ function defineCommands() {
             condition: () => isActionAvailable(ui.toggleShowExcludedBtn) && isTreeLoaded()
         },
 
-        // Presets & Config
-        ...presetCommands, // Add dynamic preset commands
+        // Presets & Config (REMOVED presetCommands from here)
         { id: "presetSave", name: "Preset: Save Current...", action: () => presetOps.handleSavePreset(getCurrentConfig), category: "Presets", icon: "save", condition: () => isActionAvailable(ui.savePresetBtn) },
         { id: "presetLoadFile", name: "Preset: Load from File...", action: () => presetOps.handleLoadConfigClick(), category: "Presets", icon: "folder-open", condition: () => isActionAvailable(ui.loadConfigBtn) },
         { id: "exportConfig", name: "Config: Export Current Settings...", action: exportConfigToFile, category: "Config", icon: "download-cloud", condition: () => isTreeLoaded() },
