@@ -36,7 +36,7 @@ export function handleAddCustomInclude() {
  * @param {'include' | 'exclude'} type - The type of pattern to add.
  * @returns {void}
  */
-function addCustomPattern(pattern, type) {
+export function addCustomPattern(pattern, type) {
     let patterns;
     let changed = false;
     if (type === 'include') {

@@ -554,3 +554,102 @@ export function selectInverseCommonExclusions() {
         console.log("No changes made by inverse common exclusion selection.");
     }
 }
+
+/**
+ * Selects files based on size comparison.
+ * @param {'greater' | 'less'} comparison - Whether to select files 'greater' or 'less' than the size.
+ * @param {number} sizeKB - The size threshold in KB.
+ * @returns {number} Count of files whose selection state changed.
+ */
+export function selectFilesBySize(comparison, sizeKB) {
+    if (!ui.directoryStructureDiv || isNaN(sizeKB) || sizeKB < 0) return 0;
+    console.log(`Selecting files ${comparison} than ${sizeKB} KB...`);
+    const sizeBytes = sizeKB * 1024;
+    const checkboxes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node) > input.file-checkbox:not(:disabled)');
+    let changedCount = 0;
+
+    checkboxes.forEach(cb => {
+        try {
+            const fileData = JSON.parse(cb.value);
+            const fileSize = fileData.size || 0;
+            let shouldBeSelected = false;
+
+            if (comparison === 'greater' && fileSize > sizeBytes) {
+                shouldBeSelected = true;
+            } else if (comparison === 'less' && fileSize < sizeBytes) {
+                shouldBeSelected = true;
+            }
+
+            if (cb.checked !== shouldBeSelected) {
+                cb.checked = shouldBeSelected;
+                cb.indeterminate = false;
+                const li = cb.closest('li.file-node');
+                if (li) {
+                    li.classList.toggle('file-selected', cb.checked);
+                    const indexOnlyCb = li.querySelector('.index-only-checkbox');
+                    if (indexOnlyCb) indexOnlyCb.disabled = !cb.checked;
+                }
+                changedCount++;
+            }
+        } catch (e) {
+            console.error("Error during size selection:", e, cb.value);
+        }
+    });
+
+    if (changedCount > 0) {
+        const fileCheckboxes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node) > input.file-checkbox:not(:disabled)');
+        fileCheckboxes.forEach(updateParentCheckboxState);
+        updateAllExtensionCardStates();
+        updateVisualization();
+        console.log(`Size selection complete. Changed ${changedCount} file(s).`);
+    } else {
+        console.log("No files matched the size criteria for selection change.");
+    }
+    return changedCount;
+}
+
+/**
+ * Deselects any currently selected files with a size of 0 bytes.
+ * @returns {number} Count of files deselected.
+ */
+export function deselectEmptyFiles() {
+    if (!ui.directoryStructureDiv) return 0;
+    console.log("Deselecting empty files...");
+    const checkboxes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node) > input.file-checkbox:checked:not(:disabled)'); // Only check selected files
+    let changedCount = 0;
+
+    checkboxes.forEach(cb => {
+        try {
+            const fileData = JSON.parse(cb.value);
+            const fileSize = fileData.size || 0;
+
+            if (fileSize === 0) {
+                cb.checked = false; // Deselect if empty
+                cb.indeterminate = false;
+                const li = cb.closest('li.file-node');
+                if (li) {
+                    li.classList.toggle('file-selected', false);
+                    const indexOnlyCb = li.querySelector('.index-only-checkbox');
+                    if (indexOnlyCb) {
+                        indexOnlyCb.checked = false;
+                        indexOnlyCb.disabled = true;
+                    }
+                }
+                changedCount++;
+            }
+        } catch (e) {
+            console.error("Error during empty file deselection:", e, cb.value);
+        }
+    });
+
+    if (changedCount > 0) {
+        const fileCheckboxes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node) > input.file-checkbox:not(:disabled)');
+        fileCheckboxes.forEach(updateParentCheckboxState);
+        updateAllExtensionCardStates();
+        updateVisualization();
+        console.log(`Empty file deselection complete. Deselected ${changedCount} file(s).`);
+    } else {
+        console.log("No selected empty files found to deselect.");
+    }
+    return changedCount;
+}
