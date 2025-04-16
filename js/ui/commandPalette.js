@@ -7,8 +7,8 @@ import * as settingsOps from '../config/settings.js';
 import * as presetOps from '../config/presets.js';
 import { handleGenerateText, resetCountsAndWarning } from '../core/textGeneration.js';
 import { handleCopyText, handleDownloadText, copyToClipboard } from '../core/clipboardDownload.js';
-import { getCurrentConfig, exportConfigToFile, applyLoadedConfig, setMaxFileSizeKB } from '../config/settings.js'; // Import setMaxFileSizeKB
-import { addCustomPattern } from '../config/patterns.js'; // Import addCustomPattern
+import { getCurrentConfig, exportConfigToFile, applyLoadedConfig, setMaxFileSizeKB } from '../config/settings.js';
+import { addCustomPattern } from '../config/patterns.js';
 import { getState, setState } from '../state.js';
 import { updateToggleShowExcludedButton } from '../handlers/eventListeners.js';
 import { reFilterCurrentTree } from '../core/filtering.js';
@@ -46,11 +46,9 @@ function simulateClick(element) {
  */
 function focusElement(element, fallbackSelector = 'input, button, select, [tabindex]') {
     if (!element) return;
-    // Check if it's the editor instance (has a focus method)
     if (element && typeof element.focus === 'function') {
         element.focus();
     }
-    // Check if it's an HTML element
     else if (element instanceof HTMLElement) {
         if (typeof element.focus === 'function') {
             element.focus();
@@ -107,7 +105,7 @@ function getDynamicCommandName(commandId) {
                 ui.includeSizeMetadataCheckbox
             ].some(cb => cb && cb.checked);
             return `Toggle: ${anyMetadataChecked ? "Disable" : "Enable"} All Metadata Injection`;
-        case 'toggleEditorWrap': // New
+        case 'toggleEditorWrap':
             const currentWrapping = editor?.getOption(monaco.editor.EditorOption.wordWrap) || 'off';
             return `Output: ${currentWrapping === 'on' ? 'Disable' : 'Enable'} Line Wrapping`;
         default:
@@ -119,9 +117,10 @@ function getDynamicCommandName(commandId) {
 /**
  * Gets the confirmation text for the echo *after* a toggle action.
  * @param {string} commandId - A unique identifier for the command.
+ * @param {any} [resultData] - Optional data returned by the action for more specific confirmation.
  * @returns {string} The dynamically generated confirmation text.
  */
-function getConfirmationText(commandId) {
+function getConfirmationText(commandId, resultData = null) { // Added resultData parameter
     const editor = getState().monacoEditorInstance;
     switch (commandId) {
         case 'toggleShowExcluded':
@@ -155,24 +154,37 @@ function getConfirmationText(commandId) {
                 ui.includeSizeMetadataCheckbox
             ].some(cb => cb && cb.checked);
             return `All Metadata Injection ${anyMetadataNowChecked ? "Enabled" : "Disabled"}`;
-        case 'toggleEditorWrap': // New
+        case 'toggleEditorWrap':
             const newWrapping = editor?.getOption(monaco.editor.EditorOption.wordWrap) || 'off';
             return `Line Wrapping ${newWrapping === 'on' ? 'Enabled' : 'Disabled'}`;
+        // Add specific confirmations for prompt-based actions
+        case 'selectFilesLarger':
+        case 'selectFilesSmaller':
+            return resultData && resultData.changed > 0 ? `Selection updated (${resultData.changed} files)` : 'No files matched size criteria';
+        case 'deselectEmpty':
+            return resultData && resultData.changed > 0 ? `Deselected ${resultData.changed} empty files` : 'No empty files selected';
+        case 'gotoLine':
+            return resultData && resultData.success ? `Scrolled to Line ${resultData.line}` : 'Go To Line Failed';
+        case 'findText':
+            return 'Find Widget Triggered';
+        case 'setConfigMaxSize':
+            return resultData && resultData.success ? `Max File Size ${resultData.value === '' ? 'Cleared' : 'Set to ' + resultData.value + ' KB'}` : 'Max File Size Not Changed';
+        case 'addExclusion':
+            return `Exclusion Pattern Added: ${resultData?.pattern || 'N/A'}`;
+        case 'addInclusion':
+            return `Inclusion Pattern Added: ${resultData?.pattern || 'N/A'}`;
+        case 'treeSelectPattern':
+            return `Tree: Selected pattern "${resultData?.pattern || 'N/A'}"`;
+        case 'treeDeselectPattern':
+            return `Tree: Deselected pattern "${resultData?.pattern || 'N/A'}"`;
         default:
             const cmd = commands.find(c => c.id === commandId);
-            // Add specific confirmations for new actions
+            // Add specific confirmations for other new actions
             if (commandId === 'editorIncFont') return 'Editor Font Size Increased';
             if (commandId === 'editorDecFont') return 'Editor Font Size Decreased';
             if (commandId === 'editorResetFont') return 'Editor Font Size Reset';
             if (commandId === 'selectInverseCommon') return 'Selected All Except Common';
             if (commandId === 'openGithub') return 'Opened GitHub Repository';
-            if (commandId === 'deselectEmpty') return 'Empty Files Deselected'; // New
-            if (commandId.startsWith('selectFiles')) return 'File Selection Updated by Size'; // New generic
-            if (commandId.startsWith('gotoLine')) return 'Scrolled to Line'; // New
-            if (commandId.startsWith('findText')) return 'Find Action Triggered'; // New
-            if (commandId.startsWith('setConfigMax')) return 'Max File Size Set'; // New
-            if (commandId.startsWith('addExclusion')) return 'Exclusion Pattern Added'; // New
-            if (commandId.startsWith('addInclusion')) return 'Inclusion Pattern Added'; // New
             return cmd ? cmd.name : "Action Completed";
     }
 }
@@ -243,47 +255,43 @@ function toggleEditorWrap() {
 /** Helper function to go to a specific line in Monaco editor */
 function gotoEditorLine(lineNumber) {
     const editor = getState().monacoEditorInstance;
-    if (!editor || typeof editor.revealLineInCenter !== 'function') return;
+    if (!editor || typeof editor.revealLineInCenter !== 'function') return { success: false };
     const lineNum = parseInt(lineNumber, 10);
     if (!isNaN(lineNum) && lineNum > 0) {
         editor.revealLineInCenter(lineNum, monaco.editor.ScrollType.Smooth);
         editor.setPosition({ lineNumber: lineNum, column: 1 });
         editor.focus();
         console.log(`Editor scrolled to line: ${lineNum}`);
-        return true; // Indicate success for echo
+        return { success: true, line: lineNum }; // Return success and line number
     }
     console.warn(`Invalid line number for Go To: ${lineNumber}`);
-    return false; // Indicate failure
+    return { success: false };
 }
 
 /** Helper function to trigger find widget in Monaco editor */
 function findInEditor(searchText) {
     const editor = getState().monacoEditorInstance;
-    if (!editor || typeof editor.getAction !== 'function') return;
+    if (!editor || typeof editor.getAction !== 'function') return { success: false };
     const findAction = editor.getAction('actions.find');
     if (findAction) {
-        // Pre-fill the find widget if text is provided
         if (searchText && typeof searchText === 'string' && searchText.trim()) {
-            // This is a bit of a hack, relying on internal state update
-            // There might be a more direct API depending on Monaco version
-            editor.trigger('keyboard', 'actions.find', null); // Open the widget first
-            // Short delay to allow widget to open before updating state
+            editor.trigger('keyboard', 'actions.find', null);
             setTimeout(() => {
                 const findController = editor.getContribution('editor.contrib.findController');
                 if (findController && findController.getState()) {
                     findController.getState().change({ searchString: searchText }, false);
-                    findController.start({ forceRevealReplace: false }); // Start search
+                    findController.start({ forceRevealReplace: false });
                 }
             }, 100);
         } else {
-            editor.trigger('keyboard', 'actions.find', null); // Just open the find widget
+            editor.trigger('keyboard', 'actions.find', null);
         }
         editor.focus();
         console.log(`Find action triggered ${searchText ? 'with text: "' + searchText + '"' : ''}`);
-        return true;
+        return { success: true, text: searchText }; // Indicate success
     }
     console.warn("Could not trigger editor find action.");
-    return false;
+    return { success: false };
 }
 
 
@@ -327,45 +335,28 @@ function defineCommands() {
         { id: "treeDeselectAll", name: "Tree: Deselect All Files", action: () => treeOps.toggleSelectAllFiles(false), category: "Tree", icon: "square", condition: () => isActionAvailable(ui.deselectAllBtn) && isTreeLoaded() },
         { id: "treeInvertSelection", name: "Tree: Invert Selection", action: treeOps.invertSelection, category: "Tree", icon: "shuffle", condition: () => isTreeLoaded() },
         { id: "selectInverseCommon", name: "Select: All Except Common Exclusions", action: treeOps.selectInverseCommonExclusions, category: "Tree", icon: "list-checks", condition: () => isTreeLoaded() },
-        { id: "deselectEmpty", name: "Deselect: Empty Files", action: treeOps.deselectEmptyFiles, category: "Tree", icon: "file-x", condition: () => isTreeLoaded() }, // New
-        { id: "selectFilesLarger", name: "Select: Files Larger Than...", action: () => { promptAndSelectBySize('greater'); }, category: "Tree", icon: "scaling", condition: () => isTreeLoaded() }, // New
-        { id: "selectFilesSmaller", name: "Select: Files Smaller Than...", action: () => { promptAndSelectBySize('less'); }, category: "Tree", icon: "shrink", condition: () => isTreeLoaded() }, // New
-        { id: "treeSelectPattern", name: "Tree: Filter Select Pattern...", action: () => { promptAndExecuteTreePattern(true); }, category: "Tree", icon: "check-circle-2", condition: () => isActionAvailable(ui.selectPatternBtn) && isTreeLoaded() },
-        { id: "treeDeselectPattern", name: "Tree: Filter Deselect Pattern...", action: () => { promptAndExecuteTreePattern(false); }, category: "Tree", icon: "x-circle", condition: () => isActionAvailable(ui.deselectPatternBtn) && isTreeLoaded() },
+        { id: "deselectEmpty", name: "Deselect: Empty Files", action: treeOps.deselectEmptyFiles, category: "Tree", icon: "file-x", condition: () => isTreeLoaded() },
+        // Updated actions using inline prompts
+        { id: "selectFilesLarger", name: "Select: Files Larger Than...", action: 'inlinePrompt', category: "Tree", icon: "scaling", condition: () => isTreeLoaded() },
+        { id: "selectFilesSmaller", name: "Select: Files Smaller Than...", action: 'inlinePrompt', category: "Tree", icon: "shrink", condition: () => isTreeLoaded() },
+        { id: "treeSelectPattern", name: "Tree: Filter Select Pattern...", action: 'inlinePrompt', category: "Tree", icon: "check-circle-2", condition: () => isActionAvailable(ui.selectPatternBtn) && isTreeLoaded() },
+        { id: "treeDeselectPattern", name: "Tree: Filter Deselect Pattern...", action: 'inlinePrompt', category: "Tree", icon: "x-circle", condition: () => isActionAvailable(ui.deselectPatternBtn) && isTreeLoaded() },
         {
-            id: 'toggleShowExcluded',
-            name: getDynamicCommandName('toggleShowExcluded'),
-            action: () => {
-                const newState = !getState().showExcludedFiles;
-                setState({ showExcludedFiles: newState });
-                updateToggleShowExcludedButton(newState);
-                reFilterCurrentTree();
-            },
-            category: "Tree",
-            icon: getState().showExcludedFiles ? "eye-off" : "eye",
-            condition: () => isActionAvailable(ui.toggleShowExcludedBtn) && isTreeLoaded()
+            id: 'toggleShowExcluded', name: getDynamicCommandName('toggleShowExcluded'), action: () => { const newState = !getState().showExcludedFiles; setState({ showExcludedFiles: newState }); updateToggleShowExcludedButton(newState); reFilterCurrentTree(); }, category: "Tree", icon: getState().showExcludedFiles ? "eye-off" : "eye", condition: () => isActionAvailable(ui.toggleShowExcludedBtn) && isTreeLoaded()
         },
 
         // Presets & Config
         { id: "presetSave", name: "Preset: Save Current...", action: () => presetOps.handleSavePreset(getCurrentConfig), category: "Presets", icon: "save", condition: () => isActionAvailable(ui.savePresetBtn) },
         { id: "presetLoadFile", name: "Preset: Load from File...", action: () => presetOps.handleLoadConfigClick(), category: "Presets", icon: "folder-open", condition: () => isActionAvailable(ui.loadConfigBtn) },
         { id: "exportConfig", name: "Config: Export Current Settings...", action: exportConfigToFile, category: "Config", icon: "download-cloud", condition: () => isTreeLoaded() },
-        { id: "setConfigMaxSize", name: "Config: Set Max File Size...", action: () => { promptAndSetConfigMaxSize(); }, category: "Config", icon: "scissors", condition: () => isActionAvailable(ui.maxSizeInput) }, // New
-        { id: "addExclusion", name: "Config: Add Custom Exclusion...", action: () => { promptAndAddPattern('exclude'); }, category: "Config", icon: "list-minus", condition: () => isActionAvailable(ui.customExclusionInput) }, // New
-        { id: "addInclusion", name: "Config: Add Custom Inclusion...", action: () => { promptAndAddPattern('include'); }, category: "Config", icon: "list-plus", condition: () => isActionAvailable(ui.customIncludeInput) }, // New
+        // Updated actions using inline prompts
+        { id: "setConfigMaxSize", name: "Config: Set Max File Size...", action: 'inlinePrompt', category: "Config", icon: "scissors", condition: () => isActionAvailable(ui.maxSizeInput) },
+        { id: "addExclusion", name: "Config: Add Custom Exclusion...", action: 'inlinePrompt', category: "Config", icon: "list-minus", condition: () => isActionAvailable(ui.customExclusionInput) },
+        { id: "addInclusion", name: "Config: Add Custom Inclusion...", action: 'inlinePrompt', category: "Config", icon: "list-plus", condition: () => isActionAvailable(ui.customIncludeInput) },
 
 
         // View/Meta Actions
-        {
-            id: 'toggleVizPane',
-            name: getDynamicCommandName('toggleVizPane'),
-            action: () => {
-                toggleVisualizerPane(!getState().isVisualizerVisible);
-            },
-            category: "View",
-            icon: "pie-chart",
-            condition: () => isActionAvailable(ui.toggleVizPaneBtn)
-        },
+        { id: 'toggleVizPane', name: getDynamicCommandName('toggleVizPane'), action: () => { toggleVisualizerPane(!getState().isVisualizerVisible); }, category: "View", icon: "pie-chart", condition: () => isActionAvailable(ui.toggleVizPaneBtn) },
         { id: "toggleVizLegend", name: "View: Toggle Visualization Legend", action: toggleLegend, category: "View", icon: "layers", condition: () => isActionAvailable(ui.toggleVizLegendBtn) && isVizVisible() },
         { id: "showChangelog", name: "View: Show Changelog", action: openChangelogModal, category: "View", icon: "history", condition: () => isActionAvailable(ui.versionInfoBtn) },
         { id: "resetLayout", name: "UI: Reset Pane Layout", action: resetPaneLayout, category: "View", icon: "layout-template" },
@@ -376,9 +367,9 @@ function defineCommands() {
         { id: "openGithub", name: "Open: GitHub Repository", action: () => window.open('https://github.com/AssabTigleG', '_blank'), category: "Links", icon: "github" },
 
         // Editor Controls
-        { id: "toggleEditorWrap", name: getDynamicCommandName('toggleEditorWrap'), action: toggleEditorWrap, category: "Editor", icon: "wrap-text", condition: isEditorAvailable }, // New
-        { id: "gotoLine", name: "Output: Go To Line...", action: () => { promptAndGotoLine(); }, category: "Editor", icon: "locate-fixed", condition: isEditorAvailable }, // New
-        { id: "findText", name: "Output: Find in Output...", action: () => { promptAndFindText(); }, category: "Editor", icon: "search", condition: isEditorAvailable }, // New
+        { id: "toggleEditorWrap", name: getDynamicCommandName('toggleEditorWrap'), action: toggleEditorWrap, category: "Editor", icon: "wrap-text", condition: isEditorAvailable },
+        { id: "gotoLine", name: "Output: Go To Line...", action: 'inlinePrompt', category: "Editor", icon: "locate-fixed", condition: isEditorAvailable },
+        { id: "findText", name: "Output: Find in Output...", action: 'inlinePrompt', category: "Editor", icon: "search", condition: isEditorAvailable },
         { id: "editorIncFont", name: "Editor: Increase Font Size", action: () => adjustEditorFontSize(1), category: "Editor", icon: "zoom-in", condition: isEditorAvailable },
         { id: "editorDecFont", name: "Editor: Decrease Font Size", action: () => adjustEditorFontSize(-1), category: "Editor", icon: "zoom-out", condition: isEditorAvailable },
         { id: "editorResetFont", name: "Editor: Reset Font Size", action: () => adjustEditorFontSize(0), category: "Editor", icon: "refresh-cw", condition: isEditorAvailable },
@@ -412,116 +403,9 @@ function defineCommands() {
     console.log(`Defined ${commands.length} available commands.`);
 }
 
-/**
- * Prompts user for size and calls treeView selection function.
- * @param {'greater' | 'less'} comparison
- */
-function promptAndSelectBySize(comparison) {
-    closePalette();
-    setTimeout(() => {
-        const sizeKB = prompt(`Select files ${comparison} than (KB):`, '100');
-        if (sizeKB !== null) {
-            const sizeNum = parseInt(sizeKB, 10);
-            if (!isNaN(sizeNum) && sizeNum >= 0) {
-                const changed = treeOps.selectFilesBySize(comparison, sizeNum);
-                triggerEcho({
-                    name: `Selected files ${comparison} than ${sizeNum} KB`,
-                    icon: comparison === 'greater' ? 'scaling' : 'shrink'
-                });
-            } else {
-                alert("Invalid size entered.");
-            }
-        }
-    }, 100);
-}
-
-/** Prompts user for line number and scrolls editor */
-function promptAndGotoLine() {
-    closePalette();
-    setTimeout(() => {
-        const lineStr = prompt("Go to line number:", "1");
-        if (lineStr !== null) {
-            if (gotoEditorLine(lineStr)) {
-                // Confirmation happens inside gotoEditorLine or echo
-            } else {
-                alert("Invalid line number.");
-            }
-        }
-    }, 100);
-}
-
-/** Prompts user for text and triggers editor find */
-function promptAndFindText() {
-    closePalette();
-    setTimeout(() => {
-        const textToFind = prompt("Find text in output:", "");
-        if (textToFind !== null) { // Allow empty string to just open widget
-            findInEditor(textToFind);
-            // Confirmation echo is handled by executeCommand
-        }
-    }, 100);
-}
-
-/** Prompts user for max file size and updates config */
-function promptAndSetConfigMaxSize() {
-    closePalette();
-    setTimeout(() => {
-        const currentMaxSize = ui.maxSizeInput?.value || '';
-        const maxSizeKB = prompt("Set MAX file size filter (KB, blank to clear):", currentMaxSize);
-        if (maxSizeKB !== null) { // Allow empty string to clear
-            if (maxSizeKB === '' || (!isNaN(parseInt(maxSizeKB, 10)) && parseInt(maxSizeKB, 10) >= 0)) {
-                if (setMaxFileSizeKB(maxSizeKB)) { // setMaxFileSizeKB returns true on success
-                    triggerEcho({
-                        name: `Max File Size ${maxSizeKB === '' ? 'Cleared' : `Set to ${maxSizeKB} KB`}`,
-                        icon: "scissors"
-                    });
-                } else {
-                    // No change or error occurred (logged in helper)
-                }
-            } else {
-                alert("Invalid size entered.");
-            }
-        }
-    }, 100);
-}
-
-/** Prompts user for pattern and adds exclusion/inclusion */
-function promptAndAddPattern(type) {
-    closePalette();
-    setTimeout(() => {
-        const pattern = prompt(`Enter pattern to ${type}:`, type === 'exclude' ? "*.log" : "src/");
-        if (pattern !== null && pattern.trim() !== "") {
-            const trimmedPattern = pattern.trim();
-            addCustomPattern(trimmedPattern, type); // This handles state update, UI render, refilter
-            triggerEcho({
-                name: `${type === 'exclude' ? 'Exclusion' : 'Inclusion'} Added: ${trimmedPattern}`,
-                icon: type === 'exclude' ? 'list-minus' : 'list-plus'
-            });
-        }
-    }, 100);
-}
-
-/**
- * Prompts the user for a pattern and executes the tree selection/deselection.
- * @param {boolean} selectState - True to select, false to deselect.
- */
-function promptAndExecuteTreePattern(selectState) {
-    closePalette();
-    setTimeout(() => {
-        const pattern = prompt(`Enter pattern to ${selectState ? 'select' : 'deselect'}:`, "*.js");
-        if (pattern !== null && pattern.trim() !== "") {
-            if (ui.patternInput) {
-                ui.patternInput.value = pattern.trim();
-                treeOps.handleSelectByPattern(selectState);
-                triggerEcho({
-                    name: `Tree: ${selectState ? 'Selected' : 'Deselected'} pattern "${pattern.trim()}"`,
-                    icon: selectState ? 'check-circle-2' : 'x-circle'
-                });
-            }
-        }
-    }, 100);
-}
-
+// --- Removed promptAnd... helper functions ---
+// (promptAndExecuteTreePattern, promptAndSelectBySize, promptAndGotoLine, etc.)
+// Their logic is now integrated into executeCommand via injectInlinePrompt callbacks
 
 /**
  * Opens the command palette modal.
@@ -757,7 +641,7 @@ function triggerEcho(commandInfo) {
  * Injects the inline input prompt into a command palette list item.
  * @param {HTMLElement} listItem - The <li> element to modify.
  * @param {Function} onSubmit - Callback function when the prompt is submitted.
- * @param {object} [options={}] - Options for the prompt (type, placeholder, label, unit).
+ * @param {object} [options={}] - Options for the prompt (type, placeholder, label, unit, min, step, buttonTitle).
  */
 function injectInlinePrompt(listItem, onSubmit, options = {}) {
     if (!listItem) return;
@@ -774,14 +658,14 @@ function injectInlinePrompt(listItem, onSubmit, options = {}) {
     wrapper.appendChild(label);
 
     const input = document.createElement('input');
-    input.type = options.type || 'text'; // Default to text
+    input.type = options.type || 'text';
     input.className = 'inline-prompt-input';
     input.placeholder = options.placeholder || '';
     if (options.type === 'number') {
-        input.min = options.min === undefined ? '' : options.min;
-        input.step = options.step === undefined ? '' : options.step;
+        if (options.min !== undefined) input.min = options.min;
+        if (options.step !== undefined) input.step = options.step;
     }
-    input.id = 'command-palette-inline-input'; // Reusable ID, only one prompt active at a time
+    input.id = 'command-palette-inline-input';
     wrapper.appendChild(input);
 
     if (options.unit) {
@@ -822,7 +706,7 @@ function injectInlinePrompt(listItem, onSubmit, options = {}) {
     const cleanupAndSubmit = () => {
         input.removeEventListener('keydown', handleKeyDown);
         button.removeEventListener('click', cleanupAndSubmit);
-        onSubmit(input.value);
+        onSubmit(input.value); // Pass the raw input value
     };
 
     input.addEventListener('keydown', handleKeyDown);
@@ -866,7 +750,7 @@ function restoreListItem(listItem) {
 
 /**
  * Executes the command at the specified index.
- * Handles standard actions, toggle actions, and the special size optimizer prompt.
+ * Handles standard actions, toggle actions, and inline prompts.
  * @param {number} index - The index of the command in the filtered list.
  */
 async function executeCommand(index) {
@@ -879,27 +763,137 @@ async function executeCommand(index) {
     const originalIcon = command.icon;
     const commandId = command.id;
     let echoOverride = null;
-    let requiresPrompt = false; // Flag for commands needing prompt
+    let requiresInlinePrompt = command.action === 'inlinePrompt'; // Check if action requires prompt
 
     try {
-        // --- Check for commands requiring prompts BEFORE execution ---
-        if (['applySizeOpt', 'selectFilesLarger', 'selectFilesSmaller', 'gotoLine', 'findText', 'setConfigMaxSize', 'addExclusion', 'addInclusion', 'treeSelectPattern', 'treeDeselectPattern'].includes(commandId)) {
-            requiresPrompt = true; // Mark that these use prompts (some conditional)
-        }
+        // --- Handle Inline Prompt Trigger ---
+        if (requiresInlinePrompt) {
+            const listItem = ui.commandPaletteResults.children[index];
+            if (!listItem) return; // Should not happen if index is valid
 
-        // --- Special handling for Size Optimizer (Inline Prompt or Execute) ---
-        if (commandId === 'applySizeOpt') {
-            const limitInput = ui.optimizeSizeLimitKBInput;
-            const limitValue = limitInput ? parseInt(limitInput.value, 10) : NaN;
+            // Define options and callback based on commandId
+            let promptOptions = {};
+            let submitCallback = (inputValue) => { }; // Default empty callback
 
-            if (!limitInput || isNaN(limitValue) || limitValue <= 0) {
-                console.log("Size limit missing/invalid. Injecting inline prompt.");
-                const listItem = ui.commandPaletteResults.children[index];
-                if (listItem) {
-                    injectInlinePrompt(listItem, (inputValue) => { // Pass prompt options
+            switch (commandId) {
+                case 'selectFilesLarger':
+                    promptOptions = { label: 'Select Larger Than:', type: 'number', unit: 'KB', placeholder: '100', min: 0, step: 100, buttonTitle: 'Select' };
+                    submitCallback = (inputValue) => {
+                        const sizeNum = parseInt(inputValue, 10);
+                        if (!isNaN(sizeNum) && sizeNum >= 0) {
+                            const changed = treeOps.selectFilesBySize('greater', sizeNum);
+                            closePalette(); // Close only on success
+                            triggerEcho({ name: getConfirmationText(commandId, { changed }), icon: originalIcon });
+                        } else {
+                            restoreListItem(listItem); // Restore on invalid input
+                            triggerEcho({ name: "Invalid Size Entered", icon: "alert-circle" });
+                        }
+                    };
+                    break;
+                case 'selectFilesSmaller':
+                    promptOptions = { label: 'Select Smaller Than:', type: 'number', unit: 'KB', placeholder: '10', min: 0, step: 10, buttonTitle: 'Select' };
+                    submitCallback = (inputValue) => {
+                        const sizeNum = parseInt(inputValue, 10);
+                        if (!isNaN(sizeNum) && sizeNum >= 0) {
+                            const changed = treeOps.selectFilesBySize('less', sizeNum);
+                            closePalette();
+                            triggerEcho({ name: getConfirmationText(commandId, { changed }), icon: originalIcon });
+                        } else {
+                            restoreListItem(listItem);
+                            triggerEcho({ name: "Invalid Size Entered", icon: "alert-circle" });
+                        }
+                    };
+                    break;
+                case 'gotoLine':
+                    promptOptions = { label: 'Go To Line:', type: 'number', placeholder: 'Line #', min: 1, step: 1, buttonTitle: 'Go' };
+                    submitCallback = (inputValue) => {
+                        const result = gotoEditorLine(inputValue);
+                        if (result.success) {
+                            closePalette();
+                            triggerEcho({ name: getConfirmationText(commandId, result), icon: originalIcon });
+                        } else {
+                            restoreListItem(listItem);
+                            triggerEcho({ name: "Invalid Line Number", icon: "alert-circle" });
+                        }
+                    };
+                    break;
+                case 'findText':
+                    promptOptions = { label: 'Find Text:', type: 'text', placeholder: 'Search term...', buttonTitle: 'Find' };
+                    submitCallback = (inputValue) => {
+                        const result = findInEditor(inputValue); // Allow empty string
+                        if (result.success) {
+                            closePalette();
+                            triggerEcho({ name: getConfirmationText(commandId, result), icon: originalIcon });
+                        } else {
+                            restoreListItem(listItem);
+                            triggerEcho({ name: "Find Action Failed", icon: "alert-circle" });
+                        }
+                    };
+                    break;
+                case 'setConfigMaxSize':
+                    promptOptions = { label: 'Set Max Size:', type: 'number', unit: 'KB', placeholder: 'KB (Empty=Clear)', min: 0, step: 100, buttonTitle: 'Set' };
+                    submitCallback = (inputValue) => {
+                        // Allow empty string to clear
+                        if (inputValue === '' || (!isNaN(parseInt(inputValue, 10)) && parseInt(inputValue, 10) >= 0)) {
+                            const success = setMaxFileSizeKB(inputValue);
+                            closePalette();
+                            triggerEcho({ name: getConfirmationText(commandId, { success: true, value: inputValue }), icon: originalIcon });
+                        } else {
+                            restoreListItem(listItem);
+                            triggerEcho({ name: "Invalid Size Entered", icon: "alert-circle" });
+                        }
+                    };
+                    break;
+                case 'addExclusion':
+                    promptOptions = { label: 'Exclude Pattern:', type: 'text', placeholder: '*.log or temp/', buttonTitle: 'Add' };
+                    submitCallback = (inputValue) => {
+                        const pattern = inputValue.trim();
+                        if (pattern) {
+                            addCustomPattern(pattern, 'exclude');
+                            closePalette();
+                            triggerEcho({ name: getConfirmationText(commandId, { pattern }), icon: originalIcon });
+                        } else {
+                            restoreListItem(listItem);
+                            triggerEcho({ name: "Pattern cannot be empty", icon: "alert-circle" });
+                        }
+                    };
+                    break;
+                case 'addInclusion':
+                    promptOptions = { label: 'Include Pattern:', type: 'text', placeholder: '*.js or src/', buttonTitle: 'Add' };
+                    submitCallback = (inputValue) => {
+                        const pattern = inputValue.trim();
+                        if (pattern) {
+                            addCustomPattern(pattern, 'include');
+                            closePalette();
+                            triggerEcho({ name: getConfirmationText(commandId, { pattern }), icon: originalIcon });
+                        } else {
+                            restoreListItem(listItem);
+                            triggerEcho({ name: "Pattern cannot be empty", icon: "alert-circle" });
+                        }
+                    };
+                    break;
+                case 'treeSelectPattern':
+                case 'treeDeselectPattern':
+                    const selectState = commandId === 'treeSelectPattern';
+                    promptOptions = { label: `${selectState ? 'Select' : 'Deselect'} Pattern:`, type: 'text', placeholder: '*.js', buttonTitle: selectState ? 'Select' : 'Deselect' };
+                    submitCallback = (inputValue) => {
+                        const pattern = inputValue.trim();
+                        if (pattern) {
+                            if (ui.patternInput) ui.patternInput.value = pattern; // Update main input too
+                            treeOps.handleSelectByPattern(selectState);
+                            closePalette();
+                            triggerEcho({ name: getConfirmationText(commandId, { pattern }), icon: originalIcon });
+                        } else {
+                            restoreListItem(listItem);
+                            triggerEcho({ name: "Pattern cannot be empty", icon: "alert-circle" });
+                        }
+                    };
+                    break;
+                case 'applySizeOpt': // Handle the size optimizer specific prompt
+                    promptOptions = { type: 'number', placeholder: 'e.g., 1000', label: 'Limit:', unit: 'KB', buttonTitle: 'Optimize', min: 1, step: 100 };
+                    submitCallback = (inputValue) => {
                         const newLimit = parseInt(inputValue, 10);
                         if (!isNaN(newLimit) && newLimit > 0) {
-                            console.log(`Inline prompt submitted with value: ${newLimit}`);
                             if (ui.optimizeSizeLimitKBInput) {
                                 ui.optimizeSizeLimitKBInput.value = newLimit;
                                 ui.optimizeSizeLimitKBInput.dispatchEvent(new Event('input', { bubbles: true }));
@@ -908,18 +902,22 @@ async function executeCommand(index) {
                             closePalette();
                             setTimeout(() => triggerEcho({ name: "Size Limit Applied", icon: "scissors" }), 50);
                         } else {
-                            console.warn("Invalid value entered in inline prompt:", inputValue);
                             restoreListItem(listItem);
                             setTimeout(() => triggerEcho({ name: "Invalid Limit Entered", icon: "alert-circle" }), 50);
                         }
-                    }, { type: 'number', placeholder: 'e.g., 1000', label: 'Limit:', unit: 'KB', buttonTitle: 'Optimize' }); // Options
-                }
-                return; // Stop further execution for this turn
+                    };
+                    break;
+
+                default:
+                    console.error("Unknown command marked for inline prompt:", commandId);
+                    return; // Don't proceed if configuration is missing
             }
-            // If limit is valid, fall through to normal execution
+
+            injectInlinePrompt(listItem, submitCallback, promptOptions);
+            return; // Stop further execution for this turn
         }
 
-        // --- Execute Action ---
+        // --- Standard Action Execution (if not inline prompt) ---
         let actionResult = command.action();
 
         // --- Handle potential async actions ---
@@ -928,37 +926,25 @@ async function executeCommand(index) {
         }
 
 
-        // --- Close Palette (Immediately after action, before echo) ---
-        // Close unless it's the close command, used an inline prompt, or uses browser prompt
-        if (command.action !== closePalette && !requiresPrompt) {
+        // --- Close Palette ---
+        if (command.action !== closePalette) {
             closePalette();
         }
 
-        // --- Trigger Echo Feedback (Allow state changes to settle) ---
-        const shouldTriggerStandardEcho = !(commandId === 'applySizeOpt' && isInlinePromptActive) && !requiresPrompt; // Don't echo if prompt was just shown
+        // --- Trigger Echo Feedback ---
+        setTimeout(() => {
+            const confirmationText = echoOverride || getConfirmationText(commandId);
+            let finalIcon = originalIcon;
+            if (echoOverride === "Selected Paths Copied") finalIcon = "clipboard-check";
+            else if (echoOverride && echoOverride.startsWith("Error")) finalIcon = "alert-circle";
 
-        if (shouldTriggerStandardEcho) {
-            setTimeout(() => {
-                const confirmationText = echoOverride || (
-                    (commandId.startsWith('toggle') || ['toggleShowExcluded', 'toggleVizPane', 'toggleAllMetadata'].includes(commandId))
-                        ? getConfirmationText(commandId)
-                        : command.name
-                );
+            triggerEcho({ name: confirmationText, icon: finalIcon });
+        }, 50);
 
-                let finalIcon = originalIcon;
-                if (echoOverride === "Selected Paths Copied") finalIcon = "clipboard-check";
-                else if (echoOverride && echoOverride.startsWith("Error")) finalIcon = "alert-circle";
-
-
-                triggerEcho({ name: confirmationText, icon: finalIcon });
-            }, 50);
-        }
 
     } catch (error) {
         console.error(`Error executing command "${command.name}":`, error);
-        if (!requiresPrompt || isInlinePromptActive) { // Ensure palette closes on error unless a prompt was involved
-            closePalette();
-        }
+        closePalette(); // Ensure palette closes on error
         triggerEcho({ name: `Error: ${command.name}`, icon: 'alert-circle' });
     }
 }
