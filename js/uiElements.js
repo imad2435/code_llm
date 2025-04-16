@@ -34,11 +34,11 @@ export const expandAllBtn = document.getElementById('expandAllBtn');
 export const collapseAllBtn = document.getElementById('collapseAllBtn');
 export const selectAllBtn = document.getElementById('selectAllBtn');
 export const deselectAllBtn = document.getElementById('deselectAllBtn');
-export const invertSelectionBtn = document.getElementById('invertSelectionBtn'); // New
+export const invertSelectionBtn = document.getElementById('invertSelectionBtn');
 export const patternInput = document.getElementById('patternInput');
 export const selectPatternBtn = document.getElementById('selectPatternBtn');
 export const deselectPatternBtn = document.getElementById('deselectPatternBtn');
-export const copyPathsBtn = document.getElementById('copyPathsBtn'); // New
+export const copyPathsBtn = document.getElementById('copyPathsBtn');
 export const toggleShowExcludedBtn = document.getElementById('toggleShowExcludedBtn');
 
 // --- Command Center Elements ---
@@ -48,10 +48,10 @@ export const generateBtnSpinner = generateTextButton.querySelector('.spinner');
 export const generateBtnIcon = generateTextButton.querySelector('.icon');
 export const generateBtnText = generateTextButton.querySelector('.button-text');
 export const presetsConfigBtn = document.getElementById('presetsConfigBtn');
-export const exportConfigBtn = document.getElementById('exportConfigBtn'); // New
-export const resetLayoutBtn = document.getElementById('resetLayoutBtn'); // New
+export const exportConfigBtn = document.getElementById('exportConfigBtn');
+export const resetLayoutBtn = document.getElementById('resetLayoutBtn');
 export const resetSettingsBtn = document.getElementById('resetSettingsBtn');
-export const clearProjectBtn = document.getElementById('clearProjectBtn'); // New
+export const clearProjectBtn = document.getElementById('clearProjectBtn');
 
 export const configHubDiv = document.getElementById('configHub');
 // Config Hub Trigger "Cards" (divs acting as buttons)
@@ -73,10 +73,10 @@ export const tokenLimitWarningDiv = document.getElementById('tokenLimitWarning')
 export const commandPaletteBtn = document.getElementById('commandPaletteBtn');
 export const versionInfoBtn = document.getElementById('versionInfoBtn');
 export const versionInfoNewIndicator = document.getElementById('versionInfoNewIndicator');
-export const shortcutsHelpBtn = document.getElementById('shortcutsHelpBtn'); // New
+export const shortcutsHelpBtn = document.getElementById('shortcutsHelpBtn');
 
 // --- Preview Pane Elements ---
-export const monacoEditorContainer = document.getElementById('monacoEditorContainer');
+export const monacoEditorContainer = document.getElementById('monacoEditorContainer'); // Used for focus
 export const previewActionsDiv = document.getElementById('previewActions');
 export const copyButton = document.getElementById('copyButton');
 export const downloadButton = document.getElementById('downloadButton');
@@ -120,14 +120,14 @@ export const includeIndexCheckbox = document.getElementById('includeIndex');
 export const addLineNumbersCheckbox = document.getElementById('addLineNumbers');
 export const wrapCodeBlocksCheckbox = document.getElementById('wrapCodeBlocks');
 export const skipBinaryContentCheckbox = document.getElementById('skipBinaryContent');
-export const injectLanguageHintCheckbox = document.getElementById('injectLanguageHint');
-export const injectLineCountCheckbox = document.getElementById('injectLineCount');
-export const injectCharCountCheckbox = document.getElementById('injectCharCount');
-export const injectTokenCountCheckbox = document.getElementById('injectTokenCount');
+export const injectLanguageHintCheckbox = document.getElementById('injectLanguageHint'); // Verify ID exists
+export const injectLineCountCheckbox = document.getElementById('injectLineCount');   // Verify ID exists
+export const injectCharCountCheckbox = document.getElementById('injectCharCount');   // Verify ID exists
+export const injectTokenCountCheckbox = document.getElementById('injectTokenCount');  // Verify ID exists
 export const metadataCommentStyleSelect = document.getElementById('metadataCommentStyleSelect');
 export const fileSeparatorPresetSelect = document.getElementById('fileSeparatorPresetSelect');
 export const fileSeparatorInput = document.getElementById('fileSeparator');
-export const includeSizeMetadataCheckbox = document.getElementById('includeSizeMetadata');
+export const includeSizeMetadataCheckbox = document.getElementById('includeSizeMetadata'); // Verify ID exists
 export const indexFormatSelect = document.getElementById('indexFormatSelect');
 export const indexOptionsContainer = document.getElementById('indexOptionsContainer');
 export const indexCharsContainer = document.getElementById('indexCharsContainer');

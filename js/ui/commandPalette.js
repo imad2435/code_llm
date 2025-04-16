@@ -2,10 +2,10 @@
 
 import * as ui from '../uiElements.js';
 import * as panelOps from './panels.js';
-import * as treeOps from './treeView.js'; // Import treeOps for copySelectedPaths
+import * as treeOps from './treeView.js';
 import * as settingsOps from '../config/settings.js';
 import * as presetOps from '../config/presets.js';
-import { handleGenerateText } from '../core/textGeneration.js';
+import { handleGenerateText, resetCountsAndWarning } from '../core/textGeneration.js'; // Import resetCountsAndWarning
 import { handleCopyText, handleDownloadText, copyToClipboard } from '../core/clipboardDownload.js';
 import { getCurrentConfig, exportConfigToFile } from '../config/settings.js';
 import { getState, setState } from '../state.js';
@@ -38,6 +38,27 @@ function simulateClick(element) {
 }
 
 /**
+ * Helper to focus an element, handling potential non-focusable targets.
+ * @param {HTMLElement | null} element - The element to focus.
+ * @param {string} [fallbackSelector] - Optional selector for a child element to focus if the main target isn't focusable.
+ */
+function focusElement(element, fallbackSelector = 'input, button, select, [tabindex]') {
+    if (!element) return;
+    if (typeof element.focus === 'function') {
+        element.focus();
+    } else if (fallbackSelector) {
+        // If the element itself isn't focusable, try focusing the first focusable child
+        const focusableChild = element.querySelector(fallbackSelector);
+        if (focusableChild && typeof focusableChild.focus === 'function') {
+            focusableChild.focus();
+        } else {
+            console.warn("Could not find focusable element:", element);
+        }
+    }
+}
+
+
+/**
  * Gets the current display name for a toggle command *before* execution.
  * @param {string} commandId - A unique identifier for the command.
  * @returns {string} The dynamically generated command name.
@@ -58,10 +79,19 @@ function getDynamicCommandName(commandId) {
             return `Toggle: ${ui.addLineNumbersCheckbox?.checked ? "Remove" : "Add"} Line Numbers`;
         case 'toggleSkipBinary':
             return `Toggle: ${ui.skipBinaryContentCheckbox?.checked ? "Include" : "Skip"} Binary Files`;
+        case 'toggleInjectLang':
+            return `Toggle: ${ui.injectLanguageHintCheckbox?.checked ? "Don't Add" : "Add"} Language Hint`;
+        case 'toggleInjectLines':
+            return `Toggle: ${ui.injectLineCountCheckbox?.checked ? "Don't Add" : "Add"} Line Count`;
+        case 'toggleInjectChars':
+            return `Toggle: ${ui.injectCharCountCheckbox?.checked ? "Don't Add" : "Add"} Char Count`;
+        case 'toggleInjectTokens':
+            return `Toggle: ${ui.injectTokenCountCheckbox?.checked ? "Don't Add" : "Add"} Token Count`;
+        case 'toggleInjectSize':
+            return `Toggle: ${ui.includeSizeMetadataCheckbox?.checked ? "Don't Add" : "Add"} Size Separator`;
         default:
-            // Attempt to find the command definition for fallback name
-            const cmdDef = commands.find(c => c.id === commandId);
-            return cmdDef ? cmdDef.name : "Unknown Command";
+            const cmd = commands.find(c => c.id === commandId);
+            return cmd ? cmd.name : "Unknown Command";
     }
 }
 
@@ -71,7 +101,6 @@ function getDynamicCommandName(commandId) {
  * @returns {string} The dynamically generated confirmation text.
  */
 function getConfirmationText(commandId) {
-    // This function determines the label shown *in the echo*
     switch (commandId) {
         case 'toggleShowExcluded':
             return `Excluded Files ${getState().showExcludedFiles ? "Shown" : "Hidden"}`;
@@ -87,17 +116,26 @@ function getConfirmationText(commandId) {
             return `Line Numbers ${ui.addLineNumbersCheckbox?.checked ? "Added" : "Removed"}`;
         case 'toggleSkipBinary':
             return `Binary Files ${ui.skipBinaryContentCheckbox?.checked ? "Skipped" : "Included"}`;
+        case 'toggleInjectLang':
+            return `Language Hint ${ui.injectLanguageHintCheckbox?.checked ? "Added" : "Removed"}`;
+        case 'toggleInjectLines':
+            return `Line Count ${ui.injectLineCountCheckbox?.checked ? "Added" : "Removed"}`;
+        case 'toggleInjectChars':
+            return `Char Count ${ui.injectCharCountCheckbox?.checked ? "Added" : "Removed"}`;
+        case 'toggleInjectTokens':
+            return `Token Count ${ui.injectTokenCountCheckbox?.checked ? "Added" : "Removed"}`;
+        case 'toggleInjectSize':
+            return `Separator Size ${ui.includeSizeMetadataCheckbox?.checked ? "Included" : "Excluded"}`;
         default:
-            // Find original command definition for non-toggle actions
-            const cmdDef = commands.find(c => c.id === commandId);
-            return cmdDef ? cmdDef.name : "Action Completed";
+            const cmd = commands.find(c => c.id === commandId);
+            return cmd ? cmd.name : "Action Completed";
     }
 }
 
 /**
  * Helper function to show shortcuts (exported for external use).
  */
-export function showShortcutsHelp() { // Added export
+export function showShortcutsHelp() {
     const message = `Common Shortcuts:\n\n` +
         `- Open/Close Command Palette: Ctrl+K / Cmd+K\n` +
         `- Close Modals/Palette: Escape`;
@@ -105,7 +143,17 @@ export function showShortcutsHelp() { // Added export
     alert(message); // Simple alert for now
 }
 
-// Removed internal copySelectedPaths - now imported from treeView
+/**
+ * Helper function to clear the output preview.
+ */
+function clearOutput() {
+    const editor = getState().monacoEditorInstance;
+    if (editor) {
+        editor.setValue('');
+    }
+    resetCountsAndWarning();
+}
+
 
 /**
  * Defines the available commands for the palette.
@@ -116,18 +164,20 @@ function defineCommands() {
     const isVizVisible = () => getState().isVisualizerVisible;
     const isTreeLoaded = () => (getState().currentRawTree || []).length > 0;
     const areFilesSelected = () => treeOps.getSelectedFiles().length > 0;
+    const outputPanelExists = () => !!ui.panelOutputOptions; // Check if the panel exists
 
     const commandList = [
         // Core Actions
         { id: "generateOutput", name: "Action: Generate Output", action: handleGenerateText, category: "Actions", icon: "file-text", condition: () => isActionAvailable(ui.generateTextButton) },
         { id: "copyOutput", name: "Action: Copy Output", action: handleCopyText, category: "Actions", icon: "copy", condition: () => isActionAvailable(ui.copyButton) },
         { id: "downloadOutput", name: "Action: Download Output", action: handleDownloadText, category: "Actions", icon: "download", condition: () => isActionAvailable(ui.downloadButton) },
+        { id: "clearOutput", name: "Action: Clear Output Preview", action: clearOutput, category: "Actions", icon: "eraser", condition: () => isActionAvailable(ui.monacoEditorContainer) }, // New Clear Output
         { id: "resetSettings", name: "Action: Reset All Settings", action: settingsOps.handleResetSettings, category: "Actions", icon: "rotate-ccw", condition: () => isActionAvailable(ui.resetSettingsBtn) },
         { id: "applySizeOpt", name: "Action: Apply Size Limit Optimization", action: optimizeSelectionByKB, category: "Actions", icon: "scissors", condition: () => isActionAvailable(ui.applySizeLimitBtn) && isTreeLoaded() },
         { id: "revertSizeOpt", name: "Action: Revert Size Optimizer Changes", action: treeOps.revertIndexOnlyForSelected, category: "Actions", icon: "rotate-ccw", condition: () => isActionAvailable(ui.revertIndexOnlyBtn) && isTreeLoaded() },
         { id: "clearProject", name: "App: Clear Project & Reset All", action: resetUI, category: "App", icon: "trash-2", condition: () => isTreeLoaded() },
 
-        // Panel Toggles/Openers (Keep as is)
+        // Panel Toggles/Openers
         { id: "openPresets", name: "Open: Presets & Config", action: () => panelOps.openPanel('panelPresetsConfig', true), category: "Panels", icon: "settings-2", condition: () => isActionAvailable(ui.presetsConfigBtn) },
         { id: "openCommonExclusions", name: "Open: Common Exclusions", action: () => panelOps.openPanel('panelCommonExclusions', true), category: "Panels", icon: "list-minus", condition: () => isActionAvailable(ui.commonExclusionsBtn) },
         { id: "openCustomPatterns", name: "Open: Custom Patterns", action: () => panelOps.openPanel('panelCustomPatterns', true), category: "Panels", icon: "filter", condition: () => isActionAvailable(ui.customPatternsBtn) },
@@ -178,9 +228,10 @@ function defineCommands() {
         { id: "toggleVizLegend", name: "View: Toggle Visualization Legend", action: toggleLegend, category: "View", icon: "layers", condition: () => isActionAvailable(ui.toggleVizLegendBtn) && isVizVisible() },
         { id: "showChangelog", name: "View: Show Changelog", action: openChangelogModal, category: "View", icon: "history", condition: () => isActionAvailable(ui.versionInfoBtn) },
         { id: "resetLayout", name: "UI: Reset Pane Layout", action: resetPaneLayout, category: "View", icon: "layout-template" },
-        { id: "focusFilterInput", name: "Focus: File Filter Input", action: () => ui.navigatorQuickFilter?.focus(), category: "Focus", icon: "search", condition: () => isActionAvailable(ui.navigatorQuickFilter) },
-        { id: "focusPatternInput", name: "Focus: Tree Pattern Input", action: () => ui.patternInput?.focus(), category: "Focus", icon: "type", condition: () => isActionAvailable(ui.patternInput) },
-        { id: "focusOutput", name: "Focus: Output Preview", action: () => getState().monacoEditorInstance?.focus(), category: "Focus", icon: "monitor", condition: () => isActionAvailable(ui.monacoEditorContainer) },
+        { id: "focusNavigator", name: "Focus: Navigator Pane", action: () => focusElement(ui.navigatorQuickFilter), category: "Focus", icon: "folder-tree", condition: () => isActionAvailable(ui.paneNavigator) }, // New Focus
+        { id: "focusCommandCenter", name: "Focus: Command Center Pane", action: () => focusElement(ui.generateTextButton), category: "Focus", icon: "sliders-horizontal", condition: () => isActionAvailable(ui.paneCommandCenter) }, // New Focus
+        { id: "focusPreview", name: "Focus: Preview Pane", action: () => focusElement(getState().monacoEditorInstance), category: "Focus", icon: "monitor", condition: () => isActionAvailable(ui.panePreview) }, // Updated Focus
+        { id: "focusVisualizer", name: "Focus: Visualizer Pane", action: () => focusElement(ui.visualizationContainer), category: "Focus", icon: "pie-chart", condition: () => isActionAvailable(ui.paneVisualizer) && !ui.paneVisualizer.classList.contains('hidden') }, // New Focus (conditional)
 
 
         // Quick Toggles (Output Formatting)
@@ -190,7 +241,7 @@ function defineCommands() {
             action: () => simulateClick(ui.panelOutputOptions?.querySelector('.toggle-card[data-target="addLineNumbers"]')),
             category: "Toggle",
             icon: "list-ordered",
-            condition: () => !!ui.addLineNumbersCheckbox
+            condition: () => outputPanelExists() && !!ui.addLineNumbersCheckbox
         },
         {
             id: 'toggleSkipBinary',
@@ -198,7 +249,7 @@ function defineCommands() {
             action: () => simulateClick(ui.panelOutputOptions?.querySelector('.toggle-card[data-target="skipBinaryContent"]')),
             category: "Toggle",
             icon: "ban",
-            condition: () => !!ui.skipBinaryContentCheckbox
+            condition: () => outputPanelExists() && !!ui.skipBinaryContentCheckbox
         },
         {
             id: 'toggleStripComments',
@@ -206,7 +257,7 @@ function defineCommands() {
             action: () => simulateClick(ui.panelOutputOptions?.querySelector('.toggle-card[data-target="stripComments"]')),
             category: "Toggle",
             icon: "message-square-x",
-            condition: () => !!ui.stripCommentsCheckbox
+            condition: () => outputPanelExists() && !!ui.stripCommentsCheckbox
         },
         {
             id: 'toggleWrapCodeBlocks',
@@ -214,7 +265,7 @@ function defineCommands() {
             action: () => simulateClick(ui.panelOutputOptions?.querySelector('.toggle-card[data-target="wrapCodeBlocks"]')),
             category: "Toggle",
             icon: "code-2",
-            condition: () => !!ui.wrapCodeBlocksCheckbox
+            condition: () => outputPanelExists() && !!ui.wrapCodeBlocksCheckbox
         },
         {
             id: 'toggleIncludeIndex',
@@ -222,8 +273,50 @@ function defineCommands() {
             action: () => simulateClick(ui.panelOutputOptions?.querySelector('.toggle-card[data-target="includeIndex"]')),
             category: "Toggle",
             icon: "list-checks",
-            condition: () => !!ui.includeIndexCheckbox
+            condition: () => outputPanelExists() && !!ui.includeIndexCheckbox
         },
+        // New Metadata Toggles
+        {
+            id: 'toggleInjectLang',
+            name: getDynamicCommandName('toggleInjectLang'),
+            action: () => simulateClick(ui.panelOutputOptions?.querySelector('.toggle-card[data-target="injectLanguageHint"]')),
+            category: "Toggle",
+            icon: "languages",
+            condition: () => outputPanelExists() && !!ui.injectLanguageHintCheckbox
+        },
+        {
+            id: 'toggleInjectLines',
+            name: getDynamicCommandName('toggleInjectLines'),
+            action: () => simulateClick(ui.panelOutputOptions?.querySelector('.toggle-card[data-target="injectLineCount"]')),
+            category: "Toggle",
+            icon: "pilcrow",
+            condition: () => outputPanelExists() && !!ui.injectLineCountCheckbox
+        },
+        {
+            id: 'toggleInjectChars',
+            name: getDynamicCommandName('toggleInjectChars'),
+            action: () => simulateClick(ui.panelOutputOptions?.querySelector('.toggle-card[data-target="injectCharCount"]')),
+            category: "Toggle",
+            icon: "type",
+            condition: () => outputPanelExists() && !!ui.injectCharCountCheckbox
+        },
+        {
+            id: 'toggleInjectTokens',
+            name: getDynamicCommandName('toggleInjectTokens'),
+            action: () => simulateClick(ui.panelOutputOptions?.querySelector('.toggle-card[data-target="injectTokenCount"]')),
+            category: "Toggle",
+            icon: "hash",
+            condition: () => outputPanelExists() && !!ui.injectTokenCountCheckbox
+        },
+        {
+            id: 'toggleInjectSize',
+            name: getDynamicCommandName('toggleInjectSize'),
+            action: () => simulateClick(ui.panelOutputOptions?.querySelector('.toggle-card[data-target="includeSizeMetadata"]')),
+            category: "Toggle",
+            icon: "ruler",
+            condition: () => outputPanelExists() && !!ui.includeSizeMetadataCheckbox
+        },
+
 
         // Clipboard Actions
         { id: "copyPaths", name: "Clipboard: Copy Selected File Paths", action: treeOps.copySelectedPaths, category: "Clipboard", icon: "clipboard-list", condition: () => areFilesSelected() },
@@ -678,7 +771,6 @@ async function executeCommand(index) {
                 );
 
                 let finalIcon = originalIcon;
-                // Use specific icons for certain successful async actions if provided
                 if (echoOverride === "Selected Paths Copied") finalIcon = "clipboard-check";
                 else if (echoOverride && echoOverride.startsWith("Error")) finalIcon = "alert-circle";
 
