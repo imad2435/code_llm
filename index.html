@@ -59,62 +59,57 @@
                 <div id="directoryStructure" class="overflow-y-auto flex-grow mb-4">
                     <p class="text-sm text-center text-gray-500 p-4">Load a project to see the file tree.</p>
                 </div>
-                <div id="treeControls" class="pt-4 border-t border-gray-700 flex-shrink-0">
-                    <h4 class="text-xs font-semibold text-gray-400 uppercase mb-2">Tree Actions</h4>
-                    <!-- Existing Tree Buttons -->
-                    <div class="flex flex-wrap gap-2 mb-2">
-                        <button id="expandAllBtn" title="Expand All Folders" class="apex-button text-xs"><i
-                                data-lucide="chevron-down-square"></i> Expand</button>
-                        <button id="collapseAllBtn" title="Collapse All Folders" class="apex-button text-xs"><i
-                                data-lucide="chevron-up-square"></i> Collapse</button>
-                        <button id="selectAllBtn" title="Select All Files" class="apex-button text-xs"><i
-                                data-lucide="check-square"></i> Select All</button>
-                        <button id="deselectAllBtn" title="Deselect All Files" class="apex-button text-xs"><i
-                                data-lucide="square"></i> Deselect All</button>
-                        <button id="invertSelectionBtn" title="Invert File Selection" class="apex-button text-xs"><i
-                                data-lucide="shuffle"></i> Invert</button>
+                <div id="treeControls" class="flex flex-col gap-3 pt-4 border-t border-gray-700 flex-shrink-0">
+
+                    <h4 class="text-xs font-semibold text-gray-400 uppercase mb-0">Tree Actions</h4>
+
+                    <div class="flex gap-1.5">
+                        <button id="expandAllBtn" title="Expand All" class="apex-button apex-button-compact flex-1"><i
+                                data-lucide="chevron-down-square"></i></button>
+                        <button id="collapseAllBtn" title="Collapse All"
+                            class="apex-button apex-button-compact flex-1"><i
+                                data-lucide="chevron-up-square"></i></button>
+                        <button id="selectAllBtn" title="Select All" class="apex-button apex-button-compact flex-1"><i
+                                data-lucide="check-square"></i></button>
+                        <button id="deselectAllBtn" title="Deselect All"
+                            class="apex-button apex-button-compact flex-1"><i data-lucide="square"></i></button>
+                        <button id="invertSelectionBtn" title="Invert Selection"
+                            class="apex-button apex-button-compact flex-1"><i data-lucide="shuffle"></i></button>
                     </div>
-                    <!-- Pattern Input/Buttons -->
-                    <div class="flex flex-wrap gap-2 mb-2 items-center">
-                        <input type="text" id="patternInput" placeholder="Pattern (e.g. *.ts)"
-                            class="apex-input flex-grow text-xs h-8">
-                        <button id="selectPatternBtn" title="Select files matching pattern"
-                            class="apex-button text-xs apex-button-compact">
-                            <i data-lucide="check-circle-2"></i>
-                            <span class="button-hover-text">Select</span>
-                        </button>
-                        <button id="deselectPatternBtn" title="Deselect files matching pattern"
-                            class="apex-button text-xs apex-button-compact">
-                            <i data-lucide="x-circle"></i>
-                            <span class="button-hover-text">Deselect</span>
-                        </button>
+
+
+                    <div class="integrated-input-group">
+                        <input type="text" id="patternInput" placeholder="Pattern select (e.g. *.ts)"
+                            class="integrated-input !text-xs">
+                        <button id="selectPatternBtn" title="Select by pattern" class="integrated-add-button include"><i
+                                data-lucide="check-circle-2"></i></button>
+                        <button id="deselectPatternBtn" title="Deselect by pattern"
+                            class="integrated-add-button exclude"><i data-lucide="x-circle"></i></button>
                     </div>
-                    <!-- Size Selection Row -->
-                    <h4 class="text-xs font-semibold text-gray-400 uppercase mb-2 mt-3">Size Selection</h4>
-                    <div class="flex flex-wrap gap-2 mb-2 items-center">
+
+                    <h4 class="text-xs font-semibold text-gray-400 uppercase mb-0 mt-1">Filter & Utils</h4>
+
+                    <div class="flex gap-2 items-center">
+                        <div class="quantum-input-container flex-grow">
+                            <input type="number" id="sizeSelectThresholdInput" placeholder="Size (KB)"
+                                class="quantum-input !text-xs" min="0" step="10">
+                            <span class="unit-label">KB</span>
+                        </div>
                         <button id="selectLargerBtn" title="Select files LARGER than size"
-                            class="apex-button text-xs apex-button-compact"><i data-lucide="scaling"></i></button>
+                            class="apex-button apex-button-compact"><i data-lucide="arrow-up-circle"></i></button>
                         <button id="selectSmallerBtn" title="Select files SMALLER than size"
-                            class="apex-button text-xs apex-button-compact"><i data-lucide="shrink"></i></button>
-                        <input type="number" id="sizeSelectThresholdInput" placeholder="Size"
-                            class="apex-input text-xs h-8 flex-grow w-16" min="0" step="10">
-                        <span class="text-xs text-gray-400">KB</span>
-                    </div>
-                    <!-- Clean Up Selection Row -->
-                    <div class="flex flex-wrap gap-2 mb-2">
-                        <button id="deselectEmptyBtn" title="Deselect files with size 0 Bytes"
-                            class="apex-button text-xs w-full justify-start">
-                            <i data-lucide="file-x" class="w-4 h-4 mr-1"></i><span>Deselect Empty Files</span>
+                            class="apex-button apex-button-compact"><i data-lucide="arrow-down-circle"></i></button>
+                        <button id="deselectEmptyBtn" title="Deselect empty files"
+                            class="apex-button apex-button-compact">
+                            <i data-lucide="filter-x"></i>
+                        </button>
+                        <button id="copyPathsBtn" title="Copy selected paths" class="apex-button apex-button-compact">
+                            <i data-lucide="clipboard-list"></i>
                         </button>
                     </div>
-                    <!-- Copy Paths Button -->
-                    <div class="flex flex-wrap gap-2">
-                        <button id="copyPathsBtn" title="Copy paths of selected files"
-                            class="apex-button text-xs w-full justify-start">
-                            <i data-lucide="clipboard-list" class="w-4 h-4 mr-1"></i><span>Copy Selected Paths</span>
-                        </button>
-                    </div>
+
                 </div>
+
             </div>
             <div class="pane-footer">
                 <button id="toggleShowExcludedBtn" class="apex-button text-xs w-full justify-start"
