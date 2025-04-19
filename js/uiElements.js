@@ -185,3 +185,6 @@ export const savePromptTemplateBtn = document.getElementById('savePromptTemplate
 export const updatePromptTemplateBtn = document.getElementById('updatePromptTemplateBtn');
 export const deletePromptTemplateBtn = document.getElementById('deletePromptTemplateBtn');
 export const promptVariableInputsDiv = document.getElementById('promptVariableInputs');
+// Variable Reference Elements
+export const toggleVariableReferenceBtn = document.getElementById('toggleVariableReferenceBtn');
+export const variableReferenceContent = document.getElementById('variableReferenceContent');

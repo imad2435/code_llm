@@ -8,23 +8,64 @@ import { showTemporaryFeedback, showElement, hideElement } from './helpers.js';
 const builtInTemplates = {
     'builtin_basic_analysis': {
         name: "[Built-in] Basic Analysis",
-        content: `Analyze the following code context:\n\n\`\`\`\n{CODE_OUTPUT}\n\`\`\`\n\nWhat is its main purpose and primary functionality?`
+        content: `Analyze the following code context:
+
+Code Context:
+\`\`\`
+{CODE_OUTPUT}
+\`\`\`
+
+Task: What is the main purpose and primary functionality of this code? Be concise.`
     },
     'builtin_bug_hunt': {
         name: "[Built-in] Bug Hunt",
-        content: `Review the provided code context for potential bugs, focusing on the area described below:\n\nFocus Area: {FOCUS_AREA}\n\nCode Context:\n\`\`\`\n{CODE_OUTPUT}\n\`\`\`\nPlease list any potential bugs, errors, or logical flaws found.`
+        content: `Review the provided code context for potential bugs, focusing on the area described below.
+
+Focus Area: {FOCUS_AREA: Describe the specific area, e.g., "user authentication"}
+
+Code Context:
+\`\`\`
+{CODE_OUTPUT}
+\`\`\`
+
+Task: Please list any potential bugs, errors, or logical flaws found related to the focus area. Explain why they are issues.`
     },
     'builtin_refactoring': {
         name: "[Built-in] Refactoring Suggestions",
-        content: `Suggest refactoring improvements for the following code snippet(s):\n\n\`\`\`\n{CODE_OUTPUT}\n\`\`\`\nExplain the benefits of your suggestions, focusing on readability, performance, or maintainability.`
+        content: `Suggest refactoring improvements for the following code snippet(s).
+
+Focus Area (Optional): {FOCUS_AREA: e.g., "improve readability", "optimize performance"}
+
+Code Context:
+\`\`\`
+{CODE_OUTPUT}
+\`\`\`
+
+Task: Explain the benefits of your suggestions, focusing on readability, performance, or maintainability.`
     },
     'builtin_qa': {
         name: "[Built-in] Question Answering",
-        content: `Based *only* on the code context provided below, answer the following question.\n\nCode Context:\n\`\`\`\n{CODE_OUTPUT}\n\`\`\`\n\nQuestion: {USER_QUESTION}`
+        content: `Based *only* on the code context provided below, answer the following question accurately and concisely. If the answer is not present in the context, state that explicitly.
+
+Code Context:
+\`\`\`
+{CODE_OUTPUT}
+\`\`\`
+
+Question: {USER_QUESTION: Your specific question about the code}`
     },
     'builtin_explanation': {
         name: "[Built-in] Code Explanation",
-        content: `Explain the following code snippet(s):\n\n\`\`\`\n{CODE_OUTPUT}\n\`\`\`\nDescribe what the code does, how it works, and its purpose within the larger project if possible.`
+        content: `Explain the following code snippet(s).
+
+Focus Area (Optional): {FOCUS_AREA: e.g., "the main export function", "the Button component"}
+
+Code Context:
+\`\`\`
+{CODE_OUTPUT}
+\`\`\`
+
+Task: Describe what the code does, how it works, and its purpose within the larger project if possible.`
     }
 };
 
@@ -62,6 +103,9 @@ function setupPromptStudioEventListeners() {
     if (ui.promptTemplateEditor) {
         // Add listener to detect changes and potentially invalidate selection if built-in is modified
         ui.promptTemplateEditor.addEventListener('input', handleEditorInput);
+    }
+    if (ui.toggleVariableReferenceBtn && ui.variableReferenceContent) { // New Listener
+        ui.toggleVariableReferenceBtn.addEventListener('click', handleToggleVariableReference);
     }
 }
 
@@ -238,54 +282,6 @@ function parseTemplateForVariables(templateContent) {
     return Array.from(matches);
 }
 
-/**
- * Renders input fields for variables found in the current template.
- * @param {string} templateContent - The content of the prompt template.
- */
-function renderDynamicVariableInputs(templateContent) {
-    if (!ui.promptVariableInputsDiv) return;
-
-    const variables = parseTemplateForVariables(templateContent);
-    const currentValues = getState().promptTemplateVariables;
-    ui.promptVariableInputsDiv.innerHTML = ''; // Clear previous inputs
-
-    if (variables.length === 0) {
-        hideElement(ui.promptVariableInputsDiv);
-        return;
-    }
-
-    const heading = document.createElement('h4');
-    heading.textContent = 'Template Inputs';
-    ui.promptVariableInputsDiv.appendChild(heading);
-
-
-    variables.sort().forEach(varName => {
-        const groupDiv = document.createElement('div');
-        groupDiv.className = 'dynamic-input-group mb-3'; // Added margin
-
-        const label = document.createElement('label');
-        label.htmlFor = `prompt-var-${varName}`;
-        label.className = 'config-label block text-sm font-medium text-[--text-secondary] mb-1'; // Adjusted classes
-        label.textContent = `${varName.replace(/_/g, ' ')}:`; // Make label more readable
-        groupDiv.appendChild(label);
-
-        const input = document.createElement('input');
-        input.type = 'text'; // Default to text, could be textarea later if needed
-        input.id = `prompt-var-${varName}`;
-        input.className = 'apex-input w-full'; // Use existing input style
-        input.dataset.variableName = varName;
-        input.value = currentValues[varName] || ''; // Restore previous value if exists
-        input.placeholder = `Value for {${varName}}`;
-
-        // Update state on input change
-        input.addEventListener('input', handleVariableInputChange);
-
-        groupDiv.appendChild(input);
-        ui.promptVariableInputsDiv.appendChild(groupDiv);
-    });
-
-    showElement(ui.promptVariableInputsDiv);
-}
 
 /**
  * Updates the state when a dynamic variable input changes.
@@ -513,4 +509,94 @@ function getMainLanguages(processedFilesData) {
         .sort(([, countA], [, countB]) => countB - countA);
 
     return sortedLangs.slice(0, 3).map(([lang]) => lang).join(', ') || 'N/A';
+}
+
+// --- Variable Reference Toggle ---
+
+/**
+ * Handles toggling the visibility of the variable reference section.
+ */
+function handleToggleVariableReference() {
+    if (!ui.variableReferenceContent || !ui.toggleVariableReferenceBtn) return;
+
+    const isHidden = ui.variableReferenceContent.classList.toggle('hidden');
+    ui.toggleVariableReferenceBtn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+    const icon = ui.toggleVariableReferenceBtn.querySelector('i[data-lucide]');
+    if (icon) {
+        icon.setAttribute('data-lucide', isHidden ? 'chevron-down' : 'chevron-up');
+        if (typeof lucide !== 'undefined') {
+            try { lucide.createIcons({ nodes: [icon] }); } catch (e) { console.error("Lucide error toggling reference icon:", e); }
+        }
+    }
+}
+
+
+// --- Refined renderDynamicVariableInputs ---
+
+/**
+ * Renders input fields for variables found in the current template,
+ * using more descriptive labels/placeholders for common variables.
+ * @param {string} templateContent - The content of the prompt template.
+ */
+function renderDynamicVariableInputs(templateContent) {
+    if (!ui.promptVariableInputsDiv) return;
+
+    const variables = parseTemplateForVariables(templateContent);
+    const currentValues = getState().promptTemplateVariables;
+    ui.promptVariableInputsDiv.innerHTML = ''; // Clear previous inputs
+
+    if (variables.length === 0) {
+        hideElement(ui.promptVariableInputsDiv);
+        return;
+    }
+
+    const heading = document.createElement('h4');
+    heading.textContent = 'Template Inputs';
+    // Add some styling to the heading for better separation
+    heading.className = 'text-xs font-semibold text-[--text-secondary] uppercase tracking-wider mb-3';
+    ui.promptVariableInputsDiv.appendChild(heading);
+
+    // Define descriptive hints for common variables
+    const commonVarHints = {
+        USER_QUESTION: "Your specific question about the code",
+        FOCUS_AREA: "e.g., 'auth logic', 'database queries'",
+        TASK_DESCRIPTION: "Describe the overall task for the LLM",
+        OUTPUT_FORMAT_REQUEST: "e.g., 'Provide answer in Markdown list'",
+    };
+
+    variables.sort().forEach(varName => {
+        const groupDiv = document.createElement('div');
+        groupDiv.className = 'dynamic-input-group mb-3'; // Existing margin is fine
+
+        const label = document.createElement('label');
+        label.htmlFor = `prompt-var-${varName}`;
+        label.className = 'config-label block text-sm font-medium text-[--text-primary] mb-1'; // Slightly more prominent label
+        label.textContent = `${varName.replace(/_/g, ' ')}:`;
+        groupDiv.appendChild(label);
+
+        // Determine input type: Use textarea for specific variables
+        const useTextarea = ['USER_QUESTION', 'TASK_DESCRIPTION', 'FOCUS_AREA'].includes(varName);
+        const inputElement = document.createElement(useTextarea ? 'textarea' : 'input');
+
+        inputElement.id = `prompt-var-${varName}`;
+        // Apply base class and conditional textarea class
+        inputElement.className = `apex-input w-full ${useTextarea ? 'apex-textarea' : ''}`;
+        inputElement.dataset.variableName = varName;
+        inputElement.value = currentValues[varName] || ''; // Restore previous value
+        inputElement.placeholder = commonVarHints[varName] || `Value for {${varName}}`;
+
+        if (useTextarea) {
+            inputElement.rows = 3; // Sensible default row count for textarea
+            inputElement.style.minHeight = '60px'; // Ensure minimum height
+        } else {
+            inputElement.type = 'text'; // Explicitly set type for input
+        }
+
+        inputElement.addEventListener('input', handleVariableInputChange);
+
+        groupDiv.appendChild(inputElement);
+        ui.promptVariableInputsDiv.appendChild(groupDiv);
+    });
+
+    showElement(ui.promptVariableInputsDiv);
 }
