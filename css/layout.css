@@ -24,9 +24,16 @@
     border: 1px solid var(--border-primary);
     box-shadow: 0 0 20px rgba(0, 0, 0, 0.2), 0 0 40px var(--accent-glow);
     cursor: pointer;
-    transition: all 0.3s ease;
+    /* Transition for hover AND drag-over effects */
+    transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        box-shadow 0.25s ease-out,
+        border-color 0.25s ease-out;
     text-align: center;
     padding: 2rem;
+    position: relative;
+    /* Needed for absolute particle container */
+    overflow: hidden;
+    /* Keep particles inside */
 }
 
 #inputPortal:hover {
@@ -35,8 +42,10 @@
 }
 
 #inputPortal.dragging-over {
-    transform: scale(1.05);
-    box-shadow: 0 0 35px rgba(0, 0, 0, 0.4), 0 0 70px var(--accent-glow);
+    /* Combine scaling with subtle perspective/rotation */
+    transform: scale(1.04) perspective(600px) rotateX(1.5deg);
+    box-shadow: 0 0 35px rgba(0, 0, 0, 0.3), 0 0 80px var(--accent-glow);
+    /* Enhanced glow */
     border-color: var(--accent-primary);
 }
 
@@ -75,7 +84,8 @@
     padding: 1rem;
     gap: 0;
     box-sizing: border-box;
-    align-items: stretch; /* Ensure panes stretch vertically */
+    align-items: stretch;
+    /* Ensure panes stretch vertically */
 }
 
 #appContainer.visible {
@@ -221,5 +231,5 @@ body.resizing-vertical {
 }
 
 body.resizing-vertical * {
-    pointer-events: none; 
+    pointer-events: none;
 }
