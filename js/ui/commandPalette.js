@@ -415,18 +415,25 @@ export function openPalette() {
         console.error("Command Palette Modal element not found in openPalette!");
         return;
     }
-    if (isOpen) {
-        return;
-    }
+    if (isOpen) return;
+
     console.log("Opening Command Palette");
-    defineCommands();
+    defineCommands(); // Refresh commands available
     isOpen = true;
-    ui.commandPaletteModal.classList.remove('hidden');
+
+    // --- Use modal-visible class ---
+    ui.commandPaletteModal.classList.add('modal-visible');
+    // --- End Class Toggle ---
+
     ui.commandPaletteInput.value = '';
-    filterCommands('');
-    renderResults();
-    ui.commandPaletteInput.focus();
-    selectedIndex = -1;
+    filterCommands(''); // Start with all commands
+    renderResults();    // Render initial results
+    selectedIndex = -1; // Reset selection
+
+    // Focus after a potential animation frame
+    requestAnimationFrame(() => {
+        ui.commandPaletteInput.focus();
+    });
 }
 
 /**
@@ -434,15 +441,23 @@ export function openPalette() {
  */
 function closePalette() {
     if (!ui.commandPaletteModal || !isOpen) return;
+
     if (isInlinePromptActive) {
-        renderResults();
+        const activeItem = document.querySelector('.command-palette-item.inline-prompt-active');
+        if (activeItem) restoreListItem(activeItem);
         isInlinePromptActive = false;
     }
+
     console.log("Closing Command Palette");
     isOpen = false;
-    ui.commandPaletteModal.classList.add('hidden');
+
+    // --- Use modal-visible class ---
+    ui.commandPaletteModal.classList.remove('modal-visible');
+    // --- End Class Toggle ---
+
+    // Reset state after potential animation (or immediately)
     ui.commandPaletteInput.value = '';
-    ui.commandPaletteResults.innerHTML = '';
+    ui.commandPaletteResults.innerHTML = ''; // Clear results visually
     selectedIndex = -1;
     filteredCommands = [];
 }
