@@ -13,6 +13,7 @@ const panelButtonMap = {
     'extensionFiltersBtn': 'panelExtensionFilters',
     'defaultSelectionBtn': 'panelDefaultSelection',
     'sizeOptimizerBtn': 'panelSizeOptimizer',
+    'promptStudioBtn': 'panelPromptStudio', // New entry
 };
 
 /**

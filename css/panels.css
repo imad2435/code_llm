@@ -148,3 +148,24 @@
     grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
     gap: 0.75rem;
 }
+
+/* Prompt Studio Panel Specifics */
+#panelPromptStudio .config-panel-content {
+    display: flex;
+    flex-direction: column;
+}
+
+#promptTemplateEditor {
+    flex-grow: 1;
+    /* Allow editor to take space */
+    min-height: 150px;
+    /* Ensure decent minimum height */
+}
+
+#promptVariableInputs h4 {
+    margin-bottom: 0.75rem;
+}
+
+#promptVariableInputs .dynamic-input-group {
+    margin-bottom: 0.75rem;
+}

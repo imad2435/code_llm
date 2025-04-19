@@ -448,7 +448,7 @@ export function invertSelection() {
     checkboxes.forEach(cb => {
         // We only toggle the main checked state, leave indexOnly as is for now
         cb.checked = !cb.checked;
-        cb.indeterminate = false; // Clear indeterminate state on explicit toggle
+        cb.indeterminate = false;
         const li = cb.closest('li.file-node');
         if (li) {
             li.classList.toggle('file-selected', cb.checked);
@@ -464,8 +464,8 @@ export function invertSelection() {
         // Update parent states starting from files that *might* have changed parent status
         const fileCheckboxes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node) > input.file-checkbox:not(:disabled)');
         fileCheckboxes.forEach(updateParentCheckboxState);
-        updateAllExtensionCardStates(); // Update extension filter cards
-        updateVisualization(); // Update visualizer if open
+        updateAllExtensionCardStates();
+        updateVisualization();
         console.log("Selection inversion complete.");
     } else {
         console.log("No eligible files found to invert selection.");
@@ -481,17 +481,175 @@ export async function copySelectedPaths() {
     // For simplicity, assuming copyToClipboard is accessible (e.g., imported in eventListeners)
     const { copyToClipboard } = await import('../core/clipboardDownload.js');
 
-    const selectedFiles = getSelectedFiles(); // Uses the existing function in this module
+    const selectedFiles = getSelectedFiles();
     if (selectedFiles.length === 0) {
         console.log("No files selected to copy paths.");
-        return Promise.resolve("No paths copied"); // Indicate no action needed for echo
+        return Promise.resolve("No paths copied");
     }
     const paths = selectedFiles.map(f => f.path).sort().join('\n');
     return copyToClipboard(paths)
-        .then(() => "Selected Paths Copied") // Message for echo
+        .then(() => "Selected Paths Copied")
         .catch(err => {
             console.error("Failed to copy paths:", err);
-            alert('Failed to copy paths automatically.'); // Fallback
-            return "Error Copying Paths"; // Error message for echo
+            alert('Failed to copy paths automatically.');
+            return "Error Copying Paths";
         });
+}
+
+/**
+ * Selects all files EXCEPT those matching default common exclusion patterns.
+ */
+export function selectInverseCommonExclusions() {
+    if (!ui.directoryStructureDiv) return;
+    console.log("Selecting all except common exclusions...");
+
+    // Hardcoded common patterns for this specific action
+    // Note: This doesn't read from the UI toggles, it uses a fixed common list.
+    const commonPatterns = [
+        ".git/", ".idea/", ".vscode/", "node_modules/",
+        "vendor/", "__pycache__/", "target/", "build/", "dist/"
+    ];
+
+    const checkboxes = ui.directoryStructureDiv.querySelectorAll('li:not(.excluded-node) > input.file-checkbox:not(:disabled)');
+    let changed = false;
+
+    checkboxes.forEach(cb => {
+        try {
+            const fileData = JSON.parse(cb.value);
+            const path = fileData.path;
+            let shouldBeExcluded = false;
+            for (const pattern of commonPatterns) {
+                if (utilMatchesPattern(path, pattern)) {
+                    shouldBeExcluded = true;
+                    break;
+                }
+            }
+
+            const targetState = !shouldBeExcluded;
+
+            if (cb.checked !== targetState) {
+                cb.checked = targetState;
+                cb.indeterminate = false;
+                const li = cb.closest('li.file-node');
+                if (li) {
+                    li.classList.toggle('file-selected', cb.checked);
+                    const indexOnlyCb = li.querySelector('.index-only-checkbox');
+                    if (indexOnlyCb) indexOnlyCb.disabled = !cb.checked;
+                }
+                changed = true;
+            }
+        } catch (e) {
+            console.error("Error during inverse common selection:", e, cb.value);
+        }
+    });
+
+    if (changed) {
+        // Update parent states starting from files that *might* have changed parent status
+        const fileCheckboxes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node) > input.file-checkbox:not(:disabled)');
+        fileCheckboxes.forEach(updateParentCheckboxState);
+        updateAllExtensionCardStates();
+        updateVisualization();
+        console.log("Inverse common exclusion selection complete.");
+    } else {
+        console.log("No changes made by inverse common exclusion selection.");
+    }
+}
+
+/**
+ * Selects files based on size comparison.
+ * @param {'greater' | 'less'} comparison - Whether to select files 'greater' or 'less' than the size.
+ * @param {number} sizeKB - The size threshold in KB.
+ * @returns {number} Count of files whose selection state changed.
+ */
+export function selectFilesBySize(comparison, sizeKB) {
+    if (!ui.directoryStructureDiv || isNaN(sizeKB) || sizeKB < 0) return 0;
+    console.log(`Selecting files ${comparison} than ${sizeKB} KB...`);
+    const sizeBytes = sizeKB * 1024;
+    const checkboxes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node) > input.file-checkbox:not(:disabled)');
+    let changedCount = 0;
+
+    checkboxes.forEach(cb => {
+        try {
+            const fileData = JSON.parse(cb.value);
+            const fileSize = fileData.size || 0;
+            let shouldBeSelected = false;
+
+            if (comparison === 'greater' && fileSize > sizeBytes) {
+                shouldBeSelected = true;
+            } else if (comparison === 'less' && fileSize < sizeBytes) {
+                shouldBeSelected = true;
+            }
+
+            if (cb.checked !== shouldBeSelected) {
+                cb.checked = shouldBeSelected;
+                cb.indeterminate = false;
+                const li = cb.closest('li.file-node');
+                if (li) {
+                    li.classList.toggle('file-selected', cb.checked);
+                    const indexOnlyCb = li.querySelector('.index-only-checkbox');
+                    if (indexOnlyCb) indexOnlyCb.disabled = !cb.checked;
+                }
+                changedCount++;
+            }
+        } catch (e) {
+            console.error("Error during size selection:", e, cb.value);
+        }
+    });
+
+    if (changedCount > 0) {
+        const fileCheckboxes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node) > input.file-checkbox:not(:disabled)');
+        fileCheckboxes.forEach(updateParentCheckboxState);
+        updateAllExtensionCardStates();
+        updateVisualization();
+        console.log(`Size selection complete. Changed ${changedCount} file(s).`);
+    } else {
+        console.log("No files matched the size criteria for selection change.");
+    }
+    return changedCount;
+}
+
+/**
+ * Deselects any currently selected files with a size of 0 bytes.
+ * @returns {number} Count of files deselected.
+ */
+export function deselectEmptyFiles() {
+    if (!ui.directoryStructureDiv) return 0;
+    console.log("Deselecting empty files...");
+    const checkboxes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node) > input.file-checkbox:checked:not(:disabled)'); // Only check selected files
+    let changedCount = 0;
+
+    checkboxes.forEach(cb => {
+        try {
+            const fileData = JSON.parse(cb.value);
+            const fileSize = fileData.size || 0;
+
+            if (fileSize === 0) {
+                cb.checked = false; // Deselect if empty
+                cb.indeterminate = false;
+                const li = cb.closest('li.file-node');
+                if (li) {
+                    li.classList.toggle('file-selected', false);
+                    const indexOnlyCb = li.querySelector('.index-only-checkbox');
+                    if (indexOnlyCb) {
+                        indexOnlyCb.checked = false;
+                        indexOnlyCb.disabled = true;
+                    }
+                }
+                changedCount++;
+            }
+        } catch (e) {
+            console.error("Error during empty file deselection:", e, cb.value);
+        }
+    });
+
+    if (changedCount > 0) {
+        const fileCheckboxes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node) > input.file-checkbox:not(:disabled)');
+        fileCheckboxes.forEach(updateParentCheckboxState);
+        updateAllExtensionCardStates();
+        updateVisualization();
+        console.log(`Empty file deselection complete. Deselected ${changedCount} file(s).`);
+    } else {
+        console.log("No selected empty files found to deselect.");
+    }
+    return changedCount;
 }

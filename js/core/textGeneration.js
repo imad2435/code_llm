@@ -8,6 +8,7 @@ import { getLanguageHint, formatBytes, stripComments, basicMinify, calculateToke
 import { showLoading, updateLoadingMessage, hideLoading } from '../ui/loading.js';
 import { getState, setState } from '../state.js';
 import { updateVisualization } from '../ui/visualizer.js';
+import { getFinalPromptOutput } from '../ui/promptStudio.js'; // New import
 
 /**
  * Adds line numbers to each line of the given text.
@@ -380,32 +381,46 @@ export async function handleGenerateText() {
         updateLoadingMessage("Formatting output...");
         await new Promise(resolve => setTimeout(resolve, 50));
 
-        const { formattedText, processedFilesData } = formatRepoContents(contentsWithFlags, options, updateTokenCountUI);
+        // 1. Generate the core code context (without wrapping)
+        const { formattedText: codeOutput, processedFilesData } = formatRepoContents(contentsWithFlags, options, updateTokenCountUI);
 
+        // Update state with processed data *before* wrapping
         setState({ latestProcessedContents: processedFilesData.filter(f => !contentsWithFlags.find(cf => cf.path === f.path)?.indexOnly) });
 
+        // 2. Apply prompt template wrapping (if active)
+        updateLoadingMessage("Applying prompt template...");
+        await new Promise(resolve => setTimeout(resolve, 50));
+        const finalOutputText = await getFinalPromptOutput(codeOutput); // Use await if getFinalPromptOutput becomes async
+
+        // 3. Update the editor with the FINAL output
         if (editor) {
-            editor.setValue(formattedText);
+            // Ensure we use finalOutputText here
+            editor.setValue(finalOutputText);
+            const { activePromptTemplateId } = getState();
             let editorLang = 'plaintext';
-            if (options.includeIndex) {
-                switch (options.indexFormat) {
-                    case 'Markdown': editorLang = 'markdown'; break;
-                    case 'JSON': editorLang = 'json'; break;
-                    case 'Tree': case 'List':
-                    default: editorLang = 'plaintext'; break;
-                }
-                if (options.wrapCodeBlocks) editorLang = 'markdown';
+            if (activePromptTemplateId) {
+                editorLang = 'markdown';
+            } else if (options.includeIndex && options.indexFormat === 'Markdown') {
+                editorLang = 'markdown';
+            } else if (options.includeIndex && options.indexFormat === 'JSON') {
+                editorLang = 'json';
+            } else if (options.wrapCodeBlocks) {
+                editorLang = 'markdown';
             }
             monaco.editor.setModelLanguage(editor.getModel(), editorLang);
             editor.revealLine(1);
         } else if (ui.monacoEditorContainer) {
-            ui.monacoEditorContainer.textContent = formattedText;
+            // Ensure we use finalOutputText here
+            ui.monacoEditorContainer.textContent = finalOutputText;
         }
 
-        updateCharLineCountUI(formattedText);
-        checkTokenLimit();
+        // 4. Update counts based on FINAL output and check limit
+        updateCharLineCountUI(finalOutputText);
+        checkTokenLimit(finalOutputText); // Pass the final text to check limit
 
-        if (formattedText && !formattedText.startsWith("❌ Error:")) {
+        // Check if the final output is valid before enabling buttons
+        // Use finalOutputText here instead of formattedText
+        if (finalOutputText && !finalOutputText.startsWith("❌ Error:")) {
             setButtonDisabledState(ui.copyButton, false);
             setButtonDisabledState(ui.downloadButton, false);
             updateVisualization();
@@ -454,18 +469,30 @@ function updateCharLineCountUI(text) {
 }
 
 /**
- * Checks if the current token count exceeds the user-defined limit and updates the warning display.
+* Checks if the final output token count exceeds the user-defined limit and updates the warning display.
+ * @param {string} [finalOutputText] - Optional. The final text after templating. If not provided, uses the code-only count from UI.
  */
-export function checkTokenLimit() {
+export function checkTokenLimit(finalOutputText = null) {
     const limitInput = ui.tokenLimitInput;
     const warningDiv = ui.tokenLimitWarningDiv;
     if (!limitInput || !warningDiv) return;
 
     const limit = limitInput.value ? parseInt(limitInput.value, 10) : 0;
-    const currentTokens = ui.tokenCountDiv?.dataset?.count ? parseInt(ui.tokenCountDiv.dataset.count, 10) : 0;
+    let tokensToCheck = 0;
 
-    if (!isNaN(limit) && limit > 0 && !isNaN(currentTokens) && currentTokens > 0 && currentTokens > limit) {
-        warningDiv.textContent = `⚠️ Limit Exceeded (${limit.toLocaleString()})`;
+    if (finalOutputText !== null) {
+        // Calculate tokens based on the final output provided
+        tokensToCheck = calculateTokens(finalOutputText);
+        // Optionally update a secondary display or log this value
+        // console.log(`Final output tokens for limit check: ${tokensToCheck}`);
+    } else {
+        // Fallback to the code-only token count displayed in the UI
+        tokensToCheck = ui.tokenCountDiv?.dataset?.count ? parseInt(ui.tokenCountDiv.dataset.count, 10) : 0;
+    }
+
+
+    if (!isNaN(limit) && limit > 0 && !isNaN(tokensToCheck) && tokensToCheck > 0 && tokensToCheck > limit) {
+        warningDiv.textContent = `⚠️ Output Limit Exceeded (${limit.toLocaleString()})`;
         showElement(warningDiv);
     } else {
         hideElement(warningDiv);

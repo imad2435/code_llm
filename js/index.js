@@ -1,6 +1,11 @@
-/* eslint-disable no-undef */
-// File: code_llm/js/index.js
-
+// --- New Block [1] --- 
+// Line: 12 ~ 102 (Original File)
+import { initializeDefaultExtensions } from './config/defaultExtensions.js';
+import { getState, setState } from './state.js';
+import { initializeChangelog } from './ui/changelog.js';
+import { initializeVisualizer } from './ui/visualizer.js';
+import { initializeResizablePanes, resetPaneLayout } from './ui/resizablePanes.js';
+import { initializeCommandPalette } from './ui/commandPalette.js';
 import { setupEventListeners, updateToggleShowExcludedButton } from './handlers/eventListeners.js';
 import { setupPanelControls } from './ui/panels.js';
 import { populatePresetDropdown } from './config/presets.js';
@@ -9,48 +14,56 @@ import { resetOutputArea, hideElement } from './ui/helpers.js';
 import { hideAppUI } from './ui/loading.js';
 import * as ui from './uiElements.js';
 import { handleResetSettings } from './config/settings.js';
-import { initializeDefaultExtensions } from './config/defaultExtensions.js';
-import { getState, setState } from './state.js';
-import { initializeChangelog } from './ui/changelog.js';
-import { initializeVisualizer } from './ui/visualizer.js';
-import { initializeResizablePanes } from './ui/resizablePanes.js';
-import { initializeCommandPalette } from './ui/commandPalette.js';
+import { initializePromptStudio } from './ui/promptStudio.js'; // New Import
+
 
 document.addEventListener('DOMContentLoaded', function () {
     console.log("ApexUI Initializing...");
 
     hideAppUI();
 
+    // Initial Setup Calls
     setupEventListeners();
     setupPanelControls();
-
     populatePresetDropdown();
     renderCustomPatterns();
-
     initializeDefaultExtensions();
     initializeChangelog();
     initializeVisualizer();
     initializeResizablePanes();
     initializeCommandPalette();
+    initializePromptStudio(); // New call
 
     try {
         console.log("Applying default settings on load...");
-        handleResetSettings();
+        handleResetSettings(); // Resets form values, state for exclusions etc.
         console.log("Default settings applied.");
     } catch (e) {
         console.error("Error applying default settings on load:", e);
     }
 
+    // Set initial UI states based on default settings
     try {
         updateToggleShowExcludedButton(getState().showExcludedFiles);
     } catch (e) { console.error("Error setting initial toggle button state:", e); }
 
     resetOutputArea();
 
+    // Initial visibility state adjustments
     hideElement(ui.generateTextButton);
     hideElement(ui.treeControlsDiv);
     hideElement(ui.versionInfoBtn);
+    if (ui.paneVisualizer) hideElement(ui.toggleVizPaneBtn);
 
+    // Apply Default Layout AFTER other initializations
+    try {
+        resetPaneLayout(); // Explicitly set initial layout
+        console.log("Initial pane layout applied.");
+    } catch (e) {
+        console.error("Error applying initial pane layout:", e);
+    }
+
+    // Render Icons
     if (typeof lucide !== 'undefined') {
         try {
             console.log("Rendering initial Lucide icons...");
@@ -62,6 +75,7 @@ document.addEventListener('DOMContentLoaded', function () {
         console.warn("'lucide' library not found. Icons will not be rendered.");
     }
 
+    // Monaco Editor Initialization
     if (ui.monacoEditorContainer && typeof require !== 'undefined') {
         require.config({ paths: { 'vs': 'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs' } });
         window.require(['vs/editor/editor.main'], function () {

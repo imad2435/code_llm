@@ -309,6 +309,35 @@ export function exportConfigToFile() {
         // showTemporaryFeedback(someButtonElement, 'Config Exported!', 1500); // Need a suitable element for feedback
     } catch (error) {
         console.error("Error exporting configuration:", error);
-        displayError("Could not export configuration.", error); // Assuming displayError is available
+        displayError("Could not export configuration.", error);
+    }
+}
+
+/**
+ * Sets the maximum file size filter value and updates the UI/triggers refilter.
+ * @param {number|null} sizeKB - The maximum size in KB, or null/empty to clear.
+ */
+export function setMaxFileSizeKB(sizeKB) {
+    const value = (sizeKB === null || sizeKB === undefined || sizeKB === '') ? '' : parseInt(sizeKB, 10);
+
+    if (isNaN(value) || value < 0) {
+        console.warn(`Invalid max file size provided: ${sizeKB}`);
+        return false;
+    }
+
+    if (ui.maxSizeInput) {
+        const oldValue = ui.maxSizeInput.value;
+        const newValueString = value === '' ? '' : String(value);
+        if (oldValue !== newValueString) {
+            ui.maxSizeInput.value = newValueString;
+            // Trigger change event to update UI state and potentially refilter
+            ui.maxSizeInput.dispatchEvent(new Event('change', { bubbles: true }));
+            console.log(`Max file size filter set to: ${value === '' ? 'None' : value + ' KB'}`);
+            return true;
+        }
+        return false;
+    } else {
+        console.error("Max size input element not found.");
+        return false;
     }
 }

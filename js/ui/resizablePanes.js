@@ -124,9 +124,9 @@ export function resetPaneLayout() {
     const visualizer = document.getElementById('pane-visualizer');
 
     const defaultBasis = {
-        navigator: '28%',
-        command: '18%',
-        preview: '28%',
+        navigator: '32%',
+        command: '10%',
+        preview: '32%',
         visualizerVisible: '25%',
         visualizerHidden: '0%'
     };
