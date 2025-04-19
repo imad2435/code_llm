@@ -276,31 +276,34 @@ function toggleVersionDetails(entryElement, forceExpand = false) {
  * Opens the changelog modal.
  */
 export function openChangelogModal() {
-    console.log(">>> openChangelogModal called"); // Log: Function entry
+    console.log(">>> openChangelogModal called");
     if (!ui.changelogModal) {
         console.error("openChangelogModal: Changelog modal element not found!");
         return;
     }
+    // Ensure changelog content is built if needed
     if (!isChangelogBuilt) {
         buildChangelog();
     }
-    ui.changelogModal.classList.remove('hidden');
 
+    // --- Only toggle the class ---
+    ui.changelogModal.classList.add('modal-visible');
+    // --- End Class Toggle ---
+
+    // Focus and version logic remains
     const currentLatestVersion = changelogData.length > 0 ? changelogData[0].version : null;
-
     if (ui.versionInfoBtn) {
         ui.versionInfoBtn.classList.remove('has-new-indicator');
         if (currentLatestVersion) {
-            try {
-                localStorage.setItem(LAST_VIEWED_VERSION_KEY, currentLatestVersion);
-                console.log(`Stored last viewed version: ${currentLatestVersion}`);
-            } catch (e) {
-                console.error("Failed to save last viewed version to localStorage:", e);
-            }
+            try { localStorage.setItem(LAST_VIEWED_VERSION_KEY, currentLatestVersion); }
+            catch (e) { console.error("Failed to save last viewed version:", e); }
         }
     }
 
-    ui.changelogCloseBtn?.focus();
+    // Request focus slightly after transition starts potentially
+    requestAnimationFrame(() => {
+        if (ui.changelogCloseBtn) ui.changelogCloseBtn.focus();
+    });
 }
 
 /**
@@ -308,7 +311,9 @@ export function openChangelogModal() {
  */
 export function closeChangelogModal() {
     if (ui.changelogModal) {
-        ui.changelogModal.classList.add('hidden');
+        // --- Use modal-visible class ---
+        ui.changelogModal.classList.remove('modal-visible');
+        // --- End Class Toggle ---
     }
 }
 
