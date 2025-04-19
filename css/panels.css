@@ -151,8 +151,11 @@
 
 /* Prompt Studio Panel Specifics */
 #panelPromptStudio .config-panel-content {
+    /* Ensure flex settings for proper layout */
     display: flex;
     flex-direction: column;
+    flex-grow: 1;
+    /* Allow content to fill panel height */
 }
 
 #promptTemplateEditor {

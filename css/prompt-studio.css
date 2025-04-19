@@ -1,0 +1,207 @@
+/* css/prompt-studio.css */
+
+/* Custom Dropdown Styles */
+.prompt-studio-custom-select-wrapper {
+    position: relative;
+    margin-bottom: 0.75rem;
+    /* Match apex-select margin */
+}
+
+.prompt-studio-select-display {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-primary);
+    color: var(--text-primary);
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    box-sizing: border-box;
+    min-height: 38px;
+    /* Match input height */
+}
+
+.prompt-studio-select-display:hover,
+.prompt-studio-custom-select-wrapper.open .prompt-studio-select-display {
+    border-color: var(--accent-secondary);
+}
+
+.prompt-studio-custom-select-wrapper.open .prompt-studio-select-display {
+    box-shadow: 0 0 0 2px var(--accent-glow);
+    border-radius: 6px 6px 0 0;
+}
+
+
+.prompt-studio-select-display .select-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex-grow: 1;
+    padding-right: 0.5rem;
+}
+
+.prompt-studio-select-display .select-value.placeholder {
+    color: var(--text-tertiary);
+    font-style: italic;
+}
+
+
+.prompt-studio-select-display .select-arrow {
+    width: 1rem;
+    height: 1rem;
+    color: var(--text-secondary);
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+
+.prompt-studio-custom-select-wrapper.open .prompt-studio-select-display .select-arrow {
+    transform: rotate(180deg);
+}
+
+.prompt-studio-select-options {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--accent-secondary);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    max-height: 250px;
+    overflow-y: auto;
+    z-index: 60;
+    /* Above panel content, below modals */
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.prompt-studio-custom-select-wrapper.open .prompt-studio-select-options {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
+}
+
+.prompt-studio-select-options .option-group-label {
+    padding: 0.5rem 0.75rem 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    position: sticky;
+    top: 0;
+    background-color: var(--bg-secondary);
+    /* Ensure background */
+    border-bottom: 1px solid var(--border-primary);
+}
+
+.prompt-studio-select-options .option-item {
+    padding: 0.6rem 0.75rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.prompt-studio-select-options .option-item:hover,
+.prompt-studio-select-options .option-item.highlighted {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+.prompt-studio-select-options .option-item.selected {
+    background-color: var(--accent-secondary);
+    color: var(--bg-primary);
+    font-weight: 500;
+}
+
+/* Template Editor (Monaco Container) */
+#promptTemplateEditorContainer {
+    border: 1px solid var(--border-primary);
+    border-radius: 6px;
+    min-height: 150px;
+    /* Match textarea min-height */
+    flex-grow: 1;
+    overflow: hidden;
+    /* Important for Monaco */
+    margin-bottom: 0.75rem;
+    /* Spacing */
+}
+
+#promptTemplateEditorContainer:focus-within {
+    border-color: var(--accent-secondary);
+    box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+
+/* Variable Reference Badges */
+#variableReferenceContent .variable-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+}
+
+#variableReferenceContent .variable-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background-color: var(--bg-tertiary);
+    color: var(--accent-primary);
+    /* Make variables stand out */
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    /* Slightly smaller */
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    border: 1px solid var(--border-primary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+#variableReferenceContent .variable-badge:hover {
+    background-color: var(--accent-secondary);
+    color: var(--bg-primary);
+    border-color: var(--accent-secondary);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+#variableReferenceContent .variable-badge i {
+    width: 0.8rem;
+    height: 0.8rem;
+    opacity: 0.7;
+}
+
+#variableReferenceContent .variable-badge:hover i {
+    opacity: 1;
+}
+
+#variableReferenceContent p {
+    margin-bottom: 0.5rem;
+}
+
+#variableReferenceContent strong {
+    color: var(--text-secondary);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+/* Styling for Template Inputs section */
+#promptVariableInputs h4 {
+    margin-top: 0;
+    /* Reset margin handled by parent section */
+}

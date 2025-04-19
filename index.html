@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="css/changelog.css">
     <link rel="stylesheet" href="css/visualizer.css">
     <link rel="stylesheet" href="css/command-palette.css">
+    <link rel="stylesheet" href="css/prompt-studio.css">
 
 
     <script src="https://cdn.tailwindcss.com"></script> <!-- Note: Dev only -->
@@ -654,15 +655,26 @@
             <button class="config-panel-close-btn" data-panel-id="panelPromptStudio"
                 aria-label="Close Prompt Studio Panel"><i data-lucide="x"></i></button>
         </div>
-        <div class="config-panel-content">
+        <div class="config-panel-content flex flex-col"> <!-- Make content flex column -->
             <div class="config-section">
                 <h4>Template</h4>
-                <label for="promptTemplateSelect" class="config-label">Select Template:</label>
-                <select id="promptTemplateSelect" class="apex-select mb-2">
-                    <option value="">-- No Template (Direct Output) --</option>
-                </select>
-                <textarea id="promptTemplateEditor" rows="8" class="apex-textarea apex-input font-mono text-sm mb-2"
-                    placeholder="Enter your prompt template here. Use {CODE_OUTPUT} for the generated code context and other variables like {USER_QUESTION}, {FILE_COUNT} etc."></textarea>
+                <!-- Custom Select Dropdown -->
+                <div id="promptTemplateSelectWrapper" class="prompt-studio-custom-select-wrapper">
+                    <div id="promptTemplateSelectDisplay" class="prompt-studio-select-display" role="combobox"
+                        aria-haspopup="listbox" aria-expanded="false" tabindex="0">
+                        <span class="select-value placeholder">-- No Template (Direct Output) --</span>
+                        <i data-lucide="chevron-down" class="select-arrow"></i>
+                    </div>
+                    <div id="promptTemplateSelectOptions" class="prompt-studio-select-options hidden" role="listbox">
+                        <!-- Options will be populated by JS -->
+                    </div>
+                </div>
+                <!-- Monaco Editor Container -->
+                <label for="promptTemplateEditorContainer" class="config-label">Template Content:</label>
+                <!-- Add label for accessibility -->
+                <div id="promptTemplateEditorContainer" aria-label="Prompt Template Editor">
+                    <!-- Monaco Editor instance goes here -->
+                </div>
                 <div class="flex gap-2 mb-4">
                     <button id="savePromptTemplateBtn" title="Save current content as a new custom template"
                         class="apex-button flex-1 justify-center text-xs"><i data-lucide="save" class="w-4 h-4"></i>
@@ -676,32 +688,48 @@
                 </div>
             </div>
             <div id="promptVariableInputs" class="config-section hidden">
-                <h4>Template Inputs</h4>
-                <!-- Dynamic input fields will be inserted here -->
+                <!-- Dynamic inputs remain here -->
             </div>
 
             <!-- Available Variables Reference -->
-            <div class="config-section mt-4 pt-4 border-t border-[--border-primary]">
+            <div class="config-section mt-auto pt-4 border-t border-[--border-primary]">
+                <!-- Use mt-auto to push to bottom -->
                 <button id="toggleVariableReferenceBtn" type="button"
                     class="flex items-center justify-between w-full text-left text-sm font-medium text-[--text-secondary] hover:text-[--text-primary] focus:outline-none mb-2"
                     aria-expanded="false">
-                    <span>Available Variables Reference</span>
+                    <span>Available Variables (Click to Insert)</span>
                     <i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200"></i>
                 </button>
-                <div id="variableReferenceContent" class="text-xs text-[--text-secondary] space-y-1 hidden">
+                <div id="variableReferenceContent" class="text-xs text-[--text-secondary] hidden">
                     <p><strong>Core:</strong></p>
-                    <p><code>{CODE_OUTPUT}</code> - The generated code context (required).</p>
-                    <p><strong>Automatic (Can be added to any template):</strong></p>
-                    <p><code>{FILE_COUNT}</code> - Number of included files.</p>
-                    <p><code>{TOTAL_LINES}</code> - Lines in the raw code output.</p>
-                    <p><code>{DATE}</code> - Current date (e.g., 5/4/2024).</p>
-                    <p><code>{TIME}</code> - Current time.</p>
-                    <p><code>{MAIN_LANGUAGES}</code> - Top 1-3 detected languages.</p>
-                    <p><strong>Common User-Defined (Create input fields by using these in your template):</strong></p>
-                    <p><code>{USER_QUESTION}</code> - For specific questions.</p>
-                    <p><code>{FOCUS_AREA}</code> - To specify analysis focus.</p>
-                    <p><code>{TASK_DESCRIPTION}</code> - To describe the desired task.</p>
-                    <p><em>(You can define your own variables like <code>{MY_CUSTOM_VAR}</code>)</em></p>
+                    <div class="variable-list">
+                        <span class="variable-badge" data-variable="{CODE_OUTPUT}" title="Insert {CODE_OUTPUT}"><i
+                                data-lucide="file-code-2"></i>{CODE_OUTPUT}</span>
+                    </div>
+                    <p><strong>Automatic:</strong></p>
+                    <div class="variable-list">
+                        <span class="variable-badge" data-variable="{FILE_COUNT}" title="Insert {FILE_COUNT}"><i
+                                data-lucide="list"></i>{FILE_COUNT}</span>
+                        <span class="variable-badge" data-variable="{TOTAL_LINES}" title="Insert {TOTAL_LINES}"><i
+                                data-lucide="pilcrow"></i>{TOTAL_LINES}</span>
+                        <span class="variable-badge" data-variable="{DATE}" title="Insert {DATE}"><i
+                                data-lucide="calendar"></i>{DATE}</span>
+                        <span class="variable-badge" data-variable="{TIME}" title="Insert {TIME}"><i
+                                data-lucide="clock"></i>{TIME}</span>
+                        <span class="variable-badge" data-variable="{MAIN_LANGUAGES}" title="Insert {MAIN_LANGUAGES}"><i
+                                data-lucide="languages"></i>{MAIN_LANGUAGES}</span>
+                    </div>
+                    <p><strong>Common User-Defined:</strong> (Use in template to create inputs)</p>
+                    <div class="variable-list">
+                        <span class="variable-badge" data-variable="{USER_QUESTION}" title="Insert {USER_QUESTION}"><i
+                                data-lucide="help-circle"></i>{USER_QUESTION}</span>
+                        <span class="variable-badge" data-variable="{FOCUS_AREA}" title="Insert {FOCUS_AREA}"><i
+                                data-lucide="focus"></i>{FOCUS_AREA}</span>
+                        <span class="variable-badge" data-variable="{TASK_DESCRIPTION}"
+                            title="Insert {TASK_DESCRIPTION}"><i
+                                data-lucide="notebook-text"></i>{TASK_DESCRIPTION}</span>
+                    </div>
+                    <p class="mt-2"><em>Define your own like <code>{MY_VARIABLE}</code> in the editor.</em></p>
                 </div>
             </div>
         </div>

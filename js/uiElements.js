@@ -179,11 +179,17 @@ export const commandAura = document.getElementById('commandAura');
 // --- Prompt Studio Elements ---
 export const promptStudioBtn = document.getElementById('promptStudioBtn');
 export const panelPromptStudio = document.getElementById('panelPromptStudio');
-export const promptTemplateSelect = document.getElementById('promptTemplateSelect');
-export const promptTemplateEditor = document.getElementById('promptTemplateEditor');
+// Custom Dropdown elements
+export const promptTemplateSelectWrapper = document.getElementById('promptTemplateSelectWrapper');
+export const promptTemplateSelectDisplay = document.getElementById('promptTemplateSelectDisplay');
+export const promptTemplateSelectOptions = document.getElementById('promptTemplateSelectOptions');
+// Monaco Editor Container
+export const promptTemplateEditorContainer = document.getElementById('promptTemplateEditorContainer'); // Changed from promptTemplateEditor
+// Buttons
 export const savePromptTemplateBtn = document.getElementById('savePromptTemplateBtn');
 export const updatePromptTemplateBtn = document.getElementById('updatePromptTemplateBtn');
 export const deletePromptTemplateBtn = document.getElementById('deletePromptTemplateBtn');
+// Dynamic Inputs
 export const promptVariableInputsDiv = document.getElementById('promptVariableInputs');
 // Variable Reference Elements
 export const toggleVariableReferenceBtn = document.getElementById('toggleVariableReferenceBtn');
