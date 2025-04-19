@@ -4,6 +4,26 @@ import * as ui from '../uiElements.js';
 
 export const changelogData = [
     {
+        version: "v1.5.0",
+        date: "2024-05-04", // Adjust date if needed
+        changes: [
+            { category: "new", text: "Implemented 'Prompt Studio' panel for LLM prompt templating." },
+            { category: "new", text: "Added Monaco Editor with syntax highlighting for prompt template editing." },
+            { category: "new", text: "Introduced custom dropdown component for template selection." },
+            { category: "new", text: "Added interactive 'Variable Reference' badges for easy template variable insertion." },
+            { category: "improvement", text: "Enhanced drag-and-drop Input Portal with converging particle effect and subtle 3D transform." },
+            { category: "improvement", text: "Quantum Canvas Treemap now features subtle 3D hover effects and particle bursts." },
+            { category: "improvement", text: "Implemented smoother D3 transitions for Quantum Canvas updates." },
+            { category: "improvement", text: "Redesigned Quantum Canvas legend with floating glass panel style." },
+            { category: "improvement", text: "Revised Quantum Canvas color palette using semantic grouping and CSS variables." },
+            { category: "improvement", text: "Panes now resize to equal widths automatically when Quantum Canvas is opened, restoring previous sizes when closed." },
+            { category: "fix", text: "Resolved issue preventing Quantum Canvas pane from appearing correctly after being hidden." },
+            { category: "fix", text: "Corrected Monaco Editor initialization order to prevent 'monaco is not defined' error in Prompt Studio." },
+            { category: "fix", text: "Fixed ReferenceErrors related to variable names during prompt template processing." },
+            { category: "fix", text: "Refined prompt template variable replacement logic to avoid unintended matches." },
+        ]
+    },
+    {
         version: "v1.4.3",
         date: "2024-05-03",
         changes: [
