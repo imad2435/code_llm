@@ -103,14 +103,22 @@
 .treemap-rect {
     stroke: var(--bg-primary);
     stroke-width: 0.5px;
-    transition: fill 0.3s ease, opacity 0.2s ease;
     cursor: default;
+    /* Add transform transition for hover effect */
+    transition: fill 0.3s ease, opacity 0.2s ease, transform 0.25s ease-out;
+    transform-origin: center;
+    /* Rotate/scale from center */
 }
 
-.treemap-rect:hover {
-    opacity: 0.75;
-    stroke: var(--accent-secondary);
-    stroke-width: 1.5px;
+/* Apply 3D effect on hover */
+.treemap-rect-hover-effect {
+    opacity: 0.85 !important;
+    /* Use important if needed to override base opacity */
+    stroke: var(--accent-secondary) !important;
+    stroke-width: 1.5px !important;
+    transform: perspective(800px) scale(1.03) rotateX(5deg) rotateY(-3deg);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    /* Add depth shadow */
 }
 
 .treemap-label {
@@ -120,7 +128,15 @@
     opacity: 1;
     white-space: pre;
     text-shadow: 0 0 3px rgba(10, 15, 26, 0.5);
+    transition: opacity 0.2s ease;
+    /* Smooth fade */
 }
+
+/* Hide label slightly when hovered to see particles better */
+.treemap-cell-hover-effect .treemap-label {
+    opacity: 0.6;
+}
+
 
 .treemap-label tspan.label-path {
     font-weight: 500;
@@ -131,24 +147,74 @@
     font-size: 9px;
 }
 
+/* Particle Styles */
+.particle-container {
+    position: absolute;
+    /* Positioned relative to the 'g' transform */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+    /* Clip particles within the cell */
+}
+
+.hover-particle {
+    position: absolute;
+    /* Positioned within the container */
+    width: 3px;
+    height: 3px;
+    background-color: var(--accent-primary);
+    /* Or derive color from data */
+    border-radius: 50%;
+    opacity: 0;
+    /* Start hidden */
+    animation: hover-particle-burst 0.6s ease-out forwards;
+    filter: drop-shadow(0 0 2px var(--accent-glow));
+    box-shadow: 0 0 4px var(--accent-glow);
+}
+
+@keyframes hover-particle-burst {
+    0% {
+        /* Start position set by JS */
+        opacity: 0.9;
+        transform: translateY(0) scale(0.5);
+    }
+
+    100% {
+        /* Move up and fade out */
+        opacity: 0;
+        transform: translateY(-20px) scale(0);
+        /* Adjust Y distance */
+    }
+}
+
 
 .viz-tooltip {
     position: fixed;
-    background-color: rgba(42, 47, 62, 0.95);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
+    /* Use glass variable */
+    background-color: var(--bg-glass);
+    backdrop-filter: blur(8px);
+    /* Enhance blur */
+    -webkit-backdrop-filter: blur(8px);
     color: var(--text-primary);
-    padding: 0.5rem 0.8rem;
-    border-radius: 6px;
+    padding: 0.6rem 0.9rem;
+    /* Slightly adjust padding */
+    border-radius: 8px;
+    /* Softer radius */
     font-size: 0.8rem;
     line-height: 1.5;
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.15s ease;
     z-index: 20;
-    max-width: 300px;
-    border: 1px solid var(--border-secondary);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    max-width: 320px;
+    /* Slightly wider */
+    /* Softer border */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    /* Softer shadow */
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
 }
 
 .viz-tooltip strong {
@@ -165,40 +231,59 @@
     border-color: var(--accent-secondary);
 }
 
+/* Floating Glass Legend Container */
 .viz-legend-container {
     position: absolute;
-    bottom: 10px;
-    left: 10px;
-    max-height: 30%;
-    max-width: 180px;
-    background-color: rgba(42, 47, 62, 0.85);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    border: 1px solid var(--border-secondary);
-    border-radius: 8px;
-    padding: 0.6rem;
+    bottom: 15px;
+    /* Adjust positioning */
+    right: 15px;
+    /* Move to bottom right */
+    left: auto;
+    /* Reset left */
+    max-height: 40%;
+    /* Allow slightly more height */
+    max-width: 200px;
+    /* Allow slightly more width */
+    /* Use glass effect */
+    background-color: var(--bg-glass);
+    backdrop-filter: blur(10px);
+    /* Match panel blur */
+    -webkit-backdrop-filter: blur(10px);
+    /* Softer border */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    /* Match panel radius */
+    padding: 0.75rem;
+    /* Adjust padding */
     overflow-y: auto;
     z-index: 15;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+    /* Softer shadow */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
     opacity: 0;
-    transform: translateY(10px);
-    transition: opacity 0.3s ease, transform 0.3s ease;
+    transform: translateY(10px) scale(0.98);
+    /* Add scale for smoother transition */
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
     pointer-events: none;
 }
 
 .viz-legend-container:not(.hidden) {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
     pointer-events: auto;
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s;
 }
 
 .viz-legend-item {
     display: flex;
     align-items: center;
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.5rem;
+    /* Increase spacing */
     cursor: pointer;
-    opacity: 0.8;
-    transition: opacity 0.2s ease;
+    opacity: 0.85;
+    /* Slightly higher base opacity */
+    transition: opacity 0.2s ease, transform 0.15s ease;
+    padding: 0.1rem 0;
+    /* Add slight vertical padding for easier hover */
 }
 
 .viz-legend-item:last-child {
@@ -207,20 +292,27 @@
 
 .viz-legend-item:hover {
     opacity: 1;
+    transform: translateX(3px);
+    /* Subtle hover indication */
 }
 
 .viz-legend-swatch {
     width: 12px;
     height: 12px;
     border-radius: 3px;
-    margin-right: 0.5rem;
+    margin-right: 0.6rem;
+    /* Increase spacing */
     flex-shrink: 0;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    /* Slightly more visible border */
+    box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.2);
+    /* Subtle inner shadow */
 }
 
 .viz-legend-label {
     font-size: 0.75rem;
-    color: var(--text-secondary);
+    color: var(--text-primary);
+    /* Slightly brighter text */
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
