@@ -14,7 +14,8 @@ import { resetOutputArea, hideElement } from './ui/helpers.js';
 import { hideAppUI } from './ui/loading.js';
 import * as ui from './uiElements.js';
 import { handleResetSettings } from './config/settings.js';
-import { initializePromptStudio } from './ui/promptStudio.js'; // New Import
+// Import both initialization functions for Prompt Studio
+import { initializePromptStudio, initPromptStudioEditor } from './ui/promptStudio.js';
 
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -32,7 +33,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initializeVisualizer();
     initializeResizablePanes();
     initializeCommandPalette();
-    initializePromptStudio(); // New call
+    initializePromptStudio(); // Initialize non-Monaco Prompt Studio parts
 
     try {
         console.log("Applying default settings on load...");
@@ -75,39 +76,41 @@ document.addEventListener('DOMContentLoaded', function () {
         console.warn("'lucide' library not found. Icons will not be rendered.");
     }
 
-    // Monaco Editor Initialization
-    if (ui.monacoEditorContainer && typeof require !== 'undefined') {
+    // Monaco Editor Initialization (Main Preview + Prompt Studio)
+    if (ui.monacoEditorContainer && ui.promptTemplateEditorContainer && typeof require !== 'undefined') {
         require.config({ paths: { 'vs': 'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs' } });
-        window.require(['vs/editor/editor.main'], function () {
+        window.require(['vs/editor/editor.main'], function () { // Monaco is loaded HERE
+
+            // 1. Initialize Main Preview Editor
             try {
                 const editorInstance = monaco.editor.create(ui.monacoEditorContainer, {
                     value: "// CodeLLM Output Preview\n// Load a project and generate output...",
-                    language: 'plaintext',
-                    theme: 'vs-dark',
-                    readOnly: true,
-                    minimap: { enabled: true },
-                    scrollBeyondLastLine: false,
-                    automaticLayout: true,
-                    wordWrap: 'off',
-                    folding: true,
-                    renderWhitespace: "none",
-                    fontSize: 13,
+                    language: 'plaintext', theme: 'vs-dark', readOnly: true,
+                    minimap: { enabled: true }, scrollBeyondLastLine: false, automaticLayout: true,
+                    wordWrap: 'off', folding: true, renderWhitespace: "none", fontSize: 13,
                     fontFamily: 'JetBrains Mono, Fira Code, monospace',
                 });
                 setState({ monacoEditorInstance: editorInstance });
-                console.log("Monaco Editor Initialized and stored in state.");
+                console.log("Main Monaco Preview Editor Initialized and stored in state.");
             } catch (editorError) {
-                console.error("Failed to initialize Monaco Editor:", editorError);
-                if (ui.monacoEditorContainer) {
-                    ui.monacoEditorContainer.textContent = "Error loading code editor. Please refresh. Details in console.";
-                }
+                console.error("Failed to initialize Main Monaco Editor:", editorError);
+                if (ui.monacoEditorContainer) ui.monacoEditorContainer.textContent = "Error loading code editor.";
                 setState({ monacoEditorInstance: null });
             }
-        });
-    } else if (!ui.monacoEditorContainer) {
-        console.error("Monaco container div not found.");
+
+            // 2. Initialize Prompt Studio Editor (Now safe to call)
+            try {
+                initPromptStudioEditor(); // Call the specific initializer here
+            } catch (promptEditorError) {
+                console.error("Error triggering Prompt Studio editor initialization:", promptEditorError);
+                // Handle potential error during the call itself if needed
+            }
+
+        }); // End of require callback
     } else {
-        console.error("Monaco loader ('require') not found. Check script tag in index.html.");
+        if (!ui.monacoEditorContainer) console.error("Main Monaco container div not found.");
+        if (!ui.promptTemplateEditorContainer) console.error("Prompt Studio Monaco container div not found.");
+        if (typeof require === 'undefined') console.error("Monaco loader ('require') not found. Check script tag in index.html.");
     }
 
 

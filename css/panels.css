@@ -151,21 +151,53 @@
 
 /* Prompt Studio Panel Specifics */
 #panelPromptStudio .config-panel-content {
+    /* Ensure flex settings for proper layout */
     display: flex;
     flex-direction: column;
+    flex-grow: 1;
+    /* Allow content to fill panel height */
 }
 
 #promptTemplateEditor {
     flex-grow: 1;
-    /* Allow editor to take space */
     min-height: 150px;
-    /* Ensure decent minimum height */
+    /* Ensure decent minimum height for template editor */
+    margin-bottom: 0.5rem;
+    /* Reduce bottom margin slightly */
 }
 
 #promptVariableInputs h4 {
+    /* Use existing config-section h4 style or define */
+    font-size: 0.85rem;
+    /* Slightly smaller */
+    font-weight: 600;
+    color: var(--text-secondary);
     margin-bottom: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding-top: 1rem;
+    /* Add space above inputs heading */
+    border-top: 1px solid var(--border-primary);
+    /* Separator line */
 }
 
 #promptVariableInputs .dynamic-input-group {
-    margin-bottom: 0.75rem;
+    margin-bottom: 1rem;
+    /* Increase spacing between dynamic inputs */
+}
+
+/* Ensure dynamic textareas use appropriate styles */
+#promptVariableInputs .apex-textarea {
+    font-family: var(--font-sans);
+    /* Use sans-serif for easier reading of prompts */
+    font-size: 0.9rem;
+    min-height: 60px;
+    /* Adjust min-height as needed */
+    resize: vertical;
+    /* Allow vertical resize */
+}
+
+/* Variable Reference Toggle Icon */
+#toggleVariableReferenceBtn[aria-expanded="true"] i[data-lucide] {
+    transform: rotate(180deg);
 }

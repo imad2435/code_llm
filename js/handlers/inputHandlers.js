@@ -158,6 +158,52 @@ export async function handleZipSelection(file) {
     }
 }
 
+// --- Particle Effect Helpers ---
+
+const PARTICLE_COUNT = 30; // Adjust for performance/visuals
+const PARTICLE_CONTAINER_ID = 'particle-effect-container';
+
+function createParticleEffect() {
+    if (!ui.inputPortal) return;
+
+    // Remove existing container if any (safety check)
+    removeParticleEffect();
+
+    const container = document.createElement('div');
+    container.id = PARTICLE_CONTAINER_ID;
+    container.className = 'particle-effect-container';
+
+    const portalRect = ui.inputPortal.getBoundingClientRect();
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+
+        // Random starting position within the portal bounds
+        const startX = Math.random() * portalRect.width;
+        const startY = Math.random() * portalRect.height;
+        particle.style.left = `${startX}px`;
+        particle.style.top = `${startY}px`;
+
+        // Random animation delay for staggered effect
+        particle.style.animationDelay = `${Math.random() * 0.4}s`;
+        // Optional: slightly randomize duration too
+        // particle.style.animationDuration = `${0.7 + Math.random() * 0.3}s`;
+
+        container.appendChild(particle);
+    }
+
+    ui.inputPortal.appendChild(container);
+}
+
+function removeParticleEffect() {
+    const existingContainer = document.getElementById(PARTICLE_CONTAINER_ID);
+    if (existingContainer) {
+        existingContainer.remove();
+    }
+}
+
+
 /**
  * Sets up drag and drop event listeners on the input portal.
  */
@@ -188,7 +234,10 @@ export function setupDragDropListeners() {
  */
 function handleDragEnter(e) {
     e.preventDefault(); e.stopPropagation();
-    if (ui.inputPortal) { ui.inputPortal.classList.add('dragging-over'); }
+    if (ui.inputPortal && !ui.inputPortal.classList.contains('dragging-over')) {
+        ui.inputPortal.classList.add('dragging-over');
+        createParticleEffect(); // Start effect
+    }
 }
 
 /**
@@ -197,8 +246,9 @@ function handleDragEnter(e) {
  */
 function handleDragOver(e) {
     e.preventDefault(); e.stopPropagation();
+    // Keep the class and effect active while dragging over
     if (ui.inputPortal) { ui.inputPortal.classList.add('dragging-over'); }
-    e.dataTransfer.dropEffect = 'copy';
+    e.dataTransfer.dropEffect = 'copy'; // Indicate copying is allowed
 }
 
 /**
@@ -208,8 +258,11 @@ function handleDragOver(e) {
 function handleDragLeave(e) {
     e.preventDefault(); e.stopPropagation();
     const portal = ui.inputPortal;
-    if (portal && ((e.relatedTarget && !portal.contains(e.relatedTarget)) || !e.relatedTarget)) {
+    // Check if the leave event is going outside the portal boundaries
+    // relatedTarget helps determine if we're moving onto a child element or outside
+    if (portal && (!e.relatedTarget || !portal.contains(e.relatedTarget))) {
         portal.classList.remove('dragging-over');
+        removeParticleEffect(); // Stop effect
     }
 }
 
@@ -221,6 +274,7 @@ async function handleDrop(e) {
     e.preventDefault(); e.stopPropagation();
     if (ui.inputPortal) {
         ui.inputPortal.classList.remove('dragging-over');
+        removeParticleEffect(); // Clean up effect on drop
     }
 
     const items = e.dataTransfer.items;

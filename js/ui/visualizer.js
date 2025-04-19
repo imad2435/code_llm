@@ -406,25 +406,115 @@ export function updateVisualization() {
 }
 
 /** Toggles the visibility of the Visualizer pane. */
-export function toggleVisualizerPane(show) {
-    console.log(`>>> toggleVisualizerPane called with show=${show}`); // Log: Function entry
-    if (!ui.paneVisualizer || !ui.toggleVizPaneBtn) {
-        console.error("toggleVisualizerPane: Missing required UI elements!");
+export async function toggleVisualizerPane(show) {
+    console.log(`>>> toggleVisualizerPane called with show=${show}`);
+    const { paneNavigator, paneCommandCenter, panePreview, paneVisualizer, toggleVizPaneBtn } = ui;
+    if (!paneVisualizer || !toggleVizPaneBtn || !paneNavigator || !paneCommandCenter || !panePreview) {
+        console.error("toggleVisualizerPane: Missing required UI pane elements!");
         return;
     }
-    const isVisible = !ui.paneVisualizer.classList.contains('hidden');
-    if (show === isVisible) return;
+    const currentIsHidden = paneVisualizer.classList.contains('hidden');
+    const targetIsHidden = !show;
 
-    ui.paneVisualizer.classList.toggle('hidden', !show);
-    setState({ isVisualizerVisible: show });
-    updateToggleVizPaneButtonState(show);
+    console.log(`   Current hidden state: ${currentIsHidden}, Target hidden state: ${targetIsHidden}`);
+
+    if (currentIsHidden === targetIsHidden) {
+        console.log("   No change needed, returning.");
+        return;
+    }
+
+    // --- Get references to panes ---
+    const panes = [paneNavigator, paneCommandCenter, panePreview, paneVisualizer];
 
     if (show) {
+        // --- Showing the Visualizer: Store previous sizes & Apply Equal Width ---
+        console.log("   Showing Visualizer: Storing previous sizes and applying equal width.");
+
+        // 1. Store previous sizes (only if not already stored)
+        if (getState().previousPaneSizes === null) {
+            const currentSizes = {
+                navigator: paneNavigator.style.flexBasis || getComputedStyle(paneNavigator).flexBasis,
+                command: paneCommandCenter.style.flexBasis || getComputedStyle(paneCommandCenter).flexBasis,
+                preview: panePreview.style.flexBasis || getComputedStyle(panePreview).flexBasis,
+                // Store original grow factors too
+                commandGrow: paneCommandCenter.style.flexGrow || getComputedStyle(paneCommandCenter).flexGrow,
+            };
+            setState({ previousPaneSizes: currentSizes });
+            console.log("   Stored previous sizes:", currentSizes);
+        } else {
+            console.log("   Previous sizes already stored, not overwriting.");
+        }
+
+
+        // 2. Clear potential conflicting inline styles from hiding action
+        paneVisualizer.style.removeProperty('opacity');
+        paneVisualizer.style.removeProperty('flex');
+        paneVisualizer.style.removeProperty('width');
+        paneVisualizer.style.removeProperty('min-width');
+
+        // 3. Apply equal width (25%) and allow grow/shrink
+        panes.forEach(pane => {
+            pane.style.transition = 'flex-basis 0.4s ease-out'; // Ensure transition is active
+            pane.style.flexBasis = '25%';
+            pane.style.flexGrow = '1';   // Allow all to grow/shrink equally
+            pane.style.flexShrink = '1';
+        });
+
+        // 4. Make visualizer visible
+        paneVisualizer.classList.remove('hidden');
+        setState({ isVisualizerVisible: show });
+        updateToggleVizPaneButtonState(show);
+
+        // 5. Update D3 viz and legend
         setTimeout(updateVisualization, 50);
         if (ui.vizLegendContainer) ui.vizLegendContainer.classList.toggle('hidden', !isLegendVisible);
         updateToggleLegendButtonState();
 
     } else {
+        // --- Hiding the Visualizer: Restore previous sizes ---
+        console.log("   Hiding Visualizer: Restoring previous sizes.");
+        const storedSizes = getState().previousPaneSizes;
+
+        // 1. Hide visualizer pane (CSS will handle transition to zero size)
+        paneVisualizer.classList.add('hidden');
+        setState({ isVisualizerVisible: show });
+        updateToggleVizPaneButtonState(show);
         if (ui.vizLegendContainer) ui.vizLegendContainer.classList.add('hidden');
+
+        // 2. Restore previous sizes if available
+        if (storedSizes) {
+            console.log("   Restoring sizes from state:", storedSizes);
+            // Apply stored basis
+            paneNavigator.style.flexBasis = storedSizes.navigator;
+            paneCommandCenter.style.flexBasis = storedSizes.command;
+            panePreview.style.flexBasis = storedSizes.preview;
+
+            // Restore original grow/shrink behavior (important!)
+            paneNavigator.style.flexGrow = '0';
+            paneNavigator.style.flexShrink = '0';
+            paneCommandCenter.style.flexGrow = storedSizes.commandGrow || '1'; // Restore original grow
+            paneCommandCenter.style.flexShrink = '0'; // Command center usually doesn't shrink much
+            panePreview.style.flexGrow = '0';
+            panePreview.style.flexShrink = '0';
+
+            // Clear stored sizes
+            setState({ previousPaneSizes: null });
+        } else {
+            // Fallback: Reset to default layout if no sizes were stored
+            console.warn("   No previous sizes stored, resetting layout to default.");
+            const { resetPaneLayout } = await import('./resizablePanes.js'); // Dynamically import if needed
+            resetPaneLayout();
+        }
+    }
+
+    // Trigger Monaco layout update after CSS transitions might finish
+    const editorInstance = getState().monacoEditorInstance;
+    if (editorInstance && typeof editorInstance.layout === 'function') {
+        setTimeout(() => {
+            if (getState().monacoEditorInstance) { // Check again
+                getState().monacoEditorInstance.layout();
+                console.log("   Triggered Monaco layout update.");
+            }
+        }, 450); // Delay slightly longer than the transition
     }
 }
