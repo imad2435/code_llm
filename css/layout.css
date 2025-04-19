@@ -113,6 +113,7 @@
     flex-basis: 18%;
     min-width: 300px;
     flex-grow: 1;
+    /* This one intentionally grows */
 }
 
 #pane-preview {
@@ -120,20 +121,38 @@
     min-width: 280px;
 }
 
+/* Visualizer Hidden State - More explicit */
 #pane-visualizer {
     flex-basis: 0;
     min-width: 0;
+    width: 0;
+    /* Explicitly set width to 0 when hidden */
     opacity: 0;
-    transition: opacity 0.3s ease-out 0.1s;
+    overflow: hidden;
+    /* Keep hidden content clipped */
+    /* Transition opacity, width, min-width */
+    transition: opacity 0.3s ease-out 0.1s,
+        width 0.4s ease-out,
+        min-width 0.4s ease-out,
+        flex-basis 0.4s ease-out;
 }
 
+/* Visualizer Visible State - Also more explicit */
 #pane-visualizer:not(.hidden) {
     flex-basis: 25%;
+    /* Target basis */
     min-width: 280px;
+    /* Target min-width */
+    width: auto;
+    /* Let width be determined by flex basis */
     opacity: 1;
-    transition: opacity 0.3s ease-out 0.1s, flex-basis 0.4s ease-out;
+    overflow: visible;
+    /* Allow content to be seen */
+    /* These are crucial to allow taking up space */
+    flex-grow: 1;
+    flex-shrink: 1;
+    /* transition properties already defined in the base #pane-visualizer rule */
 }
-
 
 .pane-header {
     padding: 0.75rem 1rem;

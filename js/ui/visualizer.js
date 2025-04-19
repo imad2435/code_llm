@@ -407,20 +407,36 @@ export function updateVisualization() {
 
 /** Toggles the visibility of the Visualizer pane. */
 export function toggleVisualizerPane(show) {
-    console.log(`>>> toggleVisualizerPane called with show=${show}`); // Log: Function entry
+    console.log(`>>> toggleVisualizerPane called with show=${show}`);
     if (!ui.paneVisualizer || !ui.toggleVizPaneBtn) {
         console.error("toggleVisualizerPane: Missing required UI elements!");
         return;
     }
-    const isVisible = !ui.paneVisualizer.classList.contains('hidden');
-    if (show === isVisible) return;
+    const currentIsHidden = ui.paneVisualizer.classList.contains('hidden');
+    const targetIsHidden = !show;
 
-    ui.paneVisualizer.classList.toggle('hidden', !show);
+    console.log(`   Current hidden state: ${currentIsHidden}, Target hidden state: ${targetIsHidden}`); // DEBUG LOG
+
+    if (currentIsHidden === targetIsHidden) {
+        console.log("   No change needed, returning."); // DEBUG LOG
+        return;
+    }
+
+    ui.paneVisualizer.classList.toggle('hidden', targetIsHidden);
     setState({ isVisualizerVisible: show });
     updateToggleVizPaneButtonState(show);
+    console.log(`   Toggled .hidden class. Element now hidden: ${ui.paneVisualizer.classList.contains('hidden')}`); // DEBUG LOG
+    console.log(`   Set state isVisualizerVisible to: ${show}`); // DEBUG LOG
 
+    // --- Explicitly clear conflicting inline styles when showing ---
     if (show) {
-        setTimeout(updateVisualization, 50);
+        console.log("   Pane is being shown. Clearing potential inline styles and scheduling updateVisualization."); // DEBUG LOG
+        ui.paneVisualizer.style.removeProperty('opacity'); // Remove inline opacity
+        ui.paneVisualizer.style.removeProperty('flex');    // Remove inline flex
+        ui.paneVisualizer.style.removeProperty('width');   // Remove inline width if set
+        ui.paneVisualizer.style.removeProperty('min-width');// Remove inline min-width if set
+
+        setTimeout(updateVisualization, 50); // Keep timeout for rendering cycles
         if (ui.vizLegendContainer) ui.vizLegendContainer.classList.toggle('hidden', !isLegendVisible);
         updateToggleLegendButtonState();
 
