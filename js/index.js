@@ -4,9 +4,9 @@ import { initializeDefaultExtensions } from './config/defaultExtensions.js';
 import { getState, setState } from './state.js';
 import { initializeChangelog } from './ui/changelog.js';
 import { initializeVisualizer } from './ui/visualizer.js';
-import { initializeResizablePanes, resetPaneLayout } from './ui/resizablePanes.js'; // Import resetPaneLayout
+import { initializeResizablePanes, resetPaneLayout } from './ui/resizablePanes.js';
 import { initializeCommandPalette } from './ui/commandPalette.js';
-import { setupEventListeners, updateToggleShowExcludedButton } from './handlers/eventListeners.js'; // Import necessary functions
+import { setupEventListeners, updateToggleShowExcludedButton } from './handlers/eventListeners.js';
 import { setupPanelControls } from './ui/panels.js';
 import { populatePresetDropdown } from './config/presets.js';
 import { renderCustomPatterns } from './config/patterns.js';
@@ -14,6 +14,7 @@ import { resetOutputArea, hideElement } from './ui/helpers.js';
 import { hideAppUI } from './ui/loading.js';
 import * as ui from './uiElements.js';
 import { handleResetSettings } from './config/settings.js';
+import { initializePromptStudio } from './ui/promptStudio.js'; // New Import
 
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -31,6 +32,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initializeVisualizer();
     initializeResizablePanes();
     initializeCommandPalette();
+    initializePromptStudio(); // New call
 
     try {
         console.log("Applying default settings on load...");

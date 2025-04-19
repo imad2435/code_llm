@@ -175,3 +175,13 @@ export const commandEcho = document.getElementById('commandEcho');
 export const commandEchoIcon = document.getElementById('commandEchoIcon');
 export const commandEchoText = document.getElementById('commandEchoText');
 export const commandAura = document.getElementById('commandAura');
+
+// --- Prompt Studio Elements ---
+export const promptStudioBtn = document.getElementById('promptStudioBtn');
+export const panelPromptStudio = document.getElementById('panelPromptStudio');
+export const promptTemplateSelect = document.getElementById('promptTemplateSelect');
+export const promptTemplateEditor = document.getElementById('promptTemplateEditor');
+export const savePromptTemplateBtn = document.getElementById('savePromptTemplateBtn');
+export const updatePromptTemplateBtn = document.getElementById('updatePromptTemplateBtn');
+export const deletePromptTemplateBtn = document.getElementById('deletePromptTemplateBtn');
+export const promptVariableInputsDiv = document.getElementById('promptVariableInputs');

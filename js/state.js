@@ -11,6 +11,10 @@ let monacoEditorInstance = null;
 let isVisualizerVisible = false;
 let latestProcessedContents = [];
 const USER_PRESET_PREFIX = 'CodeLLM_preset_';
+const USER_PROMPT_TEMPLATE_PREFIX = 'CodeLLM_prompt_template_'; // New
+let promptTemplates = {}; // New: Will hold { id: { name: '', content: '' } }
+let activePromptTemplateId = ''; // New: ID of the selected template
+let promptTemplateVariables = {}; // New: { variableName: value }
 let defaultEditorFontSize = 13;
 
 export function getState() {
@@ -26,6 +30,10 @@ export function getState() {
         isVisualizerVisible,
         latestProcessedContents,
         USER_PRESET_PREFIX,
+        USER_PROMPT_TEMPLATE_PREFIX, // New
+        promptTemplates, // New
+        activePromptTemplateId, // New
+        promptTemplateVariables, // New
         defaultEditorFontSize,
     };
 }
@@ -41,6 +49,9 @@ export function setState(newState) {
     if (newState.monacoEditorInstance !== undefined) monacoEditorInstance = newState.monacoEditorInstance;
     if (newState.isVisualizerVisible !== undefined) isVisualizerVisible = newState.isVisualizerVisible;
     if (newState.latestProcessedContents !== undefined) latestProcessedContents = newState.latestProcessedContents;
+    if (newState.promptTemplates !== undefined) promptTemplates = newState.promptTemplates; // New
+    if (newState.activePromptTemplateId !== undefined) activePromptTemplateId = newState.activePromptTemplateId; // New
+    if (newState.promptTemplateVariables !== undefined) promptTemplateVariables = newState.promptTemplateVariables; // New
     if (newState.defaultEditorFontSize !== undefined) defaultEditorFontSize = newState.defaultEditorFontSize;
 }
 

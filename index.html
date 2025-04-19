@@ -210,8 +210,11 @@
                     <div id="defaultSelectionBtn" class="config-card" role="button" tabindex="0"
                         title="Configure default file selection" aria-haspopup="dialog" aria-expanded="false"><i
                             data-lucide="check-check"></i><span>Initial Selection</span></div>
+                    <div id="promptStudioBtn" class="config-card" role="button" tabindex="0"
+                        title="Create LLM prompt templates" aria-haspopup="dialog" aria-expanded="false"><i
+                            data-lucide="terminal-square"></i><span>Prompt Studio</span></div>
                     <div class="config-card opacity-0 pointer-events-none"></div>
-                    <div class="config-card opacity-0 pointer-events-none"></div>
+                    <!-- <div class="config-card opacity-0 pointer-events-none"></div> -->
                 </div>
                 <div id="countsDisplay" class="flex-shrink-0">
                     <span id="tokenCount" class="whitespace-nowrap">Tokens: --</span>
@@ -641,6 +644,44 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- Prompt Studio Panel -->
+    <div id="panelPromptStudio" class="contextual-config-panel" role="dialog" aria-modal="true"
+        aria-labelledby="promptStudioPanelTitle">
+        <div class="config-panel-header">
+            <span id="promptStudioPanelTitle">Prompt Studio</span>
+            <button class="config-panel-close-btn" data-panel-id="panelPromptStudio"
+                aria-label="Close Prompt Studio Panel"><i data-lucide="x"></i></button>
+        </div>
+        <div class="config-panel-content">
+            <div class="config-section">
+                <h4>Template</h4>
+                <label for="promptTemplateSelect" class="config-label">Select Template:</label>
+                <select id="promptTemplateSelect" class="apex-select mb-2">
+                    <option value="">-- No Template (Direct Output) --</option>
+                </select>
+                <textarea id="promptTemplateEditor" rows="8" class="apex-textarea apex-input font-mono text-sm mb-2"
+                    placeholder="Enter your prompt template here. Use {CODE_OUTPUT} for the generated code context and other variables like {USER_QUESTION}, {FILE_COUNT} etc."></textarea>
+                <div class="flex gap-2 mb-4">
+                    <button id="savePromptTemplateBtn" title="Save current content as a new custom template"
+                        class="apex-button flex-1 justify-center text-xs"><i data-lucide="save" class="w-4 h-4"></i>
+                        Save New</button>
+                    <button id="updatePromptTemplateBtn" title="Update the selected custom template" disabled
+                        class="apex-button flex-1 justify-center text-xs"><i data-lucide="edit" class="w-4 h-4"></i>
+                        Update Selected</button>
+                    <button id="deletePromptTemplateBtn" title="Delete the selected custom template" disabled
+                        class="apex-button flex-1 justify-center text-xs text-red-400 hover:border-red-500 hover:bg-red-500/10"><i
+                            data-lucide="trash-2" class="w-4 h-4"></i> Delete</button>
+                </div>
+            </div>
+            <div id="promptVariableInputs" class="config-section hidden">
+                <h4>Template Inputs</h4>
+                <!-- Dynamic input fields will be inserted here -->
+            </div>
+        </div>
+    </div>
+
     </div>
 
     <!-- Command Palette Modal -->
