@@ -1,0 +1,64 @@
+/* css/file-preview.css */
+
+#filePreviewPopup {
+    position: fixed;
+    z-index: 100;
+    /* Above most things, below modals */
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-primary);
+    border-radius: 6px;
+    padding: 0.6rem 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    /* Small font for preview */
+    color: var(--text-secondary);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    max-width: 450px;
+    max-height: 300px;
+    overflow: hidden;
+    /* Use overflow hidden with pre-wrap */
+    pointer-events: none;
+    /* Prevent interaction */
+    opacity: 0;
+    transform: scale(0.95) translateY(5px);
+    transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+    white-space: pre-wrap;
+    /* Wrap long lines */
+    word-break: break-all;
+    /* Break long words/tokens */
+}
+
+#filePreviewPopup.visible {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+}
+
+#filePreviewPopup .preview-filename {
+    display: block;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 0.4rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--border-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#filePreviewPopup .preview-content {
+    display: block;
+    max-height: 250px;
+    /* Limit content height */
+    overflow: hidden;
+    /* Hide overflow */
+}
+
+#filePreviewPopup .preview-loading,
+#filePreviewPopup .preview-error {
+    font-style: italic;
+    color: var(--text-tertiary);
+}
+
+#filePreviewPopup .preview-error {
+    color: var(--error-color);
+}

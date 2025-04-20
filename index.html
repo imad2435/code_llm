@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="css/command-palette.css">
     <link rel="stylesheet" href="css/prompt-studio.css">
     <link rel="stylesheet" href="css/input-portal.css">
+    <link rel="stylesheet" href="css/file-preview.css">
 
 
     <script src="https://cdn.tailwindcss.com"></script> <!-- Note: Dev only -->
@@ -110,14 +111,22 @@
                         </button>
                     </div>
 
+                    <!-- View Toggles Row -->
+                    <div class="flex gap-1.5 mt-2">
+                        <button id="toggleShowExcludedBtn" class="apex-button text-xs flex-1 justify-start"
+                            title="Toggle visibility of excluded files/folders">
+                            <i data-lucide="eye-off" class="w-4 h-4 mr-1"></i><span>Show Excluded</span>
+                        </button>
+                        <button id="toggleBookmarksOnlyBtn" class="apex-button text-xs flex-1 justify-start"
+                            title="Toggle visibility of bookmarked items">
+                            <i data-lucide="star" class="w-4 h-4 mr-1"></i><span>Show Bookmarks Only</span>
+                        </button>
+                    </div>
                 </div>
 
             </div>
-            <div class="pane-footer">
-                <button id="toggleShowExcludedBtn" class="apex-button text-xs w-full justify-start"
-                    title="Toggle visibility of excluded files/folders">
-                    <i data-lucide="eye-off" class="w-4 h-4 mr-1"></i><span>Show Excluded</span>
-                </button>
+            <!-- Footer can be removed or left empty -->
+            <div class="pane-footer hidden"> <!-- Hide footer for now -->
             </div>
         </div>
 
@@ -795,6 +804,9 @@
             data-lucide="github"></i></a>
 
     <script type="module" src="js/index.js"></script>
+
+    <!-- File Preview Popup -->
+    <div id="filePreviewPopup" class="hidden"></div>
 </body>
 
 </html>

@@ -69,3 +69,41 @@ export function readFileAsText(fileObject) {
         reader.readAsText(fileObject); // Assume UTF-8 encoding
     });
 }
+
+/**
+ * Fetches only the beginning of a file's content (up to maxBytes).
+ * Handles different sources like fetchFileContents but reads partially.
+ * @param {object} fileData - File object { path, urlType, url, size }.
+ * @param {number} maxBytes - Maximum number of bytes to fetch.
+ * @returns {Promise<string>} A promise resolving to the partial text content.
+ */
+export async function fetchPartialFileContent(fileData, maxBytes) {
+    const pathZipMap = getPathZipMap();
+    const droppedFileObjects = getDroppedFileObjects();
+
+    try {
+        if (fileData.urlType === 'zip') {
+            const zipEntry = pathZipMap[fileData.path];
+            if (!zipEntry) throw new Error(`Zip entry not found: ${fileData.path}`);
+            // JSZip doesn't easily support partial reads, so read full then slice
+            // This isn't ideal for performance but necessary with JSZip limitations
+            const fullText = await zipEntry.async('text');
+            return fullText.substring(0, maxBytes);
+        } else if (fileData.urlType === 'directory' && fileData.url) {
+            const response = await fetch(fileData.url);
+            if (!response.ok) throw new Error(`HTTP ${response.status} fetching: ${fileData.path}`);
+            const fullText = await response.text();
+            return fullText.substring(0, maxBytes);
+        } else if (fileData.urlType === 'dropped') {
+            const fileObject = droppedFileObjects.get(fileData.path);
+            if (!fileObject) throw new Error(`Dropped file object not found: ${fileData.path}`);
+            const blobSlice = fileObject.slice(0, maxBytes);
+            return await readFileAsText(blobSlice);
+        } else {
+            throw new Error(`Invalid file data source for partial read: ${fileData.path}`);
+        }
+    } catch (err) {
+        console.error(`Error fetching partial content for ${fileData.path}:`, err);
+        throw err;
+    }
+}

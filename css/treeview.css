@@ -170,3 +170,68 @@
 #toggleShowExcludedBtn i {
     transition: transform 0.2s ease;
 }
+
+/* --- Bookmark Styles --- */
+.bookmark-toggle {
+    background: none;
+    border: none;
+    padding: 0.1rem;
+    margin: 0;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--text-tertiary);
+    opacity: 0.5;
+    transition: color 0.2s ease, opacity 0.2s ease, transform 0.15s ease;
+    flex-shrink: 0;
+}
+
+.bookmark-toggle:hover {
+    opacity: 1;
+    color: var(--warning-color);
+    transform: scale(1.1);
+}
+
+.bookmark-toggle.bookmarked {
+    color: var(--warning-color);
+    opacity: 1;
+}
+
+.bookmark-toggle.bookmarked>i[data-lucide="star"] {
+    fill: currentColor;
+    /* stroke: var(--warning-color); */
+}
+
+.bookmark-toggle:not(.bookmarked)>i[data-lucide="star"] {
+    fill: none;
+}
+
+/* Bookmark Filter Button */
+#toggleBookmarksOnlyBtn {
+    background-color: var(--bg-tertiary);
+    border-color: var(--border-primary);
+    color: var(--text-secondary);
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+#toggleBookmarksOnlyBtn.active {
+    background-color: var(--warning-color);
+    border-color: var(--warning-color);
+    color: var(--bg-primary);
+    font-weight: 500;
+}
+
+#toggleBookmarksOnlyBtn.active i {
+    color: var(--bg-primary);
+    fill: var(--bg-primary);
+}
+
+#toggleBookmarksOnlyBtn:hover:not(.active) {
+    background-color: var(--bg-primary);
+    border-color: var(--warning-color);
+    color: var(--warning-color);
+}
+
+#toggleBookmarksOnlyBtn:hover.active {
+    background-color: hsl(45, 100%, 65%);
+    border-color: hsl(45, 100%, 65%);
+}
