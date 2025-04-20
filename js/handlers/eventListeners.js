@@ -458,40 +458,32 @@ export function showStaleBookmarkNotification(removedPaths) {
 
     // Update badge content and make visible
     badge.textContent = removedPaths.length.toString();
-    badge.classList.remove('hidden');
+    badge.classList.remove('hidden'); // Make badge visible
 
-    // Update tooltip to show removed paths
+    // Update tooltip to show removed paths (this will persist until clicked)
     const removedList = removedPaths.length > 5
         ? removedPaths.slice(0, 5).join('\n') + `\n...and ${removedPaths.length - 5} more`
         : removedPaths.join('\n');
+    // Set the temporary tooltip title
     button.title = `Stale bookmarks removed:\n${removedList}`;
 
-    // Clear previous timeout if any
+    // Clear any previous timeout just in case (though not strictly necessary now)
     if (staleBadgeTimeout) {
         clearTimeout(staleBadgeTimeout);
+        staleBadgeTimeout = null; // Reset the ID
     }
 
-    // Auto-hide after a delay
-    staleBadgeTimeout = setTimeout(() => {
-        badge.classList.add('hidden');
-        badge.textContent = '';
-        // Restore original title *only if* the user hasn't toggled the button state
-        // (The title gets updated by updateToggleBookmarksOnlyButton based on state)
-        const isActive = button.classList.contains('active');
-        button.title = isActive ? "Show all items" : "Show bookmarked items only";
-        staleBadgeTimeout = null;
-    }, 15000); // Show for 15 seconds
+    // REMOVED: setTimeout for automatic hiding
 
-    // Also hide badge and restore title if the button is clicked
+    // Hide badge and restore original title ONLY when the button is clicked
     const clickHandler = () => {
-        if (staleBadgeTimeout) {
-            clearTimeout(staleBadgeTimeout);
-            staleBadgeTimeout = null;
-        }
         badge.classList.add('hidden');
         badge.textContent = '';
-        // Title will be correctly set by updateToggleBookmarksOnlyButton, no need to restore manually here
-        button.removeEventListener('click', clickHandler); // Clean up listener
+        // The title will be updated correctly by the main button click handler logic
+        // that calls updateToggleBookmarksOnlyButton based on the *new* state.
+        // No need to manually restore title here.
+        button.removeEventListener('click', clickHandler); // Clean up this specific listener
     };
+    // Add the one-time listener
     button.addEventListener('click', clickHandler, { once: true });
 }
