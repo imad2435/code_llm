@@ -10,6 +10,7 @@
     font-weight: 500;
     cursor: pointer;
     transition: all 0.2s ease;
+    /* Ensure this line exists and is not overridden */
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -123,4 +124,14 @@
         transform: scale(1.25);
 
     }
+}
+
+/* Force display: inline-flex for view toggle buttons if needed */
+#toggleBookmarksOnlyBtn,
+#toggleShowExcludedBtn {
+    display: inline-flex !important;
+    /* Use !important only if absolutely necessary */
+    align-items: center;
+    /* Reiterate alignment */
+    /* justify-content: flex-start; Already set by justify-start class */
 }

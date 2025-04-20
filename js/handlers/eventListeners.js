@@ -236,6 +236,17 @@ export function setupEventListeners() {
     if (ui.deselectPatternBtn) ui.deselectPatternBtn.addEventListener('click', () => handleSelectByPattern(false));
     if (ui.patternInput) ui.patternInput.addEventListener('keypress', (event) => { if (event.key === 'Enter') { event.preventDefault(); handleSelectByPattern(true); } });
 
+    // Bookmark Filter Listener
+    if (ui.toggleBookmarksOnlyBtn) {
+        ui.toggleBookmarksOnlyBtn.addEventListener('click', () => {
+            const newState = !getState().showBookmarksOnly;
+            setState({ showBookmarksOnly: newState });
+            updateToggleBookmarksOnlyButton(newState);
+            reFilterCurrentTree();
+        });
+        updateToggleBookmarksOnlyButton(getState().showBookmarksOnly);
+    }
+
     // --- Presets & Config Panel ---
     if (ui.filterPresetsSelect) ui.filterPresetsSelect.addEventListener('change', handlePresetChange);
     if (ui.savePresetBtn) ui.savePresetBtn.addEventListener('click', () => handleSavePreset(getCurrentConfig));
@@ -401,4 +412,78 @@ export function setupEventListeners() {
     if (ui.toggleVizLegendBtn) { ui.toggleVizLegendBtn.addEventListener('click', toggleLegend); }
 
     console.log("ApexUI Event Listeners Initialized.");
+}
+
+/**
+ * Updates the appearance of the "Show Bookmarks Only" button.
+ * @param {boolean} isActive - True if showing bookmarks only, false otherwise.
+ */
+export function updateToggleBookmarksOnlyButton(isActive) {
+    const button = ui.toggleBookmarksOnlyBtn;
+    if (!button) return;
+    const iconEl = button.querySelector('i[data-lucide]');
+    const textEl = button.querySelector('span');
+
+    if (isActive) {
+        button.classList.add('active');
+        button.title = "Show all items";
+        if (iconEl) iconEl.setAttribute('data-lucide', 'star');
+        if (textEl) textEl.textContent = "Showing Bookmarks";
+    } else {
+        button.classList.remove('active');
+        button.title = "Show bookmarked items only";
+        if (iconEl) iconEl.setAttribute('data-lucide', 'star');
+        if (textEl) textEl.textContent = "Show Bookmarks Only";
+    }
+    if (typeof lucide !== 'undefined' && iconEl) {
+        try { lucide.createIcons({ nodes: [button], attrs: { 'stroke-width': 1.5 } }); }
+        catch (e) { console.error("Lucide error updating bookmark toggle button:", e); }
+    }
+}
+
+let staleBadgeTimeout = null; // Timeout ID for auto-hiding badge
+
+/**
+ * Displays the stale bookmark notification badge and updates tooltip temporarily.
+ * @param {string[]} removedPaths - Array of paths that were removed.
+ */
+export function showStaleBookmarkNotification(removedPaths) {
+    if (!ui.toggleBookmarksOnlyBtn || !ui.staleBookmarkBadge || removedPaths.length === 0) {
+        return;
+    }
+
+    const badge = ui.staleBookmarkBadge;
+    const button = ui.toggleBookmarksOnlyBtn;
+    const originalTitle = button.title; // Store original title
+
+    // Update badge content and make visible
+    badge.textContent = removedPaths.length.toString();
+    badge.classList.remove('hidden'); // Make badge visible
+
+    // Update tooltip to show removed paths (this will persist until clicked)
+    const removedList = removedPaths.length > 5
+        ? removedPaths.slice(0, 5).join('\n') + `\n...and ${removedPaths.length - 5} more`
+        : removedPaths.join('\n');
+    // Set the temporary tooltip title
+    button.title = `Stale bookmarks removed:\n${removedList}`;
+
+    // Clear any previous timeout just in case (though not strictly necessary now)
+    if (staleBadgeTimeout) {
+        clearTimeout(staleBadgeTimeout);
+        staleBadgeTimeout = null; // Reset the ID
+    }
+
+    // REMOVED: setTimeout for automatic hiding
+
+    // Hide badge and restore original title ONLY when the button is clicked
+    const clickHandler = () => {
+        badge.classList.add('hidden');
+        badge.textContent = '';
+        // The title will be updated correctly by the main button click handler logic
+        // that calls updateToggleBookmarksOnlyButton based on the *new* state.
+        // No need to manually restore title here.
+        button.removeEventListener('click', clickHandler); // Clean up this specific listener
+    };
+    // Add the one-time listener
+    button.addEventListener('click', clickHandler, { once: true });
 }
