@@ -176,6 +176,55 @@ export function removeBookmarkBulk(paths) {
 }
 // --- End Bookmark Helpers ---
 
+/**
+ * Cleans stale bookmarks by removing paths that no longer exist
+ * in the currently loaded raw file tree.
+ */
+export function cleanStaleBookmarks() {
+    const { currentRawTree, bookmarkedPaths: currentBookmarks } = getState();
+    if (!currentRawTree || currentRawTree.length === 0 || currentBookmarks.size === 0) {
+        // Nothing to clean against or no bookmarks exist
+        return;
+    }
+
+    console.log(`[Bookmarks] Cleaning stale bookmarks. Current count: ${currentBookmarks.size}`);
+
+    const allValidPaths = new Set();
+    const allDirectoryPrefixes = new Set();
+
+    currentRawTree.forEach(item => {
+        if (!item || !item.path) return;
+        const path = item.path;
+        allValidPaths.add(path);
+
+        const parts = path.split('/');
+        let currentPrefix = '';
+        for (let i = 0; i < parts.length - 1; i++) {
+            currentPrefix = currentPrefix ? `${currentPrefix}/${parts[i]}` : parts[i];
+            allDirectoryPrefixes.add(currentPrefix);
+        }
+    });
+
+    const validBookmarks = new Set();
+    let removedCount = 0;
+
+    currentBookmarks.forEach(bookmarkedPath => {
+        if (allValidPaths.has(bookmarkedPath) || allDirectoryPrefixes.has(bookmarkedPath)) {
+            validBookmarks.add(bookmarkedPath);
+        } else {
+            removedCount++;
+        }
+    });
+
+    if (removedCount > 0) {
+        console.log(`[Bookmarks] Removed ${removedCount} stale bookmark(s).`);
+        bookmarkedPaths = validBookmarks;
+        saveBookmarks();
+    } else {
+        console.log("[Bookmarks] No stale bookmarks found.");
+    }
+}
+
 
 // --- Getters for existing state ---
 export function getPathZipMap() { return pathZipMap; }

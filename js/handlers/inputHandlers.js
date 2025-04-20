@@ -1,7 +1,7 @@
 /* eslint-disable no-undef */
 // File: code_llm/js/handlers/inputHandlers.js
 
-import { setState, getState, cleanupObjectUrls, addObjectUrl, cleanupDroppedFileObjects, addDroppedFileObject } from '../state.js';
+import { setState, getState, cleanupObjectUrls, addObjectUrl, cleanupDroppedFileObjects, addDroppedFileObject, cleanStaleBookmarks } from '../state.js';
 import * as ui from '../uiElements.js';
 import { showLoading, updateLoadingMessage, hideLoading, showAppUI } from '../ui/loading.js';
 import { reFilterCurrentTree } from '../core/filtering.js';
@@ -99,6 +99,7 @@ export async function handleDirectorySelection(event) {
         }
 
         setState({ currentRawTree: rawTree });
+        cleanStaleBookmarks();
         console.log("[InputHandler] State updated with rawTree. Current state items:", getState().currentRawTree.length);
 
         updateLoadingMessage("Applying filters and building tree...");
@@ -141,6 +142,7 @@ export async function handleZipSelection(file) {
         }
 
         setState({ pathZipMap: extractedPathZipMap, currentRawTree: tree });
+        cleanStaleBookmarks();
         console.log("[InputHandler] State updated from Zip. Current state items:", getState().currentRawTree.length);
 
         updateLoadingMessage("Applying filters and building tree...");
@@ -353,6 +355,7 @@ async function handleDroppedDirectory(directoryEntry) {
         console.log(`[InputHandler] Dropped directory processed. Raw tree items: ${rawTree.length}`);
 
         setState({ currentRawTree: rawTree });
+        cleanStaleBookmarks();
         console.log("[InputHandler] State updated from Drop. Current state items:", getState().currentRawTree.length);
 
         updateLoadingMessage("Applying filters and building tree...");
