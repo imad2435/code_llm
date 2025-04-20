@@ -125,13 +125,3 @@
 
     }
 }
-
-/* Force display: inline-flex for view toggle buttons if needed */
-#toggleBookmarksOnlyBtn,
-#toggleShowExcludedBtn {
-    display: inline-flex !important;
-    /* Use !important only if absolutely necessary */
-    align-items: center;
-    /* Reiterate alignment */
-    /* justify-content: flex-start; Already set by justify-start class */
-}
