@@ -117,9 +117,10 @@
                             title="Toggle visibility of excluded files/folders">
                             <i data-lucide="eye-off" class="w-4 h-4 mr-1"></i><span>Show Excluded</span>
                         </button>
-                        <button id="toggleBookmarksOnlyBtn" class="apex-button text-xs flex-1 justify-start"
-                            title="Toggle visibility of bookmarked items">
+                        <button id="toggleBookmarksOnlyBtn" class="apex-button text-xs flex-1 justify-start relative"
+                            title="Show bookmarked items only"> <!-- Default title -->
                             <i data-lucide="star" class="w-4 h-4 mr-1"></i><span>Show Bookmarks Only</span>
+                            <span id="staleBookmarkBadge" class="stale-bookmark-badge hidden"></span>
                         </button>
                     </div>
                 </div>

@@ -182,9 +182,10 @@ export function removeBookmarkBulk(paths) {
  */
 export function cleanStaleBookmarks() {
     const { currentRawTree, bookmarkedPaths: currentBookmarks } = getState();
+    const removedPaths = [];
+
     if (!currentRawTree || currentRawTree.length === 0 || currentBookmarks.size === 0) {
-        // Nothing to clean against or no bookmarks exist
-        return;
+        return removedPaths;
     }
 
     console.log(`[Bookmarks] Cleaning stale bookmarks. Current count: ${currentBookmarks.size}`);
@@ -196,7 +197,6 @@ export function cleanStaleBookmarks() {
         if (!item || !item.path) return;
         const path = item.path;
         allValidPaths.add(path);
-
         const parts = path.split('/');
         let currentPrefix = '';
         for (let i = 0; i < parts.length - 1; i++) {
@@ -206,25 +206,25 @@ export function cleanStaleBookmarks() {
     });
 
     const validBookmarks = new Set();
-    let removedCount = 0;
 
     currentBookmarks.forEach(bookmarkedPath => {
         if (allValidPaths.has(bookmarkedPath) || allDirectoryPrefixes.has(bookmarkedPath)) {
             validBookmarks.add(bookmarkedPath);
         } else {
-            removedCount++;
+            removedPaths.push(bookmarkedPath);
         }
     });
 
-    if (removedCount > 0) {
-        console.log(`[Bookmarks] Removed ${removedCount} stale bookmark(s).`);
+    if (removedPaths.length > 0) {
+        console.log(`[Bookmarks] Removed ${removedPaths.length} stale bookmark(s):`, removedPaths);
         bookmarkedPaths = validBookmarks;
         saveBookmarks();
     } else {
         console.log("[Bookmarks] No stale bookmarks found.");
     }
-}
 
+    return removedPaths;
+}
 
 // --- Getters for existing state ---
 export function getPathZipMap() { return pathZipMap; }

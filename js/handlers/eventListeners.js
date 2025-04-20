@@ -440,3 +440,58 @@ export function updateToggleBookmarksOnlyButton(isActive) {
         catch (e) { console.error("Lucide error updating bookmark toggle button:", e); }
     }
 }
+
+let staleBadgeTimeout = null; // Timeout ID for auto-hiding badge
+
+/**
+ * Displays the stale bookmark notification badge and updates tooltip temporarily.
+ * @param {string[]} removedPaths - Array of paths that were removed.
+ */
+export function showStaleBookmarkNotification(removedPaths) {
+    if (!ui.toggleBookmarksOnlyBtn || !ui.staleBookmarkBadge || removedPaths.length === 0) {
+        return;
+    }
+
+    const badge = ui.staleBookmarkBadge;
+    const button = ui.toggleBookmarksOnlyBtn;
+    const originalTitle = button.title; // Store original title
+
+    // Update badge content and make visible
+    badge.textContent = removedPaths.length.toString();
+    badge.classList.remove('hidden');
+
+    // Update tooltip to show removed paths
+    const removedList = removedPaths.length > 5
+        ? removedPaths.slice(0, 5).join('\n') + `\n...and ${removedPaths.length - 5} more`
+        : removedPaths.join('\n');
+    button.title = `Stale bookmarks removed:\n${removedList}`;
+
+    // Clear previous timeout if any
+    if (staleBadgeTimeout) {
+        clearTimeout(staleBadgeTimeout);
+    }
+
+    // Auto-hide after a delay
+    staleBadgeTimeout = setTimeout(() => {
+        badge.classList.add('hidden');
+        badge.textContent = '';
+        // Restore original title *only if* the user hasn't toggled the button state
+        // (The title gets updated by updateToggleBookmarksOnlyButton based on state)
+        const isActive = button.classList.contains('active');
+        button.title = isActive ? "Show all items" : "Show bookmarked items only";
+        staleBadgeTimeout = null;
+    }, 15000); // Show for 15 seconds
+
+    // Also hide badge and restore title if the button is clicked
+    const clickHandler = () => {
+        if (staleBadgeTimeout) {
+            clearTimeout(staleBadgeTimeout);
+            staleBadgeTimeout = null;
+        }
+        badge.classList.add('hidden');
+        badge.textContent = '';
+        // Title will be correctly set by updateToggleBookmarksOnlyButton, no need to restore manually here
+        button.removeEventListener('click', clickHandler); // Clean up listener
+    };
+    button.addEventListener('click', clickHandler, { once: true });
+}

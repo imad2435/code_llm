@@ -5,6 +5,7 @@ import { setState, getState, cleanupObjectUrls, addObjectUrl, cleanupDroppedFile
 import * as ui from '../uiElements.js';
 import { showLoading, updateLoadingMessage, hideLoading, showAppUI } from '../ui/loading.js';
 import { reFilterCurrentTree } from '../core/filtering.js';
+import { showStaleBookmarkNotification } from './eventListeners.js';
 import { extractZipContents } from '../zip-utils.js';
 import { displayError, resetUI, resetOutputArea } from '../ui/helpers.js';
 import { readFileAsText } from '../core/fileProcessing.js';
@@ -99,11 +100,13 @@ export async function handleDirectorySelection(event) {
         }
 
         setState({ currentRawTree: rawTree });
-        cleanStaleBookmarks();
+        const removedBookmarks = cleanStaleBookmarks();
         console.log("[InputHandler] State updated with rawTree. Current state items:", getState().currentRawTree.length);
 
         updateLoadingMessage("Applying filters and building tree...");
         await new Promise(resolve => setTimeout(resolve, 50));
+
+        if (removedBookmarks.length > 0) { showStaleBookmarkNotification(removedBookmarks); }
 
         console.log("[InputHandler] Calling reFilterCurrentTree...");
         reFilterCurrentTree();

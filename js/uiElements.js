@@ -193,3 +193,4 @@ export const variableReferenceContent = document.getElementById('variableReferen
 // --- Tree View Enhancements ---
 export const filePreviewPopup = document.getElementById('filePreviewPopup');
 export const toggleBookmarksOnlyBtn = document.getElementById('toggleBookmarksOnlyBtn');
+export const staleBookmarkBadge = document.getElementById('staleBookmarkBadge'); 
