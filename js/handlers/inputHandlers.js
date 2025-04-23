@@ -219,16 +219,32 @@ export function setupDragDropListeners() {
         ui.inputPortal.addEventListener('dragleave', handleDragLeave, false);
         ui.inputPortal.addEventListener('drop', handleDrop, false);
 
-        const clickTarget = ui.inputPortal.querySelector('#clickToSelect') || ui.inputPortal;
-        clickTarget.addEventListener('click', (e) => {
+        ui.inputPortal.addEventListener('click', (e) => {
+            if (e.target !== ui.inputPortal && e.target.closest('button, a')) {
+                return;
+            }
             e.stopPropagation();
-            if (ui.directoryPicker) { ui.directoryPicker.click(); }
-            else { console.error("Directory picker input not found for click trigger."); }
+            if (ui.directoryPicker) {
+                ui.directoryPicker.click();
+            } else {
+                console.error("Directory picker input not found for click trigger.");
+            }
         });
+
+        ui.inputPortal.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                e.stopPropagation();
+                if (ui.directoryPicker) {
+                    ui.directoryPicker.click();
+                }
+            }
+        });
+
     } else {
         console.error("Input Portal element not found, cannot attach drag/drop listeners.");
     }
-    // Prevent default browser behavior for drag/drop outside the target area
+
     window.addEventListener("dragover", function (e) { e.preventDefault(); }, false);
     window.addEventListener("drop", function (e) { e.preventDefault(); }, false);
 }

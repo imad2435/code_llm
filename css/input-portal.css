@@ -1,56 +1,60 @@
 /* css/input-portal.css */
-
-/* Container for the particles, positioned absolutely within the portal */
 .particle-effect-container {
     position: absolute;
     inset: 0;
-    /* Cover the entire portal */
     pointer-events: none;
-    /* Don't interfere with drop */
     overflow: hidden;
-    /* Keep particles contained */
+    /* Clip particles outside the circle */
     z-index: 1;
-    /* Above background, below text */
-    border-radius: 20px;
+    border-radius: 50%;
     /* Match parent */
+    opacity: 0;
+    /* Hidden by default */
+    transition: opacity 0.4s ease-out;
+    /* Fade in/out */
 }
 
-/* Individual particle style */
+/* Make container visible only during drag-over */
+#inputPortal.dragging-over .particle-effect-container {
+    opacity: 1;
+}
+
+/* Individual particle style - Bright Motes */
 .particle {
     position: absolute;
     width: 4px;
+    /* Small, bright dots */
     height: 4px;
     background-color: var(--accent-primary);
     border-radius: 50%;
     opacity: 0;
     /* Start invisible */
-    /* Animation will be applied via JS */
-    animation: particle-converge 0.8s ease-out forwards;
-    filter: drop-shadow(0 0 3px var(--accent-glow));
-    /* Add subtle glow */
+    box-shadow: 0 0 8px 2px var(--accent-glow);
+    /* Brighter glow */
+    transform-origin: center center;
+    animation: particle-implode 0.8s ease-in forwards;
+    /* New animation */
 }
 
-/* Keyframe animation for particle movement */
-@keyframes particle-converge {
+/* Keyframe animation for particles imploding towards center */
+@keyframes particle-implode {
     0% {
-        /* Start position set by JS */
-        opacity: 0.7;
-        transform: scale(0.5);
+        /* Start position set by JS (random on edge) */
+        opacity: 1;
+        transform: scale(1);
     }
 
-    70% {
-        /* Move towards center (50%, 50%) */
+    80% {
+        /* Move towards center */
         left: 50% !important;
-        /* Override JS inline style */
         top: 50% !important;
-        /* Override JS inline style */
-        opacity: 1;
-        transform: scale(1.2);
-        /* Briefly enlarge near center */
+        opacity: 0.8;
+        transform: scale(0.8);
+        /* Shrink slightly */
     }
 
     100% {
-        /* End at the center */
+        /* End at the center and fade */
         left: 50% !important;
         top: 50% !important;
         opacity: 0;
@@ -59,22 +63,29 @@
     }
 }
 
-/* Enhance existing dragging-over state */
-#inputPortal.dragging-over {
-    transform: scale(1.04) perspective(600px) rotateX(1.5deg);
-    /* Slightly more pronounced */
-    box-shadow: 0 0 35px rgba(0, 0, 0, 0.3), 0 0 80px var(--accent-glow);
-    /* Enhanced glow */
-    border-color: var(--accent-primary);
+/* Enhance existing dragging-over state in layout.css */
+/* No need for #inputPortal.dragging-over styles here as they are in layout.css */
+
+/* Ensure smooth transition for #inputPortal is defined in layout.css */
+/* #inputPortal { */
+/* position: relative; */
+/* Defined in layout.css */
+/* overflow: hidden; */
+/* Defined in layout.css */
+/* transition: ... */
+/* Defined in layout.css */
+/* } */
+
+#inputPortal>i[data-lucide="upload-cloud"] {
+    width: 64px;
+    height: 64px;
+    color: var(--accent-primary);
+    margin-bottom: 1.5rem;
+    filter: drop-shadow(0 0 12px var(--accent-glow));
+    transition: transform 0.3s ease-out;
 }
 
-/* Add smooth transition for the transform */
-#inputPortal {
-    /* Ensure position relative for absolute particle container */
-    position: relative;
-    /* Keep particles inside */
-    overflow: hidden;
-    /* Smooth transform transition */
-    transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    /* Added smooth transition */
+#inputPortal:hover>i[data-lucide="upload-cloud"],
+#inputPortal.dragging-over>i[data-lucide="upload-cloud"] {
+    transform: scale(1.1) translateY(-3px);
 }
