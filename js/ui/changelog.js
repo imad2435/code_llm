@@ -4,8 +4,23 @@ import * as ui from '../uiElements.js';
 
 export const changelogData = [
     {
+        version: "v1.5.1",
+        date: "2024-04-20",
+        changes: [
+            { category: "new", text: "Implemented Quick File Preview popup on hover in Tree View." },
+            { category: "new", text: "Added file/folder bookmarking feature with state persistence (localStorage)." },
+            { category: "new", text: "Added 'Show Bookmarks Only' filter button to Tree View." },
+            { category: "improvement", text: "Bookmark/unbookmark actions on folders now apply recursively to children." },
+            { category: "improvement", text: "Added ephemeral notification badge to 'Show Bookmarks Only' button indicating when stale bookmarks are removed on project load." },
+            { category: "improvement", text: "Tooltip on bookmark button now shows list of removed stale bookmarks when badge is active." },
+            { category: "fix", text: "Corrected DOM manipulation order in tree view rendering to prevent 'insertBefore' errors." },
+            { category: "fix", text: "Resolved JavaScript scope issue causing 'addBookmarkBulk'/'removeBookmarkBulk not defined' errors." },
+            { category: "fix", text: "Fixed alignment issues for 'Show Excluded' and 'Show Bookmarks Only' buttons by removing incorrect inline styles set by helper function." },
+        ]
+    },
+    {
         version: "v1.5.0",
-        date: "2024-05-04", // Adjust date if needed
+        date: "2024-04-15",
         changes: [
             { category: "new", text: "Implemented 'Prompt Studio' panel for LLM prompt templating." },
             { category: "new", text: "Added Monaco Editor with syntax highlighting for prompt template editing." },
@@ -25,7 +40,7 @@ export const changelogData = [
     },
     {
         version: "v1.4.3",
-        date: "2024-05-03",
+        date: "2024-04-05",
         changes: [
             { category: "new", text: "Added UI buttons for actions previously only in Command Palette: Invert Selection, Copy Selected Paths (Navigator Pane); Export Settings, Reset Layout, Clear Project, Help (Command Center)." },
             { category: "improvement", text: "Adjusted button layout in Command Center for better spacing and expansion." },
@@ -36,7 +51,7 @@ export const changelogData = [
     },
     {
         version: "v1.4.2",
-        date: "2024-05-02",
+        date: "2024-04-03",
         changes: [
             { category: "improvement", text: "Enhanced command palette feedback with 'Holographic Command Receipt' (centered, styled confirmation)." },
             { category: "improvement", text: "Added 'Ambient Aura Shift' (peripheral pulse) synchronized with command receipt." },
@@ -46,7 +61,7 @@ export const changelogData = [
     },
     {
         version: "v1.4.1",
-        date: "2024-05-01",
+        date: "2024-04-01",
         changes: [
             { category: "new", text: "Added Command Palette trigger button to Command Center header for improved discoverability." },
             { category: "fix", text: "Resolved issue where Command Palette button click event listener was not attaching correctly due to missing 'export'." },
@@ -55,7 +70,7 @@ export const changelogData = [
     },
     {
         version: "v1.4.0",
-        date: "2024-04-30",
+        date: "2024-03-30",
         changes: [
             { category: "new", text: "Implemented Resizable Panes using draggable vertical dividers." },
             { category: "new", text: "Added Command Palette (Ctrl+K / Cmd+K) for quick access to actions and panel openings." },
@@ -66,7 +81,7 @@ export const changelogData = [
     },
     {
         version: "v1.3.1",
-        date: "2024-04-29",
+        date: "2024-03-29",
         changes: [
             { category: "improvement", text: "Enhanced Quantum Canvas tooltips to show Language, LoC, and Code Snippet." },
             { category: "improvement", text: "Data for visualization now includes post-transformation LoC and snippets." },
@@ -76,7 +91,7 @@ export const changelogData = [
     },
     {
         version: "v1.3.0",
-        date: "2024-04-28",
+        date: "2024-03-28",
         changes: [
             { category: "new", text: "Introduced optional 'Quantum Canvas' visualization pane." },
             { category: "new", text: "Implemented D3.js Treemap visualization showing selected files by Size or Token count." },
@@ -91,7 +106,7 @@ export const changelogData = [
     },
     {
         version: "v1.2.1",
-        date: "2024-04-27",
+        date: "2024-03-27",
         changes: [
             { category: "new", text: "Added persistent 'new' indicator icon to Version Info button (disappears after viewing changelog)." },
             { category: "improvement", text: "Added hover effect to Version Info button to reveal 'Changelogs' text." },
@@ -100,7 +115,7 @@ export const changelogData = [
     },
     {
         version: "v1.2.0",
-        date: "2024-04-26",
+        date: "2024-03-26",
         changes: [
             { category: "new", text: "Added interactive 'Chrono-Flux' changelog modal." },
             { category: "improvement", text: "Enhanced comment stripping logic to handle regex literals." },
@@ -110,7 +125,7 @@ export const changelogData = [
     },
     {
         version: "v1.1.2",
-        date: "2024-04-24",
+        date: "2024-03-24",
         changes: [
             { category: "improvement", text: "Added support for alternative index formats (Tree, Markdown, JSON, List)." },
             { category: "improvement", text: "Implemented more sophisticated file separators with presets and custom templating." },
@@ -119,7 +134,7 @@ export const changelogData = [
     },
     {
         version: "v1.1.1",
-        date: "2024-04-22",
+        date: "2024-03-22",
         changes: [
             { category: "new", text: "Added basic code transformation options: Strip Comments, Minify JS/CSS." },
             { category: "new", text: "Added Monaco Editor (VSCode Style Output)." },
@@ -129,7 +144,7 @@ export const changelogData = [
     },
     {
         version: "v1.0.0",
-        date: "2024-04-20",
+        date: "2024-03-20",
         changes: [
             { category: "new", text: "Initial release of CodeLLM." },
             { category: "new", text: "Core features: File/Zip loading, tree view, filtering (common, custom, size), output generation." },

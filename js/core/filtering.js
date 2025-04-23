@@ -23,26 +23,34 @@ function matchesPattern(path, pattern) {
 function getActiveExclusionPatterns() {
     const patterns = new Map();
 
-    const commonDefaults = {
+    const commonDefaults = { // Keep defaults for reference if needed elsewhere, but logic below drives pattern addition
         commonExcludeIdea: true, commonExcludeVscode: true, commonExcludeNodeModules: true,
         commonExcludeVendor: true, commonExcludePycache: true, commonExcludeTarget: true,
-        commonExcludeBuild: true, commonExcludeDist: true,
+        commonExcludeBuild: true, commonExcludeDist: true, commonExcludeVenv: true,
+        commonExcludeGit: true, commonExcludeCoverage: false, commonExcludeLogs: false,
+        commonExcludeTmp: false, commonExcludeDSStore: true, commonExcludeThumbsDB: true,
     };
     const commonExclusionPanel = ui.panelCommonExclusions;
-    let commonCheckboxes = [];
-    if (commonExclusionPanel) {
-        commonCheckboxes = commonExclusionPanel.querySelectorAll('.common-exclusion-checkbox');
-    } else {
-        commonCheckboxes = ui.commonExclusionCheckboxes;
-    }
+    const commonCheckboxes = commonExclusionPanel ? commonExclusionPanel.querySelectorAll('.common-exclusion-checkbox') : [];
 
     commonCheckboxes.forEach(checkbox => {
-        if (checkbox.checked && checkbox.dataset.pattern && checkbox.id) {
-            const pattern = checkbox.dataset.pattern;
-            const label = checkbox.closest('label')?.textContent?.trim() || pattern;
-            patterns.set(pattern, `Common Exclusion: ${label}`);
+        if (checkbox.checked && checkbox.id) {
+            const labelElement = document.getElementById(`pattern-text-${checkbox.id.replace('commonExclude', '').toLowerCase()}`);
+            const labelText = labelElement ? labelElement.textContent.trim() : checkbox.id;
+            const reason = `Common Exclusion: ${labelText}`;
+
+            // Special handling for the combined venv checkbox
+            if (checkbox.id === 'commonExcludeVenv') {
+                patterns.set('.venv/', reason);
+                patterns.set('venv/', reason);
+                patterns.set('env/', reason);
+            } else if (checkbox.dataset.pattern) {
+                // Handle other checkboxes using their data-pattern
+                patterns.set(checkbox.dataset.pattern, reason);
+            }
         }
     });
+
 
     getCustomExclusionPatterns().forEach(pattern => {
         if (!patterns.has(pattern)) {

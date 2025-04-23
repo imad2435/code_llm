@@ -7,12 +7,16 @@ import { handleResetSettings } from '../config/settings.js';
 import { closeCurrentlyOpenPanel } from './panels.js';
 import { showAppUI, hideAppUI } from './loading.js';
 
-export function showElement(element, displayType = 'block') {
+/**
+ * Makes an element visible by removing the .hidden class.
+ * Relies on CSS to define the actual display type (e.g., block, flex, inline-flex).
+ * @param {HTMLElement | null} element - The element to show.
+ */
+export function showElement(element) {
     if (element) {
         element.classList.remove('hidden');
-        if (!element.classList.contains('flex') && !element.classList.contains('grid') /* etc. */) {
-            element.style.display = displayType;
-        }
+        // REMOVED: Direct style manipulation - rely on CSS classes
+        // element.style.removeProperty('display'); // Optional: Explicitly remove inline display if needed
     }
 }
 

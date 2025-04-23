@@ -50,10 +50,12 @@ export function getCurrentConfig() {
     };
 
     const commonExclusionPanel = ui.panelCommonExclusions;
-    let commonCheckboxes = commonExclusionPanel ? commonExclusionPanel.querySelectorAll('.common-exclusion-checkbox') : ui.commonExclusionCheckboxes;
-    if (commonCheckboxes) {
-        commonCheckboxes.forEach(cb => { if (cb.id) config.commonExclusions[cb.id] = cb.checked; });
-    } else {
+    // Now we just record the state of the UI checkboxes directly.
+    // The filtering logic will interpret 'commonExcludeVenv' to mean multiple patterns.
+    const commonCheckboxes = commonExclusionPanel ? commonExclusionPanel.querySelectorAll('.common-exclusion-checkbox') : [];
+    commonCheckboxes.forEach(cb => { if (cb.id) config.commonExclusions[cb.id] = cb.checked; });
+    if (Object.keys(config.commonExclusions).length === 0) {
+        console.warn("Could not find common exclusions checkboxes during getCurrentConfig.");
         console.warn("Could not find common exclusions checkboxes during getCurrentConfig.");
     }
 
@@ -69,15 +71,28 @@ export function applyLoadedConfig(config) {
 
     const commonExclusionPanel = ui.panelCommonExclusions;
     const commonDefaults = {
-        commonExcludeIdea: true, commonExcludeVscode: true, commonExcludeNodeModules: true,
-        commonExcludeVendor: true, commonExcludePycache: true, commonExcludeTarget: true,
-        commonExcludeBuild: true, commonExcludeDist: true,
+        commonExcludeIdea: true,
+        commonExcludeVscode: true,
+        commonExcludeNodeModules: true,
+        commonExcludeVendor: true,
+        commonExcludePycache: true,
+        commonExcludeTarget: true,
+        commonExcludeBuild: true,
+        commonExcludeDist: true,
+        commonExcludeVenv: true,
+        commonExcludeGit: true,
+        commonExcludeCoverage: true,
+        commonExcludeLogs: true,
+        commonExcludeTmp: true,
+        commonExcludeDSStore: true,
+        commonExcludeThumbsDB: true,
     };
     if (commonExclusionPanel) {
         commonExclusionPanel.querySelectorAll('.exclusion-card').forEach(card => {
-            const checkboxId = card.dataset.target;
+            const checkboxId = card.dataset.target; // e.g., "commonExcludeVenv"
             const checkbox = checkboxId ? commonExclusionPanel.querySelector(`#${checkboxId}`) : null;
             if (checkbox && checkbox.id) {
+                // Check if the specific ID exists in the loaded config, otherwise use the default
                 checkbox.checked = config.commonExclusions?.[checkbox.id] ?? (commonDefaults[checkbox.id] ?? false);
                 updateExclusionCardVisuals(card, checkbox.checked);
             }
@@ -195,9 +210,21 @@ export function handleResetSettings() {
     console.log('Resetting settings to default...');
 
     const defaultCommonChecked = {
-        commonExcludeIdea: true, commonExcludeVscode: true, commonExcludeNodeModules: true,
-        commonExcludeVendor: true, commonExcludePycache: true, commonExcludeTarget: true,
-        commonExcludeBuild: true, commonExcludeDist: true,
+        commonExcludeIdea: true,
+        commonExcludeVscode: true,
+        commonExcludeNodeModules: true,
+        commonExcludeVendor: true,
+        commonExcludePycache: true,
+        commonExcludeTarget: true,
+        commonExcludeBuild: true,
+        commonExcludeDist: true,
+        commonExcludeVenv: true,
+        commonExcludeGit: true,
+        commonExcludeCoverage: true,
+        commonExcludeLogs: true,
+        commonExcludeTmp: true,
+        commonExcludeDSStore: true,
+        commonExcludeThumbsDB: true,
     };
     const commonExclusionPanel = ui.panelCommonExclusions;
     if (commonExclusionPanel) {
