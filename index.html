@@ -45,11 +45,14 @@
 <body>
     <!-- Input Portal -->
     <div id="inputPortalContainer">
-        <div id="inputPortal" role="button" aria-label="Select folder or zip file" tabindex="0"><i
-                data-lucide="upload-cloud"></i>
-            <p class="portal-primary-text">Drop Project Folder / Zip</p>
-            <p class="portal-secondary-text">or Click to Upload</p><input type="file" id="directoryPicker"
-                webkitdirectory directory multiple><input type="file" id="zipPicker" accept=".zip">
+        <div id="inputPortal" role="button" aria-label="Select folder or zip file" tabindex="0">
+            <div class="portal-content">
+                <i data-lucide="upload-cloud" class="portal-icon"></i>
+                <p class="portal-primary-text">Induct Project</p>
+                <p class="portal-secondary-text">Drag Folder/Zip or Click</p>
+            </div>
+            <input type="file" id="directoryPicker" webkitdirectory directory multiple><input type="file" id="zipPicker"
+                accept=".zip">
         </div>
     </div>
 
