@@ -4,6 +4,16 @@ import * as ui from '../uiElements.js';
 
 export const changelogData = [
     {
+        version: "v1.5.2",
+        date: "2024-04-21",
+        changes: [
+            { category: "improvement", text: "Redesigned Input Portal with enhanced aesthetics, animations, and clickability." },
+            { category: "improvement", text: "Updated drag-over particle animation for a smoother 'converging' effect." },
+            { category: "fix", text: "Ensured entire Input Portal area triggers file selection on click." },
+            { category: "fix", text: "Removed extraneous explanatory comments from JavaScript code per strict guidelines." }
+        ]
+    },
+    {
         version: "v1.5.1",
         date: "2024-04-20",
         changes: [
