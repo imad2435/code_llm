@@ -970,19 +970,28 @@ async function executeCommand(index) {
  * @param {KeyboardEvent} event - The keyboard event.
  */
 function handleKeyDown(event) {
+    // Activation Shortcut (Always listen for this)
     if ((event.ctrlKey || event.metaKey) && event.key === 'k') {
         event.preventDefault();
         if (isOpen) {
-            if (!isInlinePromptActive) {
+            if (!isInlinePromptActive) { // Only close if not in prompt
                 closePalette();
             }
         } else {
             openPalette();
         }
+        return; // Handled activation/closing attempt
+    }
+
+    // If the palette is NOT open, do nothing else
+    if (!isOpen) {
         return;
     }
 
-    if (isOpen && event.key === 'Escape') {
+    // --- From here, we know the palette IS open ---
+
+    // Escape handling (Handles inline prompt escape too)
+    if (event.key === 'Escape') {
         event.preventDefault();
         if (isInlinePromptActive) {
             const activeItem = document.querySelector('.command-palette-item.inline-prompt-active');
@@ -990,31 +999,47 @@ function handleKeyDown(event) {
         } else {
             closePalette();
         }
-        return;
+        return; // Handled escape
     }
 
-    if (!isOpen || isInlinePromptActive) return;
+    // If an inline prompt is active, let it handle Enter/Escape (handled above)
+    // Do not process navigation keys if inline prompt is active
+    if (isInlinePromptActive) {
+        // Allow other keys (like typing) to pass through to the inline input
+        // Check specifically for Enter isn't needed here as the inline prompt's
+        // own listener handles it. We just need to prevent palette nav keys below.
+        if (['ArrowDown', 'Tab', 'ArrowUp', 'Enter'].includes(event.key)) {
+            // Don't let these bubble further or interfere if handled by inline prompt
+            // event.stopPropagation(); // Optional: might be too aggressive
+        }
+        return; // Let inline prompt handle its keys
+    }
 
+    // --- From here, we know the palette is open AND no inline prompt is active ---
+
+    // Palette navigation/execution
     switch (event.key) {
         case 'ArrowDown':
         case 'Tab':
-            event.preventDefault();
+            event.preventDefault(); // Prevent default browser behavior (tabbing, scrolling)
             if (filteredCommands.length > 0) {
                 const nextIndex = selectedIndex >= filteredCommands.length - 1 ? 0 : selectedIndex + 1;
                 updateSelection(nextIndex);
             }
             break;
         case 'ArrowUp':
-            event.preventDefault();
+            event.preventDefault(); // Prevent default browser behavior (scrolling)
             if (filteredCommands.length > 0) {
                 const prevIndex = selectedIndex <= 0 ? filteredCommands.length - 1 : selectedIndex - 1;
                 updateSelection(prevIndex);
             }
             break;
         case 'Enter':
-            event.preventDefault();
+            event.preventDefault(); // Prevent default browser behavior (form submission etc.)
             executeCommand(selectedIndex);
             break;
+        // Default: Allow other keys to potentially bubble up or have default browser behavior
+        // if they weren't explicitly handled above (e.g., character keys typing into input)
     }
 }
 
