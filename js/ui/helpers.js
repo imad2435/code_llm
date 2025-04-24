@@ -15,7 +15,6 @@ import { showAppUI, hideAppUI } from './loading.js';
 export function showElement(element) {
     if (element) {
         element.classList.remove('hidden');
-        // REMOVED: Direct style manipulation - rely on CSS classes
         // element.style.removeProperty('display'); // Optional: Explicitly remove inline display if needed
     }
 }
@@ -96,7 +95,6 @@ export function resetUI() {
     } catch (e) {
         console.error("Error during handleResetSettings:", e);
         if (ui.filterPresetsSelect) ui.filterPresetsSelect.value = "";
-        // reset other known config inputs
     }
 
 

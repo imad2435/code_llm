@@ -1,10 +1,8 @@
 /* css/prompt-studio.css */
 
-/* Custom Dropdown Styles */
 .prompt-studio-custom-select-wrapper {
     position: relative;
     margin-bottom: 0.75rem;
-    /* Match apex-select margin */
 }
 
 .prompt-studio-select-display {
@@ -22,7 +20,6 @@
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
     box-sizing: border-box;
     min-height: 38px;
-    /* Match input height */
 }
 
 .prompt-studio-select-display:hover,
@@ -74,7 +71,6 @@
     max-height: 250px;
     overflow-y: auto;
     z-index: 60;
-    /* Above panel content, below modals */
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
     opacity: 0;
     visibility: hidden;
@@ -99,7 +95,6 @@
     position: sticky;
     top: 0;
     background-color: var(--bg-secondary);
-    /* Ensure background */
     border-bottom: 1px solid var(--border-primary);
 }
 
@@ -126,17 +121,13 @@
     font-weight: 500;
 }
 
-/* Template Editor (Monaco Container) */
 #promptTemplateEditorContainer {
     border: 1px solid var(--border-primary);
     border-radius: 6px;
     min-height: 150px;
-    /* Match textarea min-height */
     flex-grow: 1;
     overflow: hidden;
-    /* Important for Monaco */
     margin-bottom: 0.75rem;
-    /* Spacing */
 }
 
 #promptTemplateEditorContainer:focus-within {
@@ -144,8 +135,6 @@
     box-shadow: 0 0 0 2px var(--accent-glow);
 }
 
-
-/* Variable Reference Badges */
 #variableReferenceContent .variable-list {
     display: flex;
     flex-wrap: wrap;
@@ -159,10 +148,8 @@
     gap: 0.3rem;
     background-color: var(--bg-tertiary);
     color: var(--accent-primary);
-    /* Make variables stand out */
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    /* Slightly smaller */
     padding: 0.2rem 0.5rem;
     border-radius: 4px;
     border: 1px solid var(--border-primary);
@@ -200,8 +187,6 @@
     margin-bottom: 0.25rem;
 }
 
-/* Styling for Template Inputs section */
 #promptVariableInputs h4 {
     margin-top: 0;
-    /* Reset margin handled by parent section */
 }

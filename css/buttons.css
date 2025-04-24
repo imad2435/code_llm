@@ -10,7 +10,6 @@
     font-weight: 500;
     cursor: pointer;
     transition: all 0.2s ease;
-    /* Ensure this line exists and is not overridden */
     display: inline-flex;
     align-items: center;
     justify-content: center;

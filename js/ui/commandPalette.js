@@ -120,7 +120,7 @@ function getDynamicCommandName(commandId) {
  * @param {any} [resultData] - Optional data returned by the action for more specific confirmation.
  * @returns {string} The dynamically generated confirmation text.
  */
-function getConfirmationText(commandId, resultData = null) { // Added resultData parameter
+function getConfirmationText(commandId, resultData = null) {
     const editor = getState().monacoEditorInstance;
     switch (commandId) {
         case 'toggleShowExcluded':
@@ -157,7 +157,6 @@ function getConfirmationText(commandId, resultData = null) { // Added resultData
         case 'toggleEditorWrap':
             const newWrapping = editor?.getOption(monaco.editor.EditorOption.wordWrap) || 'off';
             return `Line Wrapping ${newWrapping === 'on' ? 'Enabled' : 'Disabled'}`;
-        // Add specific confirmations for prompt-based actions
         case 'selectFilesLarger':
         case 'selectFilesSmaller':
             return resultData && resultData.changed > 0 ? `Selection updated (${resultData.changed} files)` : 'No files matched size criteria';
@@ -179,7 +178,6 @@ function getConfirmationText(commandId, resultData = null) { // Added resultData
             return `Tree: Deselected pattern "${resultData?.pattern || 'N/A'}"`;
         default:
             const cmd = commands.find(c => c.id === commandId);
-            // Add specific confirmations for other new actions
             if (commandId === 'editorIncFont') return 'Editor Font Size Increased';
             if (commandId === 'editorDecFont') return 'Editor Font Size Decreased';
             if (commandId === 'editorResetFont') return 'Editor Font Size Reset';
@@ -193,11 +191,102 @@ function getConfirmationText(commandId, resultData = null) { // Added resultData
  * Helper function to show shortcuts (exported for external use).
  */
 export function showShortcutsHelp() {
-    const message = `Common Shortcuts:\n\n` +
-        `- Open/Close Command Palette: Ctrl+K / Cmd+K\n` +
-        `- Close Modals/Palette: Escape`;
-    console.info("CodeLLM Shortcuts:\n", message);
-    alert(message); // Simple alert for now
+    const modal = document.getElementById('shortcutHelpModal');
+    const content = document.getElementById('shortcutHelpContent');
+    const closeBtn = document.getElementById('shortcutHelpCloseBtn');
+    if (!modal || !content || !closeBtn) {
+        console.error("Shortcut help modal elements not found!");
+        alert("Shortcut Help UI is missing. Check console.");
+        return;
+    }
+
+    const shortcuts = [
+        { category: 'Global', keys: ['Ctrl', 'K'], description: 'Open/Close Command Palette' },
+        { category: 'Global', keys: ['Escape'], description: 'Close Palette / Modal' },
+        { category: 'Navigation', keys: ['ArrowUp'], description: 'Navigate Up (Palette)' },
+        { category: 'Navigation', keys: ['ArrowDown'], description: 'Navigate Down (Palette)' },
+        { category: 'Navigation', keys: ['Enter'], description: 'Execute Selected (Palette)' },
+    ];
+
+    const groupedShortcuts = shortcuts.reduce((acc, sc) => {
+        acc[sc.category] = acc[sc.category] || [];
+        acc[sc.category].push(sc);
+        return acc;
+    }, {});
+
+    content.innerHTML = '';
+    for (const category in groupedShortcuts) {
+        const categoryDiv = document.createElement('div');
+        categoryDiv.className = 'shortcut-category';
+
+        const categoryTitle = document.createElement('h4');
+        categoryTitle.textContent = category;
+        categoryDiv.appendChild(categoryTitle);
+
+        const list = document.createElement('ul');
+        groupedShortcuts[category].forEach(sc => {
+            const li = document.createElement('li');
+            li.className = 'shortcut-item';
+
+            const keysSpan = document.createElement('span');
+            keysSpan.className = 'shortcut-keys';
+            sc.keys.forEach((key, index) => {
+                const keycap = document.createElement('kbd');
+                keycap.className = 'keycap';
+                if (['Ctrl', 'Cmd', 'Shift', 'Alt', 'Escape'].includes(key)) {
+                    keycap.classList.add('keycap-modifier');
+                }
+                keycap.textContent = key;
+                keysSpan.appendChild(keycap);
+                if (index < sc.keys.length - 1) {
+                    keysSpan.appendChild(document.createTextNode(' + '));
+                }
+            });
+
+            const descSpan = document.createElement('span');
+            descSpan.className = 'shortcut-desc';
+            descSpan.textContent = sc.description;
+
+            li.appendChild(keysSpan);
+            li.appendChild(descSpan);
+            list.appendChild(li);
+        });
+        categoryDiv.appendChild(list);
+        content.appendChild(categoryDiv);
+    }
+
+
+    const closeModal = () => {
+        modal.classList.remove('visible');
+        document.removeEventListener('keydown', handleEscKey);
+        modal.removeEventListener('click', handleBackdropClick);
+    };
+
+    const handleEscKey = (event) => {
+        if (event.key === 'Escape') {
+            closeModal();
+        }
+    };
+
+    const handleBackdropClick = (event) => {
+        if (event.target === modal) {
+            closeModal();
+        }
+    };
+
+    closeBtn.onclick = closeModal;
+    document.addEventListener('keydown', handleEscKey);
+    modal.addEventListener('click', handleBackdropClick);
+
+    modal.classList.add('visible');
+
+    if (typeof lucide !== 'undefined') {
+        try {
+            lucide.createIcons({ nodes: [content, closeBtn] });
+        } catch (e) {
+            console.error("Lucide error rendering shortcut help icons:", e);
+        }
+    }
 }
 
 /**
@@ -262,7 +351,7 @@ function gotoEditorLine(lineNumber) {
         editor.setPosition({ lineNumber: lineNum, column: 1 });
         editor.focus();
         console.log(`Editor scrolled to line: ${lineNum}`);
-        return { success: true, line: lineNum }; // Return success and line number
+        return { success: true, line: lineNum };
     }
     console.warn(`Invalid line number for Go To: ${lineNumber}`);
     return { success: false };
@@ -288,7 +377,7 @@ function findInEditor(searchText) {
         }
         editor.focus();
         console.log(`Find action triggered ${searchText ? 'with text: "' + searchText + '"' : ''}`);
-        return { success: true, text: searchText }; // Indicate success
+        return { success: true, text: searchText };
     }
     console.warn("Could not trigger editor find action.");
     return { success: false };
@@ -403,10 +492,6 @@ function defineCommands() {
     console.log(`Defined ${commands.length} available commands.`);
 }
 
-// --- Removed promptAnd... helper functions ---
-// (promptAndExecuteTreePattern, promptAndSelectBySize, promptAndGotoLine, etc.)
-// Their logic is now integrated into executeCommand via injectInlinePrompt callbacks
-
 /**
  * Opens the command palette modal.
  */
@@ -418,19 +503,16 @@ export function openPalette() {
     if (isOpen) return;
 
     console.log("Opening Command Palette");
-    defineCommands(); // Refresh commands available
+    defineCommands();
     isOpen = true;
 
-    // --- Use modal-visible class ---
     ui.commandPaletteModal.classList.add('modal-visible');
-    // --- End Class Toggle ---
 
     ui.commandPaletteInput.value = '';
-    filterCommands(''); // Start with all commands
-    renderResults();    // Render initial results
-    selectedIndex = -1; // Reset selection
+    filterCommands('');
+    renderResults();
+    selectedIndex = -1;
 
-    // Focus after a potential animation frame
     requestAnimationFrame(() => {
         ui.commandPaletteInput.focus();
     });
@@ -451,13 +533,10 @@ function closePalette() {
     console.log("Closing Command Palette");
     isOpen = false;
 
-    // --- Use modal-visible class ---
     ui.commandPaletteModal.classList.remove('modal-visible');
-    // --- End Class Toggle ---
 
-    // Reset state after potential animation (or immediately)
     ui.commandPaletteInput.value = '';
-    ui.commandPaletteResults.innerHTML = ''; // Clear results visually
+    ui.commandPaletteResults.innerHTML = '';
     selectedIndex = -1;
     filteredCommands = [];
 }
@@ -778,17 +857,15 @@ async function executeCommand(index) {
     const originalIcon = command.icon;
     const commandId = command.id;
     let echoOverride = null;
-    let requiresInlinePrompt = command.action === 'inlinePrompt'; // Check if action requires prompt
+    let requiresInlinePrompt = command.action === 'inlinePrompt';
 
     try {
-        // --- Handle Inline Prompt Trigger ---
         if (requiresInlinePrompt) {
             const listItem = ui.commandPaletteResults.children[index];
-            if (!listItem) return; // Should not happen if index is valid
+            if (!listItem) return;
 
-            // Define options and callback based on commandId
             let promptOptions = {};
-            let submitCallback = (inputValue) => { }; // Default empty callback
+            let submitCallback = (inputValue) => { };
 
             switch (commandId) {
                 case 'selectFilesLarger':
@@ -797,10 +874,10 @@ async function executeCommand(index) {
                         const sizeNum = parseInt(inputValue, 10);
                         if (!isNaN(sizeNum) && sizeNum >= 0) {
                             const changed = treeOps.selectFilesBySize('greater', sizeNum);
-                            closePalette(); // Close only on success
+                            closePalette();
                             triggerEcho({ name: getConfirmationText(commandId, { changed }), icon: originalIcon });
                         } else {
-                            restoreListItem(listItem); // Restore on invalid input
+                            restoreListItem(listItem);
                             triggerEcho({ name: "Invalid Size Entered", icon: "alert-circle" });
                         }
                     };
@@ -835,7 +912,7 @@ async function executeCommand(index) {
                 case 'findText':
                     promptOptions = { label: 'Find Text:', type: 'text', placeholder: 'Search term...', buttonTitle: 'Find' };
                     submitCallback = (inputValue) => {
-                        const result = findInEditor(inputValue); // Allow empty string
+                        const result = findInEditor(inputValue);
                         if (result.success) {
                             closePalette();
                             triggerEcho({ name: getConfirmationText(commandId, result), icon: originalIcon });
@@ -848,7 +925,6 @@ async function executeCommand(index) {
                 case 'setConfigMaxSize':
                     promptOptions = { label: 'Set Max Size:', type: 'number', unit: 'KB', placeholder: 'KB (Empty=Clear)', min: 0, step: 100, buttonTitle: 'Set' };
                     submitCallback = (inputValue) => {
-                        // Allow empty string to clear
                         if (inputValue === '' || (!isNaN(parseInt(inputValue, 10)) && parseInt(inputValue, 10) >= 0)) {
                             const success = setMaxFileSizeKB(inputValue);
                             closePalette();
@@ -894,7 +970,7 @@ async function executeCommand(index) {
                     submitCallback = (inputValue) => {
                         const pattern = inputValue.trim();
                         if (pattern) {
-                            if (ui.patternInput) ui.patternInput.value = pattern; // Update main input too
+                            if (ui.patternInput) ui.patternInput.value = pattern;
                             treeOps.handleSelectByPattern(selectState);
                             closePalette();
                             triggerEcho({ name: getConfirmationText(commandId, { pattern }), icon: originalIcon });
@@ -904,7 +980,7 @@ async function executeCommand(index) {
                         }
                     };
                     break;
-                case 'applySizeOpt': // Handle the size optimizer specific prompt
+                case 'applySizeOpt':
                     promptOptions = { type: 'number', placeholder: 'e.g., 1000', label: 'Limit:', unit: 'KB', buttonTitle: 'Optimize', min: 1, step: 100 };
                     submitCallback = (inputValue) => {
                         const newLimit = parseInt(inputValue, 10);
@@ -925,28 +1001,24 @@ async function executeCommand(index) {
 
                 default:
                     console.error("Unknown command marked for inline prompt:", commandId);
-                    return; // Don't proceed if configuration is missing
+                    return;
             }
 
             injectInlinePrompt(listItem, submitCallback, promptOptions);
-            return; // Stop further execution for this turn
+            return;
         }
 
-        // --- Standard Action Execution (if not inline prompt) ---
         let actionResult = command.action();
 
-        // --- Handle potential async actions ---
         if (actionResult instanceof Promise) {
             echoOverride = await actionResult;
         }
 
 
-        // --- Close Palette ---
         if (command.action !== closePalette) {
             closePalette();
         }
 
-        // --- Trigger Echo Feedback ---
         setTimeout(() => {
             const confirmationText = echoOverride || getConfirmationText(commandId);
             let finalIcon = originalIcon;
@@ -959,7 +1031,7 @@ async function executeCommand(index) {
 
     } catch (error) {
         console.error(`Error executing command "${command.name}":`, error);
-        closePalette(); // Ensure palette closes on error
+        closePalette();
         triggerEcho({ name: `Error: ${command.name}`, icon: 'alert-circle' });
     }
 }
@@ -970,27 +1042,22 @@ async function executeCommand(index) {
  * @param {KeyboardEvent} event - The keyboard event.
  */
 function handleKeyDown(event) {
-    // Activation Shortcut (Always listen for this)
     if ((event.ctrlKey || event.metaKey) && event.key === 'k') {
         event.preventDefault();
         if (isOpen) {
-            if (!isInlinePromptActive) { // Only close if not in prompt
+            if (!isInlinePromptActive) {
                 closePalette();
             }
         } else {
             openPalette();
         }
-        return; // Handled activation/closing attempt
+        return;
     }
 
-    // If the palette is NOT open, do nothing else
     if (!isOpen) {
         return;
     }
 
-    // --- From here, we know the palette IS open ---
-
-    // Escape handling (Handles inline prompt escape too)
     if (event.key === 'Escape') {
         event.preventDefault();
         if (isInlinePromptActive) {
@@ -999,43 +1066,35 @@ function handleKeyDown(event) {
         } else {
             closePalette();
         }
-        return; // Handled escape
+        return;
     }
 
-    // If an inline prompt is active, let it handle Enter/Escape (handled above)
-    // Do not process navigation keys if inline prompt is active
     if (isInlinePromptActive) {
-        // Allow other keys (like typing) to pass through to the inline input
-        // Check specifically for Enter isn't needed here as the inline prompt's
-        // own listener handles it. We just need to prevent palette nav keys below.
         if (['ArrowDown', 'Tab', 'ArrowUp', 'Enter'].includes(event.key)) {
             // Don't let these bubble further or interfere if handled by inline prompt
-            // event.stopPropagation(); // Optional: might be too aggressive
+            // event.stopPropagation();
         }
-        return; // Let inline prompt handle its keys
+        return;
     }
 
-    // --- From here, we know the palette is open AND no inline prompt is active ---
-
-    // Palette navigation/execution
     switch (event.key) {
         case 'ArrowDown':
         case 'Tab':
-            event.preventDefault(); // Prevent default browser behavior (tabbing, scrolling)
+            event.preventDefault();
             if (filteredCommands.length > 0) {
                 const nextIndex = selectedIndex >= filteredCommands.length - 1 ? 0 : selectedIndex + 1;
                 updateSelection(nextIndex);
             }
             break;
         case 'ArrowUp':
-            event.preventDefault(); // Prevent default browser behavior (scrolling)
+            event.preventDefault();
             if (filteredCommands.length > 0) {
                 const prevIndex = selectedIndex <= 0 ? filteredCommands.length - 1 : selectedIndex - 1;
                 updateSelection(prevIndex);
             }
             break;
         case 'Enter':
-            event.preventDefault(); // Prevent default browser behavior (form submission etc.)
+            event.preventDefault();
             executeCommand(selectedIndex);
             break;
         // Default: Allow other keys to potentially bubble up or have default browser behavior
@@ -1076,7 +1135,7 @@ export function initializeCommandPalette() {
             const wrapper = ui.commandPaletteModal.querySelector('.command-palette-input-wrapper');
             if (wrapper) lucide.createIcons({ nodes: [wrapper] });
             if (ui.commandEchoIcon) lucide.createIcons({ nodes: [ui.commandEchoIcon] });
-            if (ui.commandAura) { /* Aura doesn't have icons */ }
+            if (ui.commandAura) { }
         } catch (e) {
             console.error("Lucide error initializing command palette elements:", e);
         }

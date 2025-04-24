@@ -82,7 +82,7 @@ function fallbackCopyToClipboard(text) {
     return new Promise((resolve, reject) => {
         const ta = document.createElement('textarea');
         ta.value = text;
-        ta.style.position = 'fixed'; // Prevent scrolling to bottom
+        ta.style.position = 'fixed';
         ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.focus();

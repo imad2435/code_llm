@@ -1,4 +1,5 @@
 /* css/layout.css */
+
 @import url('command-palette.css');
 
 #inputPortalContainer {
@@ -13,45 +14,33 @@
 }
 
 #inputPortal {
-    /* Define the Zone - Make it circular and defined by pseudo-elements */
     width: clamp(380px, 45vw, 450px);
-    /* Responsive zone size */
     height: clamp(380px, 45vw, 450px);
     border-radius: 50%;
-    /* Make it circular */
     background: radial-gradient(circle at center,
             rgba(26, 31, 46, 0.6) 0%,
-            /* Slightly lighter center --bg-secondary alpha */
+
             var(--bg-primary) 70%);
-    /* Fade to primary background */
     border: none;
-    /* Remove the solid border */
     box-shadow: none;
-    /* Remove the base box-shadow */
     cursor: pointer;
     display: flex;
-    /* Use flex for centering content */
     align-items: center;
     justify-content: center;
     text-align: center;
     position: relative;
-    /* Needed for pseudo-elements and particle container */
     overflow: hidden;
-    /* Keep particles/glows contained */
     transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease-out;
-    /* Smooth transitions */
 }
 
-/* Outer Pulsating Ring */
 #inputPortal::before {
     content: '';
     position: absolute;
     inset: -2px;
-    /* Slightly outside the main circle */
     border-radius: 50%;
     border: 1px solid transparent;
     box-shadow: 0 0 15px 2px rgba(10, 132, 255, 0.1),
-        /* Fainter accent glow */
+
         inset 0 0 10px 1px rgba(10, 132, 255, 0.08);
     animation: pulse-ring 5s infinite ease-in-out;
     transition: box-shadow 0.4s ease-out, border-color 0.4s ease-out;
@@ -74,22 +63,17 @@
     }
 }
 
-/* Content wrapper */
 #inputPortal .portal-content {
     position: relative;
-    /* Ensure content is above pseudo-elements */
     z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: center;
     transition: opacity 0.3s ease-out;
-    /* For fade effect */
 }
 
-/* Icon Styling */
 #inputPortal .portal-icon {
     width: 80px;
-    /* Larger Icon */
     height: 80px;
     color: var(--accent-primary);
     margin-bottom: 1.5rem;
@@ -110,7 +94,6 @@
     }
 }
 
-/* Text Styling */
 #inputPortal .portal-primary-text {
     font-size: 1.3rem;
     font-weight: 500;
@@ -125,15 +108,12 @@
     margin-top: 0;
 }
 
-/* Hover State */
 #inputPortal:hover:not(.dragging-over) {
     transform: scale(1.02);
-    /* Subtle scale */
 }
 
 #inputPortal:hover:not(.dragging-over)::before {
     box-shadow: 0 0 30px 5px rgba(10, 132, 255, 0.25), inset 0 0 20px 3px rgba(10, 132, 255, 0.15);
-    /* Brighter glow on hover */
 }
 
 #inputPortal:hover:not(.dragging-over) .portal-icon {
@@ -141,39 +121,29 @@
     filter: drop-shadow(0 0 20px var(--accent-glow));
 }
 
-
-/* Drag-Over State */
 #inputPortal.dragging-over {
     transform: scale(1.04);
-    /* Slightly larger scale */
 }
 
 #inputPortal.dragging-over::before {
     animation: none;
-    /* Stop pulse */
     border: 1px solid var(--accent-primary);
-    /* Solid bright ring */
     box-shadow: 0 0 40px 6px var(--accent-primary), inset 0 0 25px 4px rgba(10, 132, 255, 0.5);
-    /* Intense glow */
     opacity: 1;
     transform: scale(1.02);
 }
 
 #inputPortal.dragging-over .portal-icon {
     animation: none;
-    /* Stop float */
     transform: scale(1.1);
     filter: drop-shadow(0 0 25px var(--accent-primary));
-    /* More intense icon glow */
 }
 
 #inputPortal.dragging-over .portal-content {
     opacity: 0.8;
-    /* Slightly fade text */
 }
 
 #inputPortal.dragging-over .particle-effect-container {
-    /* Ensure particle container is visible */
     opacity: 1;
 }
 
@@ -200,7 +170,6 @@
     gap: 0;
     box-sizing: border-box;
     align-items: stretch;
-    /* Ensure panes stretch vertically */
 }
 
 #appContainer.visible {
@@ -213,13 +182,9 @@
     background-color: var(--bg-secondary);
     border-radius: 12px;
     border: 1px solid var(--border-primary);
-    /* overflow: hidden; <= Keep this commented out or removed for now */
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     flex-shrink: 0;
-    /* Default shrink */
     flex-grow: 0;
-    /* Default grow */
-    /* Add transition for flex-basis to the base pane style */
     transition: flex-basis 0.4s ease-out;
 }
 
@@ -232,7 +197,6 @@
     flex-basis: 18%;
     min-width: 300px;
     flex-grow: 1;
-    /* This one intentionally grows */
 }
 
 #pane-preview {
@@ -240,37 +204,26 @@
     min-width: 280px;
 }
 
-/* Visualizer Hidden State - More explicit */
 #pane-visualizer {
     flex-basis: 0;
     min-width: 0;
     width: 0;
-    /* Explicitly set width to 0 when hidden */
     opacity: 0;
     overflow: hidden;
-    /* Keep hidden content clipped */
-    /* Transition opacity, width, min-width */
     transition: opacity 0.3s ease-out 0.1s,
         width 0.4s ease-out,
         min-width 0.4s ease-out,
         flex-basis 0.4s ease-out;
 }
 
-/* Visualizer Visible State - Also more explicit */
 #pane-visualizer:not(.hidden) {
     flex-basis: 25%;
-    /* Target basis */
     min-width: 280px;
-    /* Target min-width */
     width: auto;
-    /* Let width be determined by flex basis */
     opacity: 1;
     overflow: visible;
-    /* Allow content to be seen */
-    /* These are crucial to allow taking up space */
     flex-grow: 1;
     flex-shrink: 1;
-    /* transition properties already defined in the base #pane-visualizer rule */
 }
 
 .pane-header {
@@ -345,7 +298,6 @@
     display: flex;
 }
 
-/* --- Resizer Styles --- */
 .resizer-vertical {
     flex-shrink: 0;
     flex-grow: 0;

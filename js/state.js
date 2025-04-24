@@ -1,4 +1,5 @@
 // File: code_llm/js/state.js
+
 let pathZipMap = {};
 let currentObjectUrls = new Set();
 let droppedFileObjects = new Map();
@@ -17,18 +18,16 @@ let promptTemplateVariables = {};
 let defaultEditorFontSize = 13;
 let previousPaneSizes = null;
 
-// --- NEW Bookmarking State ---
 const BOOKMARKS_STORAGE_KEY = 'CodeLLM_bookmarkedPaths_v1';
-let bookmarkedPaths = new Set(); // Set stores paths of bookmarked items
-let showBookmarksOnly = false;   // Flag to control filtering
+let bookmarkedPaths = new Set();
+let showBookmarksOnly = false;
 
-// Load bookmarks on initial load
 function loadBookmarks() {
     try {
         const savedBookmarks = localStorage.getItem(BOOKMARKS_STORAGE_KEY);
         if (savedBookmarks) {
             const parsed = JSON.parse(savedBookmarks);
-            if (Array.isArray(parsed)) { // Load as array, convert to Set
+            if (Array.isArray(parsed)) {
                 bookmarkedPaths = new Set(parsed);
                 console.log(`Loaded ${bookmarkedPaths.size} bookmarks from localStorage.`);
             } else {
@@ -43,18 +42,16 @@ function loadBookmarks() {
         bookmarkedPaths = new Set();
     }
 }
-loadBookmarks(); // Load immediately when module is evaluated
+loadBookmarks();
 
 function saveBookmarks() {
     try {
-        // Convert Set to Array for JSON serialization
         const bookmarksArray = Array.from(bookmarkedPaths);
         localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(bookmarksArray));
     } catch (error) {
         console.error("Error saving bookmarks to localStorage:", error);
     }
 }
-// --- End Bookmarking State ---
 
 
 export function getState() {
@@ -76,8 +73,8 @@ export function getState() {
         promptTemplateVariables,
         previousPaneSizes,
         defaultEditorFontSize,
-        bookmarkedPaths, // Exposed
-        showBookmarksOnly, // Exposed
+        bookmarkedPaths,
+        showBookmarksOnly,
     };
 }
 
@@ -97,8 +94,8 @@ export function setState(newState) {
     if (newState.promptTemplateVariables !== undefined) promptTemplateVariables = newState.promptTemplateVariables;
     if (newState.previousPaneSizes !== undefined) previousPaneSizes = newState.previousPaneSizes;
     if (newState.defaultEditorFontSize !== undefined) defaultEditorFontSize = newState.defaultEditorFontSize;
-    if (newState.bookmarkedPaths !== undefined) bookmarkedPaths = newState.bookmarkedPaths; // Allow direct setting if needed
-    if (newState.showBookmarksOnly !== undefined) showBookmarksOnly = newState.showBookmarksOnly; // Allow setting filter state
+    if (newState.bookmarkedPaths !== undefined) bookmarkedPaths = newState.bookmarkedPaths;
+    if (newState.showBookmarksOnly !== undefined) showBookmarksOnly = newState.showBookmarksOnly;
 }
 
 // --- Bookmark Helper Functions ---
@@ -174,7 +171,6 @@ export function removeBookmarkBulk(paths) {
     }
     return removedCount;
 }
-// --- End Bookmark Helpers ---
 
 /**
  * Cleans stale bookmarks by removing paths that no longer exist
@@ -226,14 +222,12 @@ export function cleanStaleBookmarks() {
     return removedPaths;
 }
 
-// --- Getters for existing state ---
 export function getPathZipMap() { return pathZipMap; }
 export function getDroppedFileObjects() { return droppedFileObjects; }
 export function getCurrentRawTree() { return currentRawTree; }
 export function getCustomExclusionPatterns() { return customExclusionPatterns; }
 export function getCustomIncludePatterns() { return customIncludePatterns; }
 
-// --- URL/Object Management ---
 export function cleanupObjectUrls() {
     currentObjectUrls.forEach(URL.revokeObjectURL);
     currentObjectUrls.clear();

@@ -28,8 +28,6 @@ export function optimizeSelectionByKB() {
     const limitBytes = limitKB * 1024;
     console.log(`Optimizing selection for limit: ${limitKB} KB (${limitBytes} Bytes)`);
 
-    // Get files that are currently fully selected (checked=true, indexOnly=false)
-    // We only optimize among these files. Excluded or already indexOnly files are ignored.
     const currentlySelectedFiles = getSelectedFiles().filter(file => !file.indexOnly);
 
     if (currentlySelectedFiles.length === 0) {

@@ -8,39 +8,24 @@
     --text-secondary: #9aa0a6;
     --text-tertiary: #676c77;
     --accent-primary: #0a84ff;
-    /* Bright Blue */
     --accent-secondary: #4080d2;
-    /* Muted Blue */
     --accent-glow: rgba(10, 132, 255, 0.25);
     --border-primary: #3a3f4e;
     --border-secondary: #5a5f6e;
     --error-color: #e5484d;
-    /* Red */
     --success-color: #34a853;
-    /* Green */
     --warning-color: #f0b90c;
-    /* Yellow */
 
     --font-sans: 'Inter', sans-serif;
     --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
-    /* --- NEW: Data Visualization Palette --- */
     --dv-color-js-ts: #2b7489;
-    /* Tealish Blue (TS) */
     --dv-color-frontend-fw: #61dafb;
-    /* Light Blue (React) */
     --dv-color-scripting: #4EAA25;
-    /* Green (Shell-like) */
     --dv-color-backend-compiled: #b07219;
-    /* Amber/Brown (Java-like) */
     --dv-color-markup: #e34c26;
-    /* Orange (HTML) */
     --dv-color-styling: #c6538c;
-    /* Pink/Purple (Sass) */
     --dv-color-config-data: #aeaeae;
-    /* Neutral Grey (JSON) */
     --dv-color-docs-text: #9a9a9a;
-    /* Darker Grey (MD) */
     --dv-color-other: #555e70;
-    /* Default Slate */
 }

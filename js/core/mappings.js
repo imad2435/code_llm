@@ -21,7 +21,7 @@ export const fileIconMapping = {
     dockerfile: 'box',
     gitignore: 'shield-off', npmignore: 'shield-off', dockerignore: 'shield-off',
     lock: 'lock',
-    env: 'list-filter', // .env files
+    env: 'list-filter',
     png: 'image', jpg: 'image', jpeg: 'image', gif: 'image', svg: 'image', webp: 'image', bmp: 'image', ico: 'image',
     zip: 'file-archive', gz: 'file-archive', tar: 'file-archive', rar: 'file-archive', '7z': 'file-archive',
     pdf: 'file-spreadsheet',

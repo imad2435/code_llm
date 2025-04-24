@@ -77,8 +77,6 @@ function saveExtensions() {
             showTemporaryFeedback(ui.saveDefaultExtensionsBtn, '<i data-lucide="check"></i> Saved!', 1500);
         }
         console.log("Default extensions saved to localStorage.");
-        // Note: This doesn't automatically re-filter the tree. That happens on next file load.
-        // Or we could trigger a re-render if needed, but might be unexpected.
     } catch (error) {
         console.error("Error saving default extensions to localStorage:", error);
         alert("Could not save default extensions. LocalStorage might be full or disabled.");

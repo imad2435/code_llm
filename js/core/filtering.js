@@ -23,7 +23,7 @@ function matchesPattern(path, pattern) {
 function getActiveExclusionPatterns() {
     const patterns = new Map();
 
-    const commonDefaults = { // Keep defaults for reference if needed elsewhere, but logic below drives pattern addition
+    const commonDefaults = {
         commonExcludeIdea: true, commonExcludeVscode: true, commonExcludeNodeModules: true,
         commonExcludeVendor: true, commonExcludePycache: true, commonExcludeTarget: true,
         commonExcludeBuild: true, commonExcludeDist: true, commonExcludeVenv: true,
@@ -39,13 +39,11 @@ function getActiveExclusionPatterns() {
             const labelText = labelElement ? labelElement.textContent.trim() : checkbox.id;
             const reason = `Common Exclusion: ${labelText}`;
 
-            // Special handling for the combined venv checkbox
             if (checkbox.id === 'commonExcludeVenv') {
                 patterns.set('.venv/', reason);
                 patterns.set('venv/', reason);
                 patterns.set('env/', reason);
             } else if (checkbox.dataset.pattern) {
-                // Handle other checkboxes using their data-pattern
                 patterns.set(checkbox.dataset.pattern, reason);
             }
         }
@@ -154,7 +152,6 @@ function filterAndDisplayTree(preservedState = null) {
     } catch (filterError) {
         console.error("[Filtering] Error applying filters:", filterError);
         displayError("Error applying filters.", filterError);
-        // Fallback: show all original items without exclusion flags on error
         processedTree = rawTree.map(f => ({ ...(f || {}), isExcluded: false, exclusionReason: null }));
     }
 

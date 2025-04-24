@@ -4,11 +4,10 @@ import * as ui from '../uiElements.js';
 import { getState, setState } from '../state.js';
 import { showTemporaryFeedback, showElement, hideElement } from './helpers.js';
 
-let promptStudioMonacoEditor = null; // To hold the editor instance
+let promptStudioMonacoEditor = null;
 let isDropdownOpen = false;
-let dropdownSelectedIndex = -1; // For keyboard nav
+let dropdownSelectedIndex = -1;
 
-// --- Built-in Templates (Simplified) ---
 const builtInTemplates = {
     'builtin_basic_analysis': {
         name: "[Built-in] Basic Analysis",
@@ -73,17 +72,15 @@ Task: Describe what the code does, how it works, and its purpose within the larg
     }
 };
 
-// --- Initialization ---
 
 /**
  * Initializes the non-Monaco parts of Prompt Studio functionality.
  */
 export function initializePromptStudio() {
     loadPromptTemplates();
-    // initializeMonacoEditor(); // Monaco initialization moved
-    populateTemplateSelector(); // Populate dropdown AFTER loading templates
+    populateTemplateSelector();
     setupPromptStudioEventListeners();
-    handleTemplateSelectionChange(); // Set initial state based on dropdown/loaded templates
+    handleTemplateSelectionChange();
     console.log("Prompt Studio Initialized (UI Components). Editor initialization deferred.");
 }
 
@@ -92,34 +89,31 @@ export function initializePromptStudio() {
  * This should be called *after* the main Monaco loader has finished.
  */
 export function initPromptStudioEditor() {
-    // Check if monaco object exists now, and container exists
     if (!ui.promptTemplateEditorContainer || typeof monaco === 'undefined') {
         console.error("Prompt Studio Monaco container missing or monaco object not defined.");
         if (ui.promptTemplateEditorContainer) ui.promptTemplateEditorContainer.textContent = "Failed to load editor.";
         return;
     }
-    // Prevent re-initialization
     if (promptStudioMonacoEditor) {
         console.warn("Prompt Studio Monaco Editor already initialized.");
         return;
     }
 
     try {
-        // Define a simple custom language for prompt variables (only if not already defined)
         if (!monaco.languages.getLanguages().some(lang => lang.id === 'prompt-template')) {
             monaco.languages.register({ id: 'prompt-template' });
             monaco.languages.setMonarchTokensProvider('prompt-template', {
-                tokenizer: { root: [[/{(\w+(:[^}]+)?)}/, 'variable.parameter.prompt'], [/[^{}]+/, '']] } // Slightly improved regex
+                tokenizer: { root: [[/{(\w+(:[^}]+)?)}/, 'variable.parameter.prompt'], [/[^{}]+/, '']] }
             });
             monaco.editor.defineTheme('prompt-template-theme', {
                 base: 'vs-dark', inherit: true,
-                rules: [{ token: 'variable.parameter.prompt', foreground: '0a84ff', fontStyle: 'bold' }], // Accent color
-                colors: { 'editor.background': '#1A1F2E' } // Match --bg-secondary
+                rules: [{ token: 'variable.parameter.prompt', foreground: '0a84ff', fontStyle: 'bold' }],
+                colors: { 'editor.background': '#1A1F2E' }
             });
         }
 
         promptStudioMonacoEditor = monaco.editor.create(ui.promptTemplateEditorContainer, {
-            value: '', // Initial value set by handleTemplateSelectionChange later
+            value: '',
             language: 'prompt-template',
             theme: 'prompt-template-theme',
             minimap: { enabled: false }, scrollBeyondLastLine: false, automaticLayout: true,
@@ -130,10 +124,8 @@ export function initPromptStudioEditor() {
             lineDecorationsWidth: 0, lineNumbersMinChars: 0
         });
 
-        // Add listener for editor content changes
-        promptStudioMonacoEditor.onDidChangeModelContent(handleEditorInput); // No arrow func needed here
+        promptStudioMonacoEditor.onDidChangeModelContent(handleEditorInput);
 
-        // Set initial content based on current selection AFTER editor is created
         handleTemplateSelectionChange();
 
         console.log("Prompt Studio Monaco Editor Initialized.");
@@ -148,20 +140,17 @@ export function initPromptStudioEditor() {
  * Sets up event listeners specific to the Prompt Studio panel.
  */
 function setupPromptStudioEventListeners() {
-    // Custom Dropdown Listeners
     if (ui.promptTemplateSelectDisplay) {
         ui.promptTemplateSelectDisplay.addEventListener('click', toggleDropdown);
         ui.promptTemplateSelectDisplay.addEventListener('keydown', handleDropdownKeydown);
     }
     if (ui.promptTemplateSelectOptions) {
-        // Use event delegation for option clicks
+
         ui.promptTemplateSelectOptions.addEventListener('click', handleOptionClick);
-        // Add mouseover for potential highlighting (if needed)
+
     }
-    // Close dropdown on outside click
     document.addEventListener('click', handleOutsideClick);
 
-    // Button Listeners
     if (ui.savePromptTemplateBtn) {
         ui.savePromptTemplateBtn.addEventListener('click', handleSaveNewTemplate);
     }
@@ -172,24 +161,21 @@ function setupPromptStudioEventListeners() {
         ui.deletePromptTemplateBtn.addEventListener('click', handleDeleteTemplate);
     }
 
-    // Variable Reference Listeners
     if (ui.toggleVariableReferenceBtn && ui.variableReferenceContent) {
         ui.toggleVariableReferenceBtn.addEventListener('click', handleToggleVariableReference);
-        // Use event delegation for badge clicks
+
         ui.variableReferenceContent.addEventListener('click', handleVariableBadgeClick);
     }
 
-    // Listen to panel visibility changes to layout Monaco
     if (ui.panelPromptStudio && typeof MutationObserver !== 'undefined') {
         const observer = new MutationObserver(mutations => {
             mutations.forEach(mutation => {
                 if (mutation.attributeName === 'class' && promptStudioMonacoEditor) {
                     const isVisible = ui.panelPromptStudio.classList.contains('visible');
                     if (isVisible) {
-                        // Needs a slight delay for the CSS transition to finish and element to have size
                         setTimeout(() => {
                             if (promptStudioMonacoEditor) promptStudioMonacoEditor.layout();
-                        }, 450); // Match panel transition duration + buffer
+                        }, 450);
                     }
                 }
             });
@@ -198,8 +184,6 @@ function setupPromptStudioEventListeners() {
     }
 }
 
-// --- Custom Dropdown Logic ---
-
 function toggleDropdown() {
     if (!ui.promptTemplateSelectWrapper || !ui.promptTemplateSelectOptions) return;
     isDropdownOpen = !isDropdownOpen;
@@ -207,15 +191,12 @@ function toggleDropdown() {
     ui.promptTemplateSelectOptions.classList.toggle('hidden', !isDropdownOpen);
     ui.promptTemplateSelectDisplay.setAttribute('aria-expanded', isDropdownOpen);
     if (isDropdownOpen) {
-        // Reset keyboard selection index when opening
         dropdownSelectedIndex = -1;
-        highlightOption(dropdownSelectedIndex); // Clear any previous highlight
-        // Focus the options container for keyboard nav, or the first item
+        highlightOption(dropdownSelectedIndex);
         const firstOption = ui.promptTemplateSelectOptions.querySelector('.option-item');
         if (firstOption) {
-            // firstOption.focus(); // Focusing list items can be tricky with scroll
         } else {
-            ui.promptTemplateSelectDisplay.focus(); // Fallback focus
+            ui.promptTemplateSelectDisplay.focus();
         }
     }
 }
@@ -262,14 +243,14 @@ function handleDropdownKeydown(event) {
             highlightOption(dropdownSelectedIndex);
             break;
         case 'Enter':
-        case ' ': // Space to select highlighted
+        case ' ':
             event.preventDefault();
             if (dropdownSelectedIndex >= 0 && dropdownSelectedIndex < options.length) {
                 selectOption(options[dropdownSelectedIndex]);
             }
             break;
         case 'Tab':
-            closeDropdown(); // Allow tabbing out
+            closeDropdown();
             break;
     }
 }
@@ -295,26 +276,19 @@ function selectOption(optionElement) {
     const value = optionElement.dataset.value;
     const text = optionElement.textContent;
 
-    // Update display
     const displayValue = ui.promptTemplateSelectDisplay.querySelector('.select-value');
     if (displayValue) {
         displayValue.textContent = text;
         displayValue.classList.remove('placeholder');
     }
 
-    // Update state (simulating select change)
     setState({ activePromptTemplateId: value });
-    handleTemplateSelectionChange(); // Trigger update logic
+    handleTemplateSelectionChange();
 
-    // Close dropdown
     closeDropdown();
 
-    // Return focus to the display element
     if (ui.promptTemplateSelectDisplay) ui.promptTemplateSelectDisplay.focus();
 }
-
-
-// --- Template Loading & Management ---
 
 /**
  * Loads built-in templates and user-saved templates from localStorage.
@@ -352,23 +326,20 @@ function populateTemplateSelector() {
 
     const { promptTemplates, activePromptTemplateId } = getState();
     const optionsContainer = ui.promptTemplateSelectOptions;
-    optionsContainer.innerHTML = ''; // Clear existing options
+    optionsContainer.innerHTML = '';
 
     let activeTemplateName = "-- No Template (Direct Output) --";
     let activeIsPlaceholder = true;
 
-    // Add the "No Template" option
     const noTemplateOption = document.createElement('div');
     noTemplateOption.className = 'option-item';
     noTemplateOption.dataset.value = "";
     noTemplateOption.textContent = "-- No Template (Direct Output) --";
     optionsContainer.appendChild(noTemplateOption);
 
-    // Separate built-in and custom templates
     const builtInEntries = Object.entries(promptTemplates).filter(([id]) => id.startsWith('builtin_'));
     const customEntries = Object.entries(promptTemplates).filter(([id]) => !id.startsWith('builtin_'));
 
-    // Add Built-in group
     if (builtInEntries.length > 0) {
         const builtInLabel = document.createElement('div');
         builtInLabel.className = 'option-group-label';
@@ -389,7 +360,6 @@ function populateTemplateSelector() {
         });
     }
 
-    // Add Custom group
     if (customEntries.length > 0) {
         const customLabel = document.createElement('div');
         customLabel.className = 'option-group-label';
@@ -410,14 +380,12 @@ function populateTemplateSelector() {
         });
     }
 
-    // Update display value based on activePromptTemplateId
     const displayValue = ui.promptTemplateSelectDisplay.querySelector('.select-value');
     if (displayValue) {
         displayValue.textContent = activeTemplateName;
         displayValue.classList.toggle('placeholder', activeIsPlaceholder);
     }
 
-    // Highlight the selected option in the list if dropdown is open (unlikely on initial load)
     const selectedOption = optionsContainer.querySelector(`.option-item[data-value="${activePromptTemplateId}"]`);
     if (selectedOption) {
         selectedOption.classList.add('selected');
@@ -429,9 +397,6 @@ function populateTemplateSelector() {
  * Updates the editor content and dynamic variable inputs.
  */
 function handleTemplateSelectionChange() {
-    // Note: The actual selection logic is now in selectOption()
-    // This function mainly updates the UI *after* the state has been set.
-
     const { activePromptTemplateId, promptTemplates } = getState();
     const selectedTemplate = promptTemplates[activePromptTemplateId];
 
@@ -465,20 +430,14 @@ function handleEditorInput() {
 
         if (currentEditorContent !== originalContent) {
             if (ui.updatePromptTemplateBtn) ui.updatePromptTemplateBtn.disabled = true;
-            // Consider adding a visual indicator that built-in template was modified
+            // TODO: Add a visual indicator that built-in template was modified
         }
-        // No else needed, it might have been disabled already if custom wasn't selected
     }
 
-    // Re-render variable inputs on editor change
     if (promptStudioMonacoEditor) {
         renderDynamicVariableInputs(promptStudioMonacoEditor.getValue());
     }
 }
-
-
-// --- Dynamic Variable Input Handling ---
-
 /**
  * Parses the template content for variables. (No changes needed from previous version)
  */
@@ -506,7 +465,7 @@ function renderDynamicVariableInputs(templateContent) {
 
     const variables = parseTemplateForVariables(templateContent);
     const currentValues = getState().promptTemplateVariables;
-    ui.promptVariableInputsDiv.innerHTML = ''; // Clear previous inputs
+    ui.promptVariableInputsDiv.innerHTML = '';
 
     if (variables.length === 0) {
         hideElement(ui.promptVariableInputsDiv);
@@ -515,14 +474,14 @@ function renderDynamicVariableInputs(templateContent) {
 
     const heading = document.createElement('h4');
     heading.textContent = 'Template Inputs';
-    heading.className = 'text-xs font-semibold text-[--text-secondary] uppercase tracking-wider mb-3 pt-4 border-t border-[--border-primary]'; // Added padding/border
+    heading.className = 'text-xs font-semibold text-[--text-secondary] uppercase tracking-wider mb-3 pt-4 border-t border-[--border-primary]';
     ui.promptVariableInputsDiv.appendChild(heading);
 
     const commonVarHints = { USER_QUESTION: "Your specific question about the code", FOCUS_AREA: "e.g., 'auth logic', 'database queries'", TASK_DESCRIPTION: "Describe the overall task for the LLM", OUTPUT_FORMAT_REQUEST: "e.g., 'Provide answer in Markdown list'" };
 
     variables.sort().forEach(varName => {
         const groupDiv = document.createElement('div');
-        groupDiv.className = 'dynamic-input-group mb-4'; // Increased margin
+        groupDiv.className = 'dynamic-input-group mb-4';
 
         const label = document.createElement('label');
         label.htmlFor = `prompt-var-${varName}`;
@@ -564,9 +523,6 @@ function handleVariableInputChange(event) {
     }
 }
 
-
-// --- Template Saving/Updating/Deleting ---
-
 /**
  * Handles saving the current editor content as a new custom template.
  */
@@ -592,9 +548,9 @@ function handleSaveNewTemplate() {
         localStorage.setItem(storageKey, JSON.stringify(newTemplateData));
         const updatedTemplates = { ...promptTemplates, [newId]: newTemplateData };
         setState({ promptTemplates: updatedTemplates, activePromptTemplateId: newId });
-        populateTemplateSelector(); // Repopulate custom dropdown
+        populateTemplateSelector();
         showTemporaryFeedback(ui.savePromptTemplateBtn, 'Saved!', 1500);
-        handleTemplateSelectionChange(); // Update UI state
+        handleTemplateSelectionChange();
     } catch (error) { console.error("Error saving new prompt template:", error); alert("Could not save template."); }
 }
 
@@ -616,10 +572,9 @@ function handleUpdateTemplate() {
         localStorage.setItem(storageKey, JSON.stringify(updatedTemplateData));
         const updatedTemplates = { ...promptTemplates, [activePromptTemplateId]: updatedTemplateData };
         setState({ promptTemplates: updatedTemplates });
-        // Update the display name in the dropdown in case it changed (though unlikely here)
         populateTemplateSelector();
         showTemporaryFeedback(ui.updatePromptTemplateBtn, 'Updated!', 1500);
-        handleTemplateSelectionChange(); // Re-sync UI state
+        handleTemplateSelectionChange();
     } catch (error) { console.error("Error updating prompt template:", error); alert("Could not update template."); }
 }
 
@@ -638,15 +593,13 @@ function handleDeleteTemplate() {
             const updatedTemplates = { ...promptTemplates };
             delete updatedTemplates[activePromptTemplateId];
             setState({ promptTemplates: updatedTemplates, activePromptTemplateId: '' });
-            populateTemplateSelector(); // Repopulate dropdown
+            populateTemplateSelector();
             showTemporaryFeedback(ui.deletePromptTemplateBtn, 'Deleted!', 1500);
-            handleTemplateSelectionChange(); // Update UI to "No Template" state
+            handleTemplateSelectionChange();
         } catch (error) { console.error("Error deleting prompt template:", error); alert("Could not delete template."); }
     }
 }
 
-
-// --- Output Generation (No changes needed from previous correct version) ---
 export async function getFinalPromptOutput(codeOutput) {
     const { activePromptTemplateId, promptTemplates, promptTemplateVariables } = getState();
     const template = promptTemplates[activePromptTemplateId];
@@ -683,8 +636,6 @@ function getMainLanguages(processedFilesData) {
     return sortedLangs.slice(0, 3).map(([lang]) => lang).join(', ') || 'N/A';
 }
 
-// --- Variable Reference Toggle & Insertion ---
-
 /**
  * Handles toggling the visibility of the variable reference section.
  */
@@ -697,7 +648,6 @@ function handleToggleVariableReference() {
         icon.setAttribute('data-lucide', isHidden ? 'chevron-down' : 'chevron-up');
         if (typeof lucide !== 'undefined') { try { lucide.createIcons({ nodes: [icon] }); } catch (e) { console.error("Lucide error:", e); } }
     }
-    // Render badge icons when expanded
     if (!isHidden && typeof lucide !== 'undefined') {
         try { lucide.createIcons({ nodes: ui.variableReferenceContent.querySelectorAll('.variable-badge i') }); } catch (e) { console.error("Lucide error:", e); }
     }

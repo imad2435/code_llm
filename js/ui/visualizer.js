@@ -5,14 +5,13 @@ import { getState, setState } from '../state.js';
 import { formatBytes, calculateTokens, getLanguageHint } from '../utils.js';
 import { updateToggleVizPaneButtonState } from '../handlers/eventListeners.js';
 
-let svg;          // The main SVG container group <g>
-let root;         // D3 hierarchy root node
-let treemapLayout;// D3 treemap layout function
+let svg;
+let root;
+let treemapLayout;
 let currentMetric = 'size';
 let isLegendVisible = false;
-let currentHoverTimeout = null; // Timeout ID for particle cleanup
+let currentHoverTimeout = null;
 
-// --- Color Mapping ---
 const luminaColorMap = {
     // JS/TS Family
     js: 'var(--dv-color-js-ts)',
@@ -22,8 +21,8 @@ const luminaColorMap = {
     // Frontend Frameworks/Libs (React/Vue/Svelte)
     jsx: 'var(--dv-color-frontend-fw)',
     tsx: 'var(--dv-color-frontend-fw)',
-    vue: 'var(--dv-color-frontend-fw)', // Add Vue
-    svelte: 'var(--dv-color-frontend-fw)', // Add Svelte
+    vue: 'var(--dv-color-frontend-fw)',
+    svelte: 'var(--dv-color-frontend-fw)',
     // HTML / Markup
     html: 'var(--dv-color-markup)',
     htm: 'var(--dv-color-markup)',
@@ -40,16 +39,16 @@ const luminaColorMap = {
     sh: 'var(--dv-color-scripting)',
     bash: 'var(--dv-color-scripting)',
     zsh: 'var(--dv-color-scripting)',
-    pl: 'var(--dv-color-scripting)', // Perl
-    lua: 'var(--dv-color-scripting)', // Lua
+    pl: 'var(--dv-color-scripting)',
+    lua: 'var(--dv-color-scripting)',
     // Backend / Compiled Languages
     java: 'var(--dv-color-backend-compiled)',
-    kt: 'var(--dv-color-backend-compiled)', // Kotlin
+    kt: 'var(--dv-color-backend-compiled)',
     kts: 'var(--dv-color-backend-compiled)',
     scala: 'var(--dv-color-backend-compiled)',
-    cs: 'var(--dv-color-backend-compiled)', // C#
+    cs: 'var(--dv-color-backend-compiled)',
     go: 'var(--dv-color-backend-compiled)',
-    rs: 'var(--dv-color-backend-compiled)', // Rust
+    rs: 'var(--dv-color-backend-compiled)',
     c: 'var(--dv-color-backend-compiled)',
     h: 'var(--dv-color-backend-compiled)',
     cpp: 'var(--dv-color-backend-compiled)',
@@ -65,7 +64,7 @@ const luminaColorMap = {
     csv: 'var(--dv-color-config-data)',
     env: 'var(--dv-color-config-data)',
     lock: 'var(--dv-color-config-data)',
-    dockerfile: 'var(--dv-color-system)', // System specific
+    dockerfile: 'var(--dv-color-system)',
     gitignore: 'var(--dv-color-config-data)',
     npmignore: 'var(--dv-color-config-data)',
     dockerignore: 'var(--dv-color-config-data)',
@@ -77,17 +76,15 @@ const luminaColorMap = {
     default: 'var(--dv-color-other)'
 };
 
-// The luminaColorScale function remains the same, it just uses the new map
 const luminaColorScale = (extension) => {
     const extLower = extension?.toLowerCase() || '';
     return luminaColorMap[extLower] || luminaColorMap.default;
 };
 
-// --- D3 Setup ---
 const margin = { top: 0, right: 0, bottom: 0, left: 0 };
 let width = 0;
 let height = 0;
-const transitionDuration = 500; // ms for animations
+const transitionDuration = 500;
 
 /**
  * Initializes the SVG container and sets up layout, observers, and legend state.
@@ -95,7 +92,7 @@ const transitionDuration = 500; // ms for animations
 export function initializeVisualizer() {
     if (!ui.visualizationContainer) { console.error("Visualization container not found."); return; }
 
-    d3.select(ui.visualizationContainer).select("svg").remove(); // Clear previous
+    d3.select(ui.visualizationContainer).select("svg").remove();
 
     svg = d3.select(ui.visualizationContainer).append("svg")
         .attr("width", "100%")
@@ -110,14 +107,13 @@ export function initializeVisualizer() {
                 width = newWidth - margin.left - margin.right;
                 height = newHeight - margin.top - margin.bottom;
                 console.log(`Viz Resized: ${width}x${height}`);
-                updateVisualization(); // Trigger redraw on resize
+                updateVisualization();
             }
         }
     });
 
     if (ui.visualizationContainer) {
         resizeObserver.observe(ui.visualizationContainer);
-        // Initial size calculation
         const initialRect = ui.visualizationContainer.getBoundingClientRect();
         width = initialRect.width - margin.left - margin.right;
         height = initialRect.height - margin.top - margin.bottom;
@@ -130,7 +126,7 @@ export function initializeVisualizer() {
     }
 
     console.log("Visualizer Initialized");
-    updateVisualization(); // Initial render (likely empty)
+    updateVisualization();
 }
 
 /**
@@ -181,8 +177,6 @@ function renderTreemap() {
 
     const hierarchyData = prepareTreemapData(files, currentMetric);
     const emptyStateDiv = ui.vizEmptyState;
-
-    // Clear previous clipPaths Defs before rendering new ones
     svg.select("defs").remove();
 
     if (!hierarchyData || !hierarchyData.leaves || hierarchyData.leaves().length === 0) {
@@ -191,7 +185,6 @@ function renderTreemap() {
             const message = files.length === 0 ? "Generate output to visualize data." : "No data (size/tokens > 0) in selection.";
             emptyStateDiv.textContent = message;
         }
-        // Clear existing cells if data is empty
         svg.selectAll("g.treemap-cell").transition().duration(transitionDuration).style("opacity", 0).remove();
         updateLegend([]);
         return;
@@ -199,45 +192,38 @@ function renderTreemap() {
         if (emptyStateDiv) emptyStateDiv.classList.add('hidden');
     }
 
-    // Update the treemap layout function size
     treemapLayout = d3.treemap().size([width, height]).paddingTop(1).paddingRight(1).paddingInner(1);
-    root = treemapLayout(hierarchyData); // Apply layout to get coordinates
+    root = treemapLayout(hierarchyData);
 
     const leaves = root.leaves();
     const uniqueExtensions = Array.from(new Set(leaves.map(d => d.data.extension || 'other')));
-    updateLegend(uniqueExtensions); // Update legend based on current leaves
+    updateLegend(uniqueExtensions);
 
-    // --- D3 Enter/Update/Exit Pattern ---
     const cellGroups = svg.selectAll("g.treemap-cell")
-        .data(leaves, d => d.data.path); // Use path as key
+        .data(leaves, d => d.data.path);
 
-    // Exit old cells
     cellGroups.exit()
         .transition().duration(transitionDuration)
-        .attr("transform", d => `translate(${d.x0 + (d.x1 - d.x0) / 2}, ${d.y0 + (d.y1 - d.y0) / 2}) scale(0)`) // Shrink to center
+        .attr("transform", d => `translate(${d.x0 + (d.x1 - d.x0) / 2}, ${d.y0 + (d.y1 - d.y0) / 2}) scale(0)`)
         .style("opacity", 0)
         .remove();
 
-    // Enter new cells
     const cellEnter = cellGroups.enter().append("g")
         .attr("class", "treemap-cell")
-        // Start at center of parent or initial position, transparent
-        .attr("transform", d => `translate(${d.x0 + (d.x1 - d.x0) / 2}, ${d.y0 + (d.y1 - d.y0) / 2}) scale(0)`) // Start shrunk at center
+        .attr("transform", d => `translate(${d.x0 + (d.x1 - d.x0) / 2}, ${d.y0 + (d.y1 - d.y0) / 2}) scale(0)`)
         .style("opacity", 0);
 
-    // Append rects to new cells
     cellEnter.append("rect")
         .attr("id", d => `rect-${d.data.path.replace(/[^a-zA-Z0-9]/g, '-')}`)
         .attr("class", "treemap-rect")
         .attr("fill", d => luminaColorScale(d.data.extension))
         .attr("data-extension", d => d.data.extension || 'other')
-        .attr("width", d => Math.max(0, d.x1 - d.x0)) // Initial width (will transition)
-        .attr("height", d => Math.max(0, d.y1 - d.y0)); // Initial height (will transition)
+        .attr("width", d => Math.max(0, d.x1 - d.x0))
+        .attr("height", d => Math.max(0, d.y1 - d.y0));
 
-    // Append text labels to new cells
     cellEnter.append("text")
         .attr("class", "treemap-label")
-        .attr('clip-path', d => `url(#clip-${d.data.path.replace(/[^a-zA-Z0-9]/g, '-')})`) // Reference clip path
+        .attr('clip-path', d => `url(#clip-${d.data.path.replace(/[^a-zA-Z0-9]/g, '-')})`)
         .selectAll("tspan")
         .data(d => {
             const name = d.data.name;
@@ -250,93 +236,77 @@ function renderTreemap() {
         .attr("dy", d => d.dy)
         .attr("class", d => d.cls)
         .text(d => d.text)
-        .style("opacity", 0); // Start labels transparent
+        .style("opacity", 0);
 
 
-    // Merge enter and update selections
     const cellUpdate = cellEnter.merge(cellGroups);
 
-    // Apply transitions to update position, size, and opacity
     cellUpdate.transition().duration(transitionDuration)
-        .attr("transform", d => `translate(${d.x0},${d.y0}) scale(1)`) // Move to final position and scale up
+        .attr("transform", d => `translate(${d.x0},${d.y0}) scale(1)`)
         .style("opacity", 1);
 
-    // Update rect sizes and fill
     cellUpdate.select("rect")
         .transition().duration(transitionDuration)
         .attr("width", d => Math.max(0, d.x1 - d.x0))
         .attr("height", d => Math.max(0, d.y1 - d.y0))
-        .attr("fill", d => luminaColorScale(d.data.extension)); // Update color if needed
+        .attr("fill", d => luminaColorScale(d.data.extension));
 
-    // Update text labels (fade in)
     cellUpdate.select("text").selectAll("tspan")
-        .data(d => { // Rebind data in case value changed
+        .data(d => {
             const w = d.x1 - d.x0; const h = d.y1 - d.y0;
-            // Hide text if cell is too small AFTER transition
             if (w < 35 || h < 25) return [];
             const name = d.data.name;
             const valueText = currentMetric === 'size' ? formatBytes(d.data.originalSize) : `${(d.data.tokenCount || 0).toLocaleString()} tk`;
             return [{ text: name, dy: "0.9em", cls: "label-path" }, { text: valueText, dy: "1.1em", cls: "label-value" }];
         })
         .join(
-            enter => enter.append("tspan") // Handle entering tspans if structure changed drastically
+            enter => enter.append("tspan")
                 .attr("x", 4).attr("y", (d, i) => i === 0 ? 8 : 0).attr("dy", d => d.dy).attr("class", d => d.cls).text(d => d.text).style("opacity", 0),
-            update => update // Update existing tspans
+            update => update
                 .attr("x", 4).attr("y", (d, i) => i === 0 ? 8 : 0).attr("dy", d => d.dy).attr("class", d => d.cls).text(d => d.text),
-            exit => exit.remove() // Remove unused tspans
+            exit => exit.remove()
         )
-        .transition().duration(transitionDuration / 2).delay(transitionDuration / 2) // Delay fade in
+        .transition().duration(transitionDuration / 2).delay(transitionDuration / 2)
         .style("opacity", 1);
 
-
-    // Add hover/tooltip listeners to updated cells (including newly entered ones)
     cellUpdate
         .on("mouseover", handleMouseOver)
         .on("mousemove", handleMouseMove)
         .on("mouseout", handleMouseOut);
 
-    // Define ClipPaths (needs to be updated for entering elements too)
     svg.append("defs")
         .selectAll("clipPath")
-        .data(leaves, d => d.data.path) // Use key function
+        .data(leaves, d => d.data.path)
         .join("clipPath")
         .attr("id", d => `clip-${d.data.path.replace(/[^a-zA-Z0-9]/g, '-')}`)
-        .append("rect") // Append rect immediately
-        // Set initial size for entering elements (optional, might not be needed if clipPath itself transitions)
+        .append("rect")
         .attr("width", d => Math.max(0, d.x1 - d.x0))
         .attr("height", d => Math.max(0, d.y1 - d.y0))
-        .transition().duration(transitionDuration) // Apply transition
+        .transition().duration(transitionDuration)
         .attr("width", d => Math.max(0, d.x1 - d.x0))
         .attr("height", d => Math.max(0, d.y1 - d.y0));
 
 }
 
-// --- Tooltip & Hover Handlers ---
 const tooltip = d3.select(ui.vizTooltip);
 
-/** Creates a particle burst effect */
 function createParticleBurst(container, count, width, height, color) {
-    // console.log(`Burst: ${count} particles`); // DEBUG
-    // Ensure count is reasonable
-    const particleCount = Math.min(50, Math.max(3, Math.round(count))); // Min 3, Max 50 particles
+    const particleCount = Math.min(50, Math.max(3, Math.round(count)));
 
     for (let i = 0; i < particleCount; i++) {
         const particle = document.createElement('div');
         particle.className = 'hover-particle';
-        particle.style.backgroundColor = color; // Use cell color
+        particle.style.backgroundColor = color;
 
-        // Start near the bottom-center of the cell
-        const startX = (width * (0.4 + Math.random() * 0.2)); // Centered horizontally +/- 10%
-        const startY = (height * (0.8 + Math.random() * 0.15)); // Near bottom +/- 7.5%
+        const startX = (width * (0.4 + Math.random() * 0.2));
+        const startY = (height * (0.8 + Math.random() * 0.15));
         particle.style.left = `${startX}px`;
         particle.style.top = `${startY}px`;
 
-        // Random animation delay
         particle.style.animationDelay = `${Math.random() * 0.2}s`;
 
         container.appendChild(particle);
 
-        // Remove particle after animation ends
         particle.addEventListener('animationend', () => {
             particle.remove();
         });
@@ -344,48 +314,36 @@ function createParticleBurst(container, count, width, height, color) {
 }
 
 function handleMouseOver(event, d) {
-    // Clear any previous timeout to avoid premature removal
     clearTimeout(currentHoverTimeout);
 
-    const cellElement = event.currentTarget; // The <g> element
+    const cellElement = event.currentTarget;
     const rectElement = cellElement.querySelector('.treemap-rect');
 
     tooltip.style("opacity", 1);
-    // Add 3D effect class to the rect
     if (rectElement) {
         rectElement.classList.add('treemap-rect-hover-effect');
     }
-    // Add hover effect to the parent 'g' for label opacity change
     cellElement.classList.add('treemap-cell-hover-effect');
 
 
-    // --- Particle Burst ---
-    // Remove previous particle container if exists
     const existingContainer = cellElement.querySelector('.particle-container');
     if (existingContainer) existingContainer.remove();
 
-    // Create new particle container
     const particleContainer = document.createElement('div');
     particleContainer.className = 'particle-container';
-    // Insert the container within the <g> element
     cellElement.appendChild(particleContainer);
 
-    // Determine particle count based on metric value (log scale or similar)
     const value = d.value || 0;
-    // Simple scaling - adjust as needed for better visual representation
     const particleCount = Math.log10(value + 1) * 5 + 3;
     const cellColor = rectElement ? rectElement.getAttribute('fill') : 'var(--accent-primary)';
     createParticleBurst(particleContainer, particleCount, d.x1 - d.x0, d.y1 - d.y0, cellColor);
 
-    // Set timeout to remove the particle container after a duration
-    // Needs to be longer than particle animation + delay
     currentHoverTimeout = setTimeout(() => {
         if (particleContainer) particleContainer.remove();
-    }, 800 + 200); // animation duration + max delay
+    }, 800 + 200);
 }
 
 function handleMouseMove(event, d) {
-    // Tooltip logic remains the same as before
     const path = d.data.path || 'N/A';
     const sizeText = `Size: ${formatBytes(d.data.originalSize || 0)}`;
     const tokenText = `Tokens: ${(d.data.tokenCount || 0).toLocaleString()}`;
@@ -403,7 +361,6 @@ function handleMouseMove(event, d) {
     } else if (d.data.isBinary) { tooltipHTML += `<span class="tooltip-binary">[Binary File]</span>`; }
     else if (d.data.isError) { tooltipHTML += `<span class="tooltip-error">[Error Reading]</span>`; }
 
-    // Positioning logic (same as before)
     const winWidth = window.innerWidth; const winHeight = window.innerHeight;
     const tooltipNode = tooltip.node();
     tooltipNode.style.opacity = '0'; tooltipNode.style.display = 'block';
@@ -419,7 +376,6 @@ function handleMouseMove(event, d) {
 }
 
 function handleMouseOut(event, d) {
-    // Clear timeout to prevent removal if mouse re-enters quickly
     clearTimeout(currentHoverTimeout);
 
     const cellElement = event.currentTarget;
@@ -427,22 +383,15 @@ function handleMouseOut(event, d) {
     const particleContainer = cellElement.querySelector('.particle-container');
 
     tooltip.style("opacity", 0);
-    // Remove 3D effect class
     if (rectElement) {
         rectElement.classList.remove('treemap-rect-hover-effect');
     }
-    // Remove cell hover effect for label
     cellElement.classList.remove('treemap-cell-hover-effect');
 
-
-    // Remove particle container immediately on mouse out
     if (particleContainer) {
         particleContainer.remove();
     }
 }
-
-
-// --- Legend Logic ---
 
 /**
  * Updates the legend based on currently displayed extensions.
@@ -450,7 +399,7 @@ function handleMouseOut(event, d) {
 function updateLegend(extensions) {
     if (!ui.vizLegendContainer) return;
     const container = ui.vizLegendContainer;
-    container.innerHTML = ''; // Clear existing
+    container.innerHTML = '';
 
     if (!extensions || extensions.length === 0) { return; }
 
@@ -468,7 +417,7 @@ function updateLegend(extensions) {
 
         const label = document.createElement('span');
         label.className = 'viz-legend-label';
-        label.textContent = ext || 'other'; // Display 'other' if ext is empty
+        label.textContent = ext || 'other';
         item.appendChild(label);
 
         item.addEventListener('click', () => handleLegendItemClick(ext));
@@ -478,27 +427,21 @@ function updateLegend(extensions) {
         container.appendChild(item);
     });
 
-    // Render Lucide icons if needed within legend items (if any were added)
     if (typeof lucide !== 'undefined') {
         try { lucide.createIcons({ nodes: container.querySelectorAll('[data-lucide]') }); }
         catch (e) { console.error("Lucide error updating legend icons:", e); }
     }
 }
 
-/** Highlights/dims treemap items based on legend interaction */
 function handleLegendItemClick(extension) {
-    // Could potentially toggle a filter state here in the future
     console.log("Legend clicked:", extension);
-    // For now, just highlight
-    highlightVizItemsByExtension(extension, true); // Persist highlight on click
+    highlightVizItemsByExtension(extension, true);
 }
 
-/** Highlights/dims treemap items based on legend interaction */
 function handleLegendItemHover(extension, isHovering) {
     highlightVizItemsByExtension(extension, isHovering);
 }
 
-/** Applies visual highlight/dimming to treemap rectangles */
 function highlightVizItemsByExtension(targetExtension, makeHighlighted) {
     if (!svg) return;
     svg.selectAll(".treemap-rect")
@@ -506,9 +449,9 @@ function highlightVizItemsByExtension(targetExtension, makeHighlighted) {
         .style("opacity", d => {
             const rectExt = d.data.extension || 'other';
             if (makeHighlighted) {
-                return rectExt === targetExtension ? 1 : 0.3; // Highlight target, dim others
+                return rectExt === targetExtension ? 1 : 0.3;
             } else {
-                return 1; // Restore all to full opacity
+                return 1;
             }
         });
     // Optional: Also dim/highlight labels
@@ -519,7 +462,6 @@ function highlightVizItemsByExtension(targetExtension, makeHighlighted) {
             if (makeHighlighted) {
                 return rectExt === targetExtension ? 1 : 0.3;
             } else {
-                // Only show label if cell is large enough
                 const w = d.x1 - d.x0; const h = d.y1 - d.y0;
                 return (w < 35 || h < 25) ? 0 : 1;
             }
@@ -527,8 +469,9 @@ function highlightVizItemsByExtension(targetExtension, makeHighlighted) {
 
 }
 
-
-/** Toggles the visibility of the legend */
+/**
+ * Toggles the visibility of the legend.
+ */
 export function toggleLegend() {
     if (!ui.vizLegendContainer) return;
     isLegendVisible = !isLegendVisible;
@@ -536,7 +479,6 @@ export function toggleLegend() {
     updateToggleLegendButtonState();
 }
 
-/** Updates the legend toggle button's appearance */
 function updateToggleLegendButtonState() {
     if (ui.toggleVizLegendBtn) {
         ui.toggleVizLegendBtn.classList.toggle('active', isLegendVisible);
@@ -544,20 +486,16 @@ function updateToggleLegendButtonState() {
     }
 }
 
-/** Main function to update the visualization (called on data/metric change) */
 export function updateVisualization() {
     if (getState().isVisualizerVisible) {
         console.log("Updating visualization...");
-        renderTreemap(); // Call the D3 rendering function
+        renderTreemap();
     } else {
         console.log("Visualization update skipped: Pane not visible.");
     }
 }
 
-/** Toggles the visibility and layout of the Visualizer pane. */
 export async function toggleVisualizerPane(show) {
-    // ... (Keep the existing toggleVisualizerPane logic from the previous correct version) ...
-    // ... (It handles storing/restoring sizes and calling updateVisualization) ...
     console.log(`>>> toggleVisualizerPane called with show=${show}`);
     const { paneNavigator, paneCommandCenter, panePreview, paneVisualizer, toggleVizPaneBtn } = ui;
     if (!paneVisualizer || !toggleVizPaneBtn || !paneNavigator || !paneCommandCenter || !panePreview) {
@@ -607,7 +545,7 @@ export async function toggleVisualizerPane(show) {
         setState({ isVisualizerVisible: show });
         updateToggleVizPaneButtonState(show);
 
-        setTimeout(updateVisualization, 50); // Use the main update function now
+        setTimeout(updateVisualization, 50);
         if (ui.vizLegendContainer) ui.vizLegendContainer.classList.toggle('hidden', !isLegendVisible);
         updateToggleLegendButtonState();
 

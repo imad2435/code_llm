@@ -1,4 +1,5 @@
 //--- File: code_llm/js/zip-utils.js ---//
+
 /**
  * Extracts file information from a zip archive.
  * @param {File} zipFile - The zip file object.
