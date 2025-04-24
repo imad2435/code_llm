@@ -191,11 +191,102 @@ function getConfirmationText(commandId, resultData = null) {
  * Helper function to show shortcuts (exported for external use).
  */
 export function showShortcutsHelp() {
-    const message = `Common Shortcuts:\n\n` +
-        `- Open/Close Command Palette: Ctrl+K / Cmd+K\n` +
-        `- Close Modals/Palette: Escape`;
-    console.info("CodeLLM Shortcuts:\n", message);
-    alert(message);
+    const modal = document.getElementById('shortcutHelpModal');
+    const content = document.getElementById('shortcutHelpContent');
+    const closeBtn = document.getElementById('shortcutHelpCloseBtn');
+    if (!modal || !content || !closeBtn) {
+        console.error("Shortcut help modal elements not found!");
+        alert("Shortcut Help UI is missing. Check console.");
+        return;
+    }
+
+    const shortcuts = [
+        { category: 'Global', keys: ['Ctrl', 'K'], description: 'Open/Close Command Palette' },
+        { category: 'Global', keys: ['Escape'], description: 'Close Palette / Modal' },
+        { category: 'Navigation', keys: ['ArrowUp'], description: 'Navigate Up (Palette)' },
+        { category: 'Navigation', keys: ['ArrowDown'], description: 'Navigate Down (Palette)' },
+        { category: 'Navigation', keys: ['Enter'], description: 'Execute Selected (Palette)' },
+    ];
+
+    const groupedShortcuts = shortcuts.reduce((acc, sc) => {
+        acc[sc.category] = acc[sc.category] || [];
+        acc[sc.category].push(sc);
+        return acc;
+    }, {});
+
+    content.innerHTML = '';
+    for (const category in groupedShortcuts) {
+        const categoryDiv = document.createElement('div');
+        categoryDiv.className = 'shortcut-category';
+
+        const categoryTitle = document.createElement('h4');
+        categoryTitle.textContent = category;
+        categoryDiv.appendChild(categoryTitle);
+
+        const list = document.createElement('ul');
+        groupedShortcuts[category].forEach(sc => {
+            const li = document.createElement('li');
+            li.className = 'shortcut-item';
+
+            const keysSpan = document.createElement('span');
+            keysSpan.className = 'shortcut-keys';
+            sc.keys.forEach((key, index) => {
+                const keycap = document.createElement('kbd');
+                keycap.className = 'keycap';
+                if (['Ctrl', 'Cmd', 'Shift', 'Alt', 'Escape'].includes(key)) {
+                    keycap.classList.add('keycap-modifier');
+                }
+                keycap.textContent = key;
+                keysSpan.appendChild(keycap);
+                if (index < sc.keys.length - 1) {
+                    keysSpan.appendChild(document.createTextNode(' + '));
+                }
+            });
+
+            const descSpan = document.createElement('span');
+            descSpan.className = 'shortcut-desc';
+            descSpan.textContent = sc.description;
+
+            li.appendChild(keysSpan);
+            li.appendChild(descSpan);
+            list.appendChild(li);
+        });
+        categoryDiv.appendChild(list);
+        content.appendChild(categoryDiv);
+    }
+
+
+    const closeModal = () => {
+        modal.classList.remove('visible');
+        document.removeEventListener('keydown', handleEscKey);
+        modal.removeEventListener('click', handleBackdropClick);
+    };
+
+    const handleEscKey = (event) => {
+        if (event.key === 'Escape') {
+            closeModal();
+        }
+    };
+
+    const handleBackdropClick = (event) => {
+        if (event.target === modal) {
+            closeModal();
+        }
+    };
+
+    closeBtn.onclick = closeModal;
+    document.addEventListener('keydown', handleEscKey);
+    modal.addEventListener('click', handleBackdropClick);
+
+    modal.classList.add('visible');
+
+    if (typeof lucide !== 'undefined') {
+        try {
+            lucide.createIcons({ nodes: [content, closeBtn] });
+        } catch (e) {
+            console.error("Lucide error rendering shortcut help icons:", e);
+        }
+    }
 }
 
 /**

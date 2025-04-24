@@ -833,6 +833,20 @@
     <script type="module" src="js/index.js"></script>
 
     <div id="filePreviewPopup" class="hidden"></div>
+
+    <!-- Keystroke Codex (Shortcut Help Modal) -->
+    <div id="shortcutHelpModal" class="shortcut-modal" role="dialog" aria-modal="true"
+        aria-labelledby="shortcutHelpTitle">
+        <div class="shortcut-backdrop"></div>
+        <div class="shortcut-content-wrapper">
+            <h3 id="shortcutHelpTitle" class="shortcut-title">Keyboard Shortcuts</h3>
+            <button id="shortcutHelpCloseBtn" class="shortcut-close-btn" aria-label="Close Shortcuts">
+                <i data-lucide="x"></i>
+            </button>
+            <div id="shortcutHelpContent" class="shortcut-grid">
+            </div>
+        </div>
+    </div>
 </body>
 
 </html>
