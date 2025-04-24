@@ -163,15 +163,14 @@ export async function handleZipSelection(file) {
     }
 }
 
-// --- Particle Effect Helpers ---
 
-const PARTICLE_COUNT = 30; // Adjust for performance/visuals
+
+const PARTICLE_COUNT = 30;
 const PARTICLE_CONTAINER_ID = 'particle-effect-container';
 
 function createParticleEffect() {
     if (!ui.inputPortal) return;
 
-    // Remove existing container if any (safety check)
     removeParticleEffect();
 
     const container = document.createElement('div');
@@ -184,13 +183,13 @@ function createParticleEffect() {
         const particle = document.createElement('div');
         particle.className = 'particle';
 
-        // Random starting position within the portal bounds
+
         const startX = Math.random() * portalRect.width;
         const startY = Math.random() * portalRect.height;
         particle.style.left = `${startX}px`;
         particle.style.top = `${startY}px`;
 
-        // Random animation delay for staggered effect
+
         particle.style.animationDelay = `${Math.random() * 0.4}s`;
         // Optional: slightly randomize duration too
         // particle.style.animationDuration = `${0.7 + Math.random() * 0.3}s`;
@@ -279,11 +278,9 @@ function handleDragOver(e) {
 function handleDragLeave(e) {
     e.preventDefault(); e.stopPropagation();
     const portal = ui.inputPortal;
-    // Check if the leave event is going outside the portal boundaries
-    // relatedTarget helps determine if we're moving onto a child element or outside
     if (portal && (!e.relatedTarget || !portal.contains(e.relatedTarget))) {
         portal.classList.remove('dragging-over');
-        removeParticleEffect(); // Stop effect
+        removeParticleEffect();
     }
 }
 
@@ -295,7 +292,7 @@ async function handleDrop(e) {
     e.preventDefault(); e.stopPropagation();
     if (ui.inputPortal) {
         ui.inputPortal.classList.remove('dragging-over');
-        removeParticleEffect(); // Clean up effect on drop
+        removeParticleEffect();
     }
 
     const items = e.dataTransfer.items;
@@ -403,7 +400,7 @@ async function readDirectoryEntriesRecursive(directoryEntry, currentPath, tree, 
         const directoryReader = directoryEntry.createReader();
         let allEntries = [];
         let attempts = 0;
-        const MAX_ATTEMPTS = 1000; // Prevent infinite loops in case of issues
+        const MAX_ATTEMPTS = 1000;
 
         const readBatch = () => {
             attempts++;

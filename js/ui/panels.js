@@ -1,4 +1,4 @@
-// File: code_llm/js/ui/panels.js - NEW FILE
+// File: code_llm/js/ui/panels.js
 
 import * as ui from '../uiElements.js';
 
@@ -13,7 +13,7 @@ const panelButtonMap = {
     'extensionFiltersBtn': 'panelExtensionFilters',
     'defaultSelectionBtn': 'panelDefaultSelection',
     'sizeOptimizerBtn': 'panelSizeOptimizer',
-    'promptStudioBtn': 'panelPromptStudio', // New entry
+    'promptStudioBtn': 'panelPromptStudio',
 };
 
 /**
@@ -67,21 +67,20 @@ export function setupPanelControls() {
  * @param {boolean} [openedViaPalette=false] - Flag indicating if opened via command palette.
  */
 export function openPanel(panelId, openedViaPalette = false) {
-    console.log(`>>> openPanel called for: ${panelId}, viaPalette: ${openedViaPalette}`); // Log: Function entry
+    console.log(`>>> openPanel called for: ${panelId}, viaPalette: ${openedViaPalette}`);
     if (!panelId) {
         console.log("openPanel: No panelId provided, returning.");
         return;
     }
-    // Close other panel if needed
+
     if (currentlyOpenPanelId && currentlyOpenPanelId !== panelId) {
         console.log(`openPanel: Closing currently open panel: ${currentlyOpenPanelId}`);
         closePanel(currentlyOpenPanelId);
     }
 
     const panel = document.getElementById(panelId);
-    console.log(`openPanel: Found panel element?`, panel ? 'Yes' : 'NO'); // Log: Element check
+    console.log(`openPanel: Found panel element?`, panel ? 'Yes' : 'NO');
 
-    // Check if panel exists and is not already the currently open one
     if (panel && currentlyOpenPanelId !== panelId) {
         console.log(`openPanel: Adding 'visible' class to ${panelId}`);
         panel.classList.add('visible');
@@ -93,7 +92,6 @@ export function openPanel(panelId, openedViaPalette = false) {
             setTimeout(() => { justOpenedPanelViaPalette = false; }, 50);
         }
 
-        // Update trigger button ARIA state
         const triggerBtnId = Object.keys(panelButtonMap).find(key => panelButtonMap[key] === panelId);
         const triggerBtn = triggerBtnId ? document.getElementById(triggerBtnId) : null;
         if (triggerBtn) {
@@ -101,7 +99,6 @@ export function openPanel(panelId, openedViaPalette = false) {
             console.log(`openPanel: Updated aria-expanded for button ${triggerBtnId}`);
         }
 
-        // Render icons (existing logic)
         if (typeof lucide !== 'undefined') {
             setTimeout(() => {
                 try {

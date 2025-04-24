@@ -93,10 +93,8 @@ export function initializeResizablePanes() {
         leftPane = null;
         rightPane = null;
 
-        // Trigger layout recalc for Monaco editor if present
-        const editorInstance = getState().monacoEditorInstance; // Correct way: Get from state
-        if (editorInstance && typeof editorInstance.layout === 'function') { // Check if layout exists
-            // Call layout without timeout first, often works fine
+        const editorInstance = getState().monacoEditorInstance;
+        if (editorInstance && typeof editorInstance.layout === 'function') {
             editorInstance.layout();
             console.log("Triggered Monaco Editor layout recalc after resize.");
         } else if (editorInstance) {
@@ -110,7 +108,6 @@ export function initializeResizablePanes() {
 
     console.log("Resizable Pane dividers initialized.");
 }
-/* (End of file) */
 
 /**
  * Resets the pane layout to default proportions.
@@ -154,12 +151,10 @@ export function resetPaneLayout() {
         visualizer.style.opacity = isHidden ? '0' : '1';
     }
 
-    // Trigger layout recalc for Monaco editor if present
-    const editorInstance = getState().monacoEditorInstance; // Correct way: Get from state
-    if (editorInstance && typeof editorInstance.layout === 'function') { // Check if layout exists
-        // Using a slight delay can sometimes help if the DOM update isn't immediate
+    const editorInstance = getState().monacoEditorInstance;
+    if (editorInstance && typeof editorInstance.layout === 'function') {
         setTimeout(() => {
-            if (getState().monacoEditorInstance) { // Check again inside timeout
+            if (getState().monacoEditorInstance) {
                 getState().monacoEditorInstance.layout();
                 console.log("Triggered Monaco Editor layout recalc after reset.");
             }

@@ -8,7 +8,7 @@ import { getLanguageHint, formatBytes, stripComments, basicMinify, calculateToke
 import { showLoading, updateLoadingMessage, hideLoading } from '../ui/loading.js';
 import { getState, setState } from '../state.js';
 import { updateVisualization } from '../ui/visualizer.js';
-import { getFinalPromptOutput } from '../ui/promptStudio.js'; // New import
+import { getFinalPromptOutput } from '../ui/promptStudio.js';
 
 /**
  * Adds line numbers to each line of the given text.
@@ -188,7 +188,6 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
         const extParts = item.path.split('.');
         const extension = extParts.length > 1 ? extParts.pop() : '';
 
-        // --- Apply Transformations ---
         if (!isSkippedOrError) {
             if (shouldStripComments) {
                 fileContent = stripComments(fileContent, langHint);
@@ -198,7 +197,6 @@ function formatRepoContents(contents, options, tokenCountUpdater = () => { }) {
             }
         }
 
-        // --- Calculate Metrics & Snippet ---
         let calculatedTokenCount = 0;
         let calculatedLoc = 0;
         let contentSnippet = '';
@@ -381,20 +379,16 @@ export async function handleGenerateText() {
         updateLoadingMessage("Formatting output...");
         await new Promise(resolve => setTimeout(resolve, 50));
 
-        // 1. Generate the core code context (without wrapping)
         const { formattedText: codeOutput, processedFilesData } = formatRepoContents(contentsWithFlags, options, updateTokenCountUI);
 
-        // Update state with processed data *before* wrapping
         setState({ latestProcessedContents: processedFilesData.filter(f => !contentsWithFlags.find(cf => cf.path === f.path)?.indexOnly) });
 
-        // 2. Apply prompt template wrapping (if active)
         updateLoadingMessage("Applying prompt template...");
         await new Promise(resolve => setTimeout(resolve, 50));
-        const finalOutputText = await getFinalPromptOutput(codeOutput); // Use await if getFinalPromptOutput becomes async
+        const finalOutputText = await getFinalPromptOutput(codeOutput);
 
-        // 3. Update the editor with the FINAL output
         if (editor) {
-            // Ensure we use finalOutputText here
+
             editor.setValue(finalOutputText);
             const { activePromptTemplateId } = getState();
             let editorLang = 'plaintext';
@@ -410,16 +404,13 @@ export async function handleGenerateText() {
             monaco.editor.setModelLanguage(editor.getModel(), editorLang);
             editor.revealLine(1);
         } else if (ui.monacoEditorContainer) {
-            // Ensure we use finalOutputText here
+
             ui.monacoEditorContainer.textContent = finalOutputText;
         }
 
-        // 4. Update counts based on FINAL output and check limit
         updateCharLineCountUI(finalOutputText);
-        checkTokenLimit(finalOutputText); // Pass the final text to check limit
+        checkTokenLimit(finalOutputText);
 
-        // Check if the final output is valid before enabling buttons
-        // Use finalOutputText here instead of formattedText
         if (finalOutputText && !finalOutputText.startsWith("❌ Error:")) {
             setButtonDisabledState(ui.copyButton, false);
             setButtonDisabledState(ui.downloadButton, false);
@@ -481,12 +472,8 @@ export function checkTokenLimit(finalOutputText = null) {
     let tokensToCheck = 0;
 
     if (finalOutputText !== null) {
-        // Calculate tokens based on the final output provided
         tokensToCheck = calculateTokens(finalOutputText);
-        // Optionally update a secondary display or log this value
-        // console.log(`Final output tokens for limit check: ${tokensToCheck}`);
     } else {
-        // Fallback to the code-only token count displayed in the UI
         tokensToCheck = ui.tokenCountDiv?.dataset?.count ? parseInt(ui.tokenCountDiv.dataset.count, 10) : 0;
     }
 

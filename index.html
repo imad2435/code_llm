@@ -115,14 +115,13 @@
                         </button>
                     </div>
 
-                    <!-- View Toggles Row -->
                     <div class="flex gap-1.5 mt-2">
                         <button id="toggleShowExcludedBtn" class="apex-button text-xs flex-1 justify-start"
                             title="Toggle visibility of excluded files/folders">
                             <i data-lucide="eye-off" class="w-4 h-4 mr-1"></i><span>Show Excluded</span>
                         </button>
                         <button id="toggleBookmarksOnlyBtn" class="apex-button text-xs flex-1 justify-start relative"
-                            title="Show bookmarked items only"> <!-- Default title -->
+                            title="Show bookmarked items only">
                             <i data-lucide="star" class="w-4 h-4 mr-1"></i><span>Show Bookmarks Only</span>
                             <span id="staleBookmarkBadge" class="stale-bookmark-badge hidden"></span>
                         </button>
@@ -130,8 +129,7 @@
                 </div>
 
             </div>
-            <!-- Footer can be removed or left empty -->
-            <div class="pane-footer hidden"> <!-- Hide footer for now -->
+            <div class="pane-footer hidden">
             </div>
         </div>
 
@@ -145,29 +143,28 @@
                     <button id="commandPaletteBtn" title="Open Command Palette (Ctrl+K)"
                         class="apex-button apex-button-compact">
                         <i data-lucide="command" class="w-4 h-4"></i>
-                        <span class="button-hover-text">Commands</span> <!-- Restored Text -->
+                        <span class="button-hover-text">Commands</span>
                     </button>
                     <button id="toggleVizPaneBtn" title="Show/Hide Quantum Canvas"
                         class="apex-button apex-button-compact hidden">
                         <i data-lucide="pie-chart" class="w-4 h-4"></i>
-                        <span class="button-hover-text">Canvas</span> <!-- Restored Text -->
+                        <span class="button-hover-text">Canvas</span>
                     </button>
                     <button id="versionInfoBtn" title="View Version & Changelog"
                         class="apex-button apex-button-compact hidden relative">
                         <i data-lucide="history" class="w-4 h-4"></i>
-                        <span class="button-hover-text">History</span> <!-- Restored Text -->
+                        <span class="button-hover-text">History</span>
                         <i id="versionInfoNewIndicator" data-lucide="sparkles" class="new-indicator-icon"></i>
                     </button>
                     <button id="shortcutsHelpBtn" title="Show Keyboard Shortcuts"
                         class="apex-button apex-button-compact">
                         <i data-lucide="help-circle" class="w-4 h-4"></i>
-                        <span class="button-hover-text">Help</span> <!-- Restored Text -->
+                        <span class="button-hover-text">Help</span>
                     </button>
                 </div>
             </div>
             <div class="pane-content flex flex-col">
                 <div id="commandActions" class="mb-6 flex-shrink-0">
-                    <!-- Generate Button -->
                     <div class="flex gap-2 mb-2">
                         <button id="generateTextButton"
                             class="apex-button apex-button-primary apex-button-primary-large flex-grow justify-center">
@@ -175,7 +172,6 @@
                                 class="icon w-5 h-5 mr-2"></i><span class="button-text">Generate Output</span>
                         </button>
                     </div>
-                    <!-- Config/Reset Buttons -->
                     <div class="flex gap-1.5 items-center">
                         <button id="presetsConfigBtn" class="apex-button apex-button-compact flex-1 justify-center"
                             title="Load/Save Presets & Config" aria-haspopup="dialog" aria-expanded="false">
@@ -264,7 +260,7 @@
                 <i data-lucide="pie-chart"></i><span>Quantum Canvas</span>
                 <button id="toggleVizLegendBtn" title="Toggle Legend" class="apex-button apex-button-compact ml-4">
                     <i data-lucide="layers" class="w-4 h-4"></i>
-                    <span class="button-hover-text">Legend</span> <!-- Restored Text -->
+                    <span class="button-hover-text">Legend</span>
                 </button>
                 <div id="vizControls" class="viz-controls segmented-control ml-auto">
                     <label class="segment">
@@ -705,10 +701,9 @@
             <button class="config-panel-close-btn" data-panel-id="panelPromptStudio"
                 aria-label="Close Prompt Studio Panel"><i data-lucide="x"></i></button>
         </div>
-        <div class="config-panel-content flex flex-col"> <!-- Make content flex column -->
+        <div class="config-panel-content flex flex-col">
             <div class="config-section">
                 <h4>Template</h4>
-                <!-- Custom Select Dropdown -->
                 <div id="promptTemplateSelectWrapper" class="prompt-studio-custom-select-wrapper">
                     <div id="promptTemplateSelectDisplay" class="prompt-studio-select-display" role="combobox"
                         aria-haspopup="listbox" aria-expanded="false" tabindex="0">
@@ -716,14 +711,10 @@
                         <i data-lucide="chevron-down" class="select-arrow"></i>
                     </div>
                     <div id="promptTemplateSelectOptions" class="prompt-studio-select-options hidden" role="listbox">
-                        <!-- Options will be populated by JS -->
                     </div>
                 </div>
-                <!-- Monaco Editor Container -->
                 <label for="promptTemplateEditorContainer" class="config-label">Template Content:</label>
-                <!-- Add label for accessibility -->
                 <div id="promptTemplateEditorContainer" aria-label="Prompt Template Editor">
-                    <!-- Monaco Editor instance goes here -->
                 </div>
                 <div class="flex gap-2 mb-4">
                     <button id="savePromptTemplateBtn" title="Save current content as a new custom template"
@@ -738,12 +729,9 @@
                 </div>
             </div>
             <div id="promptVariableInputs" class="config-section hidden">
-                <!-- Dynamic inputs remain here -->
             </div>
 
-            <!-- Available Variables Reference -->
             <div class="config-section mt-auto pt-4 border-t border-[--border-primary]">
-                <!-- Use mt-auto to push to bottom -->
                 <button id="toggleVariableReferenceBtn" type="button"
                     class="flex items-center justify-between w-full text-left text-sm font-medium text-[--text-secondary] hover:text-[--text-primary] focus:outline-none mb-2"
                     aria-expanded="false">
@@ -812,7 +800,6 @@
 
     <!-- Loading Indicator -->
     <div id="loadingIndicator" class="hidden" aria-live="assertive" aria-atomic="true">
-        <!-- Ensure class="hidden" initially -->
         <div class="spinner" role="status" aria-label="Loading"></div><span id="loadingMessage">Processing...</span>
     </div>
 
@@ -845,7 +832,6 @@
 
     <script type="module" src="js/index.js"></script>
 
-    <!-- File Preview Popup -->
     <div id="filePreviewPopup" class="hidden"></div>
 </body>
 

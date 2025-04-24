@@ -14,7 +14,7 @@ let previewTimeout = null;
 const PREVIEW_DELAY_MS = 400;
 const MAX_PREVIEW_BYTES = 5 * 1024;
 
-// --- Preview Popup Logic ---
+// --- Preview Popup ---
 function debounce(func, wait) {
     let timeout;
     const debounced = function (...args) {
@@ -95,41 +95,39 @@ function updateParentCheckboxState(childCheckbox) {
     const li = childCheckbox.closest('li');
     if (!li) return;
     const parentUl = li.parentElement;
-    if (!parentUl?.classList.contains('tree-folder-ul')) return; // Stop if we reach the root
+    if (!parentUl?.classList.contains('tree-folder-ul')) return;
     const parentLi = parentUl.closest('li.directory-node');
-    if (!parentLi) return; // Stop if parent isn't a directory node
+    if (!parentLi) return;
     const parentCheckbox = parentLi.querySelector(':scope > .tree-node-content > input.directory-checkbox');
-    if (!parentCheckbox || parentCheckbox.disabled) return; // Stop if parent checkbox is missing or disabled
+    if (!parentCheckbox || parentCheckbox.disabled) return;
 
-    // Get all direct child list items (both files and directories) that are NOT excluded
     const siblingLis = Array.from(parentUl.querySelectorAll(':scope > li:not(.excluded-node)'));
     if (siblingLis.length === 0) {
-        // No enabled children, parent should be unchecked
+
         const stateChanged = parentCheckbox.checked !== false || parentCheckbox.indeterminate !== false;
         parentCheckbox.checked = false;
         parentCheckbox.indeterminate = false;
-        if (stateChanged) updateParentCheckboxState(parentCheckbox); // Recurse upwards
+        if (stateChanged) updateParentCheckboxState(parentCheckbox);
         return;
     }
 
     let fullyCheckedCount = 0;
-    let partiallyCheckedCount = 0; // Includes indeterminate OR index-only checked
+    let partiallyCheckedCount = 0;
     let indexOnlyCheckedCount = 0;
 
     siblingLis.forEach(siblingLi => {
         const cb = siblingLi.querySelector(':scope > .tree-node-content > input[type="checkbox"]');
-        const idxCb = siblingLi.querySelector(':scope .index-only-checkbox'); // Check for index-only
+        const idxCb = siblingLi.querySelector(':scope .index-only-checkbox');
 
-        if (cb) { // Should always exist for files/dirs unless structure is broken
+        if (cb) {
             if (cb.indeterminate) {
                 partiallyCheckedCount++;
             } else if (cb.checked) {
                 fullyCheckedCount++;
-            } else if (idxCb && idxCb.checked) { // Main not checked, but index-only is
+            } else if (idxCb && idxCb.checked) {
                 indexOnlyCheckedCount++;
-                partiallyCheckedCount++; // Treat index-only as partial check for parent state
+                partiallyCheckedCount++;
             }
-            // else: completely unchecked
         }
     });
 
@@ -137,16 +135,12 @@ function updateParentCheckboxState(childCheckbox) {
     let newIndeterminateState = false;
 
     if (partiallyCheckedCount > 0) {
-        // Any partial check (indeterminate or just index-only) makes the parent indeterminate
         newIndeterminateState = true;
     } else if (fullyCheckedCount === siblingLis.length) {
-        // All children are fully checked
         newCheckedState = true;
     } else if (fullyCheckedCount > 0 || indexOnlyCheckedCount > 0) {
-        // Some are checked (fully or index-only), but not all, and none are indeterminate
         newIndeterminateState = true;
     } else {
-        // All children are fully unchecked
         newCheckedState = false;
     }
 
@@ -154,7 +148,7 @@ function updateParentCheckboxState(childCheckbox) {
     if (parentCheckbox.checked !== newCheckedState || parentCheckbox.indeterminate !== newIndeterminateState) {
         parentCheckbox.checked = newCheckedState;
         parentCheckbox.indeterminate = newIndeterminateState;
-        updateParentCheckboxState(parentCheckbox); // Recurse upwards
+        updateParentCheckboxState(parentCheckbox);
     }
 }
 
@@ -292,17 +286,16 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
             }
         }
 
-        if (item?.isExcluded && !showExcludedFiles) return; // Don't render excluded if not showing
+        if (item?.isExcluded && !showExcludedFiles) return;
 
-        // Handle styling and title attribute for excluded items directly on the <li>
         if (item?.isExcluded) {
             li.classList.add('excluded-node');
             li.querySelectorAll('input, button:not(.bookmark-toggle)').forEach(el => el.disabled = true);
             if (item.exclusionReason) {
-                li.title = `Excluded: ${item.exclusionReason}`; // Set title on the LI element
+                li.title = `Excluded: ${item.exclusionReason}`;
             }
         } else {
-            li.removeAttribute('title'); // Ensure title is removed from the LI if not excluded
+            li.removeAttribute('title');
         }
 
         parentUl.appendChild(li);
@@ -344,7 +337,7 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
         const nameSpan = document.createElement('span'); nameSpan.textContent = name; nameSpan.className = 'node-name text-sm text-gray-300 align-middle cursor-default mr-1'; contentDiv.appendChild(nameSpan);
         const sizeSpan = document.createElement('span'); sizeSpan.textContent = formatBytes(item.size); sizeSpan.className = 'text-xs text-gray-500 align-middle ml-2 flex-shrink-0'; contentDiv.appendChild(sizeSpan);
         const uniqueId = `index-only-${cleanPath.replace(/[^a-zA-Z0-9_-]/g, '-')}`; indexOnlyCheckbox.type = 'checkbox'; indexOnlyCheckbox.id = uniqueId;
-        indexOnlyCheckbox.disabled = isNodeExcluded; // Enable even if main checkbox is off
+        indexOnlyCheckbox.disabled = isNodeExcluded;
         indexOnlyControl.appendChild(indexOnlyCheckbox);
         const indexOnlyLabel = document.createElement('label'); indexOnlyLabel.htmlFor = uniqueId; indexOnlyLabel.textContent = 'Index Only'; indexOnlyLabel.className = 'ml-1 text-xs text-teal-400 align-middle cursor-pointer'; indexOnlyControl.appendChild(indexOnlyLabel); contentDiv.appendChild(indexOnlyControl);
         const bookmarkButton = createBookmarkButton(cleanPath); bookmarkButton.classList.add('ml-auto', 'mr-1');
@@ -354,14 +347,13 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
         checkbox.addEventListener('change', function (event) { if (this.disabled) return; updateVisualState(); updateParentCheckboxState(this); updateExtensionCardStateFromData(name); updateVisualization(); });
         indexOnlyCheckbox.addEventListener('change', function (event) {
             if (this.disabled) return;
-            // Update parent state based on the *main* checkbox, as index-only contributes to partial state
-            updateParentCheckboxState(checkbox); // Use the main checkbox for hierarchy update
+            updateParentCheckboxState(checkbox);
             updateExtensionCardStateFromData(name);
             updateVisualization();
         });
         if (!preservedCbState && (checkbox.checked || indexOnlyCheckbox.checked) && !isNodeExcluded) {
             setTimeout(() => {
-                updateParentCheckboxState(checkbox); // Use main checkbox for initial parent update
+                updateParentCheckboxState(checkbox);
                 updateExtensionCardStateFromData(name);
             }, 0);
         }
@@ -370,7 +362,7 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
             if (!currentExtensionData[extension]) { currentExtensionData[extension] = { count: 0, checkbox: null, fileCheckboxes: [], fileNodes: [] }; }
             currentExtensionData[extension].count++;
             currentExtensionData[extension].fileCheckboxes.push(checkbox);
-            currentExtensionData[extension].fileNodes.push(li); // Now 'li' is defined in this scope
+            currentExtensionData[extension].fileNodes.push(li);
         }
 
         nameSpan.addEventListener('mouseover', (e) => { clearPreviewTimeout(); const fileDataForPreview = { path: cleanPath, urlType: item.urlType, url: item.url, size: item.size }; debouncedShowPreview(e, fileDataForPreview); });
@@ -400,7 +392,7 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
 
 export function captureTreeState() {
     const expansionState = new Map(); const checkboxState = new Map(); if (!ui.directoryStructureDiv) return { expansionState, checkboxState };
-    ui.directoryStructureDiv.querySelectorAll('li.directory-node').forEach(dirLi => { const path = dirLi.dataset.fullPath; if (!path) return; const childrenUl = dirLi.querySelector(':scope > ul.tree-folder-ul'); const isExpanded = childrenUl ? !childrenUl.classList.contains('hidden') : true; expansionState.set(path, isExpanded); }); // Check actual UL visibility
+    ui.directoryStructureDiv.querySelectorAll('li.directory-node').forEach(dirLi => { const path = dirLi.dataset.fullPath; if (!path) return; const childrenUl = dirLi.querySelector(':scope > ul.tree-folder-ul'); const isExpanded = childrenUl ? !childrenUl.classList.contains('hidden') : true; expansionState.set(path, isExpanded); });
     ui.directoryStructureDiv.querySelectorAll('li > .tree-node-content > input[type="checkbox"]').forEach(cb => { const li = cb.closest('li'); let key = li?.dataset.fullPath; let state = { checked: cb.checked, indeterminate: cb.indeterminate }; if (li?.classList.contains('file-node')) { try { const d = JSON.parse(cb.value); key = d.path; const idxCb = li.querySelector('.index-only-checkbox'); state.indexOnly = idxCb ? idxCb.checked : false; } catch (e) { console.warn("Error parsing file cb value", e); } } if (key) { checkboxState.set(key, state); } });
     return { expansionState, checkboxState };
 }
@@ -443,7 +435,7 @@ export function getSelectedFiles() {
             if (mainCheckbox.checked || indexOnlyCheckbox.checked) {
                 try {
                     const fileInfo = JSON.parse(mainCheckbox.value);
-                    fileInfo.indexOnly = indexOnlyCheckbox.checked; // Set based on index-only checkbox state
+                    fileInfo.indexOnly = indexOnlyCheckbox.checked;
                     selectedData.push(fileInfo);
                 } catch (e) {
                     console.error("Error parsing checkbox value for selected file:", e, mainCheckbox.value);
@@ -458,7 +450,7 @@ export function getSelectedFiles() {
 
 export function toggleAllFolders(expand) {
     if (!ui.directoryStructureDiv) return;
-    const uls = ui.directoryStructureDiv.querySelectorAll('li.directory-node > ul.tree-folder-ul'); // Target nested ULs
+    const uls = ui.directoryStructureDiv.querySelectorAll('li.directory-node > ul.tree-folder-ul');
     const btns = ui.directoryStructureDiv.querySelectorAll('li.directory-node > .tree-node-content > button.tree-collapse-btn');
     function _updIcon(btn, hidden) { const icon = btn.querySelector('[data-lucide]'); if (icon) icon.setAttribute('data-lucide', hidden ? 'chevron-right' : 'chevron-down'); btn.setAttribute('aria-expanded', hidden ? 'false' : 'true'); }
     uls.forEach(ul => ul.classList.toggle('hidden', !expand));
@@ -471,9 +463,9 @@ export function toggleSelectAllFiles(select) {
     const checkboxes = ui.directoryStructureDiv.querySelectorAll('li:not(.excluded-node) > .tree-node-content > input[type="checkbox"]:not(:disabled)'); let changed = false;
     checkboxes.forEach(cb => {
         const isIndexOnly = cb.classList.contains('index-only-checkbox');
-        if (isIndexOnly && select) { // Don't auto-check index-only when selecting all
+        if (isIndexOnly && select) {
             if (cb.checked) { cb.checked = false; changed = true; }
-        } else if (!isIndexOnly) { // Only affect main checkboxes
+        } else if (!isIndexOnly) {
             if (cb.checked !== select || cb.indeterminate) { cb.checked = select; cb.indeterminate = false; const ev = new Event('change', { bubbles: true }); ev.isTrigger = true; cb.dispatchEvent(ev); changed = true; }
         }
     });
@@ -493,7 +485,7 @@ export function handleSelectByPattern(selectState) {
 export function invertSelection() {
     if (!ui.directoryStructureDiv) return;
     const checkboxes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node) > .tree-node-content > input.file-checkbox:not(:disabled)'); let changed = false;
-    checkboxes.forEach(cb => { cb.checked = !cb.checked; cb.indeterminate = false; const li = cb.closest('li.file-node'); if (li) { li.classList.toggle('file-selected', cb.checked); const indexOnlyCb = li.querySelector('.index-only-checkbox'); if (indexOnlyCb) { indexOnlyCb.disabled = !cb.checked; if (indexOnlyCb.disabled) indexOnlyCb.checked = false; } } changed = true; }); // Ensure index-only is disabled/unchecked if main is unchecked
+    checkboxes.forEach(cb => { cb.checked = !cb.checked; cb.indeterminate = false; const li = cb.closest('li.file-node'); if (li) { li.classList.toggle('file-selected', cb.checked); const indexOnlyCb = li.querySelector('.index-only-checkbox'); if (indexOnlyCb) { indexOnlyCb.disabled = !cb.checked; if (indexOnlyCb.disabled) indexOnlyCb.checked = false; } } changed = true; });
     if (changed) { const fileCheckboxes = ui.directoryStructureDiv.querySelectorAll('li:not(.excluded-node) > .tree-node-content > input[type="checkbox"]:not(:disabled)'); fileCheckboxes.forEach(updateParentCheckboxState); updateAllExtensionCardStates(); updateVisualization(); }
 }
 
@@ -540,12 +532,11 @@ export function updateFileSelectionState(filesToIncludePaths, filesToIndexOnlyPa
                 else if (filesToIndexOnlyPaths.has(path)) { targetChecked = true; targetIndexOnly = true; markedByOptimizer = true; }
                 if (mainCb.checked !== targetChecked || indexOnlyCb.checked !== targetIndexOnly) {
                     mainCb.checked = targetChecked;
-                    mainCb.indeterminate = false; // Optimizer sets definite states
+                    mainCb.indeterminate = false;
                     indexOnlyCb.checked = targetIndexOnly;
                     li.classList.toggle('file-selected', targetChecked);
                     if (markedByOptimizer) { li.dataset.optimizerIndexed = 'true'; }
                     else { delete li.dataset.optimizerIndexed; }
-                    // Trigger change on main checkbox to ensure parent state updates
                     const ev = new Event('change', { bubbles: true });
                     ev.isTrigger = true;
                     mainCb.dispatchEvent(ev);

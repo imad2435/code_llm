@@ -58,7 +58,7 @@ export const resetSettingsBtn = document.getElementById('resetSettingsBtn');
 export const clearProjectBtn = document.getElementById('clearProjectBtn');
 
 export const configHubDiv = document.getElementById('configHub');
-// Config Hub Trigger "Cards" (divs acting as buttons)
+// Config Hub Trigger "Cards"
 export const commonExclusionsBtn = document.getElementById('commonExclusionsBtn');
 export const customPatternsBtn = document.getElementById('customPatternsBtn');
 export const sizeFiltersBtn = document.getElementById('sizeFiltersBtn');
@@ -80,7 +80,7 @@ export const versionInfoNewIndicator = document.getElementById('versionInfoNewIn
 export const shortcutsHelpBtn = document.getElementById('shortcutsHelpBtn');
 
 // --- Preview Pane Elements ---
-export const monacoEditorContainer = document.getElementById('monacoEditorContainer'); // Used for focus
+export const monacoEditorContainer = document.getElementById('monacoEditorContainer');
 export const previewActionsDiv = document.getElementById('previewActions');
 export const copyButton = document.getElementById('copyButton');
 export const downloadButton = document.getElementById('downloadButton');
@@ -124,14 +124,14 @@ export const includeIndexCheckbox = document.getElementById('includeIndex');
 export const addLineNumbersCheckbox = document.getElementById('addLineNumbers');
 export const wrapCodeBlocksCheckbox = document.getElementById('wrapCodeBlocks');
 export const skipBinaryContentCheckbox = document.getElementById('skipBinaryContent');
-export const injectLanguageHintCheckbox = document.getElementById('injectLanguageHint'); // Verify ID exists
-export const injectLineCountCheckbox = document.getElementById('injectLineCount');   // Verify ID exists
-export const injectCharCountCheckbox = document.getElementById('injectCharCount');   // Verify ID exists
-export const injectTokenCountCheckbox = document.getElementById('injectTokenCount');  // Verify ID exists
+export const injectLanguageHintCheckbox = document.getElementById('injectLanguageHint');
+export const injectLineCountCheckbox = document.getElementById('injectLineCount');
+export const injectCharCountCheckbox = document.getElementById('injectCharCount');
+export const injectTokenCountCheckbox = document.getElementById('injectTokenCount');
 export const metadataCommentStyleSelect = document.getElementById('metadataCommentStyleSelect');
 export const fileSeparatorPresetSelect = document.getElementById('fileSeparatorPresetSelect');
 export const fileSeparatorInput = document.getElementById('fileSeparator');
-export const includeSizeMetadataCheckbox = document.getElementById('includeSizeMetadata'); // Verify ID exists
+export const includeSizeMetadataCheckbox = document.getElementById('includeSizeMetadata');
 export const indexFormatSelect = document.getElementById('indexFormatSelect');
 export const indexOptionsContainer = document.getElementById('indexOptionsContainer');
 export const indexCharsContainer = document.getElementById('indexCharsContainer');

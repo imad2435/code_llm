@@ -89,10 +89,9 @@ export function applyLoadedConfig(config) {
     };
     if (commonExclusionPanel) {
         commonExclusionPanel.querySelectorAll('.exclusion-card').forEach(card => {
-            const checkboxId = card.dataset.target; // e.g., "commonExcludeVenv"
+            const checkboxId = card.dataset.target;
             const checkbox = checkboxId ? commonExclusionPanel.querySelector(`#${checkboxId}`) : null;
             if (checkbox && checkbox.id) {
-                // Check if the specific ID exists in the loaded config, otherwise use the default
                 checkbox.checked = config.commonExclusions?.[checkbox.id] ?? (commonDefaults[checkbox.id] ?? false);
                 updateExclusionCardVisuals(card, checkbox.checked);
             }
@@ -317,14 +316,12 @@ export function handleResetSettings() {
 export function exportConfigToFile() {
     try {
         const currentConfig = getCurrentConfig();
-        // Add timestamp to config object before exporting
         currentConfig.exportedAt = new Date().toISOString();
-        const configString = JSON.stringify(currentConfig, null, 2); // Pretty print JSON
+        const configString = JSON.stringify(currentConfig, null, 2);
         const blob = new Blob([configString], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        // Generate filename with date/time
         const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
         a.download = `codellm_config_${timestamp}.json`;
         document.body.appendChild(a);
@@ -333,7 +330,7 @@ export function exportConfigToFile() {
         URL.revokeObjectURL(url);
         console.log("Configuration exported successfully.");
         // Optional: Show feedback to user
-        // showTemporaryFeedback(someButtonElement, 'Config Exported!', 1500); // Need a suitable element for feedback
+        // showTemporaryFeedback(someButtonElement, 'Config Exported!', 1500);
     } catch (error) {
         console.error("Error exporting configuration:", error);
         displayError("Could not export configuration.", error);
@@ -357,7 +354,6 @@ export function setMaxFileSizeKB(sizeKB) {
         const newValueString = value === '' ? '' : String(value);
         if (oldValue !== newValueString) {
             ui.maxSizeInput.value = newValueString;
-            // Trigger change event to update UI state and potentially refilter
             ui.maxSizeInput.dispatchEvent(new Event('change', { bubbles: true }));
             console.log(`Max file size filter set to: ${value === '' ? 'None' : value + ' KB'}`);
             return true;

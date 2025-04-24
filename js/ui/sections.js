@@ -1,5 +1,6 @@
 /* eslint-disable no-undef */
 // File: code_llm/js/ui/sections.js
+
 import * as ui from '../uiElements.js';
 
 export function setupCollapsibleSections() {

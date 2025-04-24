@@ -62,7 +62,6 @@ export function matchesPattern(path, pattern) {
     const cleanPattern = pattern.replace(/^\/+|\/+$/g, '').replace(/\*\*/g, '*');
     if (!cleanPattern) return false;
 
-    // Handle wildcard matching
     if (cleanPattern.includes('*')) {
         const regexPattern = cleanPattern
             .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
@@ -109,7 +108,7 @@ export function stripComments(text, langHint) {
         switch (langHint) {
             case 'javascript':
             case 'typescript':
-            case 'jsx': // Treat JSX like JS for comments/regex
+            case 'jsx':
             case 'tsx':
             case 'java':
             case 'c':
@@ -164,7 +163,6 @@ export function stripComments(text, langHint) {
                     break;
                 }
 
-                // String detection (handling basic escapes)
                 if (!inRegex) {
                     if (char === "'" && prevChar !== '\\') {
                         inString = (inString === 'single') ? null : (inString === null ? 'single' : inString);
@@ -184,11 +182,10 @@ export function stripComments(text, langHint) {
                         // Regex often follows operators, keywords, (, [, {, =, :, ,, ?, !, &, |, ; or start of line
                         const precedingCharTrimmed = line.substring(0, i).trimEnd();
                         const lastCharBefore = precedingCharTrimmed.length > 0 ? precedingCharTrimmed[precedingCharTrimmed.length - 1] : null;
-                        const likelyRegexStartChars = '(,=:[?&|;{!'; // Include operators etc.
+                        const likelyRegexStartChars = '(,=:[?&|;{!';
                         if (i === 0 || likelyRegexStartChars.includes(lastCharBefore)) {
                             inRegex = true;
                         }
-                        // If not likely regex start, treat as potential division, don't enter inRegex state
                     }
                 }
 
@@ -200,7 +197,6 @@ export function stripComments(text, langHint) {
             return (commentIndex !== -1) ? line.substring(0, commentIndex).trimEnd() : line;
         });
 
-        // Join lines back, filtering fully empty lines created by comment removal
         return processedLines.map(l => l.trimEnd()).filter((l, i, arr) => l.length > 0 || (i + 1 < arr.length && arr[i + 1].length > 0)).join('\n');
 
     } catch (e) {
