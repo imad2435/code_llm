@@ -281,10 +281,14 @@
     position: fixed;
     inset: 0;
     background-color: rgba(10, 15, 26, 0.8);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
     z-index: 200;
     display: none;
+    opacity: 0;
+    transition: opacity var(--duration-normal) var(--ease-out-quad),
+        backdrop-filter var(--duration-normal) var(--ease-out-quad);
+    will-change: opacity, backdrop-filter;
     align-items: center;
     justify-content: center;
     color: var(--text-primary);

@@ -131,6 +131,7 @@
     vertical-align: middle;
     display: inline-flex;
     align-items: center;
+    transition: transform var(--duration-fast) var(--ease-out-quad);
 }
 
 #directoryStructure .tree-collapse-btn:hover {
