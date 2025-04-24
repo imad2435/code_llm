@@ -171,7 +171,6 @@
     transition: transform 0.2s ease;
 }
 
-/* --- Bookmark Styles --- */
 .bookmark-toggle {
     background: none;
     border: none;
@@ -198,14 +197,12 @@
 
 .bookmark-toggle.bookmarked>i[data-lucide="star"] {
     fill: currentColor;
-    /* stroke: var(--warning-color); */
 }
 
 .bookmark-toggle:not(.bookmarked)>i[data-lucide="star"] {
     fill: none;
 }
 
-/* Bookmark Filter Button */
 #toggleBookmarksOnlyBtn {
     background-color: var(--bg-tertiary);
     border-color: var(--border-primary);
@@ -236,7 +233,6 @@
     border-color: hsl(45, 100%, 65%);
 }
 
-/* Stale Bookmark Notification Badge */
 .stale-bookmark-badge {
     position: absolute;
     top: -6px;

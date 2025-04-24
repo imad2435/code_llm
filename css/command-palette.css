@@ -10,17 +10,14 @@
     padding-top: 10vh;
     opacity: 0;
     pointer-events: none;
-    /* Faster main fade */
     transition: opacity 0.25s ease-out;
 }
 
-/* Visible state */
 .command-palette-modal.modal-visible {
     opacity: 1;
     pointer-events: auto;
 }
 
-/* Base state for backdrop */
 .command-palette-backdrop {
     position: absolute;
     inset: 0;
@@ -28,18 +25,15 @@
     opacity: 0;
     backdrop-filter: blur(0px);
     -webkit-backdrop-filter: blur(0px);
-    /* Faster backdrop fade/blur */
     transition: opacity 0.25s ease-out, backdrop-filter 0.25s ease-out;
 }
 
-/* Visible state for backdrop */
 .command-palette-modal.modal-visible .command-palette-backdrop {
     opacity: 1;
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
 }
 
-/* Base state for content */
 .command-palette-content {
     position: relative;
     background-color: var(--bg-secondary);
@@ -54,13 +48,10 @@
     z-index: 1;
     opacity: 0;
     transform: scale(0.94) perspective(700px) rotateX(-12deg) translateY(-20px);
-    /* Faster transform and opacity transition */
     transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.1),
         opacity 0.2s ease-out 0.02s;
-    /* Faster fade, less delay */
 }
 
-/* Visible state for content */
 .command-palette-modal.modal-visible .command-palette-content {
     opacity: 1;
     transform: scale(1) perspective(none) rotateX(0deg) translateY(0);
@@ -187,81 +178,60 @@
     border-radius: 2px;
 }
 
-/* Command Echo Styles - Holographic Command Receipt */
 .command-echo {
     position: fixed;
     top: 50%;
-    /* Center vertically */
     left: 50%;
-    /* Center horizontally */
-    /* Initial state for animation */
     opacity: 0;
     transform: translate(-50%, -50%) perspective(600px) rotateX(-20deg) scale(0.9);
     background-color: rgba(40, 45, 60, 0.8);
-    /* Translucent background */
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    /* Safari */
     color: var(--text-primary);
     padding: 1rem 1.8rem;
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.1);
-    /* Subtle white border */
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35),
         inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-    /* Inner highlight */
     z-index: 170;
     display: flex;
     align-items: center;
     gap: 0.8rem;
     pointer-events: none;
     font-size: 1.1rem;
-    /* Slightly smaller than burst, more refined */
     font-weight: 500;
     white-space: nowrap;
     transition: opacity 0.3s ease-out, transform 0.3s ease-out;
-    /* Default transition */
 }
 
-/* State when visible/materialized */
 .command-echo.receipt-visible {
     opacity: 1;
     transform: translate(-50%, -50%) perspective(600px) rotateX(0deg) scale(1);
-    /* Animate to final state */
 }
 
-/* State for dematerializing */
 .command-echo.receipt-hiding {
     opacity: 0;
-    /* Reverse the materialize animation slightly */
     transform: translate(-50%, -50%) perspective(600px) rotateX(10deg) scale(0.95);
     transition: opacity 0.4s ease-in, transform 0.4s ease-in;
-    /* Fade out transition */
 }
 
 .command-echo-icon {
     width: 1.8rem;
-    /* Slightly larger icon */
     height: 1.8rem;
     color: var(--accent-primary);
     filter: drop-shadow(0 0 5px var(--accent-glow));
-    /* Subtle glow */
 }
 
 .command-echo-text {
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-    /* Add depth */
 }
 
-/* Ensure hidden takes precedence */
 .command-echo.hidden {
     display: none !important;
     opacity: 0 !important;
-    /* Reset transform when fully hidden */
     transform: translate(-50%, -50%) perspective(600px) rotateX(-20deg) scale(0.9);
 }
 
-/* Ambient Aura Styles */
 .command-aura {
     position: fixed;
     inset: 0;
@@ -299,7 +269,6 @@
     }
 }
 
-/* Inline Prompt Styles */
 .command-palette-item.inline-prompt-active {
     padding: 0.4rem 0.8rem;
     background-color: var(--bg-primary);
