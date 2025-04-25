@@ -300,9 +300,13 @@
 
 #loadingIndicator.visible {
     display: flex;
+    opacity: 1;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
 }
 
-.resizer-vertical {
+
+body.resizing-vertical {
     flex-shrink: 0;
     flex-grow: 0;
     width: 6px;
@@ -326,4 +330,45 @@ body.resizing-vertical {
 
 body.resizing-vertical * {
     pointer-events: none;
+}
+
+#quantumFlowMatrix {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.qf-dot {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background-color: var(--accent-primary);
+    border-radius: 50%;
+    opacity: 0;
+    box-shadow: 0 0 10px 3px var(--accent-glow);
+    animation-name: dotPulse;
+    animation-duration: 2s;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+    will-change: opacity, transform;
+}
+
+@keyframes dotPulse {
+    0% {
+        opacity: 0;
+        transform: scale(0.8) translate(-3px, -3px);
+    }
+
+    50% {
+        opacity: 0.7;
+        transform: scale(1) translate(0px, 0px);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(0.8) translate(3px, 3px);
+    }
 }
