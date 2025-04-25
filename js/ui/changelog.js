@@ -4,8 +4,22 @@ import * as ui from '../uiElements.js';
 
 export const changelogData = [
     {
+        version: "v1.5.3",
+        date: "2024-04-25",
+        changes: [
+            { category: "new", text: "Implemented 'Keystroke Codex' - a custom, styled modal for displaying keyboard shortcuts, replacing native alerts." },
+            { category: "improvement", text: "Replaced standard loading spinner with a new 'Pulsing Core' animation (spinning icon with pulsing ring), matching the Input Portal style, based on user feedback." },
+            { category: "improvement", text: "Introduced 'Hyper-Spatial Flux' loading transition concept, animating the main UI into perspective space during loading." },
+            { category: "fix", text: "Resolved issues preventing the fullscreen loading overlay from displaying correctly." },
+            { category: "fix", text: "Corrected JavaScript initialization timing errors that prevented the loading indicator animation components from rendering." },
+            { category: "fix", text: "Refined CSS for loading indicator elements to ensure visibility and correct animation." },
+            { category: "fix", text: "Removed erroneous JavaScript module export after function deletion." },
+            { category: "refactor", text: "Cleaned up temporary debugging console logs added during loading indicator implementation." },
+        ]
+    },
+    {
         version: "v1.5.2",
-        date: "2024-04-21",
+        date: "2024-04-23",
         changes: [
             { category: "improvement", text: "Redesigned Input Portal with enhanced aesthetics, animations, and clickability." },
             { category: "improvement", text: "Updated drag-over particle animation for a smoother 'converging' effect." },
