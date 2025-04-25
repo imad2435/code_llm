@@ -1,5 +1,6 @@
 // File: code_llm/js/index.js
 
+import * as loadingModule from './ui/loading.js';
 import { initializeDefaultExtensions } from './config/defaultExtensions.js';
 import { getState, setState } from './state.js';
 import { initializeChangelog } from './ui/changelog.js';
@@ -32,6 +33,8 @@ document.addEventListener('DOMContentLoaded', function () {
     initializeResizablePanes();
     initializeCommandPalette();
     initializePromptStudio();
+
+    loadingModule.initializeLoadingAnimation();
 
     try {
         console.log("Applying default settings on load...");
@@ -73,7 +76,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (ui.monacoEditorContainer && ui.promptTemplateEditorContainer && typeof require !== 'undefined') {
         require.config({ paths: { 'vs': 'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs' } });
         window.require(['vs/editor/editor.main'], function () {
-
             try {
                 const editorInstance = monaco.editor.create(ui.monacoEditorContainer, {
                     value: "// CodeLLM Output Preview\n// Load a project and generate output...",
@@ -95,14 +97,12 @@ document.addEventListener('DOMContentLoaded', function () {
             } catch (promptEditorError) {
                 console.error("Error triggering Prompt Studio editor initialization:", promptEditorError);
             }
-
         });
     } else {
         if (!ui.monacoEditorContainer) console.error("Main Monaco container div not found.");
         if (!ui.promptTemplateEditorContainer) console.error("Prompt Studio Monaco container div not found.");
         if (typeof require === 'undefined') console.error("Monaco loader ('require') not found. Check script tag in index.html.");
     }
-
 
     console.log("CodeLLM Initialization Complete.");
 });

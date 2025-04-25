@@ -24,7 +24,9 @@
     opacity: 0;
     backdrop-filter: blur(0px);
     -webkit-backdrop-filter: blur(0px);
-    transition: opacity 0.28s ease-out, backdrop-filter 0.28s ease-out;
+    transition: opacity var(--duration-normal) var(--ease-out-quad),
+        backdrop-filter var(--duration-normal) var(--ease-out-quad);
+    will-change: opacity, backdrop-filter;
 }
 
 .chrono-modal.modal-visible .chrono-modal-backdrop {
@@ -46,8 +48,9 @@
     overflow: hidden;
     opacity: 0;
     transform: scale(0.92) perspective(800px) rotateX(-15deg) translateY(30px);
-    transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1),
-        opacity 0.22s ease-out 0.03s;
+    transition: transform var(--duration-normal) var(--ease-spring-2) 50ms,
+        opacity var(--duration-fast) var(--ease-out-quad) 50ms;
+    will-change: transform, opacity;
 }
 
 .chrono-modal.modal-visible .chrono-modal-content {

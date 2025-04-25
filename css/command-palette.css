@@ -25,7 +25,9 @@
     opacity: 0;
     backdrop-filter: blur(0px);
     -webkit-backdrop-filter: blur(0px);
-    transition: opacity 0.25s ease-out, backdrop-filter 0.25s ease-out;
+    transition: opacity var(--duration-normal) var(--ease-out-quad),
+        backdrop-filter var(--duration-normal) var(--ease-out-quad);
+    will-change: opacity, backdrop-filter;
 }
 
 .command-palette-modal.modal-visible .command-palette-backdrop {
@@ -48,8 +50,9 @@
     z-index: 1;
     opacity: 0;
     transform: scale(0.94) perspective(700px) rotateX(-12deg) translateY(-20px);
-    transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.1),
-        opacity 0.2s ease-out 0.02s;
+    transition: transform var(--duration-normal) var(--ease-spring-2) 50ms,
+        opacity var(--duration-fast) var(--ease-out-quad) 50ms;
+    will-change: transform, opacity;
 }
 
 .command-palette-modal.modal-visible .command-palette-content {

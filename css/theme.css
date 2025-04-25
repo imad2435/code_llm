@@ -1,5 +1,20 @@
 /* css/theme.css */
 :root {
+    --duration-fast: 180ms;
+    --duration-normal: 300ms;
+    --duration-slow: 450ms;
+    --duration-xfast: 100ms;
+
+    --ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --ease-in-out-cubic: cubic-bezier(0.65, 0.05, 0.36, 1);
+    --ease-out-cubic: cubic-bezier(0.215, 0.610, 0.355, 1.000);
+    --ease-spring-1: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-spring-2: cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    --ease-material-accel: cubic-bezier(0.4, 0.0, 1, 1);
+    --ease-material-decel: cubic-bezier(0.0, 0.0, 0.2, 1);
+}
+
+:root {
     --bg-primary: #0a0f1a;
     --bg-secondary: #1a1f2e;
     --bg-tertiary: #2a2f3e;
@@ -28,4 +43,54 @@
     --dv-color-config-data: #aeaeae;
     --dv-color-docs-text: #9a9a9a;
     --dv-color-other: #555e70;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .apex-button,
+    .config-card,
+    .extension-card,
+    .exclusion-card,
+    .toggle-card,
+    .contextual-config-panel,
+    .chrono-modal-backdrop,
+    .chrono-modal-content,
+    .command-palette-backdrop,
+    .command-palette-content,
+    .shortcut-backdrop,
+    .shortcut-content-wrapper,
+    #loadingIndicator {
+        transition: opacity var(--duration-normal) ease-in-out;
+    }
+
+    .apex-button:active:not(:disabled),
+    .config-card:hover,
+    .config-card:focus-visible,
+    .config-card:active,
+    .extension-card:hover,
+    .extension-card:focus-visible,
+    .extension-card:active,
+    .exclusion-card:hover,
+    .exclusion-card:focus-visible,
+    .exclusion-card:active,
+    .toggle-card:hover,
+    .toggle-card:focus-visible,
+    .toggle-card:active,
+    .chrono-modal-content,
+    .command-palette-content,
+    .shortcut-content-wrapper,
+    .treemap-rect-hover-effect,
+    .viz-legend-container {
+        transform: none !important;
+    }
 }

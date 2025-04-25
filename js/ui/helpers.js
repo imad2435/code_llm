@@ -32,20 +32,12 @@ export function setButtonDisabledState(button, isDisabled) {
 export function setGenerateButtonState(isLoading) {
     if (!ui.generateTextButton) return;
     ui.generateTextButton.disabled = isLoading;
-    const spinner = ui.generateBtnSpinner;
-    const icon = ui.generateBtnIcon;
     const text = ui.generateBtnText;
-
-    if (isLoading) {
-        if (spinner) showElement(spinner, 'inline-block');
-        if (icon) hideElement(icon);
-        if (text) text.textContent = "Processing...";
-    } else {
-        if (spinner) hideElement(spinner);
-        if (icon) showElement(icon, 'inline-block');
-        if (text) text.textContent = "Generate Output";
+    if (text) {
+        text.textContent = isLoading ? "Processing..." : "Generate Output";
     }
 }
+
 
 export function displayError(userMessage, error = null) {
     let fullMessage = `❌ Error: ${userMessage}`;
