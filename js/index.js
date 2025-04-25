@@ -1,6 +1,5 @@
 // File: code_llm/js/index.js
 
-import * as loadingModule from './ui/loading.js';
 import { initializeDefaultExtensions } from './config/defaultExtensions.js';
 import { getState, setState } from './state.js';
 import { initializeChangelog } from './ui/changelog.js';
@@ -33,8 +32,6 @@ document.addEventListener('DOMContentLoaded', function () {
     initializeResizablePanes();
     initializeCommandPalette();
     initializePromptStudio();
-
-    loadingModule.initializeLoadingAnimation();
 
     try {
         console.log("Applying default settings on load...");
