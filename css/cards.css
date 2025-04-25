@@ -19,6 +19,10 @@
     color: var(--text-secondary);
     min-height: 100px;
     will-change: transform, box-shadow;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
 }
 
 .config-card:hover,
@@ -37,13 +41,16 @@
     transition-timing-function: ease-in;
 }
 
-.config-card i[data-lucide] {
+.config-card i[data-lucide],
+.config-card svg.lucide {
     width: 1.75rem;
     height: 1.75rem;
     margin-bottom: 0.5rem;
     color: var(--accent-primary);
     stroke-width: 1.5;
     transition: color var(--duration-fast) ease-out;
+    pointer-events: none;
+    /* Make the icon non-interactive for clicks */
 }
 
 .config-card:hover i[data-lucide],
