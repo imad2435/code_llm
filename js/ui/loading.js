@@ -58,6 +58,7 @@ function initializeLoadingAnimation() {
 
 export function showLoading(initialMessage = "Processing...") {
     updateLoadingMessage(initialMessage);
+    document.body.classList.add('loading-active'); // Trigger app recession
     if (ui.loadingIndicator) {
         ui.loadingIndicator.classList.remove('hidden');
         ui.loadingIndicator.classList.add('visible');
@@ -79,6 +80,7 @@ export function hideLoading() {
         ui.loadingIndicator.classList.remove('visible');
         ui.loadingIndicator.classList.add('hidden');
     }
+    document.body.classList.remove('loading-active'); // Restore app view
     if (ui.inputPortal) ui.inputPortal.style.pointerEvents = 'auto';
     if (ui.generateTextButton) ui.generateTextButton.disabled = false;
 }

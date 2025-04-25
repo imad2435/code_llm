@@ -280,15 +280,18 @@
 #loadingIndicator {
     position: fixed;
     inset: 0;
-    background-color: rgba(10, 15, 26, 0.8);
-    backdrop-filter: blur(0px);
-    -webkit-backdrop-filter: blur(0px);
+    background-color: rgba(10, 15, 26, 0.75);
+    /* Slightly less opaque */
+    /* backdrop-filter removed, blur is now on #appContainer */
     z-index: 200;
+    /* Ensure it's above the receding app */
     display: none;
     opacity: 0;
-    transition: opacity var(--duration-normal) var(--ease-out-quad),
-        backdrop-filter var(--duration-normal) var(--ease-out-quad);
-    will-change: opacity, backdrop-filter;
+    transform: scale(0.95);
+    /* Start slightly smaller */
+    transition: opacity var(--duration-normal) var(--ease-out-cubic),
+        transform var(--duration-normal) var(--ease-spring-1);
+    will-change: opacity, transform;
     align-items: center;
     justify-content: center;
     color: var(--text-primary);
@@ -301,9 +304,39 @@
 #loadingIndicator.visible {
     display: flex;
     opacity: 1;
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
+    transform: scale(1);
+    /* Scale up to normal */
+    /* backdrop-filter rule removed */
 }
+
+/* Styles for the main app container during loading */
+body.loading-active #appContainer {
+    transition: transform var(--duration-slow) var(--ease-out-cubic),
+        filter var(--duration-slow) var(--ease-out-cubic),
+        opacity var(--duration-slow) var(--ease-out-cubic);
+    transform-style: preserve-3d;
+    /* Needed for child perspective */
+    transform: translateZ(-800px) scale(0.75) rotateX(5deg);
+    /* Recede */
+    filter: blur(3px);
+    /* Add depth blur */
+    opacity: 0.6;
+    /* Fade slightly */
+    pointer-events: none;
+    /* Disable interaction */
+}
+
+/* Base state for app container (no transition needed here by default) */
+#appContainer {
+    /* Ensure transition properties exist for the reverse animation */
+    transition: transform var(--duration-slow) var(--ease-out-cubic),
+        filter var(--duration-slow) var(--ease-out-cubic),
+        opacity var(--duration-slow) var(--ease-out-cubic);
+    transform-style: preserve-3d;
+    /* pointer-events: auto; /* Re-enable interaction (default) */
+    /* Base transform/filter/opacity are defaults (none/0/1) */
+}
+
 
 
 body.resizing-vertical {
@@ -371,4 +404,10 @@ body.resizing-vertical * {
         opacity: 0;
         transform: scale(0.8) translate(3px, 3px);
     }
+}
+
+body.loading-active {
+    perspective: 1500px;
+    overflow: hidden;
+    /* Prevent scrollbars during animation */
 }
