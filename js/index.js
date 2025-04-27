@@ -15,12 +15,14 @@ import { hideAppUI } from './ui/loading.js';
 import * as ui from './uiElements.js';
 import { handleResetSettings } from './config/settings.js';
 import { initializePromptStudio, initPromptStudioEditor } from './ui/promptStudio.js';
+import { initializeScaling } from './core/scaling.js';
 
 
 document.addEventListener('DOMContentLoaded', function () {
     console.log("ApexUI Initializing...");
 
     hideAppUI();
+    initializeScaling();
 
     setupEventListeners();
     setupPanelControls();
