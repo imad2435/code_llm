@@ -482,7 +482,7 @@ function defineCommands() {
         { id: "copyPaths", name: "Clipboard: Copy Selected File Paths", action: treeOps.copySelectedPaths, category: "Clipboard", icon: "clipboard-list", condition: () => areFilesSelected() },
 
         // Prompt Studio Actions
-        { id: "promptExport", name: "Prompt: Export Selected Template", action: () => import('../ui/promptStudio.js').then(mod => mod.exportSelectedTemplate()), category: "Prompt", icon: "file-export", condition: () => !!getState().activePromptTemplateId && !getState().activePromptTemplateId.startsWith('builtin_') },
+        { id: "promptExport", name: "Prompt: Export Selected Template", action: () => import('../ui/promptStudio.js').then(mod => mod.exportSelectedTemplate()), category: "Prompt", icon: "file-export", condition: () => !!getState().activePromptTemplateId && !getState().activePromptTemplateId.startsWith('builtin_') && !ui.exportPromptTemplateBtn?.disabled },
         { id: "promptImport", name: "Prompt: Import Template from File...", action: () => import('../ui/promptStudio.js').then(mod => mod.triggerImportTemplate()), category: "Prompt", icon: "file-import" },
 
         // Meta / Help

@@ -716,13 +716,19 @@
                 <label for="promptTemplateEditorContainer" class="config-label">Template Content:</label>
                 <div id="promptTemplateEditorContainer" aria-label="Prompt Template Editor">
                 </div>
-                <div class="flex gap-2 mb-4">
+                <div class="flex gap-1.5 mb-4">
                     <button id="savePromptTemplateBtn" title="Save current content as a new custom template"
                         class="apex-button flex-1 justify-center text-xs"><i data-lucide="save" class="w-4 h-4"></i>
                         Save New</button>
                     <button id="updatePromptTemplateBtn" title="Update the selected custom template" disabled
                         class="apex-button flex-1 justify-center text-xs"><i data-lucide="edit" class="w-4 h-4"></i>
-                        Update Selected</button>
+                        Update</button>
+                    <button id="exportPromptTemplateBtn" title="Export the selected custom template" disabled
+                        class="apex-button flex-1 justify-center text-xs"><i data-lucide="file-export"
+                            class="w-4 h-4"></i> Export</button>
+                    <button id="importPromptTemplateBtn" title="Import a template from a .json file"
+                        class="apex-button flex-1 justify-center text-xs"><i data-lucide="file-import"
+                            class="w-4 h-4"></i> Import</button>
                     <button id="deletePromptTemplateBtn" title="Delete the selected custom template" disabled
                         class="apex-button flex-1 justify-center text-xs text-red-400 hover:border-red-500 hover:bg-red-500/10"><i
                             data-lucide="trash-2" class="w-4 h-4"></i> Delete</button>
@@ -746,6 +752,8 @@
                     </div>
                     <p><strong>Automatic:</strong></p>
                     <div class="variable-list">
+                        <span class="variable-badge" data-variable="{PROJECT_NAME}" title="Insert {PROJECT_NAME}"><i
+                                data-lucide="package"></i>{PROJECT_NAME}</span>
                         <span class="variable-badge" data-variable="{FILE_COUNT}" title="Insert {FILE_COUNT}"><i
                                 data-lucide="list"></i>{FILE_COUNT}</span>
                         <span class="variable-badge" data-variable="{TOTAL_LINES}" title="Insert {TOTAL_LINES}"><i
@@ -756,6 +764,8 @@
                                 data-lucide="clock"></i>{TIME}</span>
                         <span class="variable-badge" data-variable="{MAIN_LANGUAGES}" title="Insert {MAIN_LANGUAGES}"><i
                                 data-lucide="languages"></i>{MAIN_LANGUAGES}</span>
+                        <span class="variable-badge" data-variable="{SELECTED_FILE_PATHS}"
+                            title="Insert {SELECTED_FILE_PATHS}"><i data-lucide="files"></i>{SELECTED_FILE_PATHS}</span>
                     </div>
                     <p><strong>Common User-Defined:</strong> (Use in template to create inputs)</p>
                     <div class="variable-list">

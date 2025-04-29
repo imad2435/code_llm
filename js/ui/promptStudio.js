@@ -12,7 +12,7 @@ let variableCompletionProvider = null; // Store the provider disposable
 const builtInTemplates = {
     'builtin_basic_analysis': {
         name: "[Built-in] Basic Analysis",
-        content: `Analyze the following code context:
+        content: `Analyze the following code context provided for project "{PROJECT_NAME}":
 
 Code Context:
 \`\`\`
@@ -25,55 +25,77 @@ Task: What is the main purpose and primary functionality of this code? Be concis
         name: "[Built-in] Bug Hunt",
         content: `Review the provided code context for potential bugs, focusing on the area described below.
 
+Project: {PROJECT_NAME}
 Focus Area: {FOCUS_AREA:textarea=Describe the specific area, e.g., "user authentication"}
+Strict Mode: {STRICT_MODE:boolean=true}
 
 Code Context:
 \`\`\`
 {CODE_OUTPUT}
 \`\`\`
 
-Task: Please list any potential bugs, errors, or logical flaws found related to the focus area. Explain why they are issues.`
+Task: Please list any potential bugs, errors, or logical flaws found related to the focus area. Explain why they are issues. If Strict Mode is true, be extra critical.`
     },
     'builtin_refactoring': {
         name: "[Built-in] Refactoring Suggestions",
-        content: `Suggest refactoring improvements for the following code snippet(s).
+        content: `Suggest refactoring improvements for the following code snippet(s) from project {PROJECT_NAME}.
 
 Focus Area (Optional): {FOCUS_AREA:textarea=e.g., "improve readability", "optimize performance"}
+Target Language Level: {TARGET_LANG:dropdown(ES6|ES2020|Latest)=Latest}
 
 Code Context:
 \`\`\`
 {CODE_OUTPUT}
 \`\`\`
 
-Task: Explain the benefits of your suggestions, focusing on readability, performance, or maintainability.`
+Task: Explain the benefits of your suggestions, focusing on readability, performance, or maintainability, considering the target language level.`
     },
     'builtin_qa': {
         name: "[Built-in] Question Answering",
-        content: `Based *only* on the code context provided below, answer the following question accurately and concisely. If the answer is not present in the context, state that explicitly.
+        content: `Based *only* on the code context provided below from project {PROJECT_NAME}, answer the following question accurately and concisely. If the answer is not present in the context, state that explicitly.
 
 Code Context:
 \`\`\`
 {CODE_OUTPUT}
 \`\`\`
+
+Selected Files For Context:
+{SELECTED_FILE_PATHS}
 
 Question: {USER_QUESTION:textarea=Your specific question about the code}`
     },
     'builtin_explanation': {
         name: "[Built-in] Code Explanation",
-        content: `Explain the following code snippet(s).
+        content: `Explain the following code snippet(s) from project {PROJECT_NAME}.
 
 Focus Area (Optional): {FOCUS_AREA:textarea=e.g., "the main export function", "the Button component"}
+Include Usage Examples: {INCLUDE_EXAMPLES:boolean=false}
 
 Code Context:
 \`\`\`
 {CODE_OUTPUT}
 \`\`\`
 
-Task: Describe what the code does, how it works, and its purpose within the larger project if possible.`
+Task: Describe what the code does, how it works, and its purpose within the larger project if possible. Include usage examples if requested.`
+    },
+    'builtin_documentation': {
+        name: "[Built-in] Generate Documentation",
+        content: `Generate documentation for the provided code context from project {PROJECT_NAME}.
+
+Documentation Format: {DOC_FORMAT:dropdown(Markdown|JSDoc|Python Docstring|XML)=Markdown}
+Target Audience: {AUDIENCE:text=Developers}
+
+Code Context:
+\`\`\`
+{CODE_OUTPUT}
+\`\`\`
+
+Task: Create clear and concise documentation in the specified format, suitable for the target audience.`
     }
 };
 
-// CORE_TEMPLATE_VARIABLES definition removed from here
+let CORE_TEMPLATE_VARIABLES = []; // Will be defined inside initPromptStudioEditor
+
 
 /**
  * Initializes the non-Monaco parts of Prompt Studio functionality.
@@ -101,8 +123,7 @@ export function initPromptStudioEditor() {
         return;
     }
 
-    // Define CORE_TEMPLATE_VARIABLES *inside* this function where monaco is available
-    const CORE_TEMPLATE_VARIABLES = [
+    CORE_TEMPLATE_VARIABLES = [ // Define here now that monaco is loaded
         { label: '{CODE_OUTPUT}', insertText: '{CODE_OUTPUT}', documentation: 'The generated code output based on selections and formatting.', kind: monaco.languages.CompletionItemKind.Variable },
         { label: '{FILE_COUNT}', insertText: '{FILE_COUNT}', documentation: 'Total number of files included in the output.', kind: monaco.languages.CompletionItemKind.Variable },
         { label: '{TOTAL_LINES}', insertText: '{TOTAL_LINES}', documentation: 'Total lines of code in the generated output.', kind: monaco.languages.CompletionItemKind.Variable },
@@ -135,7 +156,14 @@ export function initPromptStudioEditor() {
             fontFamily: 'JetBrains Mono, Fira Code, monospace', tabSize: 2,
             scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 },
             lineNumbers: 'off', glyphMargin: false, folding: false,
-            lineDecorationsWidth: 0, lineNumbersMinChars: 0
+            lineDecorationsWidth: 0, lineNumbersMinChars: 0,
+            suggest: {
+                // Attempt to fix suggestion cutoff by adding margin/padding
+                showIcons: true, // Keep icons
+                // These might help, but might require experimentation or CSS overrides if not effective
+                // preview: true, // Enable preview if needed
+                // snippetsPreventQuickSuggestions: false,
+            }
         });
 
         promptStudioMonacoEditor.onDidChangeModelContent(handleEditorInput);
@@ -143,22 +171,27 @@ export function initPromptStudioEditor() {
         if (variableCompletionProvider) variableCompletionProvider.dispose();
         variableCompletionProvider = monaco.languages.registerCompletionItemProvider('prompt-template', {
             provideCompletionItems: (model, position) => {
-                // Now CORE_TEMPLATE_VARIABLES is accessible here because it's defined in the outer scope of this callback
                 const textUntilPosition = model.getValueInRange({
                     startLineNumber: 1, startColumn: 1,
                     endLineNumber: position.lineNumber, endColumn: position.column
                 });
 
                 const suggestions = [];
+                // Slightly adjust range and insertText to see if it fixes the cutoff
+                // Replace the typed '{' character
+                const rangeToReplace = new monaco.Range(position.lineNumber, position.column, position.lineNumber, position.column);
+                // Or start insertion *after* the typed '{':
+                // const rangeToInsert = new monaco.Range(position.lineNumber, position.column, position.lineNumber, position.column);
 
                 if (textUntilPosition.endsWith('{')) {
                     CORE_TEMPLATE_VARIABLES.forEach(coreVar => {
                         suggestions.push({
                             label: coreVar.label,
                             kind: coreVar.kind,
-                            insertText: coreVar.insertText.substring(1),
+                            insertText: coreVar.insertText, // Insert full {VAR}
                             documentation: coreVar.documentation,
-                            range: new monaco.Range(position.lineNumber, position.column, position.lineNumber, position.column)
+                            range: rangeToReplace // Replace the typed '{'
+                            // Or use rangeToInsert and insertText: coreVar.label.substring(1)
                         });
                     });
                 }
@@ -167,22 +200,26 @@ export function initPromptStudioEditor() {
                 const uniqueEditorVars = [...new Set(editorVariables)];
                 uniqueEditorVars.forEach(varName => {
                     if (!CORE_TEMPLATE_VARIABLES.some(core => core.label === `{${varName}}`)) {
+                        const label = `{${varName}}`;
                         if (textUntilPosition.endsWith('{')) {
                             suggestions.push({
-                                label: `{${varName}}`,
+                                label: label,
                                 kind: monaco.languages.CompletionItemKind.Field,
-                                insertText: `${varName}}`,
+                                insertText: label, // Insert full {VAR}
                                 documentation: `User-defined variable: ${varName}`,
-                                range: new monaco.Range(position.lineNumber, position.column, position.lineNumber, position.column)
+                                range: rangeToReplace // Replace the typed '{'
                             });
                         }
                         else if (varName.toLowerCase().startsWith(textUntilPosition.match(/\{\w*$/)?.[0]?.substring(1).toLowerCase() || '_____')) {
+                            // Suggest completion if partially typing a variable name after {
+                            const partialMatchLength = textUntilPosition.match(/\{\w*$/)?.[0]?.length || 1;
+                            const rangeForPartial = new monaco.Range(position.lineNumber, position.column - partialMatchLength + 1, position.lineNumber, position.column);
                             suggestions.push({
-                                label: `{${varName}}`,
+                                label: label,
                                 kind: monaco.languages.CompletionItemKind.Field,
-                                insertText: `${varName}}`,
+                                insertText: label,
                                 documentation: `User-defined variable: ${varName}`,
-                                range: new monaco.Range(position.lineNumber, position.column - (textUntilPosition.match(/\{\w*$/)?.[0]?.length || 1) + 1, position.lineNumber, position.column)
+                                range: rangeForPartial // Replace the partial match including {
                             });
                         }
                     }
@@ -226,15 +263,28 @@ function setupPromptStudioEventListeners() {
     if (ui.deletePromptTemplateBtn) {
         ui.deletePromptTemplateBtn.addEventListener('click', handleDeleteTemplate);
     }
+    if (ui.importPromptTemplateBtn) { // New button listener
+        ui.importPromptTemplateBtn.addEventListener('click', triggerImportTemplate);
+    }
+    if (ui.exportPromptTemplateBtn) { // New button listener
+        ui.exportPromptTemplateBtn.addEventListener('click', exportSelectedTemplate);
+    }
 
-    // Add hidden file input for import
-    const importInput = document.createElement('input');
-    importInput.type = 'file';
-    importInput.accept = '.json';
-    importInput.style.display = 'none';
-    importInput.id = 'promptTemplateImportInput'; // Give it an ID
-    document.body.appendChild(importInput);
-    importInput.addEventListener('change', handleImportTemplateFile);
+
+    const importInput = document.getElementById('promptTemplateImportInput');
+    if (!importInput) {
+        // Add hidden file input for import if it doesn't exist
+        const newImportInput = document.createElement('input');
+        newImportInput.type = 'file';
+        newImportInput.accept = '.json';
+        newImportInput.style.display = 'none';
+        newImportInput.id = 'promptTemplateImportInput';
+        document.body.appendChild(newImportInput);
+        newImportInput.addEventListener('change', handleImportTemplateFile);
+    } else {
+        importInput.addEventListener('change', handleImportTemplateFile);
+    }
+
 
     if (ui.toggleVariableReferenceBtn && ui.variableReferenceContent) {
         ui.toggleVariableReferenceBtn.addEventListener('click', handleToggleVariableReference);
@@ -269,7 +319,6 @@ function toggleDropdown() {
         highlightOption(dropdownSelectedIndex);
         const firstOption = ui.promptTemplateSelectOptions.querySelector('.option-item');
         if (firstOption) {
-            // Optional: Focus first item or the container
         } else {
             ui.promptTemplateSelectDisplay.focus();
         }
@@ -379,13 +428,11 @@ function loadPromptTemplates() {
                 if (item) {
                     try {
                         const templateData = JSON.parse(item);
-                        // Basic validation
                         if (templateData && typeof templateData.name === 'string' && typeof templateData.content === 'string') {
                             loadedTemplates[templateId] = {
                                 name: templateData.name,
                                 content: templateData.content,
-                                tags: Array.isArray(templateData.tags) ? templateData.tags : [], // Add tags field
-                                // version history could be added here later
+                                tags: Array.isArray(templateData.tags) ? templateData.tags : [],
                             };
                         } else { console.warn(`Invalid template data in localStorage: ${key}`); }
                     } catch (parseError) { console.warn(`Error parsing template from localStorage (key: ${key}):`, parseError); }
@@ -488,8 +535,8 @@ function handleTemplateSelectionChange() {
     const isCustom = activePromptTemplateId && !activePromptTemplateId.startsWith('builtin_');
     if (ui.updatePromptTemplateBtn) ui.updatePromptTemplateBtn.disabled = !isCustom;
     if (ui.deletePromptTemplateBtn) ui.deletePromptTemplateBtn.disabled = !isCustom;
+    if (ui.exportPromptTemplateBtn) ui.exportPromptTemplateBtn.disabled = !isCustom; // Disable export for built-in
 
-    // Ensure correct option is marked as selected in the list
     const options = ui.promptTemplateSelectOptions.querySelectorAll('.option-item');
     options.forEach(opt => {
         opt.classList.toggle('selected', opt.dataset.value === activePromptTemplateId);
@@ -509,27 +556,32 @@ function handleEditorInput() {
 
         if (currentEditorContent !== originalContent) {
             if (ui.updatePromptTemplateBtn) ui.updatePromptTemplateBtn.disabled = true;
+            if (ui.exportPromptTemplateBtn) ui.exportPromptTemplateBtn.disabled = true;
         }
+    } else {
+        // If a custom template is selected, ensure update/export are enabled (if content exists)
+        const contentExists = (promptStudioMonacoEditor?.getValue() ?? '').trim().length > 0;
+        const isCustom = activePromptTemplateId && !activePromptTemplateId.startsWith('builtin_');
+        if (ui.updatePromptTemplateBtn) ui.updatePromptTemplateBtn.disabled = !isCustom || !contentExists;
+        if (ui.exportPromptTemplateBtn) ui.exportPromptTemplateBtn.disabled = !isCustom || !contentExists;
     }
 
     if (promptStudioMonacoEditor) {
         renderDynamicVariableInputs(promptStudioMonacoEditor.getValue());
     }
 }
+/**
+ * Parses the template content for variables, including type hints and default values.
+ */
 function parseTemplateForVariables(templateContent) {
     if (!templateContent) return [];
-
-    // Corrected Regex: Matches {VAR_NAME}, {VAR_NAME:type}, {VAR_NAME:type(options)}, {VAR_NAME=default}, {VAR_NAME:type=default}, {VAR_NAME:type(options)=default}
     const regex = /\{([\w-]+)(?::(\w+)(?:\(([^)]+)\))?)?(?:=([^}]+))?\}/g;
-
     const variables = [];
     const ignoreVars = new Set(['CODE_OUTPUT', 'FILE_COUNT', 'TOTAL_LINES', 'DATE', 'TIME', 'MAIN_LANGUAGES', 'PROJECT_NAME', 'SELECTED_FILE_PATHS']);
     let match;
-
     while ((match = regex.exec(templateContent)) !== null) {
         const name = match[1];
         if (ignoreVars.has(name)) continue;
-
         variables.push({
             name: name,
             type: match[2] || 'text',
@@ -537,50 +589,42 @@ function parseTemplateForVariables(templateContent) {
             default: match[4] || '',
         });
     }
-
     const uniqueVariables = variables.reduce((acc, current) => {
         if (!acc.some(v => v.name === current.name)) {
             acc.push(current);
         }
         return acc;
     }, []);
-
     return uniqueVariables;
 }
+
 
 /**
  * Renders input fields for variables found in the current template, supporting different types.
  */
 function renderDynamicVariableInputs(templateContent) {
     if (!ui.promptVariableInputsDiv) return;
-
     const variables = parseTemplateForVariables(templateContent);
     const currentValues = getState().promptTemplateVariables;
     ui.promptVariableInputsDiv.innerHTML = '';
-
     if (variables.length === 0) {
         hideElement(ui.promptVariableInputsDiv);
         return;
     }
-
     const heading = document.createElement('h4');
     heading.textContent = 'Template Inputs';
     heading.className = 'text-xs font-semibold text-[--text-secondary] uppercase tracking-wider mb-3 pt-4 border-t border-[--border-primary]';
     ui.promptVariableInputsDiv.appendChild(heading);
-
     variables.sort((a, b) => a.name.localeCompare(b.name)).forEach(varInfo => {
         const groupDiv = document.createElement('div');
         groupDiv.className = 'dynamic-input-group mb-4';
-
         const label = document.createElement('label');
         label.htmlFor = `prompt-var-${varInfo.name}`;
         label.className = 'config-label block text-sm font-medium text-[--text-primary] mb-1.5';
-        label.textContent = `${varInfo.name.replace(/_/g, ' ')}:`; // More readable label
+        label.textContent = `${varInfo.name.replace(/_/g, ' ')}:`;
         groupDiv.appendChild(label);
-
         let inputElement;
         const currentValue = currentValues[varInfo.name] ?? varInfo.default;
-
         switch (varInfo.type) {
             case 'textarea':
                 inputElement = document.createElement('textarea');
@@ -593,21 +637,18 @@ function renderDynamicVariableInputs(templateContent) {
             case 'boolean':
             case 'toggle':
                 inputElement = document.createElement('label');
-                inputElement.className = 'apex-checkbox-label apex-toggle-switch'; // Use toggle switch style
+                inputElement.className = 'apex-checkbox-label apex-toggle-switch';
                 const checkbox = document.createElement('input');
                 checkbox.type = 'checkbox';
                 checkbox.id = `prompt-var-${varInfo.name}`;
-                checkbox.className = 'apex-checkbox toggle-checkbox'; // Add toggle class
+                checkbox.className = 'apex-checkbox toggle-checkbox';
                 checkbox.checked = currentValue === 'true' || (currentValue === '' && varInfo.default === 'true');
-                checkbox.dataset.variableName = varInfo.name; // Store name on checkbox
+                checkbox.dataset.variableName = varInfo.name;
                 inputElement.appendChild(checkbox);
-                const switchSpan = document.createElement('span'); // Visual part of the switch
+                const switchSpan = document.createElement('span');
                 inputElement.appendChild(switchSpan);
-                // The label text is already created above, no need for extra text here
-                // Re-assign inputElement to the checkbox for event handling logic
                 inputElement = checkbox;
-                groupDiv.appendChild(label); // Append label first
-                groupDiv.appendChild(inputElement.parentElement); // Append the styled label container
+                groupDiv.appendChild(inputElement.parentElement);
                 break;
             case 'dropdown':
             case 'select':
@@ -618,13 +659,10 @@ function renderDynamicVariableInputs(templateContent) {
                         const option = document.createElement('option');
                         option.value = optValue;
                         option.textContent = optValue;
-                        if (optValue === currentValue) {
-                            option.selected = true;
-                        }
+                        if (optValue === currentValue) option.selected = true;
                         inputElement.appendChild(option);
                     });
                 } else {
-                    // Add a default disabled option if options are missing
                     const defaultOpt = document.createElement('option');
                     defaultOpt.textContent = "-- Invalid Options --";
                     defaultOpt.disabled = true;
@@ -637,7 +675,6 @@ function renderDynamicVariableInputs(templateContent) {
                 inputElement.className = 'apex-input w-full';
                 inputElement.value = currentValue;
                 inputElement.placeholder = varInfo.default || '0';
-                // Example parsing options like (min|max|step) - very basic
                 if (varInfo.options && varInfo.options.length >= 1) inputElement.min = varInfo.options[0];
                 if (varInfo.options && varInfo.options.length >= 2) inputElement.max = varInfo.options[1];
                 if (varInfo.options && varInfo.options.length >= 3) inputElement.step = varInfo.options[2];
@@ -651,23 +688,19 @@ function renderDynamicVariableInputs(templateContent) {
                 inputElement.placeholder = varInfo.default || `Value for {${varInfo.name}}`;
                 break;
         }
-
         inputElement.id = `prompt-var-${varInfo.name}`;
         inputElement.dataset.variableName = varInfo.name;
         inputElement.addEventListener('input', handleVariableInputChange);
-        inputElement.addEventListener('change', handleVariableInputChange); // For select/checkbox
-
+        inputElement.addEventListener('change', handleVariableInputChange);
         if (varInfo.type !== 'boolean' && varInfo.type !== 'toggle') {
             groupDiv.appendChild(inputElement);
-        } // Append the actual input or select element
+        }
         ui.promptVariableInputsDiv.appendChild(groupDiv);
     });
-
     if (typeof lucide !== 'undefined') {
         try { lucide.createIcons({ nodes: [ui.promptVariableInputsDiv], attrs: { 'stroke-width': 1.5 } }); }
         catch (e) { console.error("Lucide error rendering dynamic inputs:", e); }
     }
-
     showElement(ui.promptVariableInputsDiv);
 }
 
@@ -696,20 +729,15 @@ function handleSaveNewTemplate() {
     if (!promptStudioMonacoEditor) return;
     const content = promptStudioMonacoEditor.getValue().trim();
     if (!content) { alert("Template content cannot be empty."); return; }
-
     const name = prompt("Enter a name for this new prompt template:");
     if (!name || name.trim().length === 0) { console.warn("Template save cancelled: No name provided."); return; }
     const trimmedName = name.trim();
     const { promptTemplates, USER_PROMPT_TEMPLATE_PREFIX } = getState();
-
     const newId = `custom_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const storageKey = USER_PROMPT_TEMPLATE_PREFIX + newId;
-
     const nameExists = Object.values(promptTemplates).some(t => t.name === trimmedName);
     if (nameExists && !confirm(`A template named "${trimmedName}" already exists. Save anyway with a unique ID?`)) { return; }
-
-    const newTemplateData = { name: trimmedName, content: content, tags: [] }; // Added tags array
-
+    const newTemplateData = { name: trimmedName, content: content, tags: [] };
     try {
         localStorage.setItem(storageKey, JSON.stringify(newTemplateData));
         const updatedTemplates = { ...promptTemplates, [newId]: newTemplateData };
@@ -726,14 +754,11 @@ function handleSaveNewTemplate() {
 function handleUpdateTemplate() {
     const { activePromptTemplateId, promptTemplates, USER_PROMPT_TEMPLATE_PREFIX } = getState();
     if (!activePromptTemplateId || activePromptTemplateId.startsWith('builtin_') || !promptTemplates[activePromptTemplateId] || !promptStudioMonacoEditor) { console.warn("Cannot update: No valid custom template selected or editor missing."); return; }
-
     const content = promptStudioMonacoEditor.getValue().trim();
     if (!content) { alert("Template content cannot be empty."); return; }
-
     const templateToUpdate = promptTemplates[activePromptTemplateId];
-    const updatedTemplateData = { ...templateToUpdate, content: content, tags: templateToUpdate.tags || [] }; // Preserve tags
+    const updatedTemplateData = { ...templateToUpdate, content: content, tags: templateToUpdate.tags || [] };
     const storageKey = USER_PROMPT_TEMPLATE_PREFIX + activePromptTemplateId;
-
     try {
         localStorage.setItem(storageKey, JSON.stringify(updatedTemplateData));
         const updatedTemplates = { ...promptTemplates, [activePromptTemplateId]: updatedTemplateData };
@@ -750,7 +775,6 @@ function handleUpdateTemplate() {
 function handleDeleteTemplate() {
     const { activePromptTemplateId, promptTemplates, USER_PROMPT_TEMPLATE_PREFIX } = getState();
     if (!activePromptTemplateId || activePromptTemplateId.startsWith('builtin_') || !promptTemplates[activePromptTemplateId]) { console.warn("Cannot delete: No valid custom template selected."); return; }
-
     const templateToDelete = promptTemplates[activePromptTemplateId];
     if (confirm(`Are you sure you want to delete the template "${templateToDelete.name}"?`)) {
         const storageKey = USER_PROMPT_TEMPLATE_PREFIX + activePromptTemplateId;
@@ -772,22 +796,20 @@ function handleDeleteTemplate() {
 export function triggerImportTemplate() {
     const importInput = document.getElementById('promptTemplateImportInput');
     if (importInput) {
-        importInput.value = ''; // Reset value to allow importing the same file again
+        importInput.value = '';
         importInput.click();
     } else {
         console.error("Import template file input not found.");
+        alert("Import functionality not available (Input element missing).");
     }
 }
 
 /**
  * Handles the file selection event when a template file is chosen.
- * Reads, parses, and imports the template.
- * @param {Event} event - The change event object from the file input.
  */
 function handleImportTemplateFile(event) {
     const file = event.target.files?.[0];
     if (!file) return;
-
     const reader = new FileReader();
     reader.onload = (e) => {
         try {
@@ -815,12 +837,10 @@ function handleImportTemplateFile(event) {
 function saveImportedTemplate(importedData) {
     const { promptTemplates, USER_PROMPT_TEMPLATE_PREFIX } = getState();
     const trimmedName = importedData.name.trim();
+    const existingId = Object.keys(promptTemplates).find(id => promptTemplates[id].name === trimmedName && !id.startsWith('builtin_'));
 
-    const nameExists = Object.values(promptTemplates).some(t => t.name === trimmedName);
-    if (nameExists && !confirm(`A template named "${trimmedName}" already exists. Overwrite it?`)) {
-        // Find existing ID to overwrite
-        const existingId = Object.keys(promptTemplates).find(id => promptTemplates[id].name === trimmedName);
-        if (existingId && !existingId.startsWith('builtin_')) {
+    if (existingId) {
+        if (confirm(`A custom template named "${trimmedName}" already exists. Overwrite it?`)) {
             const storageKey = USER_PROMPT_TEMPLATE_PREFIX + existingId;
             const templateToSave = { name: trimmedName, content: importedData.content, tags: Array.isArray(importedData.tags) ? importedData.tags : [] };
             localStorage.setItem(storageKey, JSON.stringify(templateToSave));
@@ -829,29 +849,24 @@ function saveImportedTemplate(importedData) {
             populateTemplateSelector();
             handleTemplateSelectionChange();
             alert(`Template "${trimmedName}" updated.`);
-            return;
         } else {
-            alert("Cannot overwrite built-in template or find existing custom template by name. Save cancelled.");
-            return;
+            alert("Import cancelled.");
         }
-
+    } else {
+        const newId = `custom_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+        const storageKey = USER_PROMPT_TEMPLATE_PREFIX + newId;
+        const newTemplateData = {
+            name: trimmedName,
+            content: importedData.content,
+            tags: Array.isArray(importedData.tags) ? importedData.tags : [],
+        };
+        localStorage.setItem(storageKey, JSON.stringify(newTemplateData));
+        const updatedTemplates = { ...promptTemplates, [newId]: newTemplateData };
+        setState({ promptTemplates: updatedTemplates, activePromptTemplateId: newId });
+        populateTemplateSelector();
+        handleTemplateSelectionChange();
+        alert(`Template "${trimmedName}" imported successfully!`);
     }
-
-    // Save as new
-    const newId = `custom_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    const storageKey = USER_PROMPT_TEMPLATE_PREFIX + newId;
-    const newTemplateData = {
-        name: trimmedName,
-        content: importedData.content,
-        tags: Array.isArray(importedData.tags) ? importedData.tags : [],
-    };
-
-    localStorage.setItem(storageKey, JSON.stringify(newTemplateData));
-    const updatedTemplates = { ...promptTemplates, [newId]: newTemplateData };
-    setState({ promptTemplates: updatedTemplates, activePromptTemplateId: newId });
-    populateTemplateSelector();
-    handleTemplateSelectionChange();
-    alert(`Template "${trimmedName}" imported successfully!`);
 }
 
 /**
@@ -863,13 +878,11 @@ export function exportSelectedTemplate() {
         alert("Please select a custom template to export.");
         return;
     }
-
     const templateData = promptTemplates[activePromptTemplateId];
     if (!templateData) {
         alert("Selected template data not found.");
         return;
     }
-
     try {
         const exportData = {
             name: templateData.name,
@@ -890,6 +903,7 @@ export function exportSelectedTemplate() {
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
         console.log(`Template "${templateData.name}" exported successfully.`);
+        if (ui.exportPromptTemplateBtn) showTemporaryFeedback(ui.exportPromptTemplateBtn, 'Exported!', 1500);
     } catch (error) {
         console.error("Error exporting template:", error);
         alert("Could not export template.");
@@ -900,21 +914,17 @@ export function exportSelectedTemplate() {
 export async function getFinalPromptOutput(codeOutput) {
     const { activePromptTemplateId, promptTemplates, promptTemplateVariables, currentRawTree } = getState();
     const template = promptTemplates[activePromptTemplateId];
-
     if (!activePromptTemplateId || !template) { return codeOutput; }
-
     let processedContent = template.content;
     const codeOutputPlaceholder = '{CODE_OUTPUT}';
     if (processedContent.includes(codeOutputPlaceholder)) { processedContent = processedContent.replaceAll(codeOutputPlaceholder, codeOutput || ''); }
     else { console.warn("[PromptStudio] {CODE_OUTPUT} placeholder not found!"); }
-
     const { latestProcessedContents } = getState();
     const fileCount = latestProcessedContents.length;
     const totalLines = (codeOutput || '').split('\n').length;
     const mainLanguages = getMainLanguages(latestProcessedContents);
     const projectName = getProjectName(currentRawTree);
     const selectedFilePathsList = latestProcessedContents.map(f => f.path).join('\n');
-
     processedContent = processedContent.replaceAll('{FILE_COUNT}', fileCount.toString());
     processedContent = processedContent.replaceAll('{TOTAL_LINES}', totalLines.toLocaleString());
     processedContent = processedContent.replaceAll('{DATE}', new Date().toLocaleDateString());
@@ -922,19 +932,14 @@ export async function getFinalPromptOutput(codeOutput) {
     processedContent = processedContent.replaceAll('{MAIN_LANGUAGES}', mainLanguages);
     processedContent = processedContent.replaceAll('{PROJECT_NAME}', projectName);
     processedContent = processedContent.replaceAll('{SELECTED_FILE_PATHS}', selectedFilePathsList);
-
-    // Replace user-defined variables, considering defaults from parsing if not set in state
     const parsedVars = parseTemplateForVariables(template.content);
     parsedVars.forEach(varInfo => {
-        const placeholderRegex = new RegExp(`{(\\w+)(?::[^=}]+)?(?:=[^}]+)?}`, 'g'); // Match complex syntax
-        // Important: Replace only the variable name part within the braces
         const replaceRegex = new RegExp(`\\{${varInfo.name}(?::[^=}]+)?(?:=[^}]+)?\\}`, 'g');
-        const value = promptTemplateVariables[varInfo.name] ?? varInfo.default; // Use state value or parsed default
+        const value = promptTemplateVariables[varInfo.name] ?? varInfo.default;
         if (processedContent.match(replaceRegex)) {
             processedContent = processedContent.replace(replaceRegex, value || '');
         }
     });
-
     return processedContent;
 }
 
@@ -976,10 +981,8 @@ function handleToggleVariableReference() {
 function handleVariableBadgeClick(event) {
     const badge = event.target.closest('.variable-badge');
     if (!badge || !promptStudioMonacoEditor) return;
-
     const variableToInsert = badge.dataset.variable;
     if (!variableToInsert) return;
-
     promptStudioMonacoEditor.focus();
     const selection = promptStudioMonacoEditor.getSelection();
     const range = new monaco.Range(selection.startLineNumber, selection.startColumn, selection.endLineNumber, selection.endColumn);
