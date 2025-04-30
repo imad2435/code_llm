@@ -226,3 +226,11 @@
     /* Highlight on hover/drag */
     box-shadow: 0 0 8px var(--accent-glow);
 }
+
+#panelPromptStudio {
+    /* Larger default size compared to the general panel */
+    width: clamp(480px, 40vw, 800px);
+    /* You might also need to adjust min/max if the clamp isn't sufficient */
+    /* min-width: 450px; */
+    /* max-width: 85vw; */
+}
