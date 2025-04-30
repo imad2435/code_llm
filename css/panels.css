@@ -5,7 +5,7 @@
     top: 1rem;
     right: 1rem;
     bottom: 1rem;
-    width: clamp(350px, 30vw, 550px);
+    width: clamp(300px, 25vw, 410px);
     /* Adjusted default width */
     min-width: 300px;
     /* Added min-width */
@@ -228,7 +228,6 @@
 }
 
 #panelPromptStudio {
-    /* Larger default size compared to the general panel */
     width: clamp(480px, 40vw, 800px);
     /* You might also need to adjust min/max if the clamp isn't sufficient */
     /* min-width: 450px; */
