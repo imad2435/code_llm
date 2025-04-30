@@ -213,8 +213,16 @@
     border-right: 1px solid var(--border-primary);
     display: flex;
     flex-direction: column;
-    overflow-y: hidden;
+    overflow-y: auto;
+    position: relative;
 }
+
+.prompt-studio-col-left .prompt-studio-action-container {
+    flex-shrink: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
 
 .prompt-studio-col-right {
     width: 40%;
@@ -240,11 +248,30 @@
 .prompt-studio-action-bar {
     display: flex;
     gap: 0.5rem;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-secondary) var(--bg-tertiary);
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.prompt-studio-action-bar::-webkit-scrollbar {
+    height: 4px;
+}
+
+.prompt-studio-action-bar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.prompt-studio-action-bar::-webkit-scrollbar-thumb {
+    background-color: var(--border-secondary);
+    border-radius: 2px;
 }
 
 .prompt-studio-action-bar .apex-button {
-    flex-grow: 1;
+    flex-shrink: 0;
     padding-top: 0.3rem;
     padding-bottom: 0.3rem;
 }
@@ -262,7 +289,6 @@
 }
 
 #variableReferenceContent {
-    /* Available Variables Spacing Height */
     max-height: 250px;
     overflow-y: auto;
     padding-bottom: 0.5rem;

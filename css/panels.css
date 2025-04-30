@@ -181,40 +181,30 @@
     transform: rotate(180deg);
 }
 
-/* Config Panel Resizer Handle */
 .config-panel-resizer {
     position: absolute;
     left: -4px;
-    /* Position slightly outside the left border */
     top: 0;
     bottom: 0;
     width: 8px;
-    /* Wider hit area */
     cursor: ew-resize;
     z-index: 51;
-    /* Above panel content */
     opacity: 0;
-    /* Hidden by default */
     transition: opacity 0.2s ease-out;
 }
 
 .contextual-config-panel.visible:hover .config-panel-resizer,
 .contextual-config-panel .config-panel-resizer.resizing {
     opacity: 1;
-    /* Show on panel hover or while resizing */
 }
 
 .config-panel-resizer::before {
     content: '';
     position: absolute;
     left: 3px;
-    /* Center the visual line */
     top: 10%;
-    /* Start below header */
     bottom: 10%;
-    /* End above footer */
     width: 2px;
-    /* Visual line width */
     background-color: var(--accent-secondary);
     border-radius: 1px;
     transition: background-color 0.2s ease-out;
@@ -223,13 +213,9 @@
 .config-panel-resizer:hover::before,
 .config-panel-resizer.resizing::before {
     background-color: var(--accent-primary);
-    /* Highlight on hover/drag */
     box-shadow: 0 0 8px var(--accent-glow);
 }
 
 #panelPromptStudio {
-    width: clamp(480px, 40vw, 800px);
-    /* You might also need to adjust min/max if the clamp isn't sufficient */
-    /* min-width: 450px; */
-    /* max-width: 85vw; */
+    width: clamp(1200px, 40vw, 1800px);
 }
