@@ -1,6 +1,7 @@
 // File: code_llm/js/ui/panels.js
 
 import * as ui from '../uiElements.js';
+import { initializeResizableConfigPanels } from './resizableConfigPanels.js';
 
 let currentlyOpenPanelId = null;
 let justOpenedPanelViaPalette = false;
@@ -21,6 +22,8 @@ Sets up event listeners for panel trigger buttons and close buttons.
 Also adds global listeners for closing panels on outside click or Escape key.
 */
 export function setupPanelControls() {
+    initializeResizableConfigPanels(); // Initialize resizers
+
     Object.entries(panelButtonMap).forEach(([btnId, panelId]) => {
         const button = document.getElementById(btnId);
         if (button) {

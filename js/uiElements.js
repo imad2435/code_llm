@@ -186,9 +186,11 @@ export const promptTemplateEditorContainer = document.getElementById('promptTemp
 export const savePromptTemplateBtn = document.getElementById('savePromptTemplateBtn');
 export const updatePromptTemplateBtn = document.getElementById('updatePromptTemplateBtn');
 export const deletePromptTemplateBtn = document.getElementById('deletePromptTemplateBtn');
-export const importPromptTemplateBtn = document.getElementById('importPromptTemplateBtn');
-export const exportPromptTemplateBtn = document.getElementById('exportPromptTemplateBtn');
+// Note: These buttons are now referenced directly where needed, no need for global uiElement vars
+// export const importPromptTemplateBtn = document.getElementById('importPromptTemplateBtn');
+// export const exportPromptTemplateBtn = document.getElementById('exportPromptTemplateBtn');
 export const promptVariableInputsDiv = document.getElementById('promptVariableInputs');
+
 export const toggleVariableReferenceBtn = document.getElementById('toggleVariableReferenceBtn');
 export const variableReferenceContent = document.getElementById('variableReferenceContent');
 

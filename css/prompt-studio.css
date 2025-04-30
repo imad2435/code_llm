@@ -189,64 +189,121 @@
 
 #promptVariableInputs h4 {
     margin-top: 0;
+    /* Keep this */
 }
 
-/* Basic Toggle Switch Style */
-.apex-toggle-switch {
-    display: inline-flex;
-    align-items: center;
-    cursor: pointer;
-    user-select: none;
+/* Prompt Studio Layout */
+#panelPromptStudio .config-panel-content {
+    padding: 0;
+    /* Remove padding for full layout control */
+    display: flex;
+    /* Override default flex-direction */
+    flex-direction: row;
+    /* Set to row for columns */
+    flex-grow: 1;
+    height: 100%;
+    /* Ensure it takes full height */
+    overflow: hidden;
+    /* Prevent content overflow */
 }
 
-.apex-toggle-switch input.toggle-checkbox {
-    position: absolute;
-    opacity: 0;
-    width: 0;
-    height: 0;
+.prompt-studio-layout {
+    display: flex;
+    flex-grow: 1;
+    width: 100%;
+    height: 100%;
+    /* Make layout take full space */
 }
 
-.apex-toggle-switch span {
-    position: relative;
-    display: inline-block;
-    width: 38px;
-    /* Width of the switch */
-    height: 20px;
-    /* Height of the switch */
-    background-color: var(--bg-primary);
-    border: 1px solid var(--border-secondary);
-    border-radius: 10px;
-    /* Fully rounded */
-    transition: background-color 0.2s ease;
-    margin-left: 0.5em;
-    /* Space from label */
+.prompt-studio-col-left {
+    width: 60%;
+    /* Adjust width as needed */
+    padding: 1rem;
+    border-right: 1px solid var(--border-primary);
+    display: flex;
+    flex-direction: column;
+    overflow-y: hidden;
+    /* Prevent double scrollbar initially */
 }
 
-.apex-toggle-switch span::after {
-    content: '';
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 14px;
-    /* Diameter of the knob */
-    height: 14px;
-    background-color: var(--text-secondary);
-    border-radius: 50%;
-    transition: transform 0.2s ease, background-color 0.2s ease;
+.prompt-studio-col-right {
+    width: 40%;
+    /* Adjust width as needed */
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    overflow-y: hidden;
+    /* Let inner sections scroll */
 }
 
-.apex-toggle-switch input.toggle-checkbox:checked+span {
-    background-color: var(--accent-primary);
-    border-color: var(--accent-primary);
+/* Ensure editor container flexes properly */
+#panelPromptStudio .prompt-studio-col-left .config-section.flex-grow {
+    overflow: hidden;
+    /* Prevent editor overflow */
 }
 
-.apex-toggle-switch input.toggle-checkbox:checked+span::after {
-    background-color: var(--bg-primary);
-    /* Knob color when checked */
-    transform: translateX(18px);
-    /* Move knob to the right */
+#promptTemplateEditorContainer {
+    border: 1px solid var(--border-primary);
+    /* Keep border */
+    border-radius: 6px;
+    /* Keep radius */
+    min-height: 150px;
+    /* Keep min-height */
+    flex-grow: 1;
+    /* Ensure it grows */
+    overflow: hidden;
+    /* Monaco handles its own scroll */
+    margin-bottom: 0;
+    /* Remove bottom margin, handle spacing via parent */
 }
 
-.apex-toggle-switch input.toggle-checkbox:focus-visible+span {
-    box-shadow: 0 0 0 2px var(--bg-primary), 0 0 0 4px var(--accent-glow);
+/* Action Bar Styling */
+.prompt-studio-action-bar {
+    display: flex;
+    gap: 0.5rem;
+    /* Tighter gap for action buttons */
+    flex-wrap: wrap;
+    /* Allow wrapping on smaller panel widths */
+}
+
+.prompt-studio-action-bar .apex-button {
+    flex-grow: 1;
+    /* Allow buttons to grow */
+    padding-top: 0.3rem;
+    /* Slightly smaller padding */
+    padding-bottom: 0.3rem;
+}
+
+
+/* Dynamic Inputs Scroll */
+#promptVariableInputs {
+    flex-grow: 1;
+    overflow-y: auto;
+    /* Allow scrolling only for variable inputs */
+    padding-right: 0.5rem;
+    /* Add padding for scrollbar */
+    margin-bottom: 1rem;
+    /* Space before reference section */
+}
+
+/* Variable Reference Adjustments */
+#panelPromptStudio .prompt-studio-col-right .config-section.mt-auto {
+    margin-top: 0;
+    /* Remove auto margin */
+    flex-shrink: 0;
+    /* Prevent shrinking */
+}
+
+#variableReferenceContent {
+    max-height: 150px;
+    /* Limit height */
+    overflow-y: auto;
+    /* Allow scroll if needed */
+    padding-bottom: 0.5rem;
+}
+
+/* Refine Monaco Suggest Widget z-index if needed (might conflict with panel) */
+.monaco-editor .suggest-widget {
+    z-index: 65 !important;
+    /* Ensure suggestions appear above panel content */
 }
