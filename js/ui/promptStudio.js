@@ -184,57 +184,64 @@ export function initPromptStudioEditor() {
                 });
 
                 const suggestions = [];
-                // Slightly adjust range and insertText to see if it fixes the cutoff
-                // Replace the typed '{' character
-                const rangeToReplace = new monaco.Range(position.lineNumber, position.column, position.lineNumber, position.column);
-                // Or start insertion *after* the typed '{':
-                // const rangeToInsert = new monaco.Range(position.lineNumber, position.column, position.lineNumber, position.column);
+                let rangeToReplace;
 
-                if (textUntilPosition.endsWith('{')) {
-                    CORE_TEMPLATE_VARIABLES.forEach(coreVar => {
+                // Match potential variable trigger: '{' followed by zero or more word chars, right before the cursor
+                const partialMatch = textUntilPosition.match(/\{\w*$/);
+
+                if (partialMatch) {
+                    // If we found a match like '{' or '{VAR...' right before the cursor
+                    const matchStartIndex = textUntilPosition.length - partialMatch[0].length;
+                    // The range to replace starts from the beginning of the match ('{') up to the current cursor position
+                    rangeToReplace = new monaco.Range(
+                        position.lineNumber,
+                        matchStartIndex + 1, // Monaco columns are 1-based
+                        position.lineNumber,
+                        position.column
+                    );
+                } else {
+                    // Not a direct variable trigger context, don't suggest variables based on '{'
+                    return { suggestions: [] }; // Or return null if preferred
+                }
+
+                // Filter and add Core/Common suggestions
+                CORE_TEMPLATE_VARIABLES.forEach(coreVar => {
+                    const coreVarName = coreVar.label.substring(1, coreVar.label.length - 1);
+                    const currentInput = partialMatch[0].substring(1); // Text after the '{'
+                    // Suggest if the input is empty (just typed '{') or if the variable name starts with the input
+                    if (currentInput === '' || coreVarName.toLowerCase().startsWith(currentInput.toLowerCase())) {
                         suggestions.push({
                             label: coreVar.label,
                             kind: coreVar.kind,
-                            insertText: coreVar.insertText, // Insert full {VAR}
+                            insertText: coreVar.insertText,
                             documentation: coreVar.documentation,
-                            range: rangeToReplace // Replace the typed '{'
-                            // Or use rangeToInsert and insertText: coreVar.label.substring(1)
+                            range: rangeToReplace // Use the calculated range
                         });
-                    });
-                }
+                    }
+                });
 
+                // Filter and add User Defined suggestions
                 const editorVariables = parseTemplateForVariables(model.getValue()).map(v => v.name);
                 const uniqueEditorVars = [...new Set(editorVariables)];
                 uniqueEditorVars.forEach(varName => {
                     if (!CORE_TEMPLATE_VARIABLES.some(core => core.label === `{${varName}}`)) {
                         const label = `{${varName}}`;
-                        if (textUntilPosition.endsWith('{')) {
-                            suggestions.push({
-                                label: label,
-                                kind: monaco.languages.CompletionItemKind.Field,
-                                insertText: label, // Insert full {VAR}
-                                documentation: `User-defined variable: ${varName}`,
-                                range: rangeToReplace // Replace the typed '{'
-                            });
-                        }
-                        else if (varName.toLowerCase().startsWith(textUntilPosition.match(/\{\w*$/)?.[0]?.substring(1).toLowerCase() || '_____')) {
-                            // Suggest completion if partially typing a variable name after {
-                            const partialMatchLength = textUntilPosition.match(/\{\w*$/)?.[0]?.length || 1;
-                            const rangeForPartial = new monaco.Range(position.lineNumber, position.column - partialMatchLength + 1, position.lineNumber, position.column);
+                        const currentInput = partialMatch[0].substring(1);
+                        if (currentInput === '' || varName.toLowerCase().startsWith(currentInput.toLowerCase())) {
                             suggestions.push({
                                 label: label,
                                 kind: monaco.languages.CompletionItemKind.Field,
                                 insertText: label,
                                 documentation: `User-defined variable: ${varName}`,
-                                range: rangeForPartial // Replace the partial match including {
+                                range: rangeToReplace // Use the calculated range
                             });
                         }
                     }
                 });
 
-
                 return { suggestions: suggestions };
             },
+            // Trigger suggestions only when '{' is typed. Filtering logic handles partial matches.
             triggerCharacters: ['{']
         });
 
