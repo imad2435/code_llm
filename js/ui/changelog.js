@@ -4,6 +4,27 @@ import * as ui from '../uiElements.js';
 
 export const changelogData = [
     {
+        version: "v1.6.0",
+        date: "2025-04-30",
+        changes: [
+            { category: "new", text: "Introduced Adaptive Layout Scaling: UI elements now scale proportionally based on viewport width relative to a 1920px reference, maintaining visual consistency across desktop resolutions." },
+            { category: "new", text: "Implemented Resizable Configuration Panels: All configuration panels (Presets, Exclusions, Filters, Prompt Studio, etc.) can now be horizontally resized using a drag handle on their left edge." },
+            { category: "new", text: "Enhanced Prompt Studio with Intelligent Variable Inputs: Templates can now specify input types (textarea, boolean/toggle, dropdown, number) and default values using syntax like `{VAR_NAME:type=default}`." },
+            { category: "new", text: "Added Prompt Studio Template Import/Export: Users can now import/export custom templates via dedicated buttons in the panel or Command Palette commands." },
+            { category: "new", text: "Implemented Prompt Studio Variable Autocompletion: Monaco editor now suggests core variables (e.g., {CODE_OUTPUT}) and user-defined variables when typing `{` or partial names." },
+            { category: "new", text: "Expanded Core Template Variables: Added `{PROJECT_NAME}` and `{SELECTED_FILE_PATHS}` for use in Prompt Studio templates." },
+            { category: "improvement", text: "Redesigned Prompt Studio Layout: Adopted a clearer two-column structure (Template/Editor left, Variables/Reference right) for improved workflow." },
+            { category: "improvement", text: "Adjusted Default Panel Sizing: Prompt Studio panel now opens wider by default, while other panels have a slightly smaller default width." },
+            { category: "improvement", text: "Added Import/Export icons to Prompt Studio buttons and Command Palette entries." },
+            { category: "improvement", text: "Increased vertical spacing in the Prompt Studio 'Available Variables' reference section for better readability." },
+            { category: "fix", text: "Resolved Prompt Studio action bar layout issue where buttons could overflow vertically on narrow panel widths; implemented horizontal scrolling instead." },
+            { category: "fix", text: "Corrected invalid regular expression in `parseTemplateForVariables` function." },
+            { category: "fix", text: "Fixed `ReferenceError: monaco is not defined` by deferring initialization of Monaco-dependent constants." },
+            { category: "fix", text: "Attempted to mitigate Monaco autocomplete suggestion UI cutoff (further CSS adjustments might be needed depending on context)." },
+            { category: "fix", text: "Removed extraneous explanatory comments inadvertently added by the AI assistant during code generation." },
+        ]
+    },
+    {
         version: "v1.5.3",
         date: "2024-04-25",
         changes: [

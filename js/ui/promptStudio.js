@@ -123,7 +123,8 @@ export function initPromptStudioEditor() {
         return;
     }
 
-    CORE_TEMPLATE_VARIABLES = [ // Define here now that monaco is loaded
+    const CORE_TEMPLATE_VARIABLES = [
+        // System Variables
         { label: '{CODE_OUTPUT}', insertText: '{CODE_OUTPUT}', documentation: 'The generated code output based on selections and formatting.', kind: monaco.languages.CompletionItemKind.Variable },
         { label: '{FILE_COUNT}', insertText: '{FILE_COUNT}', documentation: 'Total number of files included in the output.', kind: monaco.languages.CompletionItemKind.Variable },
         { label: '{TOTAL_LINES}', insertText: '{TOTAL_LINES}', documentation: 'Total lines of code in the generated output.', kind: monaco.languages.CompletionItemKind.Variable },
@@ -132,6 +133,12 @@ export function initPromptStudioEditor() {
         { label: '{MAIN_LANGUAGES}', insertText: '{MAIN_LANGUAGES}', documentation: 'Comma-separated list of top detected languages.', kind: monaco.languages.CompletionItemKind.Variable },
         { label: '{PROJECT_NAME}', insertText: '{PROJECT_NAME}', documentation: 'Name of the loaded project folder/zip.', kind: monaco.languages.CompletionItemKind.Variable },
         { label: '{SELECTED_FILE_PATHS}', insertText: '{SELECTED_FILE_PATHS}', documentation: 'Newline-separated list of selected file paths.', kind: monaco.languages.CompletionItemKind.Variable },
+        // Common User-Defined Variables (as Snippets/Fields for suggestion)
+        { label: '{USER_QUESTION:textarea=}', insertText: '{USER_QUESTION:textarea=}', documentation: 'Common variable for user\'s specific question (creates textarea input).', kind: monaco.languages.CompletionItemKind.Snippet },
+        { label: '{FOCUS_AREA:textarea=}', insertText: '{FOCUS_AREA:textarea=}', documentation: 'Common variable to specify focus area (creates textarea input).', kind: monaco.languages.CompletionItemKind.Snippet },
+        { label: '{TASK_DESCRIPTION:textarea=}', insertText: '{TASK_DESCRIPTION:textarea=}', documentation: 'Common variable for overall task description (creates textarea input).', kind: monaco.languages.CompletionItemKind.Snippet },
+        // Example Custom Variable
+        { label: '{MY_CUSTOM_VARIABLE}', insertText: '{MY_CUSTOM_VARIABLE}', documentation: 'Example: Define your own variables like this.', kind: monaco.languages.CompletionItemKind.Snippet },
     ];
 
     try {
