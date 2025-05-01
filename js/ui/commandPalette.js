@@ -481,6 +481,10 @@ function defineCommands() {
         // Clipboard Actions
         { id: "copyPaths", name: "Clipboard: Copy Selected File Paths", action: treeOps.copySelectedPaths, category: "Clipboard", icon: "clipboard-list", condition: () => areFilesSelected() },
 
+        // Prompt Studio Actions
+        { id: "promptExport", name: "Prompt: Export Selected Template", action: () => import('../ui/promptStudio.js').then(mod => mod.exportSelectedTemplate()), category: "Prompt", icon: "upload-cloud", condition: () => !!getState().activePromptTemplateId && !getState().activePromptTemplateId.startsWith('builtin_') && !ui.exportPromptTemplateBtn?.disabled },
+        { id: "promptImport", name: "Prompt: Import Template from File...", action: () => import('../ui/promptStudio.js').then(mod => mod.triggerImportTemplate()), category: "Prompt", icon: "download-cloud" },
+
         // Meta / Help
         { id: "showHelp", name: "Help: Show Keyboard Shortcuts", action: showShortcutsHelp, category: "Help", icon: "help-circle" },
 

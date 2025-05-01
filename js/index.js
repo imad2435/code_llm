@@ -16,6 +16,7 @@ import * as ui from './uiElements.js';
 import { handleResetSettings } from './config/settings.js';
 import { initializePromptStudio, initPromptStudioEditor } from './ui/promptStudio.js';
 import { initializeScaling } from './core/scaling.js';
+import './ui/resizableConfigPanels.js';
 
 
 document.addEventListener('DOMContentLoaded', function () {

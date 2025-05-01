@@ -5,7 +5,12 @@
     top: 1rem;
     right: 1rem;
     bottom: 1rem;
-    width: clamp(320px, 25vw, 400px);
+    width: clamp(300px, 25vw, 410px);
+    /* Adjusted default width */
+    min-width: 300px;
+    /* Added min-width */
+    max-width: 75vw;
+    /* Added max-width */
     background-color: var(--bg-glass);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -174,4 +179,43 @@
 
 #toggleVariableReferenceBtn[aria-expanded="true"] i[data-lucide] {
     transform: rotate(180deg);
+}
+
+.config-panel-resizer {
+    position: absolute;
+    left: -4px;
+    top: 0;
+    bottom: 0;
+    width: 8px;
+    cursor: ew-resize;
+    z-index: 51;
+    opacity: 0;
+    transition: opacity 0.2s ease-out;
+}
+
+.contextual-config-panel.visible:hover .config-panel-resizer,
+.contextual-config-panel .config-panel-resizer.resizing {
+    opacity: 1;
+}
+
+.config-panel-resizer::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 10%;
+    bottom: 10%;
+    width: 2px;
+    background-color: var(--accent-secondary);
+    border-radius: 1px;
+    transition: background-color 0.2s ease-out;
+}
+
+.config-panel-resizer:hover::before,
+.config-panel-resizer.resizing::before {
+    background-color: var(--accent-primary);
+    box-shadow: 0 0 8px var(--accent-glow);
+}
+
+#panelPromptStudio {
+    width: clamp(1200px, 40vw, 1800px);
 }

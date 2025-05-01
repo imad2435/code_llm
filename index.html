@@ -226,7 +226,6 @@
                         title="Create LLM prompt templates" aria-haspopup="dialog" aria-expanded="false"><i
                             data-lucide="terminal-square"></i><span>Prompt Studio</span></div>
                     <div class="config-card opacity-0 pointer-events-none"></div>
-                    <!-- <div class="config-card opacity-0 pointer-events-none"></div> -->
                 </div>
                 <div id="countsDisplay" class="flex-shrink-0">
                     <span id="tokenCount" class="whitespace-nowrap">Tokens: --</span>
@@ -290,6 +289,7 @@
         <!-- Presets Config Panel -->
         <div id="panelPresetsConfig" class="contextual-config-panel" role="dialog" aria-modal="true"
             aria-labelledby="presetsConfigPanelTitle">
+            <div class="config-panel-resizer"></div> <!-- Resizer Handle -->
             <div class="config-panel-header"><span id="presetsConfigPanelTitle">Presets & Configuration</span><button
                     class="config-panel-close-btn" data-panel-id="panelPresetsConfig"
                     aria-label="Close Presets Panel"><i data-lucide="x"></i></button></div>
@@ -316,6 +316,7 @@
         <!-- Common Exclusions Panel -->
         <div id="panelCommonExclusions" class="contextual-config-panel" role="dialog" aria-modal="true"
             aria-labelledby="commonExclusionsPanelTitle">
+            <div class="config-panel-resizer"></div> <!-- Resizer Handle -->
             <div class="config-panel-header"><span id="commonExclusionsPanelTitle">Common Exclusions</span><button
                     class="config-panel-close-btn" data-panel-id="panelCommonExclusions"
                     aria-label="Close Common Exclusions Panel"><i data-lucide="x"></i></button></div>
@@ -413,6 +414,7 @@
         <!-- Custom Patterns Panel -->
         <div id="panelCustomPatterns" class="contextual-config-panel" role="dialog" aria-modal="true"
             aria-labelledby="customPatternsPanelTitle">
+            <div class="config-panel-resizer"></div> <!-- Resizer Handle -->
             <div class="config-panel-header"><span id="customPatternsPanelTitle">Custom Patterns</span><button
                     class="config-panel-close-btn" data-panel-id="panelCustomPatterns"
                     aria-label="Close Custom Patterns Panel"><i data-lucide="x"></i></button></div>
@@ -444,6 +446,7 @@
         <!-- Size Filters Panel -->
         <div id="panelSizeFilters" class="contextual-config-panel" role="dialog" aria-modal="true"
             aria-labelledby="sizeFiltersPanelTitle">
+            <div class="config-panel-resizer"></div> <!-- Resizer Handle -->
             <div class="config-panel-header"><span id="sizeFiltersPanelTitle">Size Filters</span><button
                     class="config-panel-close-btn" data-panel-id="panelSizeFilters"
                     aria-label="Close Size Filters Panel"><i data-lucide="x"></i></button></div>
@@ -481,6 +484,7 @@
         <!-- Output Formatting Panel -->
         <div id="panelOutputOptions" class="contextual-config-panel" role="dialog" aria-modal="true"
             aria-labelledby="outputOptionsPanelTitle">
+            <div class="config-panel-resizer"></div> <!-- Resizer Handle -->
             <div class="config-panel-header"><span id="outputOptionsPanelTitle">Output Formatting</span><button
                     class="config-panel-close-btn" data-panel-id="panelOutputOptions"
                     aria-label="Close Output Formatting Panel"><i data-lucide="x"></i></button></div>
@@ -632,6 +636,7 @@
         <!-- Default Selection Panel -->
         <div id="panelDefaultSelection" class="contextual-config-panel" role="dialog" aria-modal="true"
             aria-labelledby="defaultSelectionPanelTitle">
+            <div class="config-panel-resizer"></div> <!-- Resizer Handle -->
             <div class="config-panel-header"><span id="defaultSelectionPanelTitle">Default Initial
                     Selection</span><button class="config-panel-close-btn" data-panel-id="panelDefaultSelection"
                     aria-label="Close Default Selection Panel"><i data-lucide="x"></i></button></div>
@@ -651,6 +656,7 @@
         <!-- Extension Filters Panel -->
         <div id="panelExtensionFilters" class="contextual-config-panel" role="dialog" aria-modal="true"
             aria-labelledby="extensionFiltersPanelTitle">
+            <div class="config-panel-resizer"></div> <!-- Resizer Handle -->
             <div class="config-panel-header"><span id="extensionFiltersPanelTitle">Filter by Extension</span><button
                     class="config-panel-close-btn" data-panel-id="panelExtensionFilters"
                     aria-label="Close Extension Filters Panel"><i data-lucide="x"></i></button></div>
@@ -661,6 +667,7 @@
         <!-- Size Optimizer Panel -->
         <div id="panelSizeOptimizer" class="contextual-config-panel" role="dialog" aria-modal="true"
             aria-labelledby="sizeOptimizerPanelTitle">
+            <div class="config-panel-resizer"></div> <!-- Resizer Handle -->
             <div class="config-panel-header"><span id="sizeOptimizerPanelTitle">Size Optimizer</span><button
                     class="config-panel-close-btn" data-panel-id="panelSizeOptimizer"
                     aria-label="Close Size Optimizer Panel"><i data-lucide="x"></i></button></div>
@@ -696,81 +703,120 @@
     <!-- Prompt Studio Panel -->
     <div id="panelPromptStudio" class="contextual-config-panel" role="dialog" aria-modal="true"
         aria-labelledby="promptStudioPanelTitle">
+        <div class="config-panel-resizer"></div> <!-- Resizer Handle -->
         <div class="config-panel-header">
             <span id="promptStudioPanelTitle">Prompt Studio</span>
             <button class="config-panel-close-btn" data-panel-id="panelPromptStudio"
                 aria-label="Close Prompt Studio Panel"><i data-lucide="x"></i></button>
         </div>
-        <div class="config-panel-content flex flex-col">
-            <div class="config-section">
-                <h4>Template</h4>
-                <div id="promptTemplateSelectWrapper" class="prompt-studio-custom-select-wrapper">
-                    <div id="promptTemplateSelectDisplay" class="prompt-studio-select-display" role="combobox"
-                        aria-haspopup="listbox" aria-expanded="false" tabindex="0">
-                        <span class="select-value placeholder">-- No Template (Direct Output) --</span>
-                        <i data-lucide="chevron-down" class="select-arrow"></i>
-                    </div>
-                    <div id="promptTemplateSelectOptions" class="prompt-studio-select-options hidden" role="listbox">
+        <!-- New Two-Column Layout -->
+        <div class="prompt-studio-layout">
+            <!-- Left Column: Template Selection & Editor -->
+            <div class="prompt-studio-col-left">
+                <div class="config-section">
+                    <h4>Template</h4>
+                    <div id="promptTemplateSelectWrapper" class="prompt-studio-custom-select-wrapper">
+                        <div id="promptTemplateSelectDisplay" class="prompt-studio-select-display" role="combobox"
+                            aria-haspopup="listbox" aria-expanded="false" tabindex="0">
+                            <span class="select-value placeholder">-- No Template (Direct Output) --</span>
+                            <i data-lucide="chevron-down" class="select-arrow"></i>
+                        </div>
+                        <div id="promptTemplateSelectOptions" class="prompt-studio-select-options hidden"
+                            role="listbox">
+                        </div>
                     </div>
                 </div>
-                <label for="promptTemplateEditorContainer" class="config-label">Template Content:</label>
-                <div id="promptTemplateEditorContainer" aria-label="Prompt Template Editor">
+                <div class="config-section flex-grow flex flex-col">
+                    <label for="promptTemplateEditorContainer" class="config-label">Template Content:</label>
+                    <div id="promptTemplateEditorContainer" aria-label="Prompt Template Editor"
+                        class="flex-grow min-h-[150px]"></div>
                 </div>
-                <div class="flex gap-2 mb-4">
-                    <button id="savePromptTemplateBtn" title="Save current content as a new custom template"
-                        class="apex-button flex-1 justify-center text-xs"><i data-lucide="save" class="w-4 h-4"></i>
-                        Save New</button>
-                    <button id="updatePromptTemplateBtn" title="Update the selected custom template" disabled
-                        class="apex-button flex-1 justify-center text-xs"><i data-lucide="edit" class="w-4 h-4"></i>
-                        Update Selected</button>
-                    <button id="deletePromptTemplateBtn" title="Delete the selected custom template" disabled
-                        class="apex-button flex-1 justify-center text-xs text-red-400 hover:border-red-500 hover:bg-red-500/10"><i
-                            data-lucide="trash-2" class="w-4 h-4"></i> Delete</button>
+                <div class="config-section pt-3 border-t border-[--border-primary] prompt-studio-action-container">
+                    <div class="prompt-studio-action-bar">
+                        <button id="savePromptTemplateBtn" title="Save current content as a new custom template"
+                            class="apex-button flex-1 justify-center text-xs"><i data-lucide="save" class="w-4 h-4"></i>
+                            Save New</button>
+                        <button id="updatePromptTemplateBtn" title="Update the selected custom template" disabled
+                            class="apex-button flex-1 justify-center text-xs"><i data-lucide="edit" class="w-4 h-4"></i>
+                            Update</button>
+                        <button id="exportPromptTemplateBtn" title="Export the selected custom template" disabled
+                            class="apex-button flex-1 justify-center text-xs"><i data-lucide="upload-cloud"
+                                class="w-4 h-4"></i> Export</button>
+                        <button id="importPromptTemplateBtn" title="Import a template from a .json file"
+                            class="apex-button flex-1 justify-center text-xs"><i data-lucide="download-cloud"
+                                class="w-4 h-4"></i> Import</button>
+                        <button id="deletePromptTemplateBtn" title="Delete the selected custom template" disabled
+                            class="apex-button flex-1 justify-center text-xs text-red-400 hover:border-red-500 hover:bg-red-500/10"><i
+                                data-lucide="trash-2" class="w-4 h-4"></i> Delete</button>
+                    </div>
                 </div>
             </div>
-            <div id="promptVariableInputs" class="config-section hidden">
-            </div>
-
-            <div class="config-section mt-auto pt-4 border-t border-[--border-primary]">
-                <button id="toggleVariableReferenceBtn" type="button"
-                    class="flex items-center justify-between w-full text-left text-sm font-medium text-[--text-secondary] hover:text-[--text-primary] focus:outline-none mb-2"
-                    aria-expanded="false">
-                    <span>Available Variables (Click to Insert)</span>
-                    <i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200"></i>
-                </button>
-                <div id="variableReferenceContent" class="text-xs text-[--text-secondary] hidden">
-                    <p><strong>Core:</strong></p>
-                    <div class="variable-list">
-                        <span class="variable-badge" data-variable="{CODE_OUTPUT}" title="Insert {CODE_OUTPUT}"><i
-                                data-lucide="file-code-2"></i>{CODE_OUTPUT}</span>
+            <!-- Right Column: Inputs & Reference -->
+            <div class="prompt-studio-col-right">
+                <div id="promptVariableInputs" class="config-section flex-grow overflow-y-auto">
+                    <!-- Dynamic Inputs Rendered Here -->
+                    <h4
+                        class="text-xs font-semibold text-[--text-secondary] uppercase tracking-wider mb-3 pt-4 border-t border-[--border-primary]">
+                        Template Inputs</h4>
+                    <p class="text-sm text-gray-500 p-4 text-center">Inputs will appear here based on variables like
+                        <code>{MY_VARIABLE}</code> in your template.
+                    </p>
+                </div>
+                <div class="config-section mt-auto pt-3 border-t border-[--border-primary] flex-shrink-0">
+                    <button id="toggleVariableReferenceBtn" type="button"
+                        class="flex items-center justify-between w-full text-left text-sm font-medium text-[--text-secondary] hover:text-[--text-primary] focus:outline-none mb-2"
+                        aria-expanded="false">
+                        <span>Available Variables (Click to Insert)</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200"></i>
+                    </button>
+                    <div id="variableReferenceContent" class="text-xs text-[--text-secondary] hidden">
+                        <p><strong>Core:</strong></p>
+                        <div class="variable-list">
+                            <span class="variable-badge" data-variable="{CODE_OUTPUT}" title="Insert {CODE_OUTPUT}"><i
+                                    data-lucide="file-code-2"></i>{CODE_OUTPUT}</span>
+                        </div>
+                        <p><strong>Automatic:</strong></p>
+                        <div class="variable-list">
+                            <span class="variable-badge" data-variable="{PROJECT_NAME}" title="Insert {PROJECT_NAME}"><i
+                                    data-lucide="package"></i>{PROJECT_NAME}</span>
+                            <span class="variable-badge" data-variable="{FILE_COUNT}" title="Insert {FILE_COUNT}"><i
+                                    data-lucide="list"></i>{FILE_COUNT}</span>
+                            <span class="variable-badge" data-variable="{TOTAL_LINES}" title="Insert {TOTAL_LINES}"><i
+                                    data-lucide="pilcrow"></i>{TOTAL_LINES}</span>
+                            <span class="variable-badge" data-variable="{DATE}" title="Insert {DATE}"><i
+                                    data-lucide="calendar"></i>{DATE}</span>
+                            <span class="variable-badge" data-variable="{TIME}" title="Insert {TIME}"><i
+                                    data-lucide="clock"></i>{TIME}</span>
+                            <span class="variable-badge" data-variable="{MAIN_LANGUAGES}"
+                                title="Insert {MAIN_LANGUAGES}"><i data-lucide="languages"></i>{MAIN_LANGUAGES}</span>
+                            <span class="variable-badge" data-variable="{SELECTED_FILE_PATHS}"
+                                title="Insert {SELECTED_FILE_PATHS}"><i
+                                    data-lucide="files"></i>{SELECTED_FILE_PATHS}</span>
+                        </div>
+                        <p><strong>Common User-Defined:</strong> (Use in template to create inputs)</p>
+                        <div class="variable-list">
+                            <span class="variable-badge" data-variable="{USER_QUESTION:textarea}"
+                                title="Insert {USER_QUESTION:textarea}"><i
+                                    data-lucide="help-circle"></i>{USER_QUESTION}</span>
+                            <span class="variable-badge" data-variable="{FOCUS_AREA:textarea}"
+                                title="Insert {FOCUS_AREA:textarea}"><i data-lucide="focus"></i>{FOCUS_AREA}</span>
+                            <span class="variable-badge" data-variable="{TASK_DESCRIPTION:textarea}"
+                                title="Insert {TASK_DESCRIPTION}"><i
+                                    data-lucide="notebook-text"></i>{TASK_DESCRIPTION}</span>
+                        </div>
+                        <p><strong>Example:</strong></p>
+                        <div class="variable-list">
+                            <span class="variable-badge" data-variable="{MY_CUSTOM_VARIABLE}"
+                                title="Insert {MY_CUSTOM_VARIABLE}"><i
+                                    data-lucide="pencil"></i>{MY_CUSTOM_VARIABLE}</span>
+                        </div>
+                        <p class="mt-2"><em>Define your own like <code>{MY_VARIABLE:type=default}</code> in the editor.
+                                Supported types: text, textarea, boolean, dropdown(Opt1|Opt2).</em></p>
                     </div>
-                    <p><strong>Automatic:</strong></p>
-                    <div class="variable-list">
-                        <span class="variable-badge" data-variable="{FILE_COUNT}" title="Insert {FILE_COUNT}"><i
-                                data-lucide="list"></i>{FILE_COUNT}</span>
-                        <span class="variable-badge" data-variable="{TOTAL_LINES}" title="Insert {TOTAL_LINES}"><i
-                                data-lucide="pilcrow"></i>{TOTAL_LINES}</span>
-                        <span class="variable-badge" data-variable="{DATE}" title="Insert {DATE}"><i
-                                data-lucide="calendar"></i>{DATE}</span>
-                        <span class="variable-badge" data-variable="{TIME}" title="Insert {TIME}"><i
-                                data-lucide="clock"></i>{TIME}</span>
-                        <span class="variable-badge" data-variable="{MAIN_LANGUAGES}" title="Insert {MAIN_LANGUAGES}"><i
-                                data-lucide="languages"></i>{MAIN_LANGUAGES}</span>
-                    </div>
-                    <p><strong>Common User-Defined:</strong> (Use in template to create inputs)</p>
-                    <div class="variable-list">
-                        <span class="variable-badge" data-variable="{USER_QUESTION}" title="Insert {USER_QUESTION}"><i
-                                data-lucide="help-circle"></i>{USER_QUESTION}</span>
-                        <span class="variable-badge" data-variable="{FOCUS_AREA}" title="Insert {FOCUS_AREA}"><i
-                                data-lucide="focus"></i>{FOCUS_AREA}</span>
-                        <span class="variable-badge" data-variable="{TASK_DESCRIPTION}"
-                            title="Insert {TASK_DESCRIPTION}"><i
-                                data-lucide="notebook-text"></i>{TASK_DESCRIPTION}</span>
-                    </div>
-                    <p class="mt-2"><em>Define your own like <code>{MY_VARIABLE}</code> in the editor.</em></p>
                 </div>
             </div>
         </div>
+        <input type="file" id="promptTemplateImportInput" accept=".json" class="hidden"> <!-- Keep hidden input -->
     </div>
 
     </div>

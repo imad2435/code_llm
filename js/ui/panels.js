@@ -1,6 +1,7 @@
 // File: code_llm/js/ui/panels.js
 
 import * as ui from '../uiElements.js';
+import { initializeResizableConfigPanels } from './resizableConfigPanels.js';
 
 let currentlyOpenPanelId = null;
 let justOpenedPanelViaPalette = false;
@@ -21,6 +22,8 @@ Sets up event listeners for panel trigger buttons and close buttons.
 Also adds global listeners for closing panels on outside click or Escape key.
 */
 export function setupPanelControls() {
+    initializeResizableConfigPanels(); // Initialize resizers
+
     Object.entries(panelButtonMap).forEach(([btnId, panelId]) => {
         const button = document.getElementById(btnId);
         if (button) {
@@ -30,15 +33,33 @@ export function setupPanelControls() {
         }
     });
 
+    // Close button listeners (Generic)
     ui.configPanelsContainer.querySelectorAll('.config-panel-close-btn').forEach(btn => {
         const panelId = btn.getAttribute('data-panel-id') || btn.closest('.contextual-config-panel')?.id;
-        if (panelId) {
+        if (panelId && !btn.dataset.listenerAttached) { // Avoid double-attaching if selector runs multiple times
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 closePanel(panelId);
             });
+            btn.dataset.listenerAttached = 'true'; // Mark as attached
         }
     });
+
+    // Explicit listener for Prompt Studio Close Button (Troubleshooting)
+    const promptStudioPanel = document.getElementById('panelPromptStudio');
+    if (promptStudioPanel) {
+        const promptStudioCloseBtn = promptStudioPanel.querySelector('.config-panel-close-btn');
+        if (promptStudioCloseBtn && !promptStudioCloseBtn.dataset.listenerAttached) {
+            console.log("Attaching EXPLICIT listener to Prompt Studio close button.");
+            promptStudioCloseBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                closePanel('panelPromptStudio');
+            });
+            promptStudioCloseBtn.dataset.listenerAttached = 'true'; // Mark as attached
+        } else if (!promptStudioCloseBtn) {
+            console.warn("Prompt Studio close button element not found for explicit listener.");
+        }
+    }
 
     document.addEventListener('click', (event) => {
         if (currentlyOpenPanelId) {

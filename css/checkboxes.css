@@ -6,7 +6,11 @@
 #directoryStructure input.index-only-checkbox,
 input.extension-filter-checkbox,
 input.common-exclusion-checkbox,
-input.toggle-checkbox {
+input.toggle-checkbox,
+input.toggle-checkbox
+
+/* Explicitly include again for clarity */
+    {
     appearance: none;
     -webkit-appearance: none;
     -moz-appearance: none;
