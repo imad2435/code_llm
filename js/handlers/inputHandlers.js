@@ -256,7 +256,7 @@ function handleDragEnter(e) {
     e.preventDefault(); e.stopPropagation();
     if (ui.inputPortal && !ui.inputPortal.classList.contains('dragging-over')) {
         ui.inputPortal.classList.add('dragging-over');
-        createParticleEffect(); // Start effect
+        createParticleEffect();
     }
 }
 
@@ -266,9 +266,8 @@ function handleDragEnter(e) {
  */
 function handleDragOver(e) {
     e.preventDefault(); e.stopPropagation();
-    // Keep the class and effect active while dragging over
     if (ui.inputPortal) { ui.inputPortal.classList.add('dragging-over'); }
-    e.dataTransfer.dropEffect = 'copy'; // Indicate copying is allowed
+    e.dataTransfer.dropEffect = 'copy';
 }
 
 /**

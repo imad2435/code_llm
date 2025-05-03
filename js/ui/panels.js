@@ -22,7 +22,7 @@ Sets up event listeners for panel trigger buttons and close buttons.
 Also adds global listeners for closing panels on outside click or Escape key.
 */
 export function setupPanelControls() {
-    initializeResizableConfigPanels(); // Initialize resizers
+    initializeResizableConfigPanels();
 
     Object.entries(panelButtonMap).forEach(([btnId, panelId]) => {
         const button = document.getElementById(btnId);
@@ -33,19 +33,17 @@ export function setupPanelControls() {
         }
     });
 
-    // Close button listeners (Generic)
     ui.configPanelsContainer.querySelectorAll('.config-panel-close-btn').forEach(btn => {
         const panelId = btn.getAttribute('data-panel-id') || btn.closest('.contextual-config-panel')?.id;
-        if (panelId && !btn.dataset.listenerAttached) { // Avoid double-attaching if selector runs multiple times
+        if (panelId && !btn.dataset.listenerAttached) {
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 closePanel(panelId);
             });
-            btn.dataset.listenerAttached = 'true'; // Mark as attached
+            btn.dataset.listenerAttached = 'true';
         }
     });
 
-    // Explicit listener for Prompt Studio Close Button (Troubleshooting)
     const promptStudioPanel = document.getElementById('panelPromptStudio');
     if (promptStudioPanel) {
         const promptStudioCloseBtn = promptStudioPanel.querySelector('.config-panel-close-btn');
@@ -55,7 +53,7 @@ export function setupPanelControls() {
                 e.stopPropagation();
                 closePanel('panelPromptStudio');
             });
-            promptStudioCloseBtn.dataset.listenerAttached = 'true'; // Mark as attached
+            promptStudioCloseBtn.dataset.listenerAttached = 'true';
         } else if (!promptStudioCloseBtn) {
             console.warn("Prompt Studio close button element not found for explicit listener.");
         }
