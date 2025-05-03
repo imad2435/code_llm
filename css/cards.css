@@ -30,7 +30,8 @@
     background-color: var(--bg-secondary);
     border-color: var(--accent-secondary);
     color: var(--text-primary);
-    transform: translateY(-3px) perspective(800px) rotateX(1deg);
+    transform: translateY(-3px);
+    /* Simplified transform */
     box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
 }
 
