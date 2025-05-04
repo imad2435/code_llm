@@ -7,7 +7,7 @@ import { showTemporaryFeedback, showElement, hideElement } from './helpers.js';
 let promptStudioMonacoEditor = null;
 let isDropdownOpen = false;
 let dropdownSelectedIndex = -1;
-let variableCompletionProvider = null; // Store the provider disposable
+let variableCompletionProvider = null;
 
 const builtInTemplates = {
     'builtin_basic_analysis': {
@@ -94,7 +94,7 @@ Task: Create clear and concise documentation in the specified format, suitable f
     }
 };
 
-let CORE_TEMPLATE_VARIABLES = []; // Will be defined inside initPromptStudioEditor
+let CORE_TEMPLATE_VARIABLES = [];
 
 
 /**
@@ -166,9 +166,9 @@ export function initPromptStudioEditor() {
             lineDecorationsWidth: 0, lineNumbersMinChars: 0,
             suggest: {
                 // Attempt to fix suggestion cutoff by adding margin/padding
-                showIcons: true, // Keep icons
+                showIcons: true,
                 // These might help, but might require experimentation or CSS overrides if not effective
-                // preview: true, // Enable preview if needed
+                // preview: true, 
                 // snippetsPreventQuickSuggestions: false,
             }
         });
@@ -186,41 +186,34 @@ export function initPromptStudioEditor() {
                 const suggestions = [];
                 let rangeToReplace;
 
-                // Match potential variable trigger: '{' followed by zero or more word chars, right before the cursor
                 const partialMatch = textUntilPosition.match(/\{\w*$/);
 
                 if (partialMatch) {
-                    // If we found a match like '{' or '{VAR...' right before the cursor
                     const matchStartIndex = textUntilPosition.length - partialMatch[0].length;
-                    // The range to replace starts from the beginning of the match ('{') up to the current cursor position
                     rangeToReplace = new monaco.Range(
                         position.lineNumber,
-                        matchStartIndex + 1, // Monaco columns are 1-based
+                        matchStartIndex + 1,
                         position.lineNumber,
                         position.column
                     );
                 } else {
-                    // Not a direct variable trigger context, don't suggest variables based on '{'
-                    return { suggestions: [] }; // Or return null if preferred
+                    return { suggestions: [] };
                 }
 
-                // Filter and add Core/Common suggestions
                 CORE_TEMPLATE_VARIABLES.forEach(coreVar => {
                     const coreVarName = coreVar.label.substring(1, coreVar.label.length - 1);
-                    const currentInput = partialMatch[0].substring(1); // Text after the '{'
-                    // Suggest if the input is empty (just typed '{') or if the variable name starts with the input
+                    const currentInput = partialMatch[0].substring(1);
                     if (currentInput === '' || coreVarName.toLowerCase().startsWith(currentInput.toLowerCase())) {
                         suggestions.push({
                             label: coreVar.label,
                             kind: coreVar.kind,
                             insertText: coreVar.insertText,
                             documentation: coreVar.documentation,
-                            range: rangeToReplace // Use the calculated range
+                            range: rangeToReplace
                         });
                     }
                 });
 
-                // Filter and add User Defined suggestions
                 const editorVariables = parseTemplateForVariables(model.getValue()).map(v => v.name);
                 const uniqueEditorVars = [...new Set(editorVariables)];
                 uniqueEditorVars.forEach(varName => {
@@ -233,7 +226,7 @@ export function initPromptStudioEditor() {
                                 kind: monaco.languages.CompletionItemKind.Field,
                                 insertText: label,
                                 documentation: `User-defined variable: ${varName}`,
-                                range: rangeToReplace // Use the calculated range
+                                range: rangeToReplace
                             });
                         }
                     }
@@ -241,7 +234,6 @@ export function initPromptStudioEditor() {
 
                 return { suggestions: suggestions };
             },
-            // Trigger suggestions only when '{' is typed. Filtering logic handles partial matches.
             triggerCharacters: ['{']
         });
 
@@ -277,17 +269,16 @@ function setupPromptStudioEventListeners() {
     if (ui.deletePromptTemplateBtn) {
         ui.deletePromptTemplateBtn.addEventListener('click', handleDeleteTemplate);
     }
-    if (ui.importPromptTemplateBtn) { // New button listener
+    if (ui.importPromptTemplateBtn) {
         ui.importPromptTemplateBtn.addEventListener('click', triggerImportTemplate);
     }
-    if (ui.exportPromptTemplateBtn) { // New button listener
+    if (ui.exportPromptTemplateBtn) {
         ui.exportPromptTemplateBtn.addEventListener('click', exportSelectedTemplate);
     }
 
 
     const importInput = document.getElementById('promptTemplateImportInput');
     if (!importInput) {
-        // Add hidden file input for import if it doesn't exist
         const newImportInput = document.createElement('input');
         newImportInput.type = 'file';
         newImportInput.accept = '.json';
@@ -549,7 +540,7 @@ function handleTemplateSelectionChange() {
     const isCustom = activePromptTemplateId && !activePromptTemplateId.startsWith('builtin_');
     if (ui.updatePromptTemplateBtn) ui.updatePromptTemplateBtn.disabled = !isCustom;
     if (ui.deletePromptTemplateBtn) ui.deletePromptTemplateBtn.disabled = !isCustom;
-    if (ui.exportPromptTemplateBtn) ui.exportPromptTemplateBtn.disabled = !isCustom; // Disable export for built-in
+    if (ui.exportPromptTemplateBtn) ui.exportPromptTemplateBtn.disabled = !isCustom;
 
     const options = ui.promptTemplateSelectOptions.querySelectorAll('.option-item');
     options.forEach(opt => {
@@ -573,7 +564,6 @@ function handleEditorInput() {
             if (ui.exportPromptTemplateBtn) ui.exportPromptTemplateBtn.disabled = true;
         }
     } else {
-        // If a custom template is selected, ensure update/export are enabled (if content exists)
         const contentExists = (promptStudioMonacoEditor?.getValue() ?? '').trim().length > 0;
         const isCustom = activePromptTemplateId && !activePromptTemplateId.startsWith('builtin_');
         if (ui.updatePromptTemplateBtn) ui.updatePromptTemplateBtn.disabled = !isCustom || !contentExists;

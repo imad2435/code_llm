@@ -206,11 +206,10 @@
     transition: background-color 0.15s ease;
 }
 
-/* Optional: Subtle hover effect for list items */
-/* .shortcut-item:hover {
+.shortcut-item:hover {
     background-color: rgba(255, 255, 255, 0.05);
     border-radius: 4px;
-} */
+}
 
 .shortcut-keys {
     display: flex;

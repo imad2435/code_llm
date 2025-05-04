@@ -48,8 +48,6 @@
     border-radius: 3px;
 }
 
-/* Ensure label text aligns nicely with the toggle */
 .apex-checkbox-label.apex-toggle-switch {
     gap: 0;
-    /* Override gap specifically for toggles */
 }

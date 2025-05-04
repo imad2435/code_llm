@@ -23,15 +23,14 @@ function setupPanelResizer(panelElement, resizerElement) {
     let startWidth = 0;
 
     function onMouseDown(e) {
-        // Prevent drag if panel is not visible or if it's not a left-click
         if (!panelElement.classList.contains('visible') || e.button !== 0) return;
 
         isResizing = true;
         startX = e.clientX;
         startWidth = panelElement.offsetWidth;
         resizerElement.classList.add('resizing');
-        document.body.style.cursor = 'ew-resize'; // Global cursor
-        document.body.style.userSelect = 'none'; // Prevent text selection
+        document.body.style.cursor = 'ew-resize';
+        document.body.style.userSelect = 'none';
 
         document.addEventListener('mousemove', onMouseMove);
         document.addEventListener('mouseup', onMouseUp);
@@ -41,19 +40,15 @@ function setupPanelResizer(panelElement, resizerElement) {
         if (!isResizing) return;
 
         const deltaX = e.clientX - startX;
-        // Moving mouse left (negative deltaX) should increase width
         let newWidth = startWidth - deltaX;
 
-        // Apply constraints
         const minWidth = parseInt(getComputedStyle(panelElement).minWidth, 10) || 250;
-        const maxWidthPercentage = 80; // e.g., max 80% of viewport width
+        const maxWidthPercentage = 80;
         const maxWidth = window.innerWidth * (maxWidthPercentage / 100);
 
         newWidth = Math.max(minWidth, Math.min(newWidth, maxWidth));
 
         panelElement.style.width = `${newWidth}px`;
-        // Monaco layout adjustment might be needed here if editor is inside,
-        // but typically panels resize infrequently enough that layout on mouseup is sufficient.
     }
 
     function onMouseUp() {
@@ -61,13 +56,12 @@ function setupPanelResizer(panelElement, resizerElement) {
 
         isResizing = false;
         resizerElement.classList.remove('resizing');
-        document.body.style.cursor = ''; // Reset global cursor
-        document.body.style.userSelect = ''; // Re-enable text selection
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
 
         document.removeEventListener('mousemove', onMouseMove);
         document.removeEventListener('mouseup', onMouseUp);
 
-        // Trigger layout recalc for potential Monaco editors inside the panel
         const promptEditor = panelElement.querySelector('#promptTemplateEditorContainer .monaco-editor');
         if (promptEditor && typeof monaco !== 'undefined' && promptStudioMonacoEditor) {
             setTimeout(() => {
