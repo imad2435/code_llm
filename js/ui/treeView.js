@@ -8,6 +8,7 @@ import { getCurrentDefaultExtensions } from '../config/defaultExtensions.js';
 import { updateVisualization } from './visualizer.js';
 import { fetchPartialFileContent } from '../core/fileProcessing.js';
 import { copyToClipboard } from '../core/clipboardDownload.js';
+import { playSound } from '../core/audioManager.js';
 
 let currentExtensionData = {};
 let previewTimeout = null;
@@ -152,7 +153,6 @@ function updateParentCheckboxState(childCheckbox) {
     }
 }
 
-
 function buildStructureAndCounts(flatTree) {
     const structure = {}; const counts = {}; const { showExcludedFiles } = getState();
     flatTree.forEach(item => { if (!item || !item.path) return; const pathParts = item.path.split('/').filter(Boolean); let currentPath = ''; for (let i = 0; i < pathParts.length - 1; i++) { currentPath = currentPath ? `${currentPath}/${pathParts[i]}` : pathParts[i]; if (counts[currentPath] === undefined) counts[currentPath] = { files: 0, totalSize: 0, excludedFiles: 0 }; } if (pathParts.length > 0 && counts[""] === undefined) counts[""] = { files: 0, totalSize: 0, excludedFiles: 0 }; });
@@ -195,8 +195,10 @@ function createBookmarkButton(fullPath) {
 
         if (shouldBookmark) {
             addBookmarkBulk(pathsToUpdate);
+            playSound('bookmark_add', 0.7);
         } else {
             removeBookmarkBulk(pathsToUpdate);
+            playSound('bookmark_remove', 0.7);
         }
 
         buttonsToUpdate.forEach(btn => {
@@ -344,9 +346,10 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
         contentDiv.appendChild(bookmarkButton);
 
         const updateVisualState = () => { const parentLi = contentDiv.closest('li.file-node'); if (parentLi) parentLi.classList.toggle('file-selected', checkbox.checked && !isNodeExcluded); }; updateVisualState();
-        checkbox.addEventListener('change', function (event) { if (this.disabled) return; updateVisualState(); updateParentCheckboxState(this); updateExtensionCardStateFromData(name); updateVisualization(); });
+        checkbox.addEventListener('change', function (event) { if (this.disabled) return; playSound(this.checked ? 'toggle_on' : 'toggle_off', 0.6); updateVisualState(); updateParentCheckboxState(this); updateExtensionCardStateFromData(name); updateVisualization(); });
         indexOnlyCheckbox.addEventListener('change', function (event) {
             if (this.disabled) return;
+            playSound(this.checked ? 'toggle_on' : 'toggle_off', 0.5);
             updateParentCheckboxState(checkbox);
             updateExtensionCardStateFromData(name);
             updateVisualization();
@@ -374,14 +377,42 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
     function appendIcon(element, iconName, colorClass = '') { const icon = document.createElement('i'); icon.setAttribute('data-lucide', iconName); icon.className = `inline-block w-4 h-4 mr-1.5 align-middle flex-shrink-0 ${colorClass}`; element.appendChild(icon); }
     function updateCollapseIcon(button, isHidden) { const icon = button.querySelector('[data-lucide]'); if (icon) icon.setAttribute('data-lucide', isHidden ? 'chevron-right' : 'chevron-down'); button.setAttribute('aria-expanded', isHidden ? 'false' : 'true'); }
     function addDirectoryCheckboxListener(checkbox, childrenUl) {
-        checkbox.addEventListener('change', function (event) { if (event.isTrigger || this.disabled) { return; } const isChecked = this.checked; const descendantCheckboxes = childrenUl.querySelectorAll('li:not(.excluded-node) > .tree-node-content > input.file-checkbox:not(:disabled)'); descendantCheckboxes.forEach(descendantBox => { if (descendantBox.checked !== isChecked || descendantBox.indeterminate) { descendantBox.checked = isChecked; descendantBox.indeterminate = false; const changeEvent = new Event('change', { bubbles: true }); changeEvent.isTrigger = true; descendantBox.dispatchEvent(changeEvent); } }); const descendantIndexOnly = childrenUl.querySelectorAll('li:not(.excluded-node) > .tree-node-content .index-only-checkbox:not(:disabled)'); descendantIndexOnly.forEach(idxCb => { if (idxCb.checked) { idxCb.checked = false; } }); updateParentCheckboxState(this); updateAllExtensionCardStates(); updateVisualization(); });
+        checkbox.addEventListener('change', function (event) {
+            if (event.isTrigger || this.disabled) { return; }
+            const isChecked = this.checked;
+            playSound(isChecked ? 'toggle_on' : 'toggle_off');
+            const descendantCheckboxes = childrenUl.querySelectorAll('li:not(.excluded-node) > .tree-node-content > input.file-checkbox:not(:disabled)');
+            descendantCheckboxes.forEach(descendantBox => { if (descendantBox.checked !== isChecked || descendantBox.indeterminate) { descendantBox.checked = isChecked; descendantBox.indeterminate = false; const changeEvent = new Event('change', { bubbles: true }); changeEvent.isTrigger = true; descendantBox.dispatchEvent(changeEvent); } });
+            const descendantIndexOnly = childrenUl.querySelectorAll('li:not(.excluded-node) > .tree-node-content .index-only-checkbox:not(:disabled)');
+            descendantIndexOnly.forEach(idxCb => { if (idxCb.checked) { idxCb.checked = false; } });
+            updateParentCheckboxState(this);
+            updateAllExtensionCardStates();
+            updateVisualization();
+        });
     }
     function addCollapseButtonListener(collapseButton, childrenUl) {
-        collapseButton.addEventListener('click', function (e) { e.stopPropagation(); const isHidden = childrenUl.classList.toggle('hidden'); updateCollapseIcon(this, isHidden); if (typeof lucide !== 'undefined') { try { lucide.createIcons({ nodes: [this], attrs: { 'stroke-width': 1.5 } }); } catch (e) { console.error("Lucide error on collapse:", e) } } });
+        collapseButton.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const isHidden = childrenUl.classList.toggle('hidden');
+            playSound(isHidden ? 'tree_collapse' : 'tree_expand', 0.6);
+            updateCollapseIcon(this, isHidden);
+            if (typeof lucide !== 'undefined') { try { lucide.createIcons({ nodes: [this], attrs: { 'stroke-width': 1.5 } }); } catch (e) { console.error("Lucide error on collapse:", e) } }
+        });
     }
 
     function createExtensionFilters(extensionData, extContainer) {
-        extContainer.innerHTML = ''; const sortedExtensions = Object.entries(extensionData).filter(([ext, data]) => data.count > 0).sort(([extA, dataA], [extB, dataB]) => { const diff = dataB.count - dataA.count; return diff !== 0 ? diff : extA.localeCompare(extB); }); if (sortedExtensions.length === 0) { extContainer.innerHTML = '<p class="text-sm text-gray-500 p-1">No selectable extensions found.</p>'; return; } const gridDiv = document.createElement('div'); gridDiv.className = 'extension-grid'; extContainer.appendChild(gridDiv); sortedExtensions.forEach(([extension, data]) => { const cardDiv = document.createElement('div'); cardDiv.className = 'extension-card'; cardDiv.dataset.extension = extension; cardDiv.role = 'checkbox'; cardDiv.tabIndex = 0; cardDiv.title = `Toggle selection for ${extension} files`; cardDiv.setAttribute('aria-checked', 'false'); const stateIconEl = document.createElement('i'); stateIconEl.className = 'state-icon'; stateIconEl.setAttribute('data-lucide', 'square'); cardDiv.appendChild(stateIconEl); const fileTypeIconName = getIconForFile(`file.${extension === '[no extension]' ? 'txt' : extension.replace('.', '')}`); const fileTypeIconEl = document.createElement('i'); fileTypeIconEl.className = 'file-type-icon'; fileTypeIconEl.setAttribute('data-lucide', fileTypeIconName); cardDiv.appendChild(fileTypeIconEl); const nameSpan = document.createElement('span'); nameSpan.className = 'ext-name'; nameSpan.textContent = extension; if (extension.length > 10) { nameSpan.classList.add('long-extension-name'); } nameSpan.id = `ext-name-${extension.replace(/[^a-zA-Z0-9]/g, '-')}`; cardDiv.setAttribute('aria-labelledby', nameSpan.id); cardDiv.appendChild(nameSpan); const countSpan = document.createElement('span'); countSpan.className = 'ext-count'; countSpan.textContent = `(${data.count})`; cardDiv.appendChild(countSpan); data.cardElement = cardDiv; cardDiv.addEventListener('click', function () { if (this.classList.contains('disabled')) return; const currentStateIsChecked = this.getAttribute('aria-checked') === 'true'; const nextCheckedState = !currentStateIsChecked; let changed = false; data.fileCheckboxes.forEach(fileCheckbox => { if (!fileCheckbox.disabled) { if (fileCheckbox.checked !== nextCheckedState || fileCheckbox.indeterminate) { fileCheckbox.checked = nextCheckedState; fileCheckbox.indeterminate = false; const ev = new Event('change', { bubbles: true }); ev.isTrigger = true; fileCheckbox.dispatchEvent(ev); changed = true; } } }); if (changed) updateVisualization(); updateExtensionCardState(extension); }); cardDiv.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); cardDiv.click(); } }); gridDiv.appendChild(cardDiv); updateExtensionCardState(extension); });
+        extContainer.innerHTML = ''; const sortedExtensions = Object.entries(extensionData).filter(([ext, data]) => data.count > 0).sort(([extA, dataA], [extB, dataB]) => { const diff = dataB.count - dataA.count; return diff !== 0 ? diff : extA.localeCompare(extB); }); if (sortedExtensions.length === 0) { extContainer.innerHTML = '<p class="text-sm text-gray-500 p-1">No selectable extensions found.</p>'; return; } const gridDiv = document.createElement('div'); gridDiv.className = 'extension-grid'; extContainer.appendChild(gridDiv); sortedExtensions.forEach(([extension, data]) => {
+            const cardDiv = document.createElement('div'); cardDiv.className = 'extension-card'; cardDiv.dataset.extension = extension; cardDiv.role = 'checkbox'; cardDiv.tabIndex = 0; cardDiv.title = `Toggle selection for ${extension} files`; cardDiv.setAttribute('aria-checked', 'false'); const stateIconEl = document.createElement('i'); stateIconEl.className = 'state-icon'; stateIconEl.setAttribute('data-lucide', 'square'); cardDiv.appendChild(stateIconEl); const fileTypeIconName = getIconForFile(`file.${extension === '[no extension]' ? 'txt' : extension.replace('.', '')}`); const fileTypeIconEl = document.createElement('i'); fileTypeIconEl.className = 'file-type-icon'; fileTypeIconEl.setAttribute('data-lucide', fileTypeIconName); cardDiv.appendChild(fileTypeIconEl); const nameSpan = document.createElement('span'); nameSpan.className = 'ext-name'; nameSpan.textContent = extension; if (extension.length > 10) { nameSpan.classList.add('long-extension-name'); } nameSpan.id = `ext-name-${extension.replace(/[^a-zA-Z0-9]/g, '-')}`; cardDiv.setAttribute('aria-labelledby', nameSpan.id); cardDiv.appendChild(nameSpan); const countSpan = document.createElement('span'); countSpan.className = 'ext-count'; countSpan.textContent = `(${data.count})`; cardDiv.appendChild(countSpan); data.cardElement = cardDiv; cardDiv.addEventListener('click', function () {
+                if (this.classList.contains('disabled')) return;
+                const currentStateIsChecked = this.getAttribute('aria-checked') === 'true';
+                const nextCheckedState = !currentStateIsChecked;
+                playSound(nextCheckedState ? 'toggle_on' : 'toggle_off');
+                let changed = false;
+                data.fileCheckboxes.forEach(fileCheckbox => { if (!fileCheckbox.disabled) { if (fileCheckbox.checked !== nextCheckedState || fileCheckbox.indeterminate) { fileCheckbox.checked = nextCheckedState; fileCheckbox.indeterminate = false; const ev = new Event('change', { bubbles: true }); ev.isTrigger = true; fileCheckbox.dispatchEvent(ev); changed = true; } } });
+                if (changed) updateVisualization();
+                updateExtensionCardState(extension);
+            }); cardDiv.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); cardDiv.click(); } }); gridDiv.appendChild(cardDiv); updateExtensionCardState(extension);
+        });
     }
 
     const rootEntries = Object.entries(directoryStructure).sort(([nameA, itemA], [nameB, itemB]) => { const isDirA = typeof itemA === 'object' && !itemA?.type; const isDirB = typeof itemB === 'object' && !itemB?.type; if (isDirA && !isDirB) return -1; if (!isDirA && isDirB) return 1; return nameA.localeCompare(nameB); });
@@ -447,7 +478,6 @@ export function getSelectedFiles() {
     return selectedData;
 }
 
-
 export function toggleAllFolders(expand) {
     if (!ui.directoryStructureDiv) return;
     const uls = ui.directoryStructureDiv.querySelectorAll('li.directory-node > ul.tree-folder-ul');
@@ -472,9 +502,9 @@ export function toggleSelectAllFiles(select) {
     if (changed) { updateAllExtensionCardStates(); updateVisualization(); }
 }
 
-
 export function handleSelectByPattern(selectState) {
-    if (!ui.directoryStructureDiv || !ui.patternInput) return; const pattern = ui.patternInput.value.trim(); if (!pattern) { ui.patternInput.focus(); ui.patternInput.placeholder = "Enter pattern!"; setTimeout(() => { if (ui.patternInput) ui.patternInput.placeholder = "Pattern..."; }, 2000); return; }
+    if (!ui.directoryStructureDiv || !ui.patternInput) return; const pattern = ui.patternInput.value.trim(); if (!pattern) { playSound('ui_error', 0.7); ui.patternInput.focus(); ui.patternInput.placeholder = "Enter pattern!"; setTimeout(() => { if (ui.patternInput) ui.patternInput.placeholder = "Pattern..."; }, 2000); return; }
+    playSound('click_confirm');
     const fileCheckboxes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node) > .tree-node-content > input.file-checkbox:not(:disabled)'); let changed = false;
     fileCheckboxes.forEach(checkbox => { try { const d = JSON.parse(checkbox.value); if (matchesPattern(d.path, pattern)) { if (checkbox.checked !== selectState) { checkbox.checked = selectState; checkbox.indeterminate = false; const ev = new Event('change', { bubbles: true }); ev.isTrigger = true; checkbox.dispatchEvent(ev); changed = true; } } } catch (e) { console.error("Error during pattern selection:", e); } });
     const btn = selectState ? ui.selectPatternBtn : ui.deselectPatternBtn;
@@ -489,7 +519,6 @@ export function invertSelection() {
     if (changed) { const fileCheckboxes = ui.directoryStructureDiv.querySelectorAll('li:not(.excluded-node) > .tree-node-content > input[type="checkbox"]:not(:disabled)'); fileCheckboxes.forEach(updateParentCheckboxState); updateAllExtensionCardStates(); updateVisualization(); }
 }
 
-
 export async function copySelectedPaths() {
     const selectedFiles = getSelectedFiles(); if (selectedFiles.length === 0) return Promise.resolve("No paths copied");
     const paths = selectedFiles.map(f => f.path).sort().join('\n');
@@ -498,6 +527,7 @@ export async function copySelectedPaths() {
 
 export function selectInverseCommonExclusions() {
     if (!ui.directoryStructureDiv) return;
+    playSound('click_subtle');
     const commonPatterns = [".git/", ".idea/", ".vscode/", "node_modules/", "vendor/", "__pycache__/", "target/", "build/", "dist/", ".venv/", "venv/", "env/", "coverage/", "logs/", "tmp/", ".DS_Store", "Thumbs.db"];
     const checkboxes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node) > .tree-node-content > input.file-checkbox:not(:disabled)'); let changed = false;
     checkboxes.forEach(cb => { try { const fileData = JSON.parse(cb.value); const path = fileData.path; let shouldBeExcluded = false; for (const pattern of commonPatterns) { if (utilMatchesPattern(path, pattern)) { shouldBeExcluded = true; break; } } const targetState = !shouldBeExcluded; if (cb.checked !== targetState) { cb.checked = targetState; cb.indeterminate = false; const li = cb.closest('li.file-node'); if (li) { li.classList.toggle('file-selected', cb.checked); const indexOnlyCb = li.querySelector('.index-only-checkbox'); if (indexOnlyCb) { indexOnlyCb.disabled = !cb.checked; if (indexOnlyCb.disabled) indexOnlyCb.checked = false; } } changed = true; } } catch (e) { console.error("Error during inverse common selection:", e, cb.value); } });
@@ -547,7 +577,6 @@ export function updateFileSelectionState(filesToIncludePaths, filesToIndexOnlyPa
     });
     if (changed) { updateAllExtensionCardStates(); updateVisualization(); console.log("Tree state update complete post-optimization."); }
 }
-
 
 export function revertIndexOnlyForSelected() {
     if (!ui.directoryStructureDiv) return; const optimizerIndexedItems = ui.directoryStructureDiv.querySelectorAll('li.file-node[data-optimizer-indexed="true"]:not(.excluded-node)'); let changed = false; let revertedCount = 0;

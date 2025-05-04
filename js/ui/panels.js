@@ -1,6 +1,7 @@
 // File: code_llm/js/ui/panels.js
 
 import * as ui from '../uiElements.js';
+import { playSound } from '../core/audioManager.js';
 import { initializeResizableConfigPanels } from './resizableConfigPanels.js';
 
 let currentlyOpenPanelId = null;
@@ -103,6 +104,7 @@ export function openPanel(panelId, openedViaPalette = false) {
     if (panel && currentlyOpenPanelId !== panelId) {
         console.log(`openPanel: Adding 'visible' class to ${panelId}`);
         panel.classList.add('visible');
+        playSound('panel_slide_in');
         currentlyOpenPanelId = panelId;
         console.log(`openPanel: Set currentlyOpenPanelId to ${panelId}`);
 
@@ -143,6 +145,7 @@ export function closePanel(panelId) {
     const panel = document.getElementById(panelId);
     if (panel) {
         panel.classList.remove('visible');
+        playSound('panel_slide_out');
         const triggerBtnId = Object.keys(panelButtonMap).find(key => panelButtonMap[key] === panelId);
         const triggerBtn = triggerBtnId ? document.getElementById(triggerBtnId) : null;
         if (triggerBtn) {

@@ -16,8 +16,9 @@ import { toggleVisualizerPane, toggleLegend, updateVisualization } from './visua
 import { openChangelogModal } from './changelog.js';
 import { optimizeSelectionByKB } from '../core/selectionOptimizer.js';
 import { resetPaneLayout } from './resizablePanes.js';
-import { resetUI } from './helpers.js';
+import { resetUI, resetOutputArea } from './helpers.js';
 import { builtInPresets } from '../config/presetsData.js';
+import { playSound } from '../core/audioManager.js';
 
 let isOpen = false;
 let commands = [];
@@ -64,7 +65,6 @@ function focusElement(element, fallbackSelector = 'input, button, select, [tabin
         console.warn("Element provided to focusElement is not focusable:", element);
     }
 }
-
 
 /**
  * Gets the current display name for a toggle command *before* execution.
@@ -255,8 +255,8 @@ export function showShortcutsHelp() {
         content.appendChild(categoryDiv);
     }
 
-
     const closeModal = () => {
+        playSound('modal_close');
         modal.classList.remove('visible');
         document.removeEventListener('keydown', handleEscKey);
         modal.removeEventListener('click', handleBackdropClick);
@@ -303,7 +303,7 @@ function toggleAllMetadataInjection() {
         if (cb) {
             const card = ui.panelOutputOptions?.querySelector(`.toggle-card[data-target="${cb.id}"]`);
             if (card && cb.checked !== turnOn) {
-                simulateClick(card);
+                simulateClick(card); // Clicks play their own sounds
             }
         }
     });
@@ -321,12 +321,16 @@ function adjustEditorFontSize(delta) {
     if (delta === 0) {
         editor.updateOptions({ fontSize: getState().defaultEditorFontSize });
         console.log(`Editor font size reset to ${getState().defaultEditorFontSize}`);
+        playSound('click_subtle', 0.6);
     } else {
         const currentSize = editor.getOption(monaco.editor.EditorOption.fontSize);
         const newSize = Math.max(8, Math.min(30, currentSize + delta));
         if (newSize !== currentSize) {
             editor.updateOptions({ fontSize: newSize });
             console.log(`Editor font size changed to ${newSize}`);
+            playSound('click_subtle', 0.6);
+        } else {
+            playSound('ui_error', 0.5); // Play error if already at limit
         }
     }
 }
@@ -338,6 +342,7 @@ function toggleEditorWrap() {
     const currentWrapping = editor.getOption(monaco.editor.EditorOption.wordWrap);
     const newWrapping = currentWrapping === 'on' ? 'off' : 'on';
     editor.updateOptions({ wordWrap: newWrapping });
+    playSound(newWrapping === 'on' ? 'toggle_on' : 'toggle_off');
     console.log(`Editor word wrap set to: ${newWrapping}`);
 }
 
@@ -383,7 +388,6 @@ function findInEditor(searchText) {
     return { success: false };
 }
 
-
 /**
  * Defines the available commands for the palette.
  */
@@ -401,7 +405,7 @@ function defineCommands() {
         { id: "generateOutput", name: "Action: Generate Output", action: handleGenerateText, category: "Actions", icon: "file-text", condition: () => isActionAvailable(ui.generateTextButton) },
         { id: "copyOutput", name: "Action: Copy Output", action: handleCopyText, category: "Actions", icon: "copy", condition: () => isActionAvailable(ui.copyButton) },
         { id: "downloadOutput", name: "Action: Download Output", action: handleDownloadText, category: "Actions", icon: "download", condition: () => isActionAvailable(ui.downloadButton) },
-        { id: "clearOutput", name: "Action: Clear Output Preview", action: () => clearOutput(), category: "Actions", icon: "eraser", condition: () => isEditorAvailable() },
+        { id: "clearOutput", name: "Action: Clear Output Preview", action: () => resetOutputArea(), category: "Actions", icon: "eraser", condition: () => isEditorAvailable() },
         { id: "resetSettings", name: "Action: Reset All Settings", action: settingsOps.handleResetSettings, category: "Actions", icon: "rotate-ccw", condition: () => isActionAvailable(ui.resetSettingsBtn) },
         { id: "applySizeOpt", name: "Action: Apply Size Limit Optimization", action: optimizeSelectionByKB, category: "Actions", icon: "scissors", condition: () => isActionAvailable(ui.applySizeLimitBtn) && isTreeLoaded() },
         { id: "revertSizeOpt", name: "Action: Revert Size Optimizer Changes", action: treeOps.revertIndexOnlyForSelected, category: "Actions", icon: "rotate-ccw", condition: () => isActionAvailable(ui.revertIndexOnlyBtn) && isTreeLoaded() },
@@ -416,6 +420,7 @@ function defineCommands() {
         { id: "openExtensions", name: "Open: Extension Filters", action: () => panelOps.openPanel('panelExtensionFilters', true), category: "Panels", icon: "list-filter", condition: () => isActionAvailable(ui.extensionFiltersBtn) },
         { id: "openSizeOptimizer", name: "Open: Size Optimizer", action: () => panelOps.openPanel('panelSizeOptimizer', true), category: "Panels", icon: "scissors", condition: () => isActionAvailable(ui.sizeOptimizerBtn) },
         { id: "openInitialSelection", name: "Open: Initial Selection", action: () => panelOps.openPanel('panelDefaultSelection', true), category: "Panels", icon: "check-check", condition: () => isActionAvailable(ui.defaultSelectionBtn) },
+        { id: "openPromptStudio", name: "Open: Prompt Studio", action: () => panelOps.openPanel('panelPromptStudio', true), category: "Panels", icon: "terminal-square", condition: () => isActionAvailable(ui.promptStudioBtn) },
 
         // Tree View / Selection Actions
         { id: "treeExpandAll", name: "Tree: Expand All", action: () => treeOps.toggleAllFolders(true), category: "Tree", icon: "chevron-down-square", condition: () => isActionAvailable(ui.expandAllBtn) && isTreeLoaded() },
@@ -507,6 +512,7 @@ export function openPalette() {
     if (isOpen) return;
 
     console.log("Opening Command Palette");
+    playSound('modal_open');
     defineCommands();
     isOpen = true;
 
@@ -535,6 +541,7 @@ function closePalette() {
     }
 
     console.log("Closing Command Palette");
+    playSound('modal_close');
     isOpen = false;
 
     ui.commandPaletteModal.classList.remove('modal-visible');
@@ -643,6 +650,8 @@ function renderResults() {
 function updateSelection(newIndex) {
     if (isInlinePromptActive) return;
     const items = ui.commandPaletteResults.children;
+    const oldIndex = selectedIndex;
+
     if (selectedIndex >= 0 && selectedIndex < items.length) {
         items[selectedIndex].classList.remove('selected');
         items[selectedIndex].setAttribute('aria-selected', 'false');
@@ -654,6 +663,9 @@ function updateSelection(newIndex) {
         selectedIndex = Math.max(-1, Math.min(newIndex, filteredCommands.length - 1));
     }
 
+    if (selectedIndex !== oldIndex && selectedIndex !== -1) {
+        playSound('command_navigate', 0.4); // Play sound on selection change
+    }
 
     if (selectedIndex >= 0 && selectedIndex < items.length) {
         items[selectedIndex].classList.add('selected');
@@ -744,6 +756,7 @@ function triggerEcho(commandInfo) {
 function injectInlinePrompt(listItem, onSubmit, options = {}) {
     if (!listItem) return;
     isInlinePromptActive = true;
+    playSound('click_subtle', 0.6); // Sound for opening inline prompt
     listItem.classList.add('inline-prompt-active');
     listItem.innerHTML = '';
 
@@ -802,6 +815,7 @@ function injectInlinePrompt(listItem, onSubmit, options = {}) {
     };
 
     const cleanupAndSubmit = () => {
+        playSound('click_confirm', 0.7); // Sound for submitting inline prompt
         input.removeEventListener('keydown', handleKeyDown);
         button.removeEventListener('click', cleanupAndSubmit);
         onSubmit(input.value); // Pass the raw input value
@@ -820,6 +834,7 @@ function restoreListItem(listItem) {
     if (!listItem || !listItem.dataset.originalName) return;
 
     isInlinePromptActive = false;
+    playSound('click_subtle', 0.5); // Sound for cancelling inline prompt
     listItem.classList.remove('inline-prompt-active');
     listItem.innerHTML = '';
 
@@ -857,6 +872,7 @@ async function executeCommand(index) {
 
     const command = filteredCommands[index];
     console.log(`Executing command: ${command.name} (ID: ${command.id})`);
+    playSound('command_execute');
 
     const originalIcon = command.icon;
     const commandId = command.id;
@@ -883,6 +899,7 @@ async function executeCommand(index) {
                         } else {
                             restoreListItem(listItem);
                             triggerEcho({ name: "Invalid Size Entered", icon: "alert-circle" });
+                            playSound('ui_error');
                         }
                     };
                     break;
@@ -897,6 +914,7 @@ async function executeCommand(index) {
                         } else {
                             restoreListItem(listItem);
                             triggerEcho({ name: "Invalid Size Entered", icon: "alert-circle" });
+                            playSound('ui_error');
                         }
                     };
                     break;
@@ -910,6 +928,7 @@ async function executeCommand(index) {
                         } else {
                             restoreListItem(listItem);
                             triggerEcho({ name: "Invalid Line Number", icon: "alert-circle" });
+                            playSound('ui_error');
                         }
                     };
                     break;
@@ -923,6 +942,7 @@ async function executeCommand(index) {
                         } else {
                             restoreListItem(listItem);
                             triggerEcho({ name: "Find Action Failed", icon: "alert-circle" });
+                            playSound('ui_error');
                         }
                     };
                     break;
@@ -936,6 +956,7 @@ async function executeCommand(index) {
                         } else {
                             restoreListItem(listItem);
                             triggerEcho({ name: "Invalid Size Entered", icon: "alert-circle" });
+                            playSound('ui_error');
                         }
                     };
                     break;
@@ -950,6 +971,7 @@ async function executeCommand(index) {
                         } else {
                             restoreListItem(listItem);
                             triggerEcho({ name: "Pattern cannot be empty", icon: "alert-circle" });
+                            playSound('ui_error');
                         }
                     };
                     break;
@@ -964,6 +986,7 @@ async function executeCommand(index) {
                         } else {
                             restoreListItem(listItem);
                             triggerEcho({ name: "Pattern cannot be empty", icon: "alert-circle" });
+                            playSound('ui_error');
                         }
                     };
                     break;
@@ -981,6 +1004,7 @@ async function executeCommand(index) {
                         } else {
                             restoreListItem(listItem);
                             triggerEcho({ name: "Pattern cannot be empty", icon: "alert-circle" });
+                            playSound('ui_error');
                         }
                     };
                     break;
@@ -999,6 +1023,7 @@ async function executeCommand(index) {
                         } else {
                             restoreListItem(listItem);
                             setTimeout(() => triggerEcho({ name: "Invalid Limit Entered", icon: "alert-circle" }), 50);
+                            playSound('ui_error');
                         }
                     };
                     break;
@@ -1018,6 +1043,13 @@ async function executeCommand(index) {
             echoOverride = await actionResult;
         }
 
+        // Play sound based on action type *before* closing palette
+        if (commandId.startsWith('open')) playSound('panel_slide_in');
+        else if (commandId.startsWith('toggle')) playSound('toggle_on'); // Needs refinement based on actual state change
+        else if (commandId.startsWith('tree')) playSound('click_subtle');
+        else if (commandId.startsWith('preset') || commandId.startsWith('config')) playSound('click_confirm');
+        else if (commandId.startsWith('editor')) playSound('click_subtle');
+
 
         if (command.action !== closePalette) {
             closePalette();
@@ -1036,6 +1068,7 @@ async function executeCommand(index) {
     } catch (error) {
         console.error(`Error executing command "${command.name}":`, error);
         closePalette();
+        playSound('ui_error');
         triggerEcho({ name: `Error: ${command.name}`, icon: 'alert-circle' });
     }
 }
@@ -1074,10 +1107,7 @@ function handleKeyDown(event) {
     }
 
     if (isInlinePromptActive) {
-        if (['ArrowDown', 'Tab', 'ArrowUp', 'Enter'].includes(event.key)) {
-            // Don't let these bubble further or interfere if handled by inline prompt
-            // event.stopPropagation();
-        }
+        // Let inline prompt handler manage Enter/Escape
         return;
     }
 
@@ -1101,8 +1131,6 @@ function handleKeyDown(event) {
             event.preventDefault();
             executeCommand(selectedIndex);
             break;
-        // Default: Allow other keys to potentially bubble up or have default browser behavior
-        // if they weren't explicitly handled above (e.g., character keys typing into input)
     }
 }
 
