@@ -10,7 +10,7 @@ import { handlePresetChange, handleSavePreset, handleLoadConfigClick, handleLoad
 import { handleAddCustomExclusion, handleAddCustomInclude } from '../config/patterns.js';
 import { reFilterCurrentTree } from '../core/filtering.js';
 import { getState, setState } from '../state.js';
-import { setupPanelControls } from '../ui/panels.js';
+import { setupPanelControls, openPanel } from '../ui/panels.js';
 import { optimizeSelectionByKB } from '../core/selectionOptimizer.js';
 import { SEPARATOR_PRESETS } from '../config/separatorPresets.js';
 import { openChangelogModal } from '../ui/changelog.js';
@@ -18,6 +18,7 @@ import { updateVisualization, toggleVisualizerPane, toggleLegend } from '../ui/v
 import * as commandPaletteModule from '../ui/commandPalette.js';
 import { resetPaneLayout } from '../ui/resizablePanes.js';
 import { resetUI, showTemporaryFeedback } from '../ui/helpers.js';
+import { playSound } from '../core/audioManager.js';
 
 
 /**
@@ -79,6 +80,7 @@ export function updateToggleCardVisuals(cardElement, isChecked) {
  */
 function handleStepButtonClick(event) {
     event.stopPropagation();
+    playSound('click_subtle', 0.6);
     const button = event.currentTarget;
     const targetInputId = button.dataset.target;
     const targetInput = document.getElementById(targetInputId);
@@ -119,6 +121,7 @@ function handleStepButtonClick(event) {
  */
 function handleQuantumResetClick(event) {
     event.stopPropagation();
+    playSound('toggle_off', 0.6);
     const button = event.currentTarget;
     const targetInputId = button.dataset.target;
     const targetInput = document.getElementById(targetInputId);
@@ -152,37 +155,42 @@ export function setupEventListeners() {
     if (ui.zipPicker) ui.zipPicker.addEventListener('change', (event) => handleZipSelection(event.target.files[0]));
     setupDragDropListeners();
 
-    if (ui.generateTextButton) ui.generateTextButton.addEventListener('click', handleGenerateText);
-    if (ui.copyButton) ui.copyButton.addEventListener('click', handleCopyText);
-    if (ui.downloadButton) ui.downloadButton.addEventListener('click', handleDownloadText);
-    if (ui.resetSettingsBtn) ui.resetSettingsBtn.addEventListener('click', handleResetSettings);
-    if (ui.exportConfigBtn) ui.exportConfigBtn.addEventListener('click', exportConfigToFile);
-    if (ui.resetLayoutBtn) ui.resetLayoutBtn.addEventListener('click', resetPaneLayout);
+    if (ui.generateTextButton) ui.generateTextButton.addEventListener('click', () => { playSound('generate_start'); handleGenerateText(); });
+    if (ui.copyButton) ui.copyButton.addEventListener('click', handleCopyText); // Sound played in handleCopyText
+    if (ui.downloadButton) ui.downloadButton.addEventListener('click', handleDownloadText); // Sound played in handleDownloadText
+    if (ui.resetSettingsBtn) ui.resetSettingsBtn.addEventListener('click', () => { playSound('config_delete', 0.8); handleResetSettings(); });
+    if (ui.exportConfigBtn) ui.exportConfigBtn.addEventListener('click', () => { playSound('config_save', 0.8); exportConfigToFile(); });
+    if (ui.resetLayoutBtn) ui.resetLayoutBtn.addEventListener('click', () => { playSound('click_subtle'); resetPaneLayout(); });
     if (ui.clearProjectBtn) {
         ui.clearProjectBtn.addEventListener('click', () => {
             if (confirm("Are you sure you want to clear the current project and reset all settings?")) {
+                playSound('ui_error', 0.8); // Use error sound for destructive action
                 resetUI();
+            } else {
+                playSound('click_subtle');
             }
         });
     }
 
-
     setupPanelControls();
 
-    if (ui.expandAllBtn) ui.expandAllBtn.addEventListener('click', () => toggleAllFolders(true));
-    if (ui.collapseAllBtn) ui.collapseAllBtn.addEventListener('click', () => toggleAllFolders(false));
-    if (ui.selectAllBtn) ui.selectAllBtn.addEventListener('click', () => toggleSelectAllFiles(true));
-    if (ui.deselectAllBtn) ui.deselectAllBtn.addEventListener('click', () => toggleSelectAllFiles(false));
-    if (ui.invertSelectionBtn) ui.invertSelectionBtn.addEventListener('click', invertSelection);
+    if (ui.expandAllBtn) ui.expandAllBtn.addEventListener('click', () => { playSound('tree_expand'); toggleAllFolders(true); });
+    if (ui.collapseAllBtn) ui.collapseAllBtn.addEventListener('click', () => { playSound('tree_collapse'); toggleAllFolders(false); });
+    if (ui.selectAllBtn) ui.selectAllBtn.addEventListener('click', () => { playSound('toggle_on'); toggleSelectAllFiles(true); });
+    if (ui.deselectAllBtn) ui.deselectAllBtn.addEventListener('click', () => { playSound('toggle_off'); toggleSelectAllFiles(false); });
+    if (ui.invertSelectionBtn) ui.invertSelectionBtn.addEventListener('click', () => { playSound('click_subtle'); invertSelection(); });
     if (ui.copyPathsBtn) {
         ui.copyPathsBtn.addEventListener('click', async () => {
             const resultMessage = await copySelectedPaths();
             if (resultMessage === "Selected Paths Copied") {
                 showTemporaryFeedback(ui.copyPathsBtn, '<i data-lucide="check" class="w-4 h-4 mr-1"></i> Paths Copied!', 1500);
+                playSound('click_confirm');
             } else if (resultMessage !== "No paths copied") {
                 showTemporaryFeedback(ui.copyPathsBtn, '<i data-lucide="alert-circle" class="w-4 h-4 mr-1"></i> Error Copying', 1500);
+                playSound('ui_error');
             } else {
                 showTemporaryFeedback(ui.copyPathsBtn, 'Nothing to Copy', 1500);
+                playSound('click_subtle');
             }
         });
     }
@@ -193,11 +201,14 @@ export function setupEventListeners() {
             const changed = selectFilesBySize(comparison, sizeKB);
             const btn = comparison === 'greater' ? ui.selectLargerBtn : ui.selectSmallerBtn;
             if (changed > 0) {
+                playSound('toggle_on', 0.7);
                 showTemporaryFeedback(btn, `<i data-lucide="check" class="w-4 h-4"></i> ${changed} Changed`, 1000);
             } else {
+                playSound('click_subtle', 0.6);
                 showTemporaryFeedback(btn, `No Files Matched`, 1000);
             }
         } else {
+            playSound('ui_error');
             alert("Please enter a valid non-negative number for the size threshold (KB).");
             ui.sizeSelectThresholdInput.focus();
         }
@@ -208,17 +219,19 @@ export function setupEventListeners() {
         ui.deselectEmptyBtn.addEventListener('click', () => {
             const changed = deselectEmptyFiles();
             if (changed > 0) {
+                playSound('toggle_off', 0.7);
                 showTemporaryFeedback(ui.deselectEmptyBtn, `<i data-lucide="check" class="w-4 h-4 mr-1"></i> ${changed} Deselected`, 1000);
             } else {
+                playSound('click_subtle', 0.6);
                 showTemporaryFeedback(ui.deselectEmptyBtn, `No Empty Files Selected`, 1000);
             }
         });
     }
 
-
     if (ui.toggleShowExcludedBtn) {
         ui.toggleShowExcludedBtn.addEventListener('click', () => {
             const newState = !getState().showExcludedFiles;
+            playSound(newState ? 'toggle_on' : 'toggle_off');
             setState({ showExcludedFiles: newState });
             updateToggleShowExcludedButton(newState);
             reFilterCurrentTree();
@@ -226,13 +239,14 @@ export function setupEventListeners() {
     } else {
         console.warn("Toggle Show Excluded Button not found.");
     }
-    if (ui.selectPatternBtn) ui.selectPatternBtn.addEventListener('click', () => handleSelectByPattern(true));
-    if (ui.deselectPatternBtn) ui.deselectPatternBtn.addEventListener('click', () => handleSelectByPattern(false));
+    if (ui.selectPatternBtn) ui.selectPatternBtn.addEventListener('click', () => { handleSelectByPattern(true); }); // Sound in handleSelectByPattern
+    if (ui.deselectPatternBtn) ui.deselectPatternBtn.addEventListener('click', () => { handleSelectByPattern(false); }); // Sound in handleSelectByPattern
     if (ui.patternInput) ui.patternInput.addEventListener('keypress', (event) => { if (event.key === 'Enter') { event.preventDefault(); handleSelectByPattern(true); } });
 
     if (ui.toggleBookmarksOnlyBtn) {
         ui.toggleBookmarksOnlyBtn.addEventListener('click', () => {
             const newState = !getState().showBookmarksOnly;
+            playSound(newState ? 'toggle_on' : 'toggle_off');
             setState({ showBookmarksOnly: newState });
             updateToggleBookmarksOnlyButton(newState);
             reFilterCurrentTree();
@@ -240,11 +254,11 @@ export function setupEventListeners() {
         updateToggleBookmarksOnlyButton(getState().showBookmarksOnly);
     }
 
-    if (ui.filterPresetsSelect) ui.filterPresetsSelect.addEventListener('change', handlePresetChange);
-    if (ui.savePresetBtn) ui.savePresetBtn.addEventListener('click', () => handleSavePreset(getCurrentConfig));
-    if (ui.loadConfigBtn) ui.loadConfigBtn.addEventListener('click', handleLoadConfigClick);
+    if (ui.filterPresetsSelect) ui.filterPresetsSelect.addEventListener('change', handlePresetChange); // Sound in handlePresetChange
+    if (ui.savePresetBtn) ui.savePresetBtn.addEventListener('click', () => { handleSavePreset(getCurrentConfig); }); // Sound in handleSavePreset
+    if (ui.loadConfigBtn) ui.loadConfigBtn.addEventListener('click', () => { playSound('click_subtle'); handleLoadConfigClick(); }); // Sound for click, load sound in handleLoadConfigFile
     if (ui.loadConfigFileInput) ui.loadConfigFileInput.addEventListener('change', handleLoadConfigFile);
-    if (ui.deletePresetBtn) ui.deletePresetBtn.addEventListener('click', handleDeletePreset);
+    if (ui.deletePresetBtn) ui.deletePresetBtn.addEventListener('click', handleDeletePreset); // Sound in handleDeletePreset
 
     const reFilterOnChange = () => {
         invalidatePresetSelection();
@@ -259,7 +273,11 @@ export function setupEventListeners() {
             if (checkbox) {
                 updateExclusionCardVisuals(card, checkbox.checked);
                 card.addEventListener('click', () => {
-                    if (checkbox) { checkbox.checked = !checkbox.checked; updateExclusionCardVisuals(card, checkbox.checked); reFilterOnChange(); }
+                    if (checkbox) {
+                        checkbox.checked = !checkbox.checked;
+                        playSound(checkbox.checked ? 'toggle_on' : 'toggle_off');
+                        updateExclusionCardVisuals(card, checkbox.checked); reFilterOnChange();
+                    }
                     else { console.warn("Target checkbox not found for exclusion card:", card); }
                 });
                 card.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); card.click(); } });
@@ -269,9 +287,9 @@ export function setupEventListeners() {
         console.warn("Common Exclusions panel not found for attaching card listeners.");
     }
 
-    if (ui.addCustomExclusionBtn) ui.addCustomExclusionBtn.addEventListener('click', handleAddCustomExclusion);
+    if (ui.addCustomExclusionBtn) ui.addCustomExclusionBtn.addEventListener('click', handleAddCustomExclusion); // Sound in handleAddCustomExclusion
     if (ui.customExclusionInput) ui.customExclusionInput.addEventListener('keypress', (event) => { if (event.key === 'Enter') { event.preventDefault(); handleAddCustomExclusion(); } });
-    if (ui.addCustomIncludeBtn) ui.addCustomIncludeBtn.addEventListener('click', handleAddCustomInclude);
+    if (ui.addCustomIncludeBtn) ui.addCustomIncludeBtn.addEventListener('click', handleAddCustomInclude); // Sound in handleAddCustomInclude
     if (ui.customIncludeInput) ui.customIncludeInput.addEventListener('keypress', (event) => { if (event.key === 'Enter') { event.preventDefault(); handleAddCustomInclude(); } });
 
     if (ui.minSizeInput) ui.minSizeInput.addEventListener('change', reFilterOnChange);
@@ -282,7 +300,6 @@ export function setupEventListeners() {
         sizeFiltersPanel.querySelectorAll('.quantum-reset-button').forEach(button => { button.addEventListener('click', handleQuantumResetClick); });
     } else { console.warn("Size Filters panel not found for attaching listeners."); }
 
-
     const outputOptionsPanel = ui.panelOutputOptions;
     if (outputOptionsPanel) {
         outputOptionsPanel.querySelectorAll('.toggle-card').forEach(card => {
@@ -292,6 +309,7 @@ export function setupEventListeners() {
                 updateToggleCardVisuals(card, checkbox.checked);
                 card.addEventListener('click', () => {
                     checkbox.checked = !checkbox.checked;
+                    playSound(checkbox.checked ? 'toggle_on' : 'toggle_off');
                     updateToggleCardVisuals(card, checkbox.checked);
                     invalidatePresetSelection();
                     if (checkbox.id === 'includeIndex' && ui.indexOptionsContainer) {
@@ -313,7 +331,7 @@ export function setupEventListeners() {
         otherOutputOptionElements.forEach(el => {
             if (el) {
                 const eventType = (el.tagName.toLowerCase() === 'select') ? 'change' : 'input';
-                el.addEventListener(eventType, invalidatePresetSelection);
+                el.addEventListener(eventType, () => { playSound('click_subtle', 0.6); invalidatePresetSelection(); }); // Add sound on change/input
                 if (el.id === 'indexFormatSelect') {
                     el.addEventListener('change', () => {
                         if (ui.indexCharsContainer) ui.indexCharsContainer.style.display = el.value === 'Tree' ? 'block' : 'none';
@@ -350,7 +368,7 @@ export function setupEventListeners() {
                 }
             }
         });
-        if (ui.tokenLimitInput) ui.tokenLimitInput.addEventListener('input', checkTokenLimit);
+        if (ui.tokenLimitInput) ui.tokenLimitInput.addEventListener('input', () => { playSound('click_subtle', 0.5); checkTokenLimit(); });
 
     } else { console.warn("Output Options panel not found for attaching listeners."); }
 
@@ -360,8 +378,8 @@ export function setupEventListeners() {
         sizeOptimizerPanel.querySelectorAll('.step-button').forEach(button => { button.addEventListener('click', handleStepButtonClick); });
         sizeOptimizerPanel.querySelectorAll('.quantum-reset-button').forEach(button => { button.addEventListener('click', handleQuantumResetClick); });
         if (ui.optimizeSizeLimitKBInput) { ui.optimizeSizeLimitKBInput.addEventListener('input', invalidatePresetSelection); }
-        if (ui.applySizeLimitBtn) { ui.applySizeLimitBtn.addEventListener('click', optimizeSelectionByKB); }
-        if (ui.revertIndexOnlyBtn) { ui.revertIndexOnlyBtn.addEventListener('click', revertIndexOnlyForSelected); }
+        if (ui.applySizeLimitBtn) { ui.applySizeLimitBtn.addEventListener('click', () => { playSound('click_confirm'); optimizeSelectionByKB(); }); }
+        if (ui.revertIndexOnlyBtn) { ui.revertIndexOnlyBtn.addEventListener('click', () => { playSound('toggle_off'); revertIndexOnlyForSelected(); }); }
     } else { console.warn("Size Optimizer panel not found for attaching listeners."); }
 
     if (ui.commandPaletteBtn) ui.commandPaletteBtn.addEventListener('click', commandPaletteModule.openPalette);
@@ -372,19 +390,19 @@ export function setupEventListeners() {
     }
     console.log("Attaching listener: ui.toggleVizPaneBtn exists?", !!ui.toggleVizPaneBtn);
     if (ui.toggleVizPaneBtn) {
-        ui.toggleVizPaneBtn.addEventListener('click', () => { toggleVisualizerPane(!getState().isVisualizerVisible); });
+        ui.toggleVizPaneBtn.addEventListener('click', () => { playSound('click_subtle'); toggleVisualizerPane(!getState().isVisualizerVisible); });
         console.log("Listener attached to toggleVizPaneBtn.");
     }
     console.log("Attaching listener: ui.shortcutsHelpBtn exists?", !!ui.shortcutsHelpBtn);
     if (ui.shortcutsHelpBtn) {
-        ui.shortcutsHelpBtn.addEventListener('click', commandPaletteModule.showShortcutsHelp);
+        ui.shortcutsHelpBtn.addEventListener('click', () => { playSound('modal_open'); commandPaletteModule.showShortcutsHelp(); });
         console.log("Listener attached to shortcutsHelpBtn.");
     }
 
     if (ui.vizControls) {
-        ui.vizControls.querySelectorAll('input[name="vizMetric"]').forEach(radio => { radio.addEventListener('change', updateVisualization); });
+        ui.vizControls.querySelectorAll('input[name="vizMetric"]').forEach(radio => { radio.addEventListener('change', () => { playSound('click_subtle', 0.6); updateVisualization(); }); });
     }
-    if (ui.toggleVizLegendBtn) { ui.toggleVizLegendBtn.addEventListener('click', toggleLegend); }
+    if (ui.toggleVizLegendBtn) { ui.toggleVizLegendBtn.addEventListener('click', () => { playSound('click_subtle'); toggleLegend(); }); }
 
     console.log("ApexUI Event Listeners Initialized.");
 }

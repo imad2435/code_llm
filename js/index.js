@@ -15,6 +15,7 @@ import { hideAppUI } from './ui/loading.js';
 import * as ui from './uiElements.js';
 import { handleResetSettings } from './config/settings.js';
 import { initializePromptStudio, initPromptStudioEditor } from './ui/promptStudio.js';
+import { preloadSounds } from './core/audioManager.js';
 import { initializeScaling } from './core/scaling.js';
 import './ui/resizableConfigPanels.js';
 
@@ -35,6 +36,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initializeResizablePanes();
     initializeCommandPalette();
     initializePromptStudio();
+    preloadSounds();
 
     try {
         console.log("Applying default settings on load...");

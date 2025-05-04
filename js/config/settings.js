@@ -9,6 +9,7 @@ import { hideElement, showTemporaryFeedback } from '../ui/helpers.js';
 import { populatePresetDropdown } from './presets.js';
 import { closeCurrentlyOpenPanel } from '../ui/panels.js';
 import { updateToggleShowExcludedButton, updateExclusionCardVisuals, updateToggleCardVisuals } from '../handlers/eventListeners.js';
+import { playSound } from '../core/audioManager.js';
 import { SEPARATOR_PRESETS } from './separatorPresets.js';
 
 /**
@@ -207,6 +208,7 @@ export function invalidatePresetSelection() {
  */
 export function handleResetSettings() {
     console.log('Resetting settings to default...');
+    playSound('config_delete', 0.7); // Use delete sound for reset
 
     const defaultCommonChecked = {
         commonExcludeIdea: true,

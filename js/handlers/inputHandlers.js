@@ -9,6 +9,7 @@ import { showStaleBookmarkNotification } from './eventListeners.js';
 import { extractZipContents } from '../zip-utils.js';
 import { displayError, resetUI, resetOutputArea } from '../ui/helpers.js';
 import { readFileAsText } from '../core/fileProcessing.js';
+import { playSound } from '../core/audioManager.js';
 
 /**
  * Common setup when files (directory or zip) are selected.
@@ -44,6 +45,7 @@ export async function handleDirectorySelection(event) {
         return;
     }
 
+    playSound('drop_success', 0.8); // Play sound on successful selection
     const filesArray = [];
     console.log("[InputHandler] Converting FileList to standard Array...");
     try {
@@ -114,6 +116,7 @@ export async function handleDirectorySelection(event) {
     } catch (error) {
         console.error("Failed to process directory:", error);
         displayError(`Error processing directory: ${error.message}`, error);
+        playSound('ui_error');
     } finally {
         hideLoading();
         fileMap.clear();
@@ -132,6 +135,7 @@ export async function handleZipSelection(file) {
         return;
     }
 
+    playSound('drop_success', 0.8); // Play sound on successful selection
     onFilesSelected();
 
     try {
@@ -157,13 +161,12 @@ export async function handleZipSelection(file) {
     } catch (error) {
         console.error("Error processing zip file:", error);
         displayError(`Failed to process zip: ${error.message}`, error);
+        playSound('ui_error');
     } finally {
         hideLoading();
         if (ui.zipPicker) ui.zipPicker.value = '';
     }
 }
-
-
 
 const PARTICLE_COUNT = 30;
 const PARTICLE_CONTAINER_ID = 'particle-effect-container';
@@ -207,7 +210,6 @@ function removeParticleEffect() {
     }
 }
 
-
 /**
  * Sets up drag and drop event listeners on the input portal.
  */
@@ -223,6 +225,7 @@ export function setupDragDropListeners() {
                 return;
             }
             e.stopPropagation();
+            playSound('click_subtle'); // Play sound for click
             if (ui.directoryPicker) {
                 ui.directoryPicker.click();
             } else {
@@ -234,6 +237,7 @@ export function setupDragDropListeners() {
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
                 e.stopPropagation();
+                playSound('click_subtle'); // Play sound for key interaction
                 if (ui.directoryPicker) {
                     ui.directoryPicker.click();
                 }
@@ -257,6 +261,7 @@ function handleDragEnter(e) {
     if (ui.inputPortal && !ui.inputPortal.classList.contains('dragging-over')) {
         ui.inputPortal.classList.add('dragging-over');
         createParticleEffect();
+        playSound('drag_enter', 0.5); // Play sound on drag enter
     }
 }
 
@@ -280,6 +285,8 @@ function handleDragLeave(e) {
     if (portal && (!e.relatedTarget || !portal.contains(e.relatedTarget))) {
         portal.classList.remove('dragging-over');
         removeParticleEffect();
+        // Optional: Play a subtle drag_leave sound
+        // playSound('drag_leave', 0.4);
     }
 }
 
@@ -305,10 +312,11 @@ async function handleDrop(e) {
         const file = e.dataTransfer.files[0];
         if (file && file.name.toLowerCase().endsWith('.zip')) {
             console.log("[InputHandler] Dropped item is a zip file.");
-            handleZipSelection(file);
+            handleZipSelection(file); // Plays sound inside
         } else {
             console.warn("[InputHandler] Dropped item is not a folder or zip file (via files fallback).");
             displayError('Invalid Drop: Please drop a single .zip file or a folder.');
+            playSound('ui_error');
             hideLoading();
         }
         return;
@@ -317,6 +325,7 @@ async function handleDrop(e) {
     if (!droppedEntry) {
         console.warn("[InputHandler] Could not determine dropped item type.");
         displayError('Could not process dropped item. Please drop a folder or a .zip file.');
+        playSound('ui_error');
         hideLoading();
         return;
     }
@@ -326,23 +335,26 @@ async function handleDrop(e) {
         droppedEntry.file(file => {
             if (file.name.toLowerCase().endsWith('.zip')) {
                 console.log("[InputHandler] Dropped file is a zip file.");
-                handleZipSelection(file);
+                handleZipSelection(file); // Plays sound inside
             } else {
                 console.warn("[InputHandler] Dropped file is not a zip file.");
                 displayError('Invalid Drop: Please drop a single .zip file or a folder.');
+                playSound('ui_error');
                 hideLoading();
             }
         }, err => {
             console.error("[InputHandler] Error accessing dropped file entry:", err);
             displayError("Error accessing dropped file.", err);
+            playSound('ui_error');
             hideLoading();
         });
     } else if (droppedEntry.isDirectory) {
         console.log("[InputHandler] Dropped item is a directory (via entry).");
-        handleDroppedDirectory(droppedEntry);
+        handleDroppedDirectory(droppedEntry); // Plays sound inside
     } else {
         console.warn("[InputHandler] Dropped item is neither file nor directory.");
         displayError('Dropped item is not a file or folder.');
+        playSound('ui_error');
         hideLoading();
     }
 }
@@ -353,6 +365,7 @@ async function handleDrop(e) {
  * @param {FileSystemDirectoryEntry} directoryEntry - The dropped directory entry.
  */
 async function handleDroppedDirectory(directoryEntry) {
+    playSound('drop_success', 0.8); // Play sound on successful directory drop
     onFilesSelected();
 
     let rawTree = [];
@@ -382,6 +395,7 @@ async function handleDroppedDirectory(directoryEntry) {
     } catch (error) {
         console.error("Error processing dropped directory:", error);
         displayError(`Failed to read dropped folder: ${error.message}`, error);
+        playSound('ui_error');
     } finally {
         hideLoading();
     }

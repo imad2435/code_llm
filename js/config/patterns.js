@@ -3,7 +3,9 @@
 import { setState, getCustomExclusionPatterns, getCustomIncludePatterns } from '../state.js';
 import { invalidatePresetSelection } from './settings.js';
 import { reFilterCurrentTree } from '../core/filtering.js';
+import { playSound } from '../core/audioManager.js';
 import * as ui from '../uiElements.js';
+
 
 /**
  * Handles adding a custom exclusion pattern from the input field.
@@ -13,7 +15,7 @@ export function handleAddCustomExclusion() {
     if (!ui.customExclusionInput) return;
     const pattern = ui.customExclusionInput.value.trim();
     if (!pattern) return;
-    addCustomPattern(pattern, 'exclude');
+    if (addCustomPattern(pattern, 'exclude')) playSound('pattern_add', 0.6);
     ui.customExclusionInput.value = '';
 }
 
@@ -25,7 +27,7 @@ export function handleAddCustomInclude() {
     if (!ui.customIncludeInput) return;
     const pattern = ui.customIncludeInput.value.trim();
     if (!pattern) return;
-    addCustomPattern(pattern, 'include');
+    if (addCustomPattern(pattern, 'include')) playSound('pattern_add', 0.6);
     ui.customIncludeInput.value = '';
 }
 
@@ -34,7 +36,7 @@ export function handleAddCustomInclude() {
  * Updates the UI and triggers a tree re-filter if the pattern was added.
  * @param {string} pattern - The pattern string to add.
  * @param {'include' | 'exclude'} type - The type of pattern to add.
- * @returns {void}
+ * @returns {boolean} True if the pattern was added, false otherwise.
  */
 export function addCustomPattern(pattern, type) {
     let patterns;
@@ -65,6 +67,7 @@ export function addCustomPattern(pattern, type) {
         console.log(`Pattern "${pattern}" already exists in ${type} list.`);
         // Optional: Provide visual feedback that pattern already exists
     }
+    return changed;
 }
 
 /**
@@ -74,6 +77,7 @@ export function addCustomPattern(pattern, type) {
  * @returns {void}
  */
 function removeCustomPattern(patternToRemove, type) {
+    playSound('click_subtle', 0.5);
     let patterns;
     if (type === 'include') {
         patterns = getCustomIncludePatterns().filter(p => p !== patternToRemove);

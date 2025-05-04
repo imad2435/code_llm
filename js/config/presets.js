@@ -6,6 +6,7 @@ import * as ui from '../uiElements.js';
 import { applyLoadedConfig, invalidatePresetSelection } from './settings.js';
 import { showElement, hideElement, displayError, showTemporaryFeedback } from '../ui/helpers.js';
 import { closeCurrentlyOpenPanel } from '../ui/panels.js';
+import { playSound } from '../core/audioManager.js';
 
 /**
  * Retrieves saved user presets from localStorage.
@@ -102,6 +103,7 @@ export function handlePresetChange(event) {
         }
 
         if (configToLoad) {
+            playSound('config_load');
             applyLoadedConfig(configToLoad);
             console.log(`Applied ${presetType} preset: ${selectedValue}`);
         } else {
@@ -110,6 +112,7 @@ export function handlePresetChange(event) {
     } catch (error) {
         console.error(`Error loading preset: ${selectedValue}`, error);
         displayError(`Could not load preset: ${error.message}`);
+        playSound('ui_error');
         event.target.value = "";
         if (ui.deletePresetBtn) hideElement(ui.deletePresetBtn);
     }
@@ -122,6 +125,7 @@ export function handlePresetChange(event) {
  */
 export function handleSavePreset(getCurrentConfigFunc) {
     if (!ui.savePresetBtn) return;
+    playSound('click_confirm'); // Play sound immediately
 
     const currentConfig = getCurrentConfigFunc();
     const currentPresetName = ui.filterPresetsSelect?.selectedOptions?.[0]?.dataset?.type === 'custom' ? ui.filterPresetsSelect.value : "";
@@ -129,6 +133,7 @@ export function handleSavePreset(getCurrentConfigFunc) {
 
     if (!presetName || presetName.trim().length === 0) {
         console.warn("Preset save cancelled: No name provided.");
+        playSound('click_subtle', 0.5); // Cancellation sound
         return;
     }
     const { USER_PRESET_PREFIX } = getState();
@@ -137,6 +142,7 @@ export function handleSavePreset(getCurrentConfigFunc) {
 
     if (localStorage.getItem(storageKey)) {
         if (!confirm(`A preset named "${trimmedName}" already exists. Overwrite it?`)) {
+            playSound('click_subtle', 0.5); // Cancellation sound
             return;
         }
     }
@@ -152,10 +158,12 @@ export function handleSavePreset(getCurrentConfigFunc) {
             if (ui.deletePresetBtn) showElement(ui.deletePresetBtn, 'inline-flex');
         }
 
+        playSound('config_save'); // Play success sound
         showTemporaryFeedback(ui.savePresetBtn, '<i data-lucide="check" class="w-4 h-4 mr-1"></i> Saved!', 1500);
     } catch (error) {
         console.error("Error saving preset:", error);
         displayError("Could not save preset. Storage might be full.", error);
+        playSound('ui_error');
     } finally {
         if (typeof lucide !== 'undefined') lucide.createIcons();
     }
@@ -172,6 +180,7 @@ export function handleDeletePreset() {
 
     if (!selectedValue || selectedOption?.dataset.type !== 'custom') {
         console.warn("Delete cancelled: No custom preset selected.");
+        playSound('click_subtle', 0.5);
         return;
     }
 
@@ -182,11 +191,15 @@ export function handleDeletePreset() {
             localStorage.removeItem(storageKey);
             populatePresetDropdown();
             hideElement(ui.deletePresetBtn);
+            playSound('config_delete');
             console.log(`Deleted preset: ${selectedValue}`);
         } catch (error) {
             console.error("Error deleting preset:", error);
             displayError("Could not delete preset.", error);
+            playSound('ui_error');
         }
+    } else {
+        playSound('click_subtle', 0.5); // Cancellation sound
     }
 }
 
@@ -218,6 +231,7 @@ export function handleLoadConfigFile(event) {
             if (config?.version === 1 && typeof config.outputOptions === 'object') {
                 applyLoadedConfig(config);
                 invalidatePresetSelection();
+                playSound('config_load');
                 if (ui.loadConfigBtn) showTemporaryFeedback(ui.loadConfigBtn, '<i data-lucide="check" class="w-4 h-4 mr-1"></i> Loaded!', 1500);
             } else {
                 throw new Error("Invalid or outdated configuration file format.");
@@ -225,6 +239,7 @@ export function handleLoadConfigFile(event) {
         } catch (error) {
             console.error("Error loading config:", error);
             displayError(`Failed to load config: ${error.message}`, error);
+            playSound('ui_error');
         } finally {
             if (typeof lucide !== 'undefined') lucide.createIcons();
             event.target.value = '';
@@ -232,6 +247,7 @@ export function handleLoadConfigFile(event) {
     };
     reader.onerror = (e) => {
         displayError("Error reading file.", e.target.error);
+        playSound('ui_error');
         event.target.value = '';
     };
     reader.readAsText(file);

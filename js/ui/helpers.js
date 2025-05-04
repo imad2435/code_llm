@@ -6,6 +6,7 @@ import { cleanupObjectUrls, cleanupDroppedFileObjects, setState, getState } from
 import { handleResetSettings } from '../config/settings.js';
 import { closeCurrentlyOpenPanel } from './panels.js';
 import { showAppUI, hideAppUI } from './loading.js';
+import { playSound } from '../core/audioManager.js';
 
 /**
  * Makes an element visible by removing the .hidden class.
@@ -45,6 +46,7 @@ export function displayError(userMessage, error = null) {
         fullMessage += `\n\nDetails: ${error.message || String(error)}`;
         console.error("Error:", userMessage, error);
     }
+    playSound('ui_error');
     const editor = getState().monacoEditorInstance;
     if (editor) {
         editor.setValue(fullMessage);
@@ -67,6 +69,7 @@ export function displayError(userMessage, error = null) {
 
 export function resetUI() {
     console.log("Resetting UI to initial state...");
+    playSound('click_subtle');
     if (ui.directoryPicker) ui.directoryPicker.value = '';
     if (ui.zipPicker) ui.zipPicker.value = '';
 

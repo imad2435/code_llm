@@ -3,6 +3,7 @@
 import * as ui from '../uiElements.js';
 import { showTemporaryFeedback, displayError } from '../ui/helpers.js';
 import { getState } from '../state.js';
+import { playSound } from './audioManager.js';
 
 /**
  * Copies the text content from the Monaco editor to the clipboard.
@@ -18,8 +19,9 @@ export function handleCopyText() {
     }
 
     copyToClipboard(textToCopy)
-        .then(() => showTemporaryFeedback(ui.copyButton, '<i data-lucide="check" class="w-5 h-5 mr-2"></i> Copied!'))
+        .then(() => { playSound('click_confirm'); showTemporaryFeedback(ui.copyButton, '<i data-lucide="check" class="w-5 h-5 mr-2"></i> Copied!'); })
         .catch(err => {
+            playSound('ui_error');
             alert('Failed to copy automatically. You might need to copy manually.');
             console.error('Failed to copy: ', err);
         });
@@ -39,6 +41,7 @@ export function handleDownloadText() {
     }
 
     try {
+        playSound('click_confirm');
         const blob = new Blob([textToDownload], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');

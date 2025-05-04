@@ -1,5 +1,6 @@
 // File: js/ui/changelog.js
 
+import { playSound } from '../core/audioManager.js';
 import * as ui from '../uiElements.js';
 
 export const changelogData = [
@@ -346,6 +347,7 @@ export function openChangelogModal() {
         console.error("openChangelogModal: Changelog modal element not found!");
         return;
     }
+    playSound('modal_open');
     if (!isChangelogBuilt) {
         buildChangelog();
     }
@@ -371,6 +373,7 @@ export function openChangelogModal() {
  */
 export function closeChangelogModal() {
     if (ui.changelogModal) {
+        playSound('modal_close');
         ui.changelogModal.classList.remove('modal-visible');
     }
 }

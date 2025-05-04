@@ -4,6 +4,7 @@ import * as ui from '../uiElements.js';
 import { getState, setState } from '../state.js';
 import { formatBytes, calculateTokens, getLanguageHint } from '../utils.js';
 import { updateToggleVizPaneButtonState } from '../handlers/eventListeners.js';
+import { playSound } from '../core/audioManager.js';
 
 let svg;
 let root;
@@ -435,10 +436,13 @@ function updateLegend(extensions) {
 
 function handleLegendItemClick(extension) {
     console.log("Legend clicked:", extension);
+    playSound('click_subtle');
     highlightVizItemsByExtension(extension, true);
+    // Optionally: Add logic to filter main view based on legend click
 }
 
 function handleLegendItemHover(extension, isHovering) {
+    // PlaySound removed for hover to avoid excessive noise
     highlightVizItemsByExtension(extension, isHovering);
 }
 
@@ -475,6 +479,7 @@ function highlightVizItemsByExtension(targetExtension, makeHighlighted) {
 export function toggleLegend() {
     if (!ui.vizLegendContainer) return;
     isLegendVisible = !isLegendVisible;
+    playSound(isLegendVisible ? 'toggle_on' : 'toggle_off');
     ui.vizLegendContainer.classList.toggle('hidden', !isLegendVisible);
     updateToggleLegendButtonState();
 }
@@ -512,6 +517,7 @@ export async function toggleVisualizerPane(show) {
         return;
     }
 
+    playSound(show ? 'panel_slide_in' : 'panel_slide_out');
     const panes = [paneNavigator, paneCommandCenter, panePreview, paneVisualizer];
 
     if (show) {

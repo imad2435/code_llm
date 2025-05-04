@@ -1,4 +1,4 @@
-// File: js/core/textGeneration.js
+// File: code_llm/js/core/textGeneration.js
 
 import * as ui from '../uiElements.js';
 import { displayError, setButtonDisabledState, setGenerateButtonState, hideElement, showElement } from '../ui/helpers.js';
@@ -9,6 +9,7 @@ import { showLoading, updateLoadingMessage, hideLoading } from '../ui/loading.js
 import { getState, setState } from '../state.js';
 import { updateVisualization } from '../ui/visualizer.js';
 import { getFinalPromptOutput } from '../ui/promptStudio.js';
+import { playSound } from './audioManager.js';
 
 /**
  * Adds line numbers to each line of the given text.
@@ -336,6 +337,7 @@ export async function handleGenerateText() {
         const selectedFilesData = getSelectedFiles();
         if (selectedFilesData.length === 0) {
             displayError('No files selected.');
+            playSound('ui_error');
             setGenerateButtonState(false); hideLoading();
             updateVisualization();
             return;
@@ -416,6 +418,7 @@ export async function handleGenerateText() {
             setButtonDisabledState(ui.downloadButton, false);
             updateVisualization();
         } else {
+            playSound('ui_error');
             setButtonDisabledState(ui.copyButton, true);
             setButtonDisabledState(ui.downloadButton, true);
             setState({ latestProcessedContents: [] });
@@ -424,6 +427,7 @@ export async function handleGenerateText() {
     } catch (error) {
         console.error("Error generating text file:", error);
         displayError("Error during generation.", error);
+        playSound('ui_error');
         setState({ latestProcessedContents: [] });
         updateVisualization();
     } finally {
