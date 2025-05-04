@@ -19,6 +19,7 @@ export const changelogData = [
             { category: "improvement", text: "Increased vertical spacing in the Prompt Studio 'Available Variables' reference section for better readability." },
             { category: "improvement", text: "Added common user variables and example custom variable to Prompt Studio Monaco autocompletion suggestions." },
             { category: "improvement", text: "Added example custom variable badge to Prompt Studio 'Available Variables' reference list." },
+            { category: "fix", text: "Resolved issue when hovering mouse over the \"Controls and Configuration\" Sections Cards, mouse behaved incorrectly." },
             { category: "fix", text: "Resolved Prompt Studio action bar layout issue where buttons could overflow vertically on narrow panel widths; implemented horizontal scrolling instead." },
             { category: "fix", text: "Corrected invalid regular expression in `parseTemplateForVariables` function." },
             { category: "fix", text: "Fixed `ReferenceError: monaco is not defined` by deferring initialization of Monaco-dependent constants." },
