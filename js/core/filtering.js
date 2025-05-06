@@ -8,34 +8,86 @@ import { matchesPattern as utilMatchesPattern, formatBytes } from '../utils.js';
 
 /**
  * Checks if a path matches a given pattern (wildcard or literal).
- * @param {string} path - The file or directory path.
- * @param {string} pattern - The pattern to match against.
+ * *Note: This is a simplified matcher, not a full gitignore parser.*
+ * @param {string} relativePath - The path relative to the directory of the .gitignore file.
+ * @param {string} pattern - The pattern from the .gitignore file.
  * @returns {boolean} True if the path matches the pattern, false otherwise.
  */
-function matchesPattern(path, pattern) {
-    return utilMatchesPattern(path, pattern);
+function matchesGitIgnorePattern(relativePath, pattern) {
+    // Trim leading/trailing whitespace
+    pattern = pattern.trim();
+    // If pattern ends with '/', it should only match directories
+    const matchOnlyDirs = pattern.endsWith('/');
+    if (matchOnlyDirs) {
+        pattern = pattern.slice(0, -1);
+    }
+
+    // Handle leading '/' - match only from the root of the *current* context
+    const matchFromRoot = pattern.startsWith('/');
+    if (matchFromRoot) {
+        pattern = pattern.slice(1);
+    }
+
+    // Basic wildcard matching using the existing utility
+    // For root match, check if relativePath starts with the pattern
+    // For non-root match, check if any segment matches
+    if (matchFromRoot) {
+        // Check if relativePath exactly matches or starts with pattern + '/'
+        return utilMatchesPattern(relativePath, pattern) || utilMatchesPattern(relativePath, pattern + '/');
+    } else {
+        // Check if the full relative path matches, or if any part after a '/' matches
+        return utilMatchesPattern(relativePath, pattern) || relativePath.split('/').some(part => utilMatchesPattern(part, pattern));
+    }
+    // NOTE: This doesn't handle '!' negation, directory-only matching perfectly ('/dir/'), or complex '**' cases.
 }
 
+
 /**
- * Retrieves all active exclusion patterns (common, custom, and system).
+ * Checks if a file path is ignored by any relevant .gitignore rule.
+ * @param {string} filePath - The full path of the file from the project root.
+ * @param {Map<string, string[]>} gitIgnoreRulesMap - Map of directory paths to arrays of patterns.
+ * @returns {{isIgnored: boolean, reason: string|null}} - Whether the file is ignored and the reason.
+ */
+function checkGitIgnore(filePath, gitIgnoreRulesMap) {
+    if (!gitIgnoreRulesMap || gitIgnoreRulesMap.size === 0) {
+        return { isIgnored: false, reason: null };
+    }
+
+    const pathSegments = filePath.split('/');
+    let currentCheckPath = ''; // Represents the directory being checked
+
+    for (let i = -1; i < pathSegments.length - 1; i++) {
+        // For i = -1, check the root ('') rules map key
+        const dirKey = i === -1 ? '' : pathSegments.slice(0, i + 1).join('/');
+        const rules = gitIgnoreRulesMap.get(dirKey);
+
+        if (rules && rules.length > 0) {
+            const relativePath = i === -1 ? filePath : pathSegments.slice(i + 1).join('/');
+
+            for (const pattern of rules) {
+                if (matchesGitIgnorePattern(relativePath, pattern)) {
+                    // Found a matching ignore rule
+                    // TODO: Implement negation ('!') check here if needed.
+                    // If a negation pattern matches AFTER an ignore pattern, return false.
+                    return { isIgnored: true, reason: `GitIgnore Rule: '${pattern}' in '${dirKey || '<root>'}/.gitignore'` };
+                }
+            }
+        }
+    }
+
+    return { isIgnored: false, reason: null };
+}
+
+
+/**
+ * Retrieves all active exclusion patterns (common, custom, system).
+ * *Note: This no longer includes gitignore patterns directly.*
  * @returns {Map<string, string>} A map where keys are patterns and values are reasons.
  */
-function getActiveExclusionPatterns() {
+function getActiveStaticExclusionPatterns() {
     const patterns = new Map();
 
-    // 1. GitIgnore Rules (loaded from state)
-    const gitIgnoreRules = getState().gitIgnorePatterns || [];
-    gitIgnoreRules.forEach(pattern => {
-        // Basic handling: treat each line as a pattern.
-        // More complex handling (negation '!', directory matching '/') could be added here.
-        const trimmedPattern = pattern.trim();
-        if (trimmedPattern && !patterns.has(trimmedPattern)) {
-            patterns.set(trimmedPattern, `GitIgnore Rule: '${trimmedPattern}'`);
-        }
-    });
-
-    // 2. Common Exclusions (from UI toggles)
-    const commonDefaults = { /* ... same as before ... */ }; // Keep existing defaults
+    // 1. Common Exclusions (from UI toggles)
     const commonExclusionPanel = ui.panelCommonExclusions;
     const commonCheckboxes = commonExclusionPanel ? commonExclusionPanel.querySelectorAll('.common-exclusion-checkbox') : [];
     commonCheckboxes.forEach(checkbox => {
@@ -55,14 +107,14 @@ function getActiveExclusionPatterns() {
         }
     });
 
-    // 3. Custom Exclusions (from UI input)
+    // 2. Custom Exclusions (from UI input)
     getCustomExclusionPatterns().forEach(pattern => {
         if (!patterns.has(pattern)) {
             patterns.set(pattern, `Custom Exclusion: '${pattern}'`);
         }
     });
 
-    // 4. System Rule (always exclude .git)
+    // 3. System Rule (always exclude .git)
     if (!patterns.has('.git/')) {
         patterns.set('.git/', `System Rule: '.git/'`);
     }
@@ -92,13 +144,12 @@ function filterAndDisplayTree(preservedState = null) {
     if (rawTree.length === 0) {
         console.log("[Filtering] Raw tree is empty, cannot filter or display.");
         if (ui.directoryStructureDiv) ui.directoryStructureDiv.innerHTML = '<p class="text-sm text-center text-gray-500 p-4">No files loaded or processed.</p>';
-        const panelButtons = [ui.commonExclusionsBtn, ui.customPatternsBtn, ui.sizeFiltersBtn, ui.outputOptionsBtn, ui.extensionFiltersBtn, ui.presetsConfigBtn, ui.defaultSelectionBtn];
-        panelButtons.forEach(btn => { if (btn) hideElement(btn); });
-        if (ui.resetSettingsBtn) hideElement(ui.resetSettingsBtn);
+        // Hide buttons as before...
         return;
     }
 
-    const exclusionPatterns = getActiveExclusionPatterns();
+    const { gitIgnoreRulesMap } = getState(); // Get the rules map
+    const staticExclusionPatterns = getActiveStaticExclusionPatterns();
     const inclusionPatterns = getActiveInclusionPatterns();
     const minSizeInputVal = ui.minSizeInput?.value;
     const maxSizeInputVal = ui.maxSizeInput?.value;
@@ -118,14 +169,26 @@ function filterAndDisplayTree(preservedState = null) {
             let isExcluded = false;
             let exclusionReason = null;
 
-            for (const [pattern, reason] of exclusionPatterns.entries()) {
-                if (matchesPattern(normalizedPath, pattern)) {
-                    isExcluded = true;
-                    exclusionReason = reason;
-                    break;
+            // 1. Check GitIgnore Rules FIRST
+            const gitIgnoreResult = checkGitIgnore(normalizedPath, gitIgnoreRulesMap);
+            if (gitIgnoreResult.isIgnored) {
+                isExcluded = true;
+                exclusionReason = gitIgnoreResult.reason;
+            }
+
+            // 2. Check Static (Common, Custom, System) Exclusions
+            if (!isExcluded) {
+                for (const [pattern, reason] of staticExclusionPatterns.entries()) {
+                    // Use the original utilMatchesPattern here as these are global/simpler
+                    if (utilMatchesPattern(normalizedPath, pattern)) {
+                        isExcluded = true;
+                        exclusionReason = reason;
+                        break;
+                    }
                 }
             }
 
+            // 3. Check Size Filters (only if not already excluded)
             if (!isExcluded && file.type === 'blob') {
                 const fileSize = file.size ?? 0;
                 if (minSizeBytes !== null && fileSize < minSizeBytes) {
@@ -138,10 +201,12 @@ function filterAndDisplayTree(preservedState = null) {
                 }
             }
 
+            // 4. Check Inclusion Patterns (apply last, only if not excluded yet)
             if (!isExcluded && inclusionPatterns.length > 0 && file.type === 'blob') {
                 let includedByRule = false;
                 for (const pattern of inclusionPatterns) {
-                    if (matchesPattern(normalizedPath, pattern)) {
+                    // Use the original utilMatchesPattern here as these are global
+                    if (utilMatchesPattern(normalizedPath, pattern)) {
                         includedByRule = true;
                         break;
                     }

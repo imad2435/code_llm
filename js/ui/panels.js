@@ -181,7 +181,7 @@ export function getCurrentlyOpenPanelId() {
 function renderGitIgnoreRules() {
     const container = ui.gitIgnoreExclusionsContainer;
     const listDiv = document.getElementById('gitIgnorePatternsList');
-    const patterns = getState().gitIgnorePatterns || [];
+    const rulesMap = getState().gitIgnoreRulesMap || new Map();
 
     if (!container || !listDiv) {
         console.warn("GitIgnore container or list element not found for rendering.");
@@ -190,21 +190,35 @@ function renderGitIgnoreRules() {
 
     listDiv.innerHTML = '';
 
-    if (patterns.length > 0) {
+    if (rulesMap.size > 0) {
         container.classList.remove('hidden');
-        patterns.forEach(pattern => {
-            const itemDiv = document.createElement('div');
-            // Using pattern-pill class for similar styling, but no 'include'/'exclude' or button
-            itemDiv.className = `pattern-pill bg-gray-700 border-gray-600 text-gray-300`;
 
-            const patternCode = document.createElement('code');
-            patternCode.textContent = pattern;
-            patternCode.className = 'font-mono text-xs';
-            itemDiv.appendChild(patternCode);
+        const sortedDirs = Array.from(rulesMap.keys()).sort((a, b) => {
+            if (a === '') return -1;
+            if (b === '') return 1;
+            return a.localeCompare(b);
+        });
 
-            itemDiv.title = `From .gitignore: ${pattern}`;
+        sortedDirs.forEach(dirPath => {
+            const patterns = rulesMap.get(dirPath) || [];
+            if (patterns.length > 0) {
+                const heading = document.createElement('h5');
+                heading.className = "text-xs font-semibold text-gray-400 mt-3 mb-1.5";
+                const dirDisplay = dirPath === '' ? '<root>' : `/${dirPath}`;
+                heading.textContent = `Rules from ${dirDisplay}/.gitignore`;
+                listDiv.appendChild(heading);
 
-            listDiv.appendChild(itemDiv);
+                patterns.forEach(pattern => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = `pattern-pill bg-gray-700 border-gray-600 text-gray-300`;
+                    const patternCode = document.createElement('code');
+                    patternCode.textContent = pattern;
+                    patternCode.className = 'font-mono text-xs';
+                    itemDiv.appendChild(patternCode);
+                    itemDiv.title = `From ${dirDisplay}/.gitignore: ${pattern}`;
+                    listDiv.appendChild(itemDiv);
+                });
+            }
         });
     } else {
         container.classList.add('hidden');

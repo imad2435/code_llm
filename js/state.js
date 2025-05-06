@@ -17,7 +17,7 @@ let activePromptTemplateId = '';
 let promptTemplateVariables = {};
 let defaultEditorFontSize = 13;
 let previousPaneSizes = null;
-let gitIgnorePatterns = [];
+let gitIgnoreRulesMap = new Map();
 
 const BOOKMARKS_STORAGE_KEY = 'CodeLLM_bookmarkedPaths_v1';
 let bookmarkedPaths = new Set();
@@ -63,7 +63,7 @@ export function getState() {
         currentRawTree,
         customExclusionPatterns,
         customIncludePatterns,
-        gitIgnorePatterns,
+        gitIgnoreRulesMap,
         showExcludedFiles,
         monacoEditorInstance,
         isVisualizerVisible,
@@ -81,7 +81,7 @@ export function getState() {
 }
 
 export function setState(newState) {
-    if (newState.gitIgnorePatterns !== undefined) gitIgnorePatterns = newState.gitIgnorePatterns;
+    if (newState.gitIgnoreRulesMap !== undefined) gitIgnoreRulesMap = newState.gitIgnoreRulesMap;
     if (newState.pathZipMap !== undefined) pathZipMap = newState.pathZipMap;
     if (newState.currentObjectUrls !== undefined) currentObjectUrls = newState.currentObjectUrls;
     if (newState.droppedFileObjects !== undefined) droppedFileObjects = newState.droppedFileObjects;
