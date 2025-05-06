@@ -63,6 +63,10 @@
     padding-top: 0.75rem;
 }
 
+#panelCommonExclusions {
+    width: clamp(550px, 28vw, 840px);
+}
+
 .config-panel-close-btn {
     background: none;
     border: none;
