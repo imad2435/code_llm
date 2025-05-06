@@ -3,6 +3,7 @@
 import * as ui from '../uiElements.js';
 import { playSound } from '../core/audioManager.js';
 import { initializeResizableConfigPanels } from './resizableConfigPanels.js';
+import { getState } from '../state.js';
 
 let currentlyOpenPanelId = null;
 let justOpenedPanelViaPalette = false;
@@ -94,8 +95,8 @@ export function openPanel(panelId, openedViaPalette = false) {
     }
 
     if (currentlyOpenPanelId && currentlyOpenPanelId !== panelId) {
-        console.log(`openPanel: Closing currently open panel: ${currentlyOpenPanelId}`);
-        closePanel(currentlyOpenPanelId);
+        console.log(`openPanel: Closing currently open panel: ${currentlyOpenPanelId} (without sound)`);
+        closePanel(currentlyOpenPanelId, false); // Don't play close sound when switching
     }
 
     const panel = document.getElementById(panelId);
@@ -112,6 +113,12 @@ export function openPanel(panelId, openedViaPalette = false) {
             justOpenedPanelViaPalette = true;
             setTimeout(() => { justOpenedPanelViaPalette = false; }, 50);
         }
+
+        // --- .gitignore Rendering Logic ---
+        if (panelId === 'panelCommonExclusions') {
+            renderGitIgnoreRules();
+        }
+        // --- End .gitignore Rendering Logic ---
 
         const triggerBtnId = Object.keys(panelButtonMap).find(key => panelButtonMap[key] === panelId);
         const triggerBtn = triggerBtnId ? document.getElementById(triggerBtnId) : null;
@@ -140,12 +147,14 @@ export function openPanel(panelId, openedViaPalette = false) {
     }
 }
 
-export function closePanel(panelId) {
+export function closePanel(panelId, playSoundEffect = true) {
     if (!panelId) return;
     const panel = document.getElementById(panelId);
     if (panel) {
         panel.classList.remove('visible');
-        playSound('panel_slide_out');
+        if (playSoundEffect) {
+            playSound('panel_slide_out');
+        }
         const triggerBtnId = Object.keys(panelButtonMap).find(key => panelButtonMap[key] === panelId);
         const triggerBtn = triggerBtnId ? document.getElementById(triggerBtnId) : null;
         if (triggerBtn) {
@@ -167,4 +176,69 @@ export function closeCurrentlyOpenPanel() {
 
 export function getCurrentlyOpenPanelId() {
     return currentlyOpenPanelId;
+}
+
+function renderGitIgnoreRules() {
+    const sectionContainer = ui.gitIgnoreExclusionsContainer; // The whole section
+    const displayArea = ui.gitIgnoreRulesDisplayArea; // The area to put cards in
+    const rulesMap = getState().gitIgnoreRulesMap || new Map();
+
+    if (!sectionContainer || !displayArea) {
+        console.warn("GitIgnore container or display area element not found.");
+        return;
+    }
+
+    displayArea.innerHTML = ''; // Clear previous cards
+
+    if (rulesMap.size > 0) {
+        sectionContainer.classList.remove('hidden');
+
+        const sortedDirs = Array.from(rulesMap.keys()).sort((a, b) => {
+            if (a === '') return -1; // Root first
+            if (b === '') return 1;
+            return a.localeCompare(b); // Then alphabetical
+        });
+
+        sortedDirs.forEach(dirPath => {
+            const patterns = rulesMap.get(dirPath) || [];
+            if (patterns.length > 0) {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'gitignore-rules-card';
+
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'gitignore-card-header';
+
+                const pathSpan = document.createElement('span');
+                pathSpan.className = 'path';
+                const displayPath = dirPath === '' ? '/' : `/${dirPath}/`;
+                pathSpan.textContent = `${displayPath}.gitignore`;
+                headerDiv.appendChild(pathSpan);
+
+                const countSpan = document.createElement('span');
+                countSpan.className = 'count';
+                countSpan.textContent = `${patterns.length} rule${patterns.length === 1 ? '' : 's'}`;
+                headerDiv.appendChild(countSpan);
+
+                cardDiv.appendChild(headerDiv);
+
+                const ruleListDiv = document.createElement('div');
+                ruleListDiv.className = 'gitignore-rule-list';
+
+                patterns.forEach(pattern => {
+                    const ruleItem = document.createElement('div');
+                    ruleItem.className = 'gitignore-rule-item';
+                    const ruleCode = document.createElement('code');
+                    ruleCode.textContent = pattern;
+                    ruleItem.appendChild(ruleCode);
+                    ruleItem.title = pattern; // Tooltip shows full pattern
+                    ruleListDiv.appendChild(ruleItem);
+                });
+
+                cardDiv.appendChild(ruleListDiv);
+                displayArea.appendChild(cardDiv);
+            }
+        });
+    } else {
+        sectionContainer.classList.add('hidden');
+    }
 }

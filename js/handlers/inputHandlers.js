@@ -12,6 +12,18 @@ import { readFileAsText } from '../core/fileProcessing.js';
 import { playSound } from '../core/audioManager.js';
 
 /**
+ * Parses the content of a .gitignore file.
+ * @param {string} content - The raw content of the .gitignore file.
+ * @returns {string[]} An array of cleaned patterns.
+ */
+function parseGitIgnore(content) {
+    if (!content) return [];
+    return content.split('\n')
+        .map(line => line.trim())
+        .filter(line => line && !line.startsWith('#'));
+}
+
+/**
  * Common setup when files (directory or zip) are selected.
  * Shows loading, resets UI elements, and cleans up previous data.
  */
@@ -23,7 +35,7 @@ function onFilesSelected() {
     cleanupDroppedFileObjects();
     if (ui.directoryPicker) ui.directoryPicker.value = '';
     if (ui.zipPicker) ui.zipPicker.value = '';
-    setState({ pathZipMap: {} });
+    setState({ pathZipMap: {}, gitIgnoreRulesMap: new Map() }); // Reset gitignore rules map
 }
 
 /**
@@ -45,12 +57,18 @@ export async function handleDirectorySelection(event) {
         return;
     }
 
-    playSound('drop_success', 0.8); // Play sound on successful selection
+    playSound('drop_success', 0.8);
     const filesArray = [];
+    const potentialGitIgnores = []; // Store potential .gitignore files
     console.log("[InputHandler] Converting FileList to standard Array...");
     try {
         for (let i = 0; i < initialFileCount; i++) {
-            filesArray.push(fileList[i]);
+            const file = fileList[i];
+            filesArray.push(file);
+            // Check if it could be a .gitignore based on path
+            if (file.webkitRelativePath?.endsWith('/.gitignore') || file.name === '.gitignore') {
+                potentialGitIgnores.push(file);
+            }
         }
         console.log(`[InputHandler] Converted to filesArray with length: ${filesArray.length}`);
     } catch (e) {
@@ -65,8 +83,28 @@ export async function handleDirectorySelection(event) {
 
     let rawTree = [];
     const fileMap = new Map();
+    const gitIgnoreRulesMap = new Map();
 
     try {
+        // Process potential .gitignore files first
+        updateLoadingMessage("Scanning for .gitignore files...");
+        for (const gitIgnoreFile of potentialGitIgnores) {
+            const normalizedPath = (gitIgnoreFile.webkitRelativePath || gitIgnoreFile.name).replace(/\\/g, '/');
+            const dirPath = normalizedPath.substring(0, normalizedPath.lastIndexOf('/')); // Get directory path
+            console.log(`[InputHandler] Found potential .gitignore in '${dirPath || '<root>'}': ${gitIgnoreFile.name}`);
+            try {
+                const gitIgnoreContent = await readFileAsText(gitIgnoreFile);
+                const patterns = parseGitIgnore(gitIgnoreContent);
+                if (patterns.length > 0) {
+                    gitIgnoreRulesMap.set(dirPath, patterns);
+                    console.log(`[InputHandler] Parsed ${patterns.length} patterns from ${normalizedPath}`);
+                }
+            } catch (gitIgnoreError) {
+                console.error(`Error reading .gitignore file at ${normalizedPath}:`, gitIgnoreError);
+            }
+        }
+        setState({ gitIgnoreRulesMap: gitIgnoreRulesMap });
+
         updateLoadingMessage("Scanning directory files...");
         await new Promise(resolve => setTimeout(resolve, 50));
 
@@ -75,7 +113,10 @@ export async function handleDirectorySelection(event) {
             if (file.size === 0 && file.type === "") {
                 continue;
             }
-            const relativePath = file.webkitRelativePath;
+            // Skip the .gitignore files themselves from the tree structure
+            const relativePath = file.webkitRelativePath || file.name;
+            if (relativePath?.endsWith('/.gitignore') || file.name === '.gitignore') continue;
+
             if (!relativePath) {
                 console.warn(`[InputHandler] Skipping file with no relative path: ${file.name}`);
                 continue;
@@ -101,7 +142,7 @@ export async function handleDirectorySelection(event) {
             return;
         }
 
-        setState({ currentRawTree: rawTree });
+        setState({ currentRawTree: rawTree }); // Update raw tree state
         const removedBookmarks = cleanStaleBookmarks();
         console.log("[InputHandler] State updated with rawTree. Current state items:", getState().currentRawTree.length);
 
@@ -135,22 +176,28 @@ export async function handleZipSelection(file) {
         return;
     }
 
-    playSound('drop_success', 0.8); // Play sound on successful selection
+    playSound('drop_success', 0.8);
     onFilesSelected();
 
     try {
         updateLoadingMessage("Extracting zip archive...");
         await new Promise(resolve => setTimeout(resolve, 50));
 
-        const { tree, pathZipMap: extractedPathZipMap } = await extractZipContents(file, updateLoadingMessage);
+        // extractZipContents now returns the rules map
+        const { tree, pathZipMap: extractedPathZipMap, gitIgnoreRulesMap: parsedGitIgnoreRulesMap } = await extractZipContents(file, updateLoadingMessage);
 
         if (!tree || tree.length === 0) {
             throw new Error("Zip file appears to be empty or contains no valid file entries.");
         }
 
-        setState({ pathZipMap: extractedPathZipMap, currentRawTree: tree });
+        setState({
+            pathZipMap: extractedPathZipMap,
+            currentRawTree: tree,
+            gitIgnoreRulesMap: parsedGitIgnoreRulesMap || new Map() // Store parsed patterns map
+        });
         cleanStaleBookmarks();
         console.log("[InputHandler] State updated from Zip. Current state items:", getState().currentRawTree.length);
+        console.log(`[InputHandler] Found ${getState().gitIgnoreRulesMap.size} .gitignore files in Zip.`);
 
         updateLoadingMessage("Applying filters and building tree...");
         await new Promise(resolve => setTimeout(resolve, 50));
@@ -186,17 +233,12 @@ function createParticleEffect() {
         const particle = document.createElement('div');
         particle.className = 'particle';
 
-
         const startX = Math.random() * portalRect.width;
         const startY = Math.random() * portalRect.height;
         particle.style.left = `${startX}px`;
         particle.style.top = `${startY}px`;
 
-
         particle.style.animationDelay = `${Math.random() * 0.4}s`;
-        // Optional: slightly randomize duration too
-        // particle.style.animationDuration = `${0.7 + Math.random() * 0.3}s`;
-
         container.appendChild(particle);
     }
 
@@ -361,20 +403,23 @@ async function handleDrop(e) {
 
 /**
  * Handles processing a dropped directory entry.
- * Reads the directory structure recursively.
+ * Reads the directory structure recursively, looking for .gitignore files.
  * @param {FileSystemDirectoryEntry} directoryEntry - The dropped directory entry.
  */
 async function handleDroppedDirectory(directoryEntry) {
-    playSound('drop_success', 0.8); // Play sound on successful directory drop
+    playSound('drop_success', 0.8);
     onFilesSelected();
 
     let rawTree = [];
+    const gitIgnoreRulesMap = new Map();
+
     try {
         updateLoadingMessage("Scanning dropped folder...");
         await new Promise(resolve => setTimeout(resolve, 50));
 
         console.log(`[InputHandler] Reading directory: ${directoryEntry.name}`);
-        await readDirectoryEntriesRecursive(directoryEntry, '', rawTree, updateLoadingMessage);
+        // Read recursively and populate gitIgnoreRulesMap directly
+        await readDirectoryEntriesRecursive(directoryEntry, '', rawTree, gitIgnoreRulesMap, updateLoadingMessage);
 
         if (rawTree.length === 0) {
             console.warn("[InputHandler] Dropped folder processing resulted in an empty rawTree.");
@@ -382,9 +427,13 @@ async function handleDroppedDirectory(directoryEntry) {
         }
         console.log(`[InputHandler] Dropped directory processed. Raw tree items: ${rawTree.length}`);
 
-        setState({ currentRawTree: rawTree });
+        setState({
+            currentRawTree: rawTree,
+            gitIgnoreRulesMap: gitIgnoreRulesMap // Store parsed patterns map
+        });
         cleanStaleBookmarks();
         console.log("[InputHandler] State updated from Drop. Current state items:", getState().currentRawTree.length);
+        console.log(`[InputHandler] Found ${getState().gitIgnoreRulesMap.size} .gitignore files in Drop.`);
 
         updateLoadingMessage("Applying filters and building tree...");
         await new Promise(resolve => setTimeout(resolve, 50));
@@ -403,17 +452,37 @@ async function handleDroppedDirectory(directoryEntry) {
 
 /**
  * Recursively reads entries from a directory using the FileSystem API.
+ * Also searches for and parses a root .gitignore file.
  * @param {FileSystemDirectoryEntry} directoryEntry - The directory entry to read.
  * @param {string} currentPath - The path accumulated so far.
  * @param {Array} tree - The array to push file/folder objects into.
+ * @param {Map<string, string[]>} rulesMap - Map to populate with gitignore rules.
  * @param {Function} updateLoadingCallback - Function to update loading messages.
  */
-async function readDirectoryEntriesRecursive(directoryEntry, currentPath, tree, updateLoadingCallback) {
+async function readDirectoryEntriesRecursive(directoryEntry, currentPath, tree, rulesMap, updateLoadingCallback) {
     return new Promise(async (resolve, reject) => {
         const directoryReader = directoryEntry.createReader();
         let allEntries = [];
         let attempts = 0;
         const MAX_ATTEMPTS = 1000;
+
+        // Check for .gitignore at the current level
+        try {
+            const gitignoreEntry = await new Promise((res, rej) => directoryEntry.getFile('.gitignore', {}, res, rej));
+            if (gitignoreEntry) {
+                const file = await new Promise((res, rej) => gitignoreEntry.file(res, rej));
+                const content = await readFileAsText(file);
+                const patterns = parseGitIgnore(content);
+                if (patterns.length > 0) {
+                    rulesMap.set(currentPath || '', patterns); // Use empty string for root
+                    console.log(`[InputHandler] Parsed ${patterns.length} patterns from ${currentPath || '<root>'}/.gitignore (Drop)`);
+                }
+            }
+        } catch (e) {
+            if (e.name !== 'NotFoundError') {
+                console.warn(`Error checking for .gitignore in ${currentPath || '<root>'}:`, e);
+            }
+        }
 
         const readBatch = () => {
             attempts++;
@@ -433,14 +502,18 @@ async function readDirectoryEntriesRecursive(directoryEntry, currentPath, tree, 
                         });
 
                         for (const entry of allEntries) {
+                            // Skip .gitignore file itself from tree
+                            if (entry.name === '.gitignore') continue;
+
                             if (entry.isFile) {
                                 await processDroppedFileEntry(entry, currentPath, tree);
                             } else if (entry.isDirectory) {
                                 if (entry.name === '.' || entry.name === '..') continue;
-                                await readDirectoryEntriesRecursive(entry, `${currentPath}${entry.name}/`, tree, updateLoadingCallback);
+                                // Recurse, passing the same rulesMap
+                                await readDirectoryEntriesRecursive(entry, `${currentPath}${entry.name}/`, tree, rulesMap, updateLoadingCallback);
                             }
                         }
-                        resolve();
+                        resolve(); // Resolve when this directory is done
                     } catch (error) {
                         console.error(`[InputHandler] Error processing entries for ${directoryEntry.fullPath}:`, error);
                         reject(error);
@@ -457,6 +530,7 @@ async function readDirectoryEntriesRecursive(directoryEntry, currentPath, tree, 
         readBatch();
     });
 }
+
 
 /**
  * Processes a single dropped file entry to get its File object and add it to the tree.
