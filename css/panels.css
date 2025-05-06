@@ -219,3 +219,9 @@
 #panelPromptStudio {
     width: clamp(1200px, 40vw, 1800px);
 }
+
+#gitIgnoreExclusionsContainer {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-primary);
+}

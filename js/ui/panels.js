@@ -3,6 +3,7 @@
 import * as ui from '../uiElements.js';
 import { playSound } from '../core/audioManager.js';
 import { initializeResizableConfigPanels } from './resizableConfigPanels.js';
+import { getState } from '../state.js';
 
 let currentlyOpenPanelId = null;
 let justOpenedPanelViaPalette = false;
@@ -95,7 +96,7 @@ export function openPanel(panelId, openedViaPalette = false) {
 
     if (currentlyOpenPanelId && currentlyOpenPanelId !== panelId) {
         console.log(`openPanel: Closing currently open panel: ${currentlyOpenPanelId} (without sound)`);
-        closePanel(currentlyOpenPanelId, false);
+        closePanel(currentlyOpenPanelId, false); // Don't play close sound when switching
     }
 
     const panel = document.getElementById(panelId);
@@ -112,6 +113,12 @@ export function openPanel(panelId, openedViaPalette = false) {
             justOpenedPanelViaPalette = true;
             setTimeout(() => { justOpenedPanelViaPalette = false; }, 50);
         }
+
+        // --- .gitignore Rendering Logic ---
+        if (panelId === 'panelCommonExclusions') {
+            renderGitIgnoreRules();
+        }
+        // --- End .gitignore Rendering Logic ---
 
         const triggerBtnId = Object.keys(panelButtonMap).find(key => panelButtonMap[key] === panelId);
         const triggerBtn = triggerBtnId ? document.getElementById(triggerBtnId) : null;
@@ -169,4 +176,37 @@ export function closeCurrentlyOpenPanel() {
 
 export function getCurrentlyOpenPanelId() {
     return currentlyOpenPanelId;
+}
+
+function renderGitIgnoreRules() {
+    const container = ui.gitIgnoreExclusionsContainer;
+    const listDiv = document.getElementById('gitIgnorePatternsList');
+    const patterns = getState().gitIgnorePatterns || [];
+
+    if (!container || !listDiv) {
+        console.warn("GitIgnore container or list element not found for rendering.");
+        return;
+    }
+
+    listDiv.innerHTML = '';
+
+    if (patterns.length > 0) {
+        container.classList.remove('hidden');
+        patterns.forEach(pattern => {
+            const itemDiv = document.createElement('div');
+            // Using pattern-pill class for similar styling, but no 'include'/'exclude' or button
+            itemDiv.className = `pattern-pill bg-gray-700 border-gray-600 text-gray-300`;
+
+            const patternCode = document.createElement('code');
+            patternCode.textContent = pattern;
+            patternCode.className = 'font-mono text-xs';
+            itemDiv.appendChild(patternCode);
+
+            itemDiv.title = `From .gitignore: ${pattern}`;
+
+            listDiv.appendChild(itemDiv);
+        });
+    } else {
+        container.classList.add('hidden');
+    }
 }

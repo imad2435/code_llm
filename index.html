@@ -321,92 +321,118 @@
                     class="config-panel-close-btn" data-panel-id="panelCommonExclusions"
                     aria-label="Close Common Exclusions Panel"><i data-lucide="x"></i></button></div>
             <div class="config-panel-content">
-                <p class="text-xs text-gray-400 mb-4">Click cards to toggle exclusion of common non-source directories.
-                </p>
-                <div class="exclusion-grid">
-                    <div class="exclusion-card" data-target="commonExcludeIdea" role="checkbox" aria-checked="false"
-                        tabindex="0" aria-labelledby="pattern-text-idea"><input id="commonExcludeIdea" type="checkbox"
-                            data-pattern=".idea/" class="common-exclusion-checkbox hidden"><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text" id="pattern-text-idea">.idea/</code><i
-                            class="feature-icon" data-lucide="settings-2"></i></div>
-                    <div class="exclusion-card" data-target="commonExcludeVscode" role="checkbox" aria-checked="false"
-                        tabindex="0" aria-labelledby="pattern-text-vscode"><input id="commonExcludeVscode"
-                            type="checkbox" data-pattern=".vscode/" class="common-exclusion-checkbox hidden"><i
-                            class="state-icon" data-lucide="square"></i><code class="pattern-text"
-                            id="pattern-text-vscode">.vscode/</code><i class="feature-icon" data-lucide="code"></i>
+                <div class="config-section mb-4">
+                    <h4>Common Toggles</h4>
+                    <p class="text-xs text-gray-400 mb-3">Click cards to toggle exclusion of common non-source
+                        directories.</p>
+                    <div class="exclusion-grid">
+                        <div class="exclusion-card" data-target="commonExcludeIdea" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="pattern-text-idea"><input id="commonExcludeIdea"
+                                type="checkbox" data-pattern=".idea/" class="common-exclusion-checkbox hidden"><i
+                                class="state-icon" data-lucide="square"></i><code class="pattern-text"
+                                id="pattern-text-idea">.idea/</code><i class="feature-icon"
+                                data-lucide="settings-2"></i></div>
+                        <div class="exclusion-card" data-target="commonExcludeVscode" role="checkbox"
+                            aria-checked="false" tabindex="0" aria-labelledby="pattern-text-vscode"><input
+                                id="commonExcludeVscode" type="checkbox" data-pattern=".vscode/"
+                                class="common-exclusion-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><code class="pattern-text"
+                                id="pattern-text-vscode">.vscode/</code><i class="feature-icon" data-lucide="code"></i>
+                        </div>
+                        <div class="exclusion-card" data-target="commonExcludeNodeModules" role="checkbox"
+                            aria-checked="false" tabindex="0" aria-labelledby="pattern-text-node_modules"><input
+                                id="commonExcludeNodeModules" type="checkbox" data-pattern="node_modules/"
+                                class="common-exclusion-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><code class="pattern-text"
+                                id="pattern-text-node_modules">node_modules/</code><i class="feature-icon"
+                                data-lucide="package"></i></div>
+                        <div class="exclusion-card" data-target="commonExcludeVendor" role="checkbox"
+                            aria-checked="false" tabindex="0" aria-labelledby="pattern-text-vendor"><input
+                                id="commonExcludeVendor" type="checkbox" data-pattern="vendor/"
+                                class="common-exclusion-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><code class="pattern-text"
+                                id="pattern-text-vendor">vendor/</code><i class="feature-icon"
+                                data-lucide="library"></i></div>
+                        <div class="exclusion-card" data-target="commonExcludePycache" role="checkbox"
+                            aria-checked="false" tabindex="0" aria-labelledby="pattern-text-pycache"><input
+                                id="commonExcludePycache" type="checkbox" data-pattern="__pycache__/"
+                                class="common-exclusion-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><code class="pattern-text"
+                                id="pattern-text-pycache">__pycache__/</code><i class="feature-icon"
+                                data-lucide="archive"></i></div>
+                        <div class="exclusion-card" data-target="commonExcludeTarget" role="checkbox"
+                            aria-checked="false" tabindex="0" aria-labelledby="pattern-text-target"><input
+                                id="commonExcludeTarget" type="checkbox" data-pattern="target/"
+                                class="common-exclusion-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><code class="pattern-text"
+                                id="pattern-text-target">target/</code><i class="feature-icon"
+                                data-lucide="folder-output"></i></div>
+                        <div class="exclusion-card" data-target="commonExcludeBuild" role="checkbox"
+                            aria-checked="false" tabindex="0" aria-labelledby="pattern-text-build"><input
+                                id="commonExcludeBuild" type="checkbox" data-pattern="build/"
+                                class="common-exclusion-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><code class="pattern-text"
+                                id="pattern-text-build">build/</code><i class="feature-icon"
+                                data-lucide="folder-cog"></i></div>
+                        <div class="exclusion-card" data-target="commonExcludeDist" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="pattern-text-dist"><input id="commonExcludeDist"
+                                type="checkbox" data-pattern="dist/" class="common-exclusion-checkbox hidden"><i
+                                class="state-icon" data-lucide="square"></i><code class="pattern-text"
+                                id="pattern-text-dist">dist/</code><i class="feature-icon"
+                                data-lucide="folder-symlink"></i></div>
+                        <div class="exclusion-card" data-target="commonExcludeVenv" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="pattern-text-venv"><input id="commonExcludeVenv"
+                                type="checkbox" data-pattern=".venv/" class="common-exclusion-checkbox hidden"><i
+                                class="state-icon" data-lucide="square"></i><code class="pattern-text"
+                                id="pattern-text-venv">Python Env</code><i class="feature-icon" data-lucide="box"></i>
+                        </div>
+                        <div class="exclusion-card" data-target="commonExcludeGit" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="pattern-text-git"><input id="commonExcludeGit" type="checkbox"
+                                data-pattern=".git/" class="common-exclusion-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><code class="pattern-text" id="pattern-text-git">.git/</code><i
+                                class="feature-icon" data-lucide="git-branch-plus"></i></div>
+                        <div class="exclusion-card" data-target="commonExcludeCoverage" role="checkbox"
+                            aria-checked="false" tabindex="0" aria-labelledby="pattern-text-coverage"><input
+                                id="commonExcludeCoverage" type="checkbox" data-pattern="coverage/"
+                                class="common-exclusion-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><code class="pattern-text"
+                                id="pattern-text-coverage">coverage/</code><i class="feature-icon"
+                                data-lucide="target"></i></div>
+                        <div class="exclusion-card" data-target="commonExcludeLogs" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="pattern-text-logs"><input id="commonExcludeLogs"
+                                type="checkbox" data-pattern="logs/" class="common-exclusion-checkbox hidden"><i
+                                class="state-icon" data-lucide="square"></i><code class="pattern-text"
+                                id="pattern-text-logs">logs/</code><i class="feature-icon" data-lucide="file-text"></i>
+                        </div>
+                        <div class="exclusion-card" data-target="commonExcludeTmp" role="checkbox" aria-checked="false"
+                            tabindex="0" aria-labelledby="pattern-text-tmp"><input id="commonExcludeTmp" type="checkbox"
+                                data-pattern="tmp/" class="common-exclusion-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><code class="pattern-text" id="pattern-text-tmp">tmp/</code><i
+                                class="feature-icon" data-lucide="trash-2"></i></div>
+                        <div class="exclusion-card" data-target="commonExcludeDSStore" role="checkbox"
+                            aria-checked="false" tabindex="0" aria-labelledby="pattern-text-dsstore"><input
+                                id="commonExcludeDSStore" type="checkbox" data-pattern=".DS_Store"
+                                class="common-exclusion-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><code class="pattern-text"
+                                id="pattern-text-dsstore">.DS_Store</code><i class="feature-icon"
+                                data-lucide="apple"></i></div>
+                        <div class="exclusion-card" data-target="commonExcludeThumbsDB" role="checkbox"
+                            aria-checked="false" tabindex="0" aria-labelledby="pattern-text-thumbsdb"><input
+                                id="commonExcludeThumbsDB" type="checkbox" data-pattern="Thumbs.db"
+                                class="common-exclusion-checkbox hidden"><i class="state-icon"
+                                data-lucide="square"></i><code class="pattern-text"
+                                id="pattern-text-thumbsdb">Thumbs.db</code><i class="feature-icon"
+                                data-lucide="image"></i></div>
                     </div>
-                    <div class="exclusion-card" data-target="commonExcludeNodeModules" role="checkbox"
-                        aria-checked="false" tabindex="0" aria-labelledby="pattern-text-node_modules"><input
-                            id="commonExcludeNodeModules" type="checkbox" data-pattern="node_modules/"
-                            class="common-exclusion-checkbox hidden"><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text"
-                            id="pattern-text-node_modules">node_modules/</code><i class="feature-icon"
-                            data-lucide="package"></i></div>
-                    <div class="exclusion-card" data-target="commonExcludeVendor" role="checkbox" aria-checked="false"
-                        tabindex="0" aria-labelledby="pattern-text-vendor"><input id="commonExcludeVendor"
-                            type="checkbox" data-pattern="vendor/" class="common-exclusion-checkbox hidden"><i
-                            class="state-icon" data-lucide="square"></i><code class="pattern-text"
-                            id="pattern-text-vendor">vendor/</code><i class="feature-icon" data-lucide="library"></i>
-                    </div>
-                    <div class="exclusion-card" data-target="commonExcludePycache" role="checkbox" aria-checked="false"
-                        tabindex="0" aria-labelledby="pattern-text-pycache"><input id="commonExcludePycache"
-                            type="checkbox" data-pattern="__pycache__/" class="common-exclusion-checkbox hidden"><i
-                            class="state-icon" data-lucide="square"></i><code class="pattern-text"
-                            id="pattern-text-pycache">__pycache__/</code><i class="feature-icon"
-                            data-lucide="archive"></i></div>
-                    <div class="exclusion-card" data-target="commonExcludeTarget" role="checkbox" aria-checked="false"
-                        tabindex="0" aria-labelledby="pattern-text-target"><input id="commonExcludeTarget"
-                            type="checkbox" data-pattern="target/" class="common-exclusion-checkbox hidden"><i
-                            class="state-icon" data-lucide="square"></i><code class="pattern-text"
-                            id="pattern-text-target">target/</code><i class="feature-icon"
-                            data-lucide="folder-output"></i></div>
-                    <div class="exclusion-card" data-target="commonExcludeBuild" role="checkbox" aria-checked="false"
-                        tabindex="0" aria-labelledby="pattern-text-build"><input id="commonExcludeBuild" type="checkbox"
-                            data-pattern="build/" class="common-exclusion-checkbox hidden"><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text" id="pattern-text-build">build/</code><i
-                            class="feature-icon" data-lucide="folder-cog"></i></div>
-                    <div class="exclusion-card" data-target="commonExcludeDist" role="checkbox" aria-checked="false"
-                        tabindex="0" aria-labelledby="pattern-text-dist"><input id="commonExcludeDist" type="checkbox"
-                            data-pattern="dist/" class="common-exclusion-checkbox hidden"><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text" id="pattern-text-dist">dist/</code><i
-                            class="feature-icon" data-lucide="folder-symlink"></i></div>
-                    <div class="exclusion-card" data-target="commonExcludeVenv" role="checkbox" aria-checked="false"
-                        tabindex="0" aria-labelledby="pattern-text-venv"><input id="commonExcludeVenv" type="checkbox"
-                            data-pattern=".venv/" class="common-exclusion-checkbox hidden"><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text"
-                            id="pattern-text-venv">Python Env</code><i class="feature-icon" data-lucide="box"></i></div>
-                    <div class="exclusion-card" data-target="commonExcludeGit" role="checkbox" aria-checked="false"
-                        tabindex="0" aria-labelledby="pattern-text-git"><input id="commonExcludeGit" type="checkbox"
-                            data-pattern=".git/" class="common-exclusion-checkbox hidden"><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text" id="pattern-text-git">.git/</code><i
-                            class="feature-icon" data-lucide="git-branch-plus"></i></div>
-                    <div class="exclusion-card" data-target="commonExcludeCoverage" role="checkbox" aria-checked="false"
-                        tabindex="0" aria-labelledby="pattern-text-coverage"><input id="commonExcludeCoverage"
-                            type="checkbox" data-pattern="coverage/" class="common-exclusion-checkbox hidden"><i
-                            class="state-icon" data-lucide="square"></i><code class="pattern-text"
-                            id="pattern-text-coverage">coverage/</code><i class="feature-icon" data-lucide="target"></i>
-                    </div>
-                    <div class="exclusion-card" data-target="commonExcludeLogs" role="checkbox" aria-checked="false"
-                        tabindex="0" aria-labelledby="pattern-text-logs"><input id="commonExcludeLogs" type="checkbox"
-                            data-pattern="logs/" class="common-exclusion-checkbox hidden"><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text" id="pattern-text-logs">logs/</code><i
-                            class="feature-icon" data-lucide="file-text"></i></div>
-                    <div class="exclusion-card" data-target="commonExcludeTmp" role="checkbox" aria-checked="false"
-                        tabindex="0" aria-labelledby="pattern-text-tmp"><input id="commonExcludeTmp" type="checkbox"
-                            data-pattern="tmp/" class="common-exclusion-checkbox hidden"><i class="state-icon"
-                            data-lucide="square"></i><code class="pattern-text" id="pattern-text-tmp">tmp/</code><i
-                            class="feature-icon" data-lucide="trash-2"></i></div>
-                    <div class="exclusion-card" data-target="commonExcludeDSStore" role="checkbox" aria-checked="false"
-                        tabindex="0" aria-labelledby="pattern-text-dsstore"><input id="commonExcludeDSStore"
-                            type="checkbox" data-pattern=".DS_Store" class="common-exclusion-checkbox hidden"><i
-                            class="state-icon" data-lucide="square"></i><code class="pattern-text"
-                            id="pattern-text-dsstore">.DS_Store</code><i class="feature-icon" data-lucide="apple"></i>
-                    </div>
-                    <div class="exclusion-card" data-target="commonExcludeThumbsDB" role="checkbox" aria-checked="false"
-                        tabindex="0" aria-labelledby="pattern-text-thumbsdb"><input id="commonExcludeThumbsDB"
-                            type="checkbox" data-pattern="Thumbs.db" class="common-exclusion-checkbox hidden"><i
-                            class="state-icon" data-lucide="square"></i><code class="pattern-text"
-                            id="pattern-text-thumbsdb">Thumbs.db</code><i class="feature-icon" data-lucide="image"></i>
+                </div>
+                <!-- NEW SECTION FOR .gitignore RULES -->
+                <div id="gitIgnoreExclusionsContainer"
+                    class="config-section mt-4 pt-4 border-t border-[--border-primary] hidden">
+                    <h4>.gitignore Rules (Auto-applied)</h4>
+                    <p class="text-xs text-gray-400 mb-3">These patterns were found in your project's
+                        <code>.gitignore</code> file and are automatically excluded.</p>
+                    <div id="gitIgnorePatternsList" class="pattern-list" aria-live="polite">
+                        <!-- .gitignore patterns will be rendered here by JS -->
                     </div>
                 </div>
             </div>

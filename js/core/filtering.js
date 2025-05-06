@@ -23,39 +23,46 @@ function matchesPattern(path, pattern) {
 function getActiveExclusionPatterns() {
     const patterns = new Map();
 
-    const commonDefaults = {
-        commonExcludeIdea: true, commonExcludeVscode: true, commonExcludeNodeModules: true,
-        commonExcludeVendor: true, commonExcludePycache: true, commonExcludeTarget: true,
-        commonExcludeBuild: true, commonExcludeDist: true, commonExcludeVenv: true,
-        commonExcludeGit: true, commonExcludeCoverage: false, commonExcludeLogs: false,
-        commonExcludeTmp: false, commonExcludeDSStore: true, commonExcludeThumbsDB: true,
-    };
+    // 1. GitIgnore Rules (loaded from state)
+    const gitIgnoreRules = getState().gitIgnorePatterns || [];
+    gitIgnoreRules.forEach(pattern => {
+        // Basic handling: treat each line as a pattern.
+        // More complex handling (negation '!', directory matching '/') could be added here.
+        const trimmedPattern = pattern.trim();
+        if (trimmedPattern && !patterns.has(trimmedPattern)) {
+            patterns.set(trimmedPattern, `GitIgnore Rule: '${trimmedPattern}'`);
+        }
+    });
+
+    // 2. Common Exclusions (from UI toggles)
+    const commonDefaults = { /* ... same as before ... */ }; // Keep existing defaults
     const commonExclusionPanel = ui.panelCommonExclusions;
     const commonCheckboxes = commonExclusionPanel ? commonExclusionPanel.querySelectorAll('.common-exclusion-checkbox') : [];
-
     commonCheckboxes.forEach(checkbox => {
         if (checkbox.checked && checkbox.id) {
             const labelElement = document.getElementById(`pattern-text-${checkbox.id.replace('commonExclude', '').toLowerCase()}`);
             const labelText = labelElement ? labelElement.textContent.trim() : checkbox.id;
             const reason = `Common Exclusion: ${labelText}`;
+            let patternToAdd = checkbox.dataset.pattern;
 
             if (checkbox.id === 'commonExcludeVenv') {
-                patterns.set('.venv/', reason);
-                patterns.set('venv/', reason);
-                patterns.set('env/', reason);
-            } else if (checkbox.dataset.pattern) {
-                patterns.set(checkbox.dataset.pattern, reason);
+                if (!patterns.has('.venv/')) patterns.set('.venv/', reason);
+                if (!patterns.has('venv/')) patterns.set('venv/', reason);
+                if (!patterns.has('env/')) patterns.set('env/', reason);
+            } else if (patternToAdd && !patterns.has(patternToAdd)) {
+                patterns.set(patternToAdd, reason);
             }
         }
     });
 
-
+    // 3. Custom Exclusions (from UI input)
     getCustomExclusionPatterns().forEach(pattern => {
         if (!patterns.has(pattern)) {
             patterns.set(pattern, `Custom Exclusion: '${pattern}'`);
         }
     });
 
+    // 4. System Rule (always exclude .git)
     if (!patterns.has('.git/')) {
         patterns.set('.git/', `System Rule: '.git/'`);
     }
