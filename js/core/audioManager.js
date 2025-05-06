@@ -13,7 +13,7 @@ const SOUND_BASE_PATH = 'assets/sounds/';
 const soundManifest = [
     'click_subtle', 'click_confirm', 'toggle_on', 'toggle_off',
     'panel_slide_in', 'panel_slide_out', 'modal_open', 'modal_close',
-    'drag_enter', 'drop_success', 'generate_start', 'generate_success',
+    'drag_enter', 'drop_success', 'generate_start',
     'ui_error', 'command_execute', 'command_navigate', 'config_save',
     'config_load', 'config_delete', 'pattern_add', 'tree_expand',
     'tree_collapse', 'bookmark_add', 'bookmark_remove'
