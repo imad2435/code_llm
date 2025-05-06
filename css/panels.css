@@ -221,7 +221,63 @@
 }
 
 #gitIgnoreExclusionsContainer {
+    /* Styles for the overall section remain */
     margin-top: 1.5rem;
     padding-top: 1rem;
     border-top: 1px solid var(--border-primary);
+}
+
+.gitignore-rules-card {
+    background-color: rgba(0, 0, 0, 0.15);
+    border: 1px solid var(--border-secondary);
+    border-radius: 6px;
+    padding: 0.75rem;
+}
+
+.gitignore-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border-primary);
+}
+
+.gitignore-card-header .path {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.gitignore-card-header .count {
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+    background-color: rgba(255, 255, 255, 0.05);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+}
+
+.gitignore-rule-list {
+    max-height: 150px;
+    /* Limit height and make scrollable */
+    overflow-y: auto;
+    padding-right: 0.5rem;
+    /* Space for scrollbar */
+    margin: 0;
+    padding-left: 0.25rem;
+    list-style: none;
+}
+
+.gitignore-rule-item {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-primary);
+    padding: 0.15rem 0.25rem;
+    background-color: rgba(0, 0, 0, 0.1);
+    border-radius: 3px;
+    margin-bottom: 0.25rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

@@ -5,6 +5,25 @@ import * as ui from '../uiElements.js';
 
 export const changelogData = [
     {
+        version: "v1.6.1",
+        date: "2025-05-06",
+        changes: [
+            { category: "new", text: "Implemented hierarchical .gitignore processing: Rules from nested .gitignore files now correctly apply to their respective directories and override parent rules." },
+            { category: "new", text: "Added dedicated section in 'Common Exclusions' panel to display active rules parsed from all detected .gitignore files, grouped by source file path." },
+            { category: "new", text: "Introduced sound effects for various UI interactions (button clicks, toggles, panel/modal transitions, generation success/failure, etc.). Audio can be preloaded and managed via the new AudioManager." },
+            { category: "improvement", text: "Refined panel transition sounds: Eliminated redundant 'close' sound when switching directly between panels." },
+            { category: "improvement", text: "Increased default width of the 'Common Exclusions' panel for better visibility of multiple .gitignore sections." },
+            { category: "improvement", text: "Enhanced UI for displaying .gitignore rules with distinct cards per source file." },
+            { category: "fix", text: "Corrected .gitignore file handling in directory/zip loading to ensure all detected files are parsed and stored correctly in a Map." },
+            { category: "fix", text: "Fixed filtering logic to properly check file paths against hierarchical .gitignore rules relative to the rule file's location." },
+            { category: "fix", text: "Ensured .gitignore files themselves are not included in the file tree UI or final output." },
+            { category: "refactor", text: "Created AudioManager module (`js/core/audioManager.js`) to centralize sound effect loading and playback." },
+            { category: "refactor", text: "Integrated `playSound` calls across relevant UI modules and event handlers." },
+            { category: "note", text: "Added sound file manifest and updated build process/instructions to include `assets/sounds/` directory (User must provide sound files)." },
+            { category: "note", text: "Changed default expected audio format from `.wav` to `.mp3` in AudioManager." }
+        ]
+    },
+    {
         version: "v1.6.0",
         date: "2025-04-30",
         changes: [

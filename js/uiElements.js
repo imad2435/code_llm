@@ -115,6 +115,7 @@ export const customIncludeInput = document.getElementById('customIncludeInput');
 export const addCustomIncludeBtn = document.getElementById('addCustomIncludeBtn');
 export const customInclusionsListDiv = document.getElementById('customInclusionsList');
 export const gitIgnoreExclusionsContainer = document.getElementById('gitIgnoreExclusionsContainer');
+export const gitIgnoreRulesDisplayArea = document.getElementById('gitIgnoreRulesDisplayArea');
 
 // Size Filters Panel
 export const minSizeInput = document.getElementById('minSizeInput');

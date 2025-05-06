@@ -179,48 +179,66 @@ export function getCurrentlyOpenPanelId() {
 }
 
 function renderGitIgnoreRules() {
-    const container = ui.gitIgnoreExclusionsContainer;
-    const listDiv = document.getElementById('gitIgnorePatternsList');
+    const sectionContainer = ui.gitIgnoreExclusionsContainer; // The whole section
+    const displayArea = ui.gitIgnoreRulesDisplayArea; // The area to put cards in
     const rulesMap = getState().gitIgnoreRulesMap || new Map();
 
-    if (!container || !listDiv) {
-        console.warn("GitIgnore container or list element not found for rendering.");
+    if (!sectionContainer || !displayArea) {
+        console.warn("GitIgnore container or display area element not found.");
         return;
     }
 
-    listDiv.innerHTML = '';
+    displayArea.innerHTML = ''; // Clear previous cards
 
     if (rulesMap.size > 0) {
-        container.classList.remove('hidden');
+        sectionContainer.classList.remove('hidden');
 
         const sortedDirs = Array.from(rulesMap.keys()).sort((a, b) => {
-            if (a === '') return -1;
+            if (a === '') return -1; // Root first
             if (b === '') return 1;
-            return a.localeCompare(b);
+            return a.localeCompare(b); // Then alphabetical
         });
 
         sortedDirs.forEach(dirPath => {
             const patterns = rulesMap.get(dirPath) || [];
             if (patterns.length > 0) {
-                const heading = document.createElement('h5');
-                heading.className = "text-xs font-semibold text-gray-400 mt-3 mb-1.5";
-                const dirDisplay = dirPath === '' ? '<root>' : `/${dirPath}`;
-                heading.textContent = `Rules from ${dirDisplay}/.gitignore`;
-                listDiv.appendChild(heading);
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'gitignore-rules-card';
+
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'gitignore-card-header';
+
+                const pathSpan = document.createElement('span');
+                pathSpan.className = 'path';
+                const displayPath = dirPath === '' ? '/' : `/${dirPath}/`;
+                pathSpan.textContent = `${displayPath}.gitignore`;
+                headerDiv.appendChild(pathSpan);
+
+                const countSpan = document.createElement('span');
+                countSpan.className = 'count';
+                countSpan.textContent = `${patterns.length} rule${patterns.length === 1 ? '' : 's'}`;
+                headerDiv.appendChild(countSpan);
+
+                cardDiv.appendChild(headerDiv);
+
+                const ruleListDiv = document.createElement('div');
+                ruleListDiv.className = 'gitignore-rule-list';
 
                 patterns.forEach(pattern => {
-                    const itemDiv = document.createElement('div');
-                    itemDiv.className = `pattern-pill bg-gray-700 border-gray-600 text-gray-300`;
-                    const patternCode = document.createElement('code');
-                    patternCode.textContent = pattern;
-                    patternCode.className = 'font-mono text-xs';
-                    itemDiv.appendChild(patternCode);
-                    itemDiv.title = `From ${dirDisplay}/.gitignore: ${pattern}`;
-                    listDiv.appendChild(itemDiv);
+                    const ruleItem = document.createElement('div');
+                    ruleItem.className = 'gitignore-rule-item';
+                    const ruleCode = document.createElement('code');
+                    ruleCode.textContent = pattern;
+                    ruleItem.appendChild(ruleCode);
+                    ruleItem.title = pattern; // Tooltip shows full pattern
+                    ruleListDiv.appendChild(ruleItem);
                 });
+
+                cardDiv.appendChild(ruleListDiv);
+                displayArea.appendChild(cardDiv);
             }
         });
     } else {
-        container.classList.add('hidden');
+        sectionContainer.classList.add('hidden');
     }
 }
