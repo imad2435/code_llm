@@ -94,8 +94,8 @@ export function openPanel(panelId, openedViaPalette = false) {
     }
 
     if (currentlyOpenPanelId && currentlyOpenPanelId !== panelId) {
-        console.log(`openPanel: Closing currently open panel: ${currentlyOpenPanelId}`);
-        closePanel(currentlyOpenPanelId);
+        console.log(`openPanel: Closing currently open panel: ${currentlyOpenPanelId} (without sound)`);
+        closePanel(currentlyOpenPanelId, false);
     }
 
     const panel = document.getElementById(panelId);
@@ -140,12 +140,14 @@ export function openPanel(panelId, openedViaPalette = false) {
     }
 }
 
-export function closePanel(panelId) {
+export function closePanel(panelId, playSoundEffect = true) {
     if (!panelId) return;
     const panel = document.getElementById(panelId);
     if (panel) {
         panel.classList.remove('visible');
-        playSound('panel_slide_out');
+        if (playSoundEffect) {
+            playSound('panel_slide_out');
+        }
         const triggerBtnId = Object.keys(panelButtonMap).find(key => panelButtonMap[key] === panelId);
         const triggerBtn = triggerBtnId ? document.getElementById(triggerBtnId) : null;
         if (triggerBtn) {
