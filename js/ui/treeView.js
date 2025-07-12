@@ -1,4 +1,4 @@
-// File: code_llm/js/ui/treeView.js
+// File: js/ui/treeView.js
 
 import * as ui from '../uiElements.js';
 import { formatBytes, getIconForFile, sortContents, matchesPattern as utilMatchesPattern } from '../utils.js';
@@ -104,7 +104,6 @@ function updateParentCheckboxState(childCheckbox) {
 
     const siblingLis = Array.from(parentUl.querySelectorAll(':scope > li:not(.excluded-node)'));
     if (siblingLis.length === 0) {
-
         const stateChanged = parentCheckbox.checked !== false || parentCheckbox.indeterminate !== false;
         parentCheckbox.checked = false;
         parentCheckbox.indeterminate = false;
@@ -119,37 +118,52 @@ function updateParentCheckboxState(childCheckbox) {
     siblingLis.forEach(siblingLi => {
         const cb = siblingLi.querySelector(':scope > .tree-node-content > input[type="checkbox"]');
         const idxCb = siblingLi.querySelector(':scope .index-only-checkbox');
-
         if (cb) {
-            if (cb.indeterminate) {
-                partiallyCheckedCount++;
-            } else if (cb.checked) {
-                fullyCheckedCount++;
-            } else if (idxCb && idxCb.checked) {
-                indexOnlyCheckedCount++;
-                partiallyCheckedCount++;
-            }
+            if (cb.indeterminate) { partiallyCheckedCount++; }
+            else if (cb.checked) { fullyCheckedCount++; }
+            else if (idxCb && idxCb.checked) { indexOnlyCheckedCount++; }
         }
     });
 
-    let newCheckedState = false;
-    let newIndeterminateState = false;
+    let newCheckedState = false; let newIndeterminateState = false;
 
-    if (partiallyCheckedCount > 0) {
-        newIndeterminateState = true;
-    } else if (fullyCheckedCount === siblingLis.length) {
-        newCheckedState = true;
-    } else if (fullyCheckedCount > 0 || indexOnlyCheckedCount > 0) {
-        newIndeterminateState = true;
-    } else {
-        newCheckedState = false;
-    }
+    if (partiallyCheckedCount > 0) { newIndeterminateState = true; }
+    else if (fullyCheckedCount > 0 && indexOnlyCheckedCount > 0) { newIndeterminateState = true; }
+    else if (fullyCheckedCount === 0 && indexOnlyCheckedCount > 0) { newIndeterminateState = true; }
+    else if (fullyCheckedCount === siblingLis.length) { newCheckedState = true; }
+    else if (fullyCheckedCount > 0) { newIndeterminateState = true; }
+    else { newCheckedState = false; }
 
+    if (parentCheckbox.checked !== newCheckedState || parentCheckbox.indeterminate !== newIndeterminateState) { parentCheckbox.checked = newCheckedState; parentCheckbox.indeterminate = newIndeterminateState; updateParentCheckboxState(parentCheckbox); }
+}
 
-    if (parentCheckbox.checked !== newCheckedState || parentCheckbox.indeterminate !== newIndeterminateState) {
-        parentCheckbox.checked = newCheckedState;
-        parentCheckbox.indeterminate = newIndeterminateState;
-        updateParentCheckboxState(parentCheckbox);
+function updateParentDirectoryIndexOnlyCheckboxState(startNode) {
+    const parentUl = startNode.closest('ul.tree-folder-ul');
+    if (!parentUl) return;
+    const parentLi = parentUl.closest('li.directory-node');
+    if (!parentLi) return;
+
+    const parentIndexOnlyCheckbox = parentLi.querySelector(':scope > .tree-node-content > .index-only-control > input.index-only-checkbox');
+    if (!parentIndexOnlyCheckbox || parentIndexOnlyCheckbox.disabled) return;
+
+    const siblingLis = Array.from(parentUl.querySelectorAll(':scope > li:not(.excluded-node)'));
+    if (siblingLis.length === 0) { parentIndexOnlyCheckbox.checked = false; parentIndexOnlyCheckbox.indeterminate = false; return; }
+
+    let indexOnlyCount = 0;
+    siblingLis.forEach(siblingLi => {
+        const childIndexOnlyCheckbox = siblingLi.querySelector(':scope .index-only-checkbox');
+        if (childIndexOnlyCheckbox && childIndexOnlyCheckbox.checked) { indexOnlyCount++; }
+        else if (childIndexOnlyCheckbox && childIndexOnlyCheckbox.indeterminate) { indexOnlyCount += 0.5; }
+    });
+
+    let newChecked = false; let newIndeterminate = false;
+    if (indexOnlyCount === siblingLis.length) { newChecked = true; }
+    else if (indexOnlyCount > 0) { newIndeterminate = true; }
+
+    if (parentIndexOnlyCheckbox.checked !== newChecked || parentIndexOnlyCheckbox.indeterminate !== newIndeterminate) {
+        parentIndexOnlyCheckbox.checked = newChecked;
+        parentIndexOnlyCheckbox.indeterminate = newIndeterminate;
+        updateParentDirectoryIndexOnlyCheckboxState(parentLi);
     }
 }
 
@@ -170,50 +184,29 @@ function createBookmarkButton(fullPath) {
     button.title = bookmarked ? 'Remove bookmark' : 'Add bookmark';
     button.innerHTML = `<i data-lucide="star" class="w-3 h-3"></i>`;
     button.dataset.path = fullPath;
-
     button.addEventListener('click', async (e) => {
         e.stopPropagation();
         const clickedButton = e.currentTarget;
         const path = clickedButton.dataset.path;
         const parentLi = clickedButton.closest('li');
         const isDirectory = parentLi?.classList.contains('directory-node');
-
         const isCurrentlyBookmarked = clickedButton.classList.contains('bookmarked');
         const shouldBookmark = !isCurrentlyBookmarked;
-
         let pathsToUpdate = [path];
         let buttonsToUpdate = [clickedButton];
-
         if (isDirectory) {
             const descendantButtons = parentLi.querySelectorAll('li .bookmark-toggle');
-            descendantButtons.forEach(btn => {
-                pathsToUpdate.push(btn.dataset.path);
-                buttonsToUpdate.push(btn);
-            });
+            descendantButtons.forEach(btn => { pathsToUpdate.push(btn.dataset.path); buttonsToUpdate.push(btn); });
             console.log(`Bookmark action on directory '${path}'. Affecting ${pathsToUpdate.length} items.`);
         }
-
-        if (shouldBookmark) {
-            addBookmarkBulk(pathsToUpdate);
-            playSound('bookmark_add', 0.7);
-        } else {
-            removeBookmarkBulk(pathsToUpdate);
-            playSound('bookmark_remove', 0.7);
-        }
-
+        if (shouldBookmark) { addBookmarkBulk(pathsToUpdate); playSound('bookmark_add', 0.7); }
+        else { removeBookmarkBulk(pathsToUpdate); playSound('bookmark_remove', 0.7); }
         buttonsToUpdate.forEach(btn => {
             btn.classList.toggle('bookmarked', shouldBookmark);
             btn.title = shouldBookmark ? 'Remove bookmark' : 'Add bookmark';
-            if (typeof lucide !== 'undefined') {
-                try { lucide.createIcons({ nodes: [btn.querySelector('i')] }); }
-                catch (iconError) { console.error("Lucide error on bookmark toggle:", iconError); }
-            }
+            if (typeof lucide !== 'undefined') { try { lucide.createIcons({ nodes: [btn.querySelector('i')] }); } catch (iconError) { console.error("Lucide error on bookmark toggle:", iconError); } }
         });
-
-        if (getState().showBookmarksOnly) {
-            const { reFilterCurrentTree } = await import('../core/filtering.js');
-            reFilterCurrentTree();
-        }
+        if (getState().showBookmarksOnly) { const { reFilterCurrentTree } = await import('../core/filtering.js'); reFilterCurrentTree(); }
     });
     return button;
 }
@@ -227,50 +220,31 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
     const rootUl = document.createElement('ul'); rootUl.className = 'list-none p-0 m-0'; container.appendChild(rootUl);
     const { structure: baseDirectoryStructure, counts: dirCounts } = buildStructureAndCounts(tree); const { showExcludedFiles, showBookmarksOnly } = getState();
     const directoryStructure = showBookmarksOnly ? filterTreeForBookmarks(baseDirectoryStructure) : baseDirectoryStructure;
-
-    if (showBookmarksOnly && Object.keys(directoryStructure).length === 0) {
-        container.innerHTML = `<p class="text-sm text-center text-gray-500 p-4">No bookmarked items found matching current filters.</p>`;
-        extContainer.innerHTML = '<p class="text-sm text-gray-500 p-1">No extensions found.</p>';
-        return;
-    }
+    if (showBookmarksOnly && Object.keys(directoryStructure).length === 0) { container.innerHTML = `<p class="text-sm text-center text-gray-500 p-4">No bookmarked items found matching current filters.</p>`; extContainer.innerHTML = '<p class="text-sm text-gray-500 p-1">No extensions found.</p>'; return; }
 
     function createTreeNode(name, item, parentUl, currentPath = '', level = 0) {
         const li = document.createElement('li');
         const isDirectory = (typeof item === 'object' && item !== null && (!item.type || item.type !== 'blob'));
         const fullPath = currentPath ? `${currentPath}/${name}` : name;
         li.dataset.fullPath = fullPath;
-
         const contentDiv = document.createElement('div');
         contentDiv.className = 'tree-node-content py-0.5 relative flex items-center w-full';
-
-        if (isDirectory) {
-            li.classList.add('directory-node');
-            createDirectoryNodeContent(contentDiv, name, item, fullPath, level, dirCounts, expansionStateMap, checkboxStateMap);
-        } else if (item?.type === 'blob') {
-            li.classList.add('file-node');
-            createFileNodeContent(li, contentDiv, name, item, fullPath, level, checkboxStateMap);
-        } else {
-            return;
-        }
-
+        if (isDirectory) { li.classList.add('directory-node'); createDirectoryNodeContent(contentDiv, name, item, fullPath, level, dirCounts, expansionStateMap, checkboxStateMap); }
+        else if (item?.type === 'blob') { li.classList.add('file-node'); createFileNodeContent(li, contentDiv, name, item, fullPath, level, checkboxStateMap); }
+        else { return; }
         li.appendChild(contentDiv);
-
         if (isDirectory) {
             const childrenInStructure = typeof item === 'object' && Object.keys(item).filter(k => !['path', 'type', 'size', 'urlType', 'url', 'isExcluded', 'exclusionReason'].includes(k)).length > 0;
             const hasVisibleChildren = childrenInStructure;
-
             if (hasVisibleChildren) {
                 const ul = document.createElement('ul');
                 ul.className = 'list-none m-0 pl-5 mt-0 border-l border-gray-700 tree-folder-ul';
                 li.appendChild(ul);
-
                 const children = Object.entries(item).filter(([key, childItem]) => !['path', 'type', 'size', 'urlType', 'url', 'isExcluded', 'exclusionReason'].includes(key) && (!childItem?.isExcluded || showExcludedFiles));
                 children.sort(([nameA, itemA], [nameB, itemB]) => { const isDirA = typeof itemA === 'object' && !itemA?.type; const isDirB = typeof itemB === 'object' && !itemB?.type; if (isDirA && !isDirB) return -1; if (!isDirA && isDirB) return 1; return nameA.localeCompare(nameB); });
                 children.forEach(([childName, childItem]) => createTreeNode(childName, childItem, ul, fullPath, level + 1));
-
                 const checkbox = contentDiv.querySelector('.directory-checkbox');
                 if (checkbox) addDirectoryCheckboxListener(checkbox, ul);
-
                 const collapseButton = contentDiv.querySelector('.tree-collapse-btn');
                 if (collapseButton) {
                     const isPreservedExpanded = expansionStateMap.get(fullPath);
@@ -280,26 +254,16 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
                     updateCollapseIcon(collapseButton, !startExpanded);
                     addCollapseButtonListener(collapseButton, ul);
                 }
-
+                const dirIndexOnlyCheckbox = contentDiv.querySelector('.index-only-control .index-only-checkbox');
+                if (dirIndexOnlyCheckbox) { addDirectoryIndexOnlyCheckboxListener(dirIndexOnlyCheckbox, ul); }
                 const preservedCbState = checkboxStateMap.get(fullPath);
-                if (!preservedCbState && checkbox && !checkbox.disabled) {
-                    setTimeout(() => updateParentCheckboxState(checkbox), 0);
-                }
+                if (checkbox && !checkbox.disabled) { if (!preservedCbState) setTimeout(() => updateParentCheckboxState(checkbox), 0); }
+                if (dirIndexOnlyCheckbox && !dirIndexOnlyCheckbox.disabled) { if (!preservedCbState?.indexOnlyDir) setTimeout(() => updateParentDirectoryIndexOnlyCheckboxState(li), 0); }
             }
         }
-
         if (item?.isExcluded && !showExcludedFiles) return;
-
-        if (item?.isExcluded) {
-            li.classList.add('excluded-node');
-            li.querySelectorAll('input, button:not(.bookmark-toggle)').forEach(el => el.disabled = true);
-            if (item.exclusionReason) {
-                li.title = `Excluded: ${item.exclusionReason}`;
-            }
-        } else {
-            li.removeAttribute('title');
-        }
-
+        if (item?.isExcluded) { li.classList.add('excluded-node'); li.querySelectorAll('input, button:not(.bookmark-toggle)').forEach(el => el.disabled = true); if (item.exclusionReason) { li.title = `Excluded: ${item.exclusionReason}`; } }
+        else { li.removeAttribute('title'); }
         parentUl.appendChild(li);
     }
 
@@ -308,32 +272,27 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
         const isEffectivelyEmpty = dirInfo.files === 0 && (!showExcludedFiles || dirInfo.excludedFiles === 0);
         const childrenInStructure = typeof item === 'object' && Object.keys(item).filter(k => !['path', 'type', 'size', 'urlType', 'url', 'isExcluded', 'exclusionReason'].includes(k)).length > 0;
         const hasVisibleChildren = childrenInStructure;
-
-        const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.className = 'mr-1.5 directory-checkbox align-middle apex-checkbox flex-shrink-0'; const preservedCbState = checkboxStateMap.get(fullPath); if (preservedCbState) { checkbox.checked = preservedCbState.checked; checkbox.indeterminate = preservedCbState.indeterminate; } else { checkbox.checked = false; checkbox.indeterminate = false; } checkbox.disabled = item?.isExcluded || isEffectivelyEmpty; contentDiv.appendChild(checkbox);
-
+        const preservedCbState = checkboxStateMap.get(fullPath);
+        const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.className = 'mr-1.5 directory-checkbox align-middle apex-checkbox flex-shrink-0'; if (preservedCbState) { checkbox.checked = preservedCbState.checked; checkbox.indeterminate = preservedCbState.indeterminate; } else { checkbox.checked = false; checkbox.indeterminate = false; } checkbox.disabled = item?.isExcluded || isEffectivelyEmpty; contentDiv.appendChild(checkbox);
         if (hasVisibleChildren) { const collapseButton = createCollapseButton(); contentDiv.appendChild(collapseButton); }
         else { const indentSpacer = document.createElement('span'); indentSpacer.className = 'inline-block w-5 mr-1 flex-shrink-0'; contentDiv.appendChild(indentSpacer); }
-
         appendIcon(contentDiv, 'folder', item?.isExcluded ? 'text-gray-500' : 'text-blue-400');
         const nameSpan = document.createElement('span'); nameSpan.textContent = name; nameSpan.className = 'node-name font-medium text-sm text-gray-200 align-middle cursor-default mr-1'; contentDiv.appendChild(nameSpan);
         const countSpan = document.createElement('span'); countSpan.textContent = `(${dirInfo.files}${showExcludedFiles && dirInfo.excludedFiles > 0 ? '/' + dirInfo.excludedFiles + 'ex' : ''}, ${formatBytes(dirInfo.totalSize)})`; countSpan.className = 'text-xs text-gray-500 align-middle ml-1 flex-shrink-0'; if (!isEffectivelyEmpty) contentDiv.appendChild(countSpan);
-        const bookmarkButton = createBookmarkButton(fullPath); bookmarkButton.classList.add('ml-auto', 'mr-1');
-        contentDiv.appendChild(bookmarkButton);
-
-        if (!hasVisibleChildren) { checkbox.disabled = true; }
+        const indexOnlyControl = document.createElement('span'); indexOnlyControl.className = 'index-only-control ml-2'; const indexOnlyCheckbox = document.createElement('input'); indexOnlyCheckbox.type = 'checkbox'; indexOnlyCheckbox.className = 'index-only-checkbox'; indexOnlyCheckbox.id = `dir-index-only-${fullPath.replace(/[^a-zA-Z0-9_-]/g, '-')}`; if (preservedCbState) { indexOnlyCheckbox.checked = preservedCbState.indexOnlyDir || false; indexOnlyCheckbox.indeterminate = preservedCbState.indexOnlyDirIndeterminate || false; } indexOnlyCheckbox.disabled = item?.isExcluded || isEffectivelyEmpty; const indexOnlyLabel = document.createElement('label'); indexOnlyLabel.htmlFor = indexOnlyCheckbox.id; indexOnlyLabel.textContent = 'Index Only'; indexOnlyLabel.className = 'ml-1 text-xs text-teal-400 align-middle cursor-pointer'; indexOnlyControl.appendChild(indexOnlyCheckbox); indexOnlyControl.appendChild(indexOnlyLabel); contentDiv.appendChild(indexOnlyControl);
+        const bookmarkButton = createBookmarkButton(fullPath); bookmarkButton.classList.add('ml-auto', 'mr-1'); contentDiv.appendChild(bookmarkButton);
+        if (!hasVisibleChildren) { checkbox.disabled = true; indexOnlyCheckbox.disabled = true; }
     }
 
     function createFileNodeContent(li, contentDiv, name, item, fullPath, level, checkboxStateMap) {
         const isNodeExcluded = item?.isExcluded || false;
         const cleanPath = fullPath;
-
         const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.className = 'mr-1.5 file-checkbox align-middle apex-checkbox flex-shrink-0'; checkbox.value = JSON.stringify({ path: cleanPath, urlType: item.urlType, url: item.url, size: item.size });
         const indexOnlyControl = document.createElement('span'); indexOnlyControl.className = 'index-only-control ml-2 inline-flex items-center flex-shrink-0'; const indexOnlyCheckbox = document.createElement('input'); indexOnlyCheckbox.className = 'index-only-checkbox align-middle apex-checkbox';
         const preservedCbState = checkboxStateMap.get(cleanPath);
         if (preservedCbState) { checkbox.checked = preservedCbState.checked; indexOnlyCheckbox.checked = preservedCbState.indexOnly || false; }
         else { const defaultExts = getCurrentDefaultExtensions(); const nameLower = name.toLowerCase(); const parts = nameLower.split('.'); let extOrName = ''; if (nameLower === 'dockerfile') { extOrName = 'dockerfile'; } else if (parts.length > 1) { extOrName = '.' + parts.pop(); } checkbox.checked = !isNodeExcluded && defaultExts.includes(extOrName); indexOnlyCheckbox.checked = false; }
         checkbox.disabled = isNodeExcluded; contentDiv.appendChild(checkbox);
-
         const indentSpacer = document.createElement('span'); indentSpacer.className = 'inline-block w-5 mr-1 flex-shrink-0'; contentDiv.appendChild(indentSpacer);
         const iconName = getIconForFile(name); appendIcon(contentDiv, iconName, isNodeExcluded ? 'text-gray-600' : 'text-sky-400');
         const nameSpan = document.createElement('span'); nameSpan.textContent = name; nameSpan.className = 'node-name text-sm text-gray-300 align-middle cursor-default mr-1'; contentDiv.appendChild(nameSpan);
@@ -344,30 +303,11 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
         const indexOnlyLabel = document.createElement('label'); indexOnlyLabel.htmlFor = uniqueId; indexOnlyLabel.textContent = 'Index Only'; indexOnlyLabel.className = 'ml-1 text-xs text-teal-400 align-middle cursor-pointer'; indexOnlyControl.appendChild(indexOnlyLabel); contentDiv.appendChild(indexOnlyControl);
         const bookmarkButton = createBookmarkButton(cleanPath); bookmarkButton.classList.add('ml-auto', 'mr-1');
         contentDiv.appendChild(bookmarkButton);
-
         const updateVisualState = () => { const parentLi = contentDiv.closest('li.file-node'); if (parentLi) parentLi.classList.toggle('file-selected', checkbox.checked && !isNodeExcluded); }; updateVisualState();
         checkbox.addEventListener('change', function (event) { if (this.disabled) return; playSound(this.checked ? 'toggle_on' : 'toggle_off', 0.6); updateVisualState(); updateParentCheckboxState(this); updateExtensionCardStateFromData(name); updateVisualization(); });
-        indexOnlyCheckbox.addEventListener('change', function (event) {
-            if (this.disabled) return;
-            playSound(this.checked ? 'toggle_on' : 'toggle_off', 0.5);
-            updateParentCheckboxState(checkbox);
-            updateExtensionCardStateFromData(name);
-            updateVisualization();
-        });
-        if (!preservedCbState && (checkbox.checked || indexOnlyCheckbox.checked) && !isNodeExcluded) {
-            setTimeout(() => {
-                updateParentCheckboxState(checkbox);
-                updateExtensionCardStateFromData(name);
-            }, 0);
-        }
-        if (!isNodeExcluded) {
-            const extParts = name.split('.'); const extension = extParts.length > 1 ? extParts.pop().toLowerCase() : '[no extension]';
-            if (!currentExtensionData[extension]) { currentExtensionData[extension] = { count: 0, checkbox: null, fileCheckboxes: [], fileNodes: [] }; }
-            currentExtensionData[extension].count++;
-            currentExtensionData[extension].fileCheckboxes.push(checkbox);
-            currentExtensionData[extension].fileNodes.push(li);
-        }
-
+        indexOnlyCheckbox.addEventListener('change', function (event) { if (this.disabled) return; playSound(this.checked ? 'toggle_on' : 'toggle_off', 0.5); updateParentCheckboxState(checkbox); updateParentDirectoryIndexOnlyCheckboxState(li); updateExtensionCardStateFromData(name); updateVisualization(); });
+        if (!preservedCbState && (checkbox.checked || indexOnlyCheckbox.checked) && !isNodeExcluded) { setTimeout(() => { updateParentCheckboxState(checkbox); updateParentDirectoryIndexOnlyCheckboxState(li); updateExtensionCardStateFromData(name); }, 0); }
+        if (!isNodeExcluded) { const extParts = name.split('.'); const extension = extParts.length > 1 ? extParts.pop().toLowerCase() : '[no extension]'; if (!currentExtensionData[extension]) { currentExtensionData[extension] = { count: 0, checkbox: null, fileCheckboxes: [], fileNodes: [] }; } currentExtensionData[extension].count++; currentExtensionData[extension].fileCheckboxes.push(checkbox); currentExtensionData[extension].fileNodes.push(li); }
         nameSpan.addEventListener('mouseover', (e) => { clearPreviewTimeout(); const fileDataForPreview = { path: cleanPath, urlType: item.urlType, url: item.url, size: item.size }; debouncedShowPreview(e, fileDataForPreview); });
         nameSpan.addEventListener('mouseout', () => { clearPreviewTimeout(); previewTimeout = setTimeout(hideFilePreview, 100); });
         if (ui.filePreviewPopup) { ui.filePreviewPopup.addEventListener('mouseover', clearPreviewTimeout); ui.filePreviewPopup.addEventListener('mouseout', () => { previewTimeout = setTimeout(hideFilePreview, 100); }); }
@@ -379,15 +319,36 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
     function addDirectoryCheckboxListener(checkbox, childrenUl) {
         checkbox.addEventListener('change', function (event) {
             if (event.isTrigger || this.disabled) { return; }
-            const isChecked = this.checked;
-            playSound(isChecked ? 'toggle_on' : 'toggle_off');
+            const isChecked = this.checked; playSound(isChecked ? 'toggle_on' : 'toggle_off');
             const descendantCheckboxes = childrenUl.querySelectorAll('li:not(.excluded-node) > .tree-node-content > input.file-checkbox:not(:disabled)');
             descendantCheckboxes.forEach(descendantBox => { if (descendantBox.checked !== isChecked || descendantBox.indeterminate) { descendantBox.checked = isChecked; descendantBox.indeterminate = false; const changeEvent = new Event('change', { bubbles: true }); changeEvent.isTrigger = true; descendantBox.dispatchEvent(changeEvent); } });
             const descendantIndexOnly = childrenUl.querySelectorAll('li:not(.excluded-node) > .tree-node-content .index-only-checkbox:not(:disabled)');
             descendantIndexOnly.forEach(idxCb => { if (idxCb.checked) { idxCb.checked = false; } });
             updateParentCheckboxState(this);
+            const parentLi = this.closest('li');
+            if (parentLi) { updateParentDirectoryIndexOnlyCheckboxState(parentLi); }
             updateAllExtensionCardStates();
             updateVisualization();
+        });
+    }
+
+    function addDirectoryIndexOnlyCheckboxListener(checkbox, childrenUl) {
+        checkbox.addEventListener('change', function (event) {
+            if (event.isTrigger || this.disabled) return;
+            const isIndexOnly = this.checked;
+            this.indeterminate = false;
+            playSound(isIndexOnly ? 'toggle_on' : 'toggle_off', 0.8);
+            const fileCheckboxes = childrenUl.querySelectorAll('li.file-node:not(.excluded-node) > .tree-node-content > input.file-checkbox:not(:disabled)');
+            const indexOnlyCheckboxes = childrenUl.querySelectorAll('li.file-node:not(.excluded-node) > .tree-node-content .index-only-checkbox:not(:disabled)');
+            if (isIndexOnly) {
+                fileCheckboxes.forEach(cb => { cb.checked = false; cb.dispatchEvent(new Event('change', { bubbles: true })); });
+                indexOnlyCheckboxes.forEach(cb => { cb.checked = true; cb.dispatchEvent(new Event('change', { bubbles: true })); });
+            } else {
+                indexOnlyCheckboxes.forEach(cb => { cb.checked = false; cb.dispatchEvent(new Event('change', { bubbles: true })); });
+            }
+            const parentLi = this.closest('li.directory-node');
+            if (parentLi) { const parentMainCheckbox = parentLi.querySelector(':scope > .tree-node-content > .directory-checkbox'); if (parentMainCheckbox) { updateParentCheckboxState(parentMainCheckbox); } updateParentDirectoryIndexOnlyCheckboxState(parentLi); }
+            updateAllExtensionCardStates(); updateVisualization();
         });
     }
     function addCollapseButtonListener(collapseButton, childrenUl) {
@@ -414,7 +375,6 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
             }); cardDiv.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); cardDiv.click(); } }); gridDiv.appendChild(cardDiv); updateExtensionCardState(extension);
         });
     }
-
     const rootEntries = Object.entries(directoryStructure).sort(([nameA, itemA], [nameB, itemB]) => { const isDirA = typeof itemA === 'object' && !itemA?.type; const isDirB = typeof itemB === 'object' && !itemB?.type; if (isDirA && !isDirB) return -1; if (!isDirA && isDirB) return 1; return nameA.localeCompare(nameB); });
     rootEntries.forEach(([name, item]) => createTreeNode(name, item, rootUl, '', 0));
     createExtensionFilters(currentExtensionData, extContainer);
@@ -423,8 +383,18 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
 
 export function captureTreeState() {
     const expansionState = new Map(); const checkboxState = new Map(); if (!ui.directoryStructureDiv) return { expansionState, checkboxState };
-    ui.directoryStructureDiv.querySelectorAll('li.directory-node').forEach(dirLi => { const path = dirLi.dataset.fullPath; if (!path) return; const childrenUl = dirLi.querySelector(':scope > ul.tree-folder-ul'); const isExpanded = childrenUl ? !childrenUl.classList.contains('hidden') : true; expansionState.set(path, isExpanded); });
-    ui.directoryStructureDiv.querySelectorAll('li > .tree-node-content > input[type="checkbox"]').forEach(cb => { const li = cb.closest('li'); let key = li?.dataset.fullPath; let state = { checked: cb.checked, indeterminate: cb.indeterminate }; if (li?.classList.contains('file-node')) { try { const d = JSON.parse(cb.value); key = d.path; const idxCb = li.querySelector('.index-only-checkbox'); state.indexOnly = idxCb ? idxCb.checked : false; } catch (e) { console.warn("Error parsing file cb value", e); } } if (key) { checkboxState.set(key, state); } });
+    ui.directoryStructureDiv.querySelectorAll('li.directory-node').forEach(dirLi => {
+        const path = dirLi.dataset.fullPath; if (!path) return;
+        const childrenUl = dirLi.querySelector(':scope > ul.tree-folder-ul'); const isExpanded = childrenUl ? !childrenUl.classList.contains('hidden') : true; expansionState.set(path, isExpanded);
+        const mainCb = dirLi.querySelector(':scope > .tree-node-content > .directory-checkbox');
+        const indexOnlyCb = dirLi.querySelector(':scope > .tree-node-content > .index-only-control > .index-only-checkbox');
+        if (mainCb) { const state = { checked: mainCb.checked, indeterminate: mainCb.indeterminate, indexOnlyDir: indexOnlyCb?.checked ?? false, indexOnlyDirIndeterminate: indexOnlyCb?.indeterminate ?? false }; checkboxState.set(path, state); }
+    });
+    ui.directoryStructureDiv.querySelectorAll('li.file-node > .tree-node-content > input.file-checkbox').forEach(cb => {
+        const li = cb.closest('li'); let key;
+        try { key = JSON.parse(cb.value).path; } catch (e) { key = li?.dataset.fullPath; }
+        if (key) { const idxCb = li.querySelector('.index-only-checkbox'); const state = { checked: cb.checked, indeterminate: false, indexOnly: idxCb ? idxCb.checked : false }; checkboxState.set(key, state); }
+    });
     return { expansionState, checkboxState };
 }
 
@@ -435,7 +405,6 @@ export function displayFilteredTree(processedTree, preservedState = null) {
     const hasFiles = currentRawTree?.length > 0;
     const validProcessedTree = Array.isArray(processedTree) ? processedTree : [];
     const displayTree = showExcludedFiles ? validProcessedTree : validProcessedTree.filter(item => !item?.isExcluded);
-
     if (!hasFiles) { treeContainer.innerHTML = `<p class="text-sm text-center p-4">Load a project first.</p>`; extContainer.innerHTML = '<p class="text-sm p-1">No extensions found.</p>'; hideElement(ui.generateTextButton); hideElement(ui.treeControlsDiv); hideElement(ui.toggleBookmarksOnlyBtn); }
     else if (displayTree.length === 0 && !showBookmarksOnly) { treeContainer.innerHTML = `<p class="text-sm text-center p-4">No files remaining after filters.</p>`; extContainer.innerHTML = '<p class="text-sm p-1">No extensions found.</p>'; showElement(ui.generateTextButton, 'flex'); showElement(ui.treeControlsDiv); showElement(ui.toggleBookmarksOnlyBtn); }
     else {
@@ -449,32 +418,13 @@ export function displayFilteredTree(processedTree, preservedState = null) {
     if (typeof lucide !== 'undefined' && ui.appContainer) { try { lucide.createIcons({ nodes: [ui.appContainer], attrs: { 'stroke-width': 1.5 } }); } catch (e) { console.error("Lucide final render error:", e) } }
 }
 
-/**
- * Gets information about files selected for inclusion or index-only.
- * @returns {Array<object>} Array of file data objects { path, urlType, url, size, indexOnly: boolean }.
- */
 export function getSelectedFiles() {
-    if (!ui.directoryStructureDiv) return [];
-    const selectedData = [];
+    if (!ui.directoryStructureDiv) return []; const selectedData = [];
     const allFileNodes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node)');
-
     allFileNodes.forEach(node => {
-        const mainCheckbox = node.querySelector(':scope > .tree-node-content > input.file-checkbox');
-        const indexOnlyCheckbox = node.querySelector(':scope .index-only-checkbox');
-
-        if (mainCheckbox && indexOnlyCheckbox) {
-            if (mainCheckbox.checked || indexOnlyCheckbox.checked) {
-                try {
-                    const fileInfo = JSON.parse(mainCheckbox.value);
-                    fileInfo.indexOnly = indexOnlyCheckbox.checked;
-                    selectedData.push(fileInfo);
-                } catch (e) {
-                    console.error("Error parsing checkbox value for selected file:", e, mainCheckbox.value);
-                }
-            }
-        }
+        const mainCheckbox = node.querySelector(':scope > .tree-node-content > input.file-checkbox'); const indexOnlyCheckbox = node.querySelector(':scope .index-only-checkbox');
+        if (mainCheckbox && indexOnlyCheckbox) { if (mainCheckbox.checked || indexOnlyCheckbox.checked) { try { const fileInfo = JSON.parse(mainCheckbox.value); fileInfo.indexOnly = indexOnlyCheckbox.checked; selectedData.push(fileInfo); } catch (e) { console.error("Error parsing checkbox value for selected file:", e, mainCheckbox.value); } } }
     });
-
     return selectedData;
 }
 
@@ -493,11 +443,8 @@ export function toggleSelectAllFiles(select) {
     const checkboxes = ui.directoryStructureDiv.querySelectorAll('li:not(.excluded-node) > .tree-node-content > input[type="checkbox"]:not(:disabled)'); let changed = false;
     checkboxes.forEach(cb => {
         const isIndexOnly = cb.classList.contains('index-only-checkbox');
-        if (isIndexOnly && select) {
-            if (cb.checked) { cb.checked = false; changed = true; }
-        } else if (!isIndexOnly) {
-            if (cb.checked !== select || cb.indeterminate) { cb.checked = select; cb.indeterminate = false; const ev = new Event('change', { bubbles: true }); ev.isTrigger = true; cb.dispatchEvent(ev); changed = true; }
-        }
+        if (isIndexOnly && select) { if (cb.checked) { cb.checked = false; changed = true; } }
+        else if (!isIndexOnly) { if (cb.checked !== select || cb.indeterminate) { cb.checked = select; cb.indeterminate = false; const ev = new Event('change', { bubbles: true }); ev.isTrigger = true; cb.dispatchEvent(ev); changed = true; } }
     });
     if (changed) { updateAllExtensionCardStates(); updateVisualization(); }
 }
@@ -546,36 +493,42 @@ export function deselectEmptyFiles() {
     if (changedCount > 0) { const fileCheckboxes = ui.directoryStructureDiv.querySelectorAll('li:not(.excluded-node) > .tree-node-content > input[type="checkbox"]:not(:disabled)'); fileCheckboxes.forEach(updateParentCheckboxState); updateAllExtensionCardStates(); updateVisualization(); } return changedCount;
 }
 
-export function updateFileSelectionState(filesToIncludePaths, filesToIndexOnlyPaths) {
+export function updateFileSelectionState(filesToIncludePaths, filesToIndexOnlyPaths, updateAllParents = false) {
     if (!ui.directoryStructureDiv) return;
     const involvedPaths = new Set([...filesToIncludePaths, ...filesToIndexOnlyPaths]); const relevantFileNodes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node)'); let changed = false;
     relevantFileNodes.forEach(li => {
-        const mainCb = li.querySelector(':scope > .tree-node-content > input.file-checkbox');
-        const indexOnlyCb = li.querySelector(':scope .index-only-checkbox');
-        if (!mainCb || !indexOnlyCb) return;
+        const mainCb = li.querySelector(':scope > .tree-node-content > input.file-checkbox'); const indexOnlyCb = li.querySelector(':scope .index-only-checkbox'); if (!mainCb || !indexOnlyCb) return;
         try {
-            const fileData = JSON.parse(mainCb.value);
-            const path = fileData.path;
+            const fileData = JSON.parse(mainCb.value); const path = fileData.path;
             if (involvedPaths.has(path)) {
                 let targetChecked = false; let targetIndexOnly = false; let markedByOptimizer = false;
                 if (filesToIncludePaths.has(path)) { targetChecked = true; targetIndexOnly = false; }
                 else if (filesToIndexOnlyPaths.has(path)) { targetChecked = true; targetIndexOnly = true; markedByOptimizer = true; }
                 if (mainCb.checked !== targetChecked || indexOnlyCb.checked !== targetIndexOnly) {
-                    mainCb.checked = targetChecked;
-                    mainCb.indeterminate = false;
-                    indexOnlyCb.checked = targetIndexOnly;
+                    mainCb.checked = targetChecked; mainCb.indeterminate = false; indexOnlyCb.checked = targetIndexOnly;
                     li.classList.toggle('file-selected', targetChecked);
-                    if (markedByOptimizer) { li.dataset.optimizerIndexed = 'true'; }
-                    else { delete li.dataset.optimizerIndexed; }
-                    const ev = new Event('change', { bubbles: true });
-                    ev.isTrigger = true;
-                    mainCb.dispatchEvent(ev);
+                    if (markedByOptimizer) { li.dataset.optimizerIndexed = 'true'; } else { delete li.dataset.optimizerIndexed; }
+                    const ev = new Event('change', { bubbles: true }); ev.isTrigger = true; mainCb.dispatchEvent(ev);
                     changed = true;
                 }
             }
         } catch (e) { console.error("Error updating checkbox state during optimization:", e, mainCb.value); }
     });
-    if (changed) { updateAllExtensionCardStates(); updateVisualization(); console.log("Tree state update complete post-optimization."); }
+    if (changed || updateAllParents) {
+        if (updateAllParents) {
+            const allFileNodes = ui.directoryStructureDiv.querySelectorAll('li.file-node:not(.excluded-node)');
+            const uniqueParentLis = new Set();
+            allFileNodes.forEach(li => {
+                const parentUl = li.closest('ul.tree-folder-ul');
+                if (parentUl) {
+                    const parentLi = parentUl.closest('li.directory-node');
+                    if (parentLi) uniqueParentLis.add(parentLi);
+                }
+            });
+            uniqueParentLis.forEach(parentLi => { updateParentDirectoryIndexOnlyCheckboxState(parentLi); });
+        }
+        updateAllExtensionCardStates(); updateVisualization(); console.log("Tree state update complete post-optimization.");
+    }
 }
 
 export function revertIndexOnlyForSelected() {
