@@ -198,4 +198,11 @@ export const variableReferenceContent = document.getElementById('variableReferen
 
 // --- Tree View Enhancements ---
 export const filePreviewPopup = document.getElementById('filePreviewPopup');
-export const promptTemplateImportInput = document.getElementById('promptTemplateImportInput'); 
+export const promptTemplateImportInput = document.getElementById('promptTemplateImportInput');
+
+// --- Markdown Viewer ---
+export const markdownViewerBtn = document.getElementById('markdownViewerBtn');
+export const markdownViewerModal = document.getElementById('markdownViewerModal');
+export const markdownViewerCloseBtn = document.getElementById('markdownViewerCloseBtn');
+export const markdownInputArea = document.getElementById('markdownInputArea');
+export const markdownOutputArea = document.getElementById('markdownOutputArea'); 

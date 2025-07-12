@@ -29,6 +29,8 @@
 
     <script src="https://cdn.tailwindcss.com"></script> <!-- Note: Dev only -->
     <script src="js/vendor/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.1.0/dist/markdown-it.min.js"></script>
+    <link rel="stylesheet" href="css/preview.css">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-CYF86LN5WM"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -135,6 +137,11 @@
             <div class="pane-header">
                 <i data-lucide="sliders-horizontal"></i><span>Controls & Configuration</span>
                 <div class="ml-auto flex items-center gap-1.5">
+                    <button id="markdownViewerBtn" title="Open Markdown Viewer"
+                        class="apex-button apex-button-compact">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        <span class="button-hover-text">Viewer</span>
+                    </button>
                     <button id="commandPaletteBtn" title="Open Command Palette (Ctrl+K)"
                         class="apex-button apex-button-compact">
                         <i data-lucide="command" class="w-4 h-4"></i>
@@ -912,6 +919,27 @@
                 <i data-lucide="x"></i>
             </button>
             <div id="shortcutHelpContent" class="shortcut-grid">
+            </div>
+        </div>
+    </div>
+
+    <!-- Markdown Viewer Modal -->
+    <div id="markdownViewerModal" class="markdown-viewer-modal" role="dialog" aria-modal="true" aria-labelledby="markdownViewerTitle">
+        <div class="markdown-viewer-backdrop"></div>
+        <div class="markdown-viewer-content">
+            <div class="markdown-viewer-header">
+                <h3 id="markdownViewerTitle" class="markdown-viewer-title">Markdown Viewer</h3>
+                <button id="markdownViewerCloseBtn" class="markdown-viewer-close-btn" aria-label="Close Markdown Viewer">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="markdown-viewer-body">
+                <div class="markdown-input-pane">
+                    <textarea id="markdownInputArea" placeholder="Paste your Markdown here..."></textarea>
+                </div>
+                <div class="markdown-output-pane" id="markdownOutputArea">
+                    <p class="text-gray-400">Rendered output will appear here.</p>
+                </div>
             </div>
         </div>
     </div>

@@ -19,6 +19,7 @@ import * as commandPaletteModule from '../ui/commandPalette.js';
 import { resetPaneLayout } from '../ui/resizablePanes.js';
 import { resetUI, showTemporaryFeedback } from '../ui/helpers.js';
 import { playSound } from '../core/audioManager.js';
+import { openMarkdownViewer } from '../ui/markdownRenderer.js';
 
 
 /**
@@ -371,6 +372,9 @@ export function setupEventListeners() {
         if (ui.revertIndexOnlyBtn) { ui.revertIndexOnlyBtn.addEventListener('click', () => { playSound('toggle_off'); revertIndexOnlyForSelected(); }); }
     } else { console.warn("Size Optimizer panel not found for attaching listeners."); }
 
+    if (ui.markdownViewerBtn) {
+        ui.markdownViewerBtn.addEventListener('click', () => openMarkdownViewer());
+    }
     if (ui.commandPaletteBtn) ui.commandPaletteBtn.addEventListener('click', commandPaletteModule.openPalette);
     console.log("Attaching listener: ui.versionInfoBtn exists?", !!ui.versionInfoBtn);
     if (ui.versionInfoBtn) {

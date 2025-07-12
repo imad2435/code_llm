@@ -16,6 +16,7 @@ import * as ui from './uiElements.js';
 import { handleResetSettings } from './config/settings.js';
 import { initializePromptStudio, initPromptStudioEditor } from './ui/promptStudio.js';
 import { preloadSounds } from './core/audioManager.js';
+import { initializeMarkdownRenderer } from './ui/markdownRenderer.js';
 import { initializeScaling } from './core/scaling.js';
 import './ui/resizableConfigPanels.js';
 
@@ -35,6 +36,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initializeVisualizer();
     initializeResizablePanes();
     initializeCommandPalette();
+    initializeMarkdownRenderer();
     initializePromptStudio();
     preloadSounds();
 
