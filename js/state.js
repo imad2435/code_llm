@@ -1,4 +1,4 @@
-// File: code_llm/js/state.js
+// File: js/state.js
 
 let pathZipMap = {};
 let currentObjectUrls = new Set();
@@ -18,42 +18,6 @@ let promptTemplateVariables = {};
 let defaultEditorFontSize = 13;
 let previousPaneSizes = null;
 let gitIgnoreRulesMap = new Map();
-
-const BOOKMARKS_STORAGE_KEY = 'CodeLLM_bookmarkedPaths_v1';
-let bookmarkedPaths = new Set();
-let showBookmarksOnly = false;
-
-function loadBookmarks() {
-    try {
-        const savedBookmarks = localStorage.getItem(BOOKMARKS_STORAGE_KEY);
-        if (savedBookmarks) {
-            const parsed = JSON.parse(savedBookmarks);
-            if (Array.isArray(parsed)) {
-                bookmarkedPaths = new Set(parsed);
-                console.log(`Loaded ${bookmarkedPaths.size} bookmarks from localStorage.`);
-            } else {
-                console.warn("Invalid bookmark format in localStorage. Ignoring.");
-                bookmarkedPaths = new Set();
-            }
-        } else {
-            bookmarkedPaths = new Set();
-        }
-    } catch (error) {
-        console.error("Error loading bookmarks from localStorage:", error);
-        bookmarkedPaths = new Set();
-    }
-}
-loadBookmarks();
-
-function saveBookmarks() {
-    try {
-        const bookmarksArray = Array.from(bookmarkedPaths);
-        localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(bookmarksArray));
-    } catch (error) {
-        console.error("Error saving bookmarks to localStorage:", error);
-    }
-}
-
 
 export function getState() {
     return {
@@ -75,8 +39,6 @@ export function getState() {
         promptTemplateVariables,
         previousPaneSizes,
         defaultEditorFontSize,
-        bookmarkedPaths,
-        showBookmarksOnly,
     };
 }
 
@@ -97,82 +59,6 @@ export function setState(newState) {
     if (newState.promptTemplateVariables !== undefined) promptTemplateVariables = newState.promptTemplateVariables;
     if (newState.previousPaneSizes !== undefined) previousPaneSizes = newState.previousPaneSizes;
     if (newState.defaultEditorFontSize !== undefined) defaultEditorFontSize = newState.defaultEditorFontSize;
-    if (newState.bookmarkedPaths !== undefined) bookmarkedPaths = newState.bookmarkedPaths;
-    if (newState.showBookmarksOnly !== undefined) showBookmarksOnly = newState.showBookmarksOnly;
-}
-
-// --- Bookmark Helper Functions ---
-export function isBookmarked(path) {
-    return bookmarkedPaths.has(path);
-}
-
-export function addBookmark(path) {
-    if (!bookmarkedPaths.has(path)) {
-        bookmarkedPaths.add(path);
-        saveBookmarks();
-        return true;
-    }
-    return false;
-}
-
-export function removeBookmark(path) {
-    if (bookmarkedPaths.has(path)) {
-        bookmarkedPaths.delete(path);
-        saveBookmarks();
-        return true;
-    }
-    return false;
-}
-
-export function toggleBookmark(path) {
-    let isNowBookmarked;
-    if (bookmarkedPaths.has(path)) {
-        bookmarkedPaths.delete(path);
-        isNowBookmarked = false;
-    } else {
-        bookmarkedPaths.add(path);
-        isNowBookmarked = true;
-    }
-    saveBookmarks();
-    return isNowBookmarked;
-}
-
-/**
- * Adds multiple paths to the bookmark set.
- * @param {string[]} paths - Array of paths to bookmark.
- * @returns {number} Count of paths actually added (were not already bookmarked).
- */
-export function addBookmarkBulk(paths) {
-    let addedCount = 0;
-    paths.forEach(path => {
-        if (!bookmarkedPaths.has(path)) {
-            bookmarkedPaths.add(path);
-            addedCount++;
-        }
-    });
-    if (addedCount > 0) {
-        saveBookmarks();
-    }
-    return addedCount;
-}
-
-/**
- * Removes multiple paths from the bookmark set.
- * @param {string[]} paths - Array of paths to unbookmark.
- * @returns {number} Count of paths actually removed.
- */
-export function removeBookmarkBulk(paths) {
-    let removedCount = 0;
-    paths.forEach(path => {
-        if (bookmarkedPaths.has(path)) {
-            bookmarkedPaths.delete(path);
-            removedCount++;
-        }
-    });
-    if (removedCount > 0) {
-        saveBookmarks();
-    }
-    return removedCount;
 }
 
 /**
@@ -180,50 +66,11 @@ export function removeBookmarkBulk(paths) {
  * in the currently loaded raw file tree.
  */
 export function cleanStaleBookmarks() {
-    const { currentRawTree, bookmarkedPaths: currentBookmarks } = getState();
-    const removedPaths = [];
-
-    if (!currentRawTree || currentRawTree.length === 0 || currentBookmarks.size === 0) {
-        return removedPaths;
-    }
-
-    console.log(`[Bookmarks] Cleaning stale bookmarks. Current count: ${currentBookmarks.size}`);
-
-    const allValidPaths = new Set();
-    const allDirectoryPrefixes = new Set();
-
-    currentRawTree.forEach(item => {
-        if (!item || !item.path) return;
-        const path = item.path;
-        allValidPaths.add(path);
-        const parts = path.split('/');
-        let currentPrefix = '';
-        for (let i = 0; i < parts.length - 1; i++) {
-            currentPrefix = currentPrefix ? `${currentPrefix}/${parts[i]}` : parts[i];
-            allDirectoryPrefixes.add(currentPrefix);
-        }
-    });
-
-    const validBookmarks = new Set();
-
-    currentBookmarks.forEach(bookmarkedPath => {
-        if (allValidPaths.has(bookmarkedPath) || allDirectoryPrefixes.has(bookmarkedPath)) {
-            validBookmarks.add(bookmarkedPath);
-        } else {
-            removedPaths.push(bookmarkedPath);
-        }
-    });
-
-    if (removedPaths.length > 0) {
-        console.log(`[Bookmarks] Removed ${removedPaths.length} stale bookmark(s):`, removedPaths);
-        bookmarkedPaths = validBookmarks;
-        saveBookmarks();
-    } else {
-        console.log("[Bookmarks] No stale bookmarks found.");
-    }
-
-    return removedPaths;
+    // This function is now a no-op but is kept to avoid breaking callsites
+    // that were missed during refactoring. It can be fully removed later.
+    return [];
 }
+
 
 export function getPathZipMap() { return pathZipMap; }
 export function getDroppedFileObjects() { return droppedFileObjects; }

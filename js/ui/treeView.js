@@ -3,7 +3,7 @@
 import * as ui from '../uiElements.js';
 import { formatBytes, getIconForFile, sortContents, matchesPattern as utilMatchesPattern } from '../utils.js';
 import { showElement, hideElement, showTemporaryFeedback } from './helpers.js';
-import { getState, isBookmarked, toggleBookmark, setState, addBookmarkBulk, removeBookmarkBulk } from '../state.js';
+import { getState, setState } from '../state.js';
 import { getCurrentDefaultExtensions } from '../config/defaultExtensions.js';
 import { updateVisualization } from './visualizer.js';
 import { fetchPartialFileContent } from '../core/fileProcessing.js';
@@ -67,20 +67,6 @@ async function showFilePreview(event, fileData) {
 function hideFilePreview() { if (ui.filePreviewPopup) { ui.filePreviewPopup.classList.remove('visible'); ui.filePreviewPopup.classList.add('hidden'); ui.filePreviewPopup.innerHTML = ''; } }
 function clearPreviewTimeout() { if (previewTimeout) { clearTimeout(previewTimeout); previewTimeout = null; } debouncedShowPreview.cancel(); }
 function positionPreviewPopup(event) { if (!ui.filePreviewPopup || !event) return; const PADDING = 15; const popup = ui.filePreviewPopup; const winWidth = window.innerWidth; const winHeight = window.innerHeight; popup.style.visibility = 'hidden'; popup.style.display = 'block'; const popupWidth = popup.offsetWidth; const popupHeight = popup.offsetHeight; popup.style.visibility = ''; popup.style.display = ''; let top = event.clientY + PADDING; let left = event.clientX + PADDING; if (left + popupWidth > winWidth - PADDING) { left = event.clientX - popupWidth - PADDING; } if (top + popupHeight > winHeight - PADDING) { top = event.clientY - popupHeight - PADDING; } if (top < PADDING) top = PADDING; if (left < PADDING) left = PADDING; popup.style.left = `${left}px`; popup.style.top = `${top}px`; }
-
-// --- Bookmark Filtering ---
-function filterTreeForBookmarks(structure) {
-    const { bookmarkedPaths } = getState(); if (bookmarkedPaths.size === 0) return {}; const filteredStructure = {};
-    function includePath(path) { if (isBookmarked(path)) return true; for (const bookmarkedPath of bookmarkedPaths) { if (bookmarkedPath.startsWith(path + '/')) return true; } return false; }
-    function buildFiltered(node, currentPath, targetNode) {
-        Object.entries(node).forEach(([name, item]) => {
-            if (!item || ['path', 'type', 'size', 'urlType', 'url', 'isExcluded', 'exclusionReason', 'isBookmarked'].includes(name)) return;
-            const fullPath = currentPath ? `${currentPath}/${name}` : name; const isDirectory = (typeof item === 'object' && item !== null && (!item.type || item.type !== 'blob'));
-            if (includePath(fullPath)) { if (isDirectory) { targetNode[name] = {}; buildFiltered(item, fullPath, targetNode[name]); if (Object.keys(targetNode[name]).length === 0 && !isBookmarked(fullPath)) { delete targetNode[name]; } } else { targetNode[name] = item; } }
-        });
-    }
-    buildFiltered(structure, '', filteredStructure); return filteredStructure;
-}
 
 // --- Tree Rendering Logic ---
 function matchesPattern(path, pattern) { return utilMatchesPattern(path, pattern); }
@@ -176,51 +162,14 @@ function buildStructureAndCounts(flatTree) {
     return { structure, counts };
 }
 
-function createBookmarkButton(fullPath) {
-    const button = document.createElement('button');
-    const bookmarked = isBookmarked(fullPath);
-    button.type = 'button';
-    button.className = `bookmark-toggle ${bookmarked ? 'bookmarked' : ''}`;
-    button.title = bookmarked ? 'Remove bookmark' : 'Add bookmark';
-    button.innerHTML = `<i data-lucide="star" class="w-3 h-3"></i>`;
-    button.dataset.path = fullPath;
-    button.addEventListener('click', async (e) => {
-        e.stopPropagation();
-        const clickedButton = e.currentTarget;
-        const path = clickedButton.dataset.path;
-        const parentLi = clickedButton.closest('li');
-        const isDirectory = parentLi?.classList.contains('directory-node');
-        const isCurrentlyBookmarked = clickedButton.classList.contains('bookmarked');
-        const shouldBookmark = !isCurrentlyBookmarked;
-        let pathsToUpdate = [path];
-        let buttonsToUpdate = [clickedButton];
-        if (isDirectory) {
-            const descendantButtons = parentLi.querySelectorAll('li .bookmark-toggle');
-            descendantButtons.forEach(btn => { pathsToUpdate.push(btn.dataset.path); buttonsToUpdate.push(btn); });
-            console.log(`Bookmark action on directory '${path}'. Affecting ${pathsToUpdate.length} items.`);
-        }
-        if (shouldBookmark) { addBookmarkBulk(pathsToUpdate); playSound('bookmark_add', 0.7); }
-        else { removeBookmarkBulk(pathsToUpdate); playSound('bookmark_remove', 0.7); }
-        buttonsToUpdate.forEach(btn => {
-            btn.classList.toggle('bookmarked', shouldBookmark);
-            btn.title = shouldBookmark ? 'Remove bookmark' : 'Add bookmark';
-            if (typeof lucide !== 'undefined') { try { lucide.createIcons({ nodes: [btn.querySelector('i')] }); } catch (iconError) { console.error("Lucide error on bookmark toggle:", iconError); } }
-        });
-        if (getState().showBookmarksOnly) { const { reFilterCurrentTree } = await import('../core/filtering.js'); reFilterCurrentTree(); }
-    });
-    return button;
-}
-
 function renderDirectoryStructureInternal(tree, container, extContainer, preservedState = null) {
     tree = Array.isArray(tree) ? tree : [];
     container.innerHTML = ''; extContainer.innerHTML = ''; currentExtensionData = {};
     const expansionStateMap = preservedState?.expansionState || new Map();
     const checkboxStateMap = preservedState?.checkboxState || new Map();
-    if (tree.length === 0) { const { currentRawTree, showBookmarksOnly } = getState(); let message = showBookmarksOnly ? 'No bookmarked items found.' : (currentRawTree?.length > 0 ? 'No files remaining after filtering.' : 'Load a project to see the file tree.'); container.innerHTML = `<p class="text-sm text-center text-gray-500 p-4">${message}</p>`; extContainer.innerHTML = '<p class="text-sm text-gray-500 p-1">No extensions found.</p>'; return; }
+    if (tree.length === 0) { const { currentRawTree } = getState(); let message = currentRawTree?.length > 0 ? 'No files remaining after filtering.' : 'Load a project to see the file tree.'; container.innerHTML = `<p class="text-sm text-center text-gray-500 p-4">${message}</p>`; extContainer.innerHTML = '<p class="text-sm text-gray-500 p-1">No extensions found.</p>'; return; }
     const rootUl = document.createElement('ul'); rootUl.className = 'list-none p-0 m-0'; container.appendChild(rootUl);
-    const { structure: baseDirectoryStructure, counts: dirCounts } = buildStructureAndCounts(tree); const { showExcludedFiles, showBookmarksOnly } = getState();
-    const directoryStructure = showBookmarksOnly ? filterTreeForBookmarks(baseDirectoryStructure) : baseDirectoryStructure;
-    if (showBookmarksOnly && Object.keys(directoryStructure).length === 0) { container.innerHTML = `<p class="text-sm text-center text-gray-500 p-4">No bookmarked items found matching current filters.</p>`; extContainer.innerHTML = '<p class="text-sm text-gray-500 p-1">No extensions found.</p>'; return; }
+    const { structure: directoryStructure, counts: dirCounts } = buildStructureAndCounts(tree); const { showExcludedFiles } = getState();
 
     function createTreeNode(name, item, parentUl, currentPath = '', level = 0) {
         const li = document.createElement('li');
@@ -279,8 +228,7 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
         appendIcon(contentDiv, 'folder', item?.isExcluded ? 'text-gray-500' : 'text-blue-400');
         const nameSpan = document.createElement('span'); nameSpan.textContent = name; nameSpan.className = 'node-name font-medium text-sm text-gray-200 align-middle cursor-default mr-1'; contentDiv.appendChild(nameSpan);
         const countSpan = document.createElement('span'); countSpan.textContent = `(${dirInfo.files}${showExcludedFiles && dirInfo.excludedFiles > 0 ? '/' + dirInfo.excludedFiles + 'ex' : ''}, ${formatBytes(dirInfo.totalSize)})`; countSpan.className = 'text-xs text-gray-500 align-middle ml-1 flex-shrink-0'; if (!isEffectivelyEmpty) contentDiv.appendChild(countSpan);
-        const indexOnlyControl = document.createElement('span'); indexOnlyControl.className = 'index-only-control ml-2'; const indexOnlyCheckbox = document.createElement('input'); indexOnlyCheckbox.type = 'checkbox'; indexOnlyCheckbox.className = 'index-only-checkbox'; indexOnlyCheckbox.id = `dir-index-only-${fullPath.replace(/[^a-zA-Z0-9_-]/g, '-')}`; if (preservedCbState) { indexOnlyCheckbox.checked = preservedCbState.indexOnlyDir || false; indexOnlyCheckbox.indeterminate = preservedCbState.indexOnlyDirIndeterminate || false; } indexOnlyCheckbox.disabled = item?.isExcluded || isEffectivelyEmpty; const indexOnlyLabel = document.createElement('label'); indexOnlyLabel.htmlFor = indexOnlyCheckbox.id; indexOnlyLabel.textContent = 'Index Only'; indexOnlyLabel.className = 'ml-1 text-xs text-teal-400 align-middle cursor-pointer'; indexOnlyControl.appendChild(indexOnlyCheckbox); indexOnlyControl.appendChild(indexOnlyLabel); contentDiv.appendChild(indexOnlyControl);
-        const bookmarkButton = createBookmarkButton(fullPath); bookmarkButton.classList.add('ml-auto', 'mr-1'); contentDiv.appendChild(bookmarkButton);
+        const indexOnlyControl = document.createElement('span'); indexOnlyControl.className = 'index-only-control ml-auto mr-1'; const indexOnlyCheckbox = document.createElement('input'); indexOnlyCheckbox.type = 'checkbox'; indexOnlyCheckbox.className = 'index-only-checkbox'; indexOnlyCheckbox.id = `dir-index-only-${fullPath.replace(/[^a-zA-Z0-9_-]/g, '-')}`; if (preservedCbState) { indexOnlyCheckbox.checked = preservedCbState.indexOnlyDir || false; indexOnlyCheckbox.indeterminate = preservedCbState.indexOnlyDirIndeterminate || false; } indexOnlyCheckbox.disabled = item?.isExcluded || isEffectivelyEmpty; const indexOnlyLabel = document.createElement('label'); indexOnlyLabel.htmlFor = indexOnlyCheckbox.id; indexOnlyLabel.textContent = 'Index Only'; indexOnlyLabel.className = 'ml-1 text-xs text-teal-400 align-middle cursor-pointer'; indexOnlyControl.appendChild(indexOnlyCheckbox); indexOnlyControl.appendChild(indexOnlyLabel); contentDiv.appendChild(indexOnlyControl);
         if (!hasVisibleChildren) { checkbox.disabled = true; indexOnlyCheckbox.disabled = true; }
     }
 
@@ -288,7 +236,7 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
         const isNodeExcluded = item?.isExcluded || false;
         const cleanPath = fullPath;
         const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.className = 'mr-1.5 file-checkbox align-middle apex-checkbox flex-shrink-0'; checkbox.value = JSON.stringify({ path: cleanPath, urlType: item.urlType, url: item.url, size: item.size });
-        const indexOnlyControl = document.createElement('span'); indexOnlyControl.className = 'index-only-control ml-2 inline-flex items-center flex-shrink-0'; const indexOnlyCheckbox = document.createElement('input'); indexOnlyCheckbox.className = 'index-only-checkbox align-middle apex-checkbox';
+        const indexOnlyControl = document.createElement('span'); indexOnlyControl.className = 'index-only-control ml-auto mr-1 inline-flex items-center flex-shrink-0'; const indexOnlyCheckbox = document.createElement('input'); indexOnlyCheckbox.className = 'index-only-checkbox align-middle apex-checkbox';
         const preservedCbState = checkboxStateMap.get(cleanPath);
         if (preservedCbState) { checkbox.checked = preservedCbState.checked; indexOnlyCheckbox.checked = preservedCbState.indexOnly || false; }
         else { const defaultExts = getCurrentDefaultExtensions(); const nameLower = name.toLowerCase(); const parts = nameLower.split('.'); let extOrName = ''; if (nameLower === 'dockerfile') { extOrName = 'dockerfile'; } else if (parts.length > 1) { extOrName = '.' + parts.pop(); } checkbox.checked = !isNodeExcluded && defaultExts.includes(extOrName); indexOnlyCheckbox.checked = false; }
@@ -301,8 +249,6 @@ function renderDirectoryStructureInternal(tree, container, extContainer, preserv
         indexOnlyCheckbox.disabled = isNodeExcluded;
         indexOnlyControl.appendChild(indexOnlyCheckbox);
         const indexOnlyLabel = document.createElement('label'); indexOnlyLabel.htmlFor = uniqueId; indexOnlyLabel.textContent = 'Index Only'; indexOnlyLabel.className = 'ml-1 text-xs text-teal-400 align-middle cursor-pointer'; indexOnlyControl.appendChild(indexOnlyLabel); contentDiv.appendChild(indexOnlyControl);
-        const bookmarkButton = createBookmarkButton(cleanPath); bookmarkButton.classList.add('ml-auto', 'mr-1');
-        contentDiv.appendChild(bookmarkButton);
         const updateVisualState = () => { const parentLi = contentDiv.closest('li.file-node'); if (parentLi) parentLi.classList.toggle('file-selected', checkbox.checked && !isNodeExcluded); }; updateVisualState();
         checkbox.addEventListener('change', function (event) { if (this.disabled) return; playSound(this.checked ? 'toggle_on' : 'toggle_off', 0.6); updateVisualState(); updateParentCheckboxState(this); updateExtensionCardStateFromData(name); updateVisualization(); });
         indexOnlyCheckbox.addEventListener('change', function (event) { if (this.disabled) return; playSound(this.checked ? 'toggle_on' : 'toggle_off', 0.5); updateParentCheckboxState(checkbox); updateParentDirectoryIndexOnlyCheckboxState(li); updateExtensionCardStateFromData(name); updateVisualization(); });
@@ -401,16 +347,16 @@ export function captureTreeState() {
 export function displayFilteredTree(processedTree, preservedState = null) {
     const treeContainer = ui.directoryStructureDiv; const extContainer = ui.extensionFiltersContent; if (!treeContainer || !extContainer) { console.error("Missing tree/extension containers"); return; }
     treeContainer.innerHTML = ''; extContainer.innerHTML = '<p class="text-sm text-gray-500 p-1">Processing...</p>';
-    const { showExcludedFiles, currentRawTree, showBookmarksOnly } = getState();
+    const { showExcludedFiles, currentRawTree } = getState();
     const hasFiles = currentRawTree?.length > 0;
     const validProcessedTree = Array.isArray(processedTree) ? processedTree : [];
     const displayTree = showExcludedFiles ? validProcessedTree : validProcessedTree.filter(item => !item?.isExcluded);
-    if (!hasFiles) { treeContainer.innerHTML = `<p class="text-sm text-center p-4">Load a project first.</p>`; extContainer.innerHTML = '<p class="text-sm p-1">No extensions found.</p>'; hideElement(ui.generateTextButton); hideElement(ui.treeControlsDiv); hideElement(ui.toggleBookmarksOnlyBtn); }
-    else if (displayTree.length === 0 && !showBookmarksOnly) { treeContainer.innerHTML = `<p class="text-sm text-center p-4">No files remaining after filters.</p>`; extContainer.innerHTML = '<p class="text-sm p-1">No extensions found.</p>'; showElement(ui.generateTextButton, 'flex'); showElement(ui.treeControlsDiv); showElement(ui.toggleBookmarksOnlyBtn); }
+
+    if (!hasFiles) { treeContainer.innerHTML = `<p class="text-sm text-center p-4">Load a project first.</p>`; extContainer.innerHTML = '<p class="text-sm p-1">No extensions found.</p>'; hideElement(ui.generateTextButton); hideElement(ui.treeControlsDiv); }
+    else if (displayTree.length === 0) { treeContainer.innerHTML = `<p class="text-sm text-center p-4">No files remaining after filters.</p>`; extContainer.innerHTML = '<p class="text-sm p-1">No extensions found.</p>'; showElement(ui.generateTextButton, 'flex'); showElement(ui.treeControlsDiv); }
     else {
         renderDirectoryStructureInternal(displayTree, treeContainer, extContainer, preservedState);
-        if (treeContainer.querySelector('li')) { showElement(ui.generateTextButton, 'flex'); showElement(ui.treeControlsDiv); showElement(ui.toggleBookmarksOnlyBtn); }
-        else if (showBookmarksOnly) { hideElement(ui.generateTextButton); showElement(ui.treeControlsDiv); showElement(ui.toggleBookmarksOnlyBtn); }
+        if (treeContainer.querySelector('li')) { showElement(ui.generateTextButton, 'flex'); showElement(ui.treeControlsDiv); }
     }
     const panelBtns = [ui.commonExclusionsBtn, ui.customPatternsBtn, ui.sizeFiltersBtn, ui.outputOptionsBtn, ui.extensionFiltersBtn, ui.presetsConfigBtn, ui.defaultSelectionBtn, ui.promptStudioBtn, ui.sizeOptimizerBtn];
     panelBtns.forEach(btn => { if (btn) { if (hasFiles) showElement(btn, 'inline-flex'); else hideElement(btn); } });
