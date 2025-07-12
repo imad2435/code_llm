@@ -2,8 +2,48 @@
 
 import * as ui from '../uiElements.js';
 import { playSound } from '../core/audioManager.js';
+import { copyToClipboard } from '../core/clipboardDownload.js';
 
 let md;
+
+/**
+ * Handles clicks within the markdown output area, specifically for copy buttons.
+ * @param {MouseEvent} event - The click event.
+ */
+function handleMarkdownAreaClick(event) {
+    const copyBtn = event.target.closest('.copy-code-btn');
+    if (!copyBtn) return;
+
+    const wrapper = copyBtn.closest('.code-block-wrapper');
+    const codeElement = wrapper?.querySelector('code');
+    if (!codeElement) return;
+
+    const codeToCopy = codeElement.textContent;
+
+    copyToClipboard(codeToCopy).then(() => {
+        playSound('click_confirm');
+        copyBtn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i>';
+        copyBtn.classList.add('copied');
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons({ nodes: [copyBtn] });
+        }
+        setTimeout(() => {
+            copyBtn.innerHTML = '<i data-lucide="copy" class="w-4 h-4"></i>';
+            copyBtn.classList.remove('copied');
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons({ nodes: [copyBtn] });
+            }
+        }, 2000);
+    }).catch(err => {
+        console.error('Failed to copy code from block:', err);
+        copyBtn.innerHTML = '<i data-lucide="x" class="w-4 h-4"></i>';
+        // Add error state visual if desired
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons({ nodes: [copyBtn] });
+        }
+    });
+}
+
 
 /**
  * Initializes the markdown-it instance and sets up event listeners for the viewer.
@@ -11,13 +51,25 @@ let md;
 export function initializeMarkdownRenderer() {
     if (window.markdownit) {
         md = window.markdownit({
-            html: false,
+            html: false, // Do not allow HTML in Markdown
             xhtmlOut: false,
             breaks: true,
             linkify: true,
             typographer: true,
             quotes: '“”‘’',
         });
+
+        // Override the default fence renderer to add a wrapper and copy button
+        const defaultFenceRenderer = md.renderer.rules.fence;
+        md.renderer.rules.fence = (tokens, idx, options, env, self) => {
+            const originalRendered = defaultFenceRenderer(tokens, idx, options, env, self);
+            return `
+                <div class="code-block-wrapper">
+                    <button class="copy-code-btn" title="Copy code"><i data-lucide="copy" class="w-4 h-4"></i></button>
+                    ${originalRendered}
+                </div>`;
+        };
+
         console.log("markdown-it for viewer initialized.");
     } else {
         console.error("markdown-it library not found. Markdown viewer will be disabled.");
@@ -33,6 +85,7 @@ export function initializeMarkdownRenderer() {
             }
         });
         ui.markdownInputArea.addEventListener('input', handleMarkdownInput);
+        ui.markdownOutputArea.addEventListener('click', handleMarkdownAreaClick);
     }
 
     document.addEventListener('keydown', (e) => {
@@ -51,6 +104,12 @@ function render(markdownText) {
     try {
         const html = md.render(markdownText || '');
         ui.markdownOutputArea.innerHTML = html;
+        if (typeof lucide !== 'undefined') {
+            const iconsInOutput = ui.markdownOutputArea.querySelectorAll('[data-lucide]');
+            if (iconsInOutput.length > 0) {
+                lucide.createIcons({ nodes: Array.from(iconsInOutput) });
+            }
+        }
     } catch (error) {
         console.error("Error rendering Markdown:", error);
         ui.markdownOutputArea.textContent = `Error rendering Markdown: ${error.message}`;
