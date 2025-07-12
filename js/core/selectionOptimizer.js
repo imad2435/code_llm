@@ -59,7 +59,7 @@ export function optimizeSelectionByKB() {
 
     console.log(`Optimization complete: Including ${filesToIncludePaths.size} files, Indexing ${filesToIndexOnlyPaths.size} files. Total size: ${currentTotalSize} Bytes`);
 
-    updateFileSelectionState(filesToIncludePaths, filesToIndexOnlyPaths);
+    updateFileSelectionState(filesToIncludePaths, filesToIndexOnlyPaths, true);
 
     if (optimizationApplied) {
         showTemporaryFeedback(applyBtn, '<i data-lucide="check"></i> Optimized!', 1500);

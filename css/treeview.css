@@ -183,6 +183,8 @@
     opacity: 0.5;
     transition: color 0.2s ease, opacity 0.2s ease, transform 0.15s ease;
     flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
 }
 
 .bookmark-toggle:hover {
