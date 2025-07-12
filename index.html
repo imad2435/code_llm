@@ -29,7 +29,9 @@
 
     <script src="https://cdn.tailwindcss.com"></script> <!-- Note: Dev only -->
     <script src="js/vendor/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/diff-match-patch@1.0.5/index.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.1.0/dist/markdown-it.min.js"></script>
+    <link rel="stylesheet" href="css/diff.css">
     <link rel="stylesheet" href="css/preview.css">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-CYF86LN5WM"></script>
     <script>
@@ -141,6 +143,10 @@
                         class="apex-button apex-button-compact">
                         <i data-lucide="book-open" class="w-4 h-4"></i>
                         <span class="button-hover-text">Viewer</span>
+                    </button>
+                    <button id="diffViewerBtn" title="Open Diff Viewer" class="apex-button apex-button-compact">
+                        <i data-lucide="git-compare" class="w-4 h-4"></i>
+                        <span class="button-hover-text">Diff</span>
                     </button>
                     <button id="commandPaletteBtn" title="Open Command Palette (Ctrl+K)"
                         class="apex-button apex-button-compact">
@@ -939,6 +945,31 @@
                 </div>
                 <div class="markdown-output-pane" id="markdownOutputArea">
                     <p class="text-gray-400">Rendered output will appear here.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Diff Viewer Modal -->
+    <div id="diffViewerModal" class="diff-viewer-modal" role="dialog" aria-modal="true" aria-labelledby="diffViewerTitle">
+        <div class="diff-viewer-backdrop"></div>
+        <div class="diff-viewer-content">
+            <div class="diff-viewer-header">
+                <h3 id="diffViewerTitle" class="diff-viewer-title">Text Diff Viewer</h3>
+                <button id="diffViewerCloseBtn" class="diff-viewer-close-btn" aria-label="Close Diff Viewer">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="diff-viewer-body">
+                <div class="diff-input-area">
+                    <div class="diff-input-pane">
+                        <textarea id="diffInputA" placeholder="Paste original text here..."></textarea>
+                    </div>
+                    <div class="diff-input-pane">
+                        <textarea id="diffInputB" placeholder="Paste modified text here..."></textarea>
+                    </div>
+                </div>
+                <div id="diffOutputArea" class="diff-output-area">
+                    <p class="text-gray-400">Differences will be shown here.</p>
                 </div>
             </div>
         </div>

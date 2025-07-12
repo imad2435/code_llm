@@ -20,6 +20,7 @@ import { resetPaneLayout } from '../ui/resizablePanes.js';
 import { resetUI, showTemporaryFeedback } from '../ui/helpers.js';
 import { playSound } from '../core/audioManager.js';
 import { openMarkdownViewer } from '../ui/markdownRenderer.js';
+import { openDiffViewer } from '../ui/diffViewer.js';
 
 
 /**
@@ -372,6 +373,9 @@ export function setupEventListeners() {
         if (ui.revertIndexOnlyBtn) { ui.revertIndexOnlyBtn.addEventListener('click', () => { playSound('toggle_off'); revertIndexOnlyForSelected(); }); }
     } else { console.warn("Size Optimizer panel not found for attaching listeners."); }
 
+    if (ui.diffViewerBtn) {
+        ui.diffViewerBtn.addEventListener('click', () => openDiffViewer());
+    }
     if (ui.markdownViewerBtn) {
         ui.markdownViewerBtn.addEventListener('click', () => openMarkdownViewer());
     }

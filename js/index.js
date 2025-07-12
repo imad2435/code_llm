@@ -17,6 +17,7 @@ import { handleResetSettings } from './config/settings.js';
 import { initializePromptStudio, initPromptStudioEditor } from './ui/promptStudio.js';
 import { preloadSounds } from './core/audioManager.js';
 import { initializeMarkdownRenderer } from './ui/markdownRenderer.js';
+import { initializeDiffViewer } from './ui/diffViewer.js';
 import { initializeScaling } from './core/scaling.js';
 import './ui/resizableConfigPanels.js';
 
@@ -38,6 +39,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initializeCommandPalette();
     initializeMarkdownRenderer();
     initializePromptStudio();
+    initializeDiffViewer();
     preloadSounds();
 
     try {

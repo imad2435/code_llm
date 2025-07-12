@@ -205,4 +205,12 @@ export const markdownViewerBtn = document.getElementById('markdownViewerBtn');
 export const markdownViewerModal = document.getElementById('markdownViewerModal');
 export const markdownViewerCloseBtn = document.getElementById('markdownViewerCloseBtn');
 export const markdownInputArea = document.getElementById('markdownInputArea');
-export const markdownOutputArea = document.getElementById('markdownOutputArea'); 
+export const markdownOutputArea = document.getElementById('markdownOutputArea');
+
+// --- Diff Viewer ---
+export const diffViewerBtn = document.getElementById('diffViewerBtn');
+export const diffViewerModal = document.getElementById('diffViewerModal');
+export const diffViewerCloseBtn = document.getElementById('diffViewerCloseBtn');
+export const diffInputA = document.getElementById('diffInputA');
+export const diffInputB = document.getElementById('diffInputB');
+export const diffOutputArea = document.getElementById('diffOutputArea'); 
