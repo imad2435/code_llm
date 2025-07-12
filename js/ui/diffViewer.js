@@ -64,8 +64,7 @@ function diffsToPrettyHtml(diffs) {
     for (let x = 0; x < diffs.length; x++) {
         const op = diffs[x][0];    // Operation (insert, delete, equal)
         let data = diffs[x][1];  // Text of change.
-        let text = data.replace(pattern_amp, '&').replace(pattern_lt, '<')
-            .replace(pattern_gt, '>').replace(pattern_para, '<br>');
+        let text = data.replace(pattern_amp, '&amp;').replace(pattern_lt, '&lt;').replace(pattern_gt, '&gt;').replace(pattern_para, '<br>');
         switch (op) {
             case 1: // DIFF_INSERT
                 html += '<ins>' + text + '</ins>';

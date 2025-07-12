@@ -135,9 +135,9 @@
 }
 
 .diff-output-area del {
-    background-color: rgba(229, 72, 77, 0.2);
-    text-decoration: line-through;
-    color: #f8a6a8;
+     background-color: var(--danger-bg-translucent, rgba(229, 72, 77, 0.2));
+ text-decoration: line-through;
+ color: var(--danger-text, #f8a6a8);
 }
 
 .diff-output-area ins {
