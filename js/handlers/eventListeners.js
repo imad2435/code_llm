@@ -243,17 +243,6 @@ export function setupEventListeners() {
     if (ui.deselectPatternBtn) ui.deselectPatternBtn.addEventListener('click', () => { handleSelectByPattern(false); }); // Sound in handleSelectByPattern
     if (ui.patternInput) ui.patternInput.addEventListener('keypress', (event) => { if (event.key === 'Enter') { event.preventDefault(); handleSelectByPattern(true); } });
 
-    if (ui.toggleBookmarksOnlyBtn) {
-        ui.toggleBookmarksOnlyBtn.addEventListener('click', () => {
-            const newState = !getState().showBookmarksOnly;
-            playSound(newState ? 'toggle_on' : 'toggle_off');
-            setState({ showBookmarksOnly: newState });
-            updateToggleBookmarksOnlyButton(newState);
-            reFilterCurrentTree();
-        });
-        updateToggleBookmarksOnlyButton(getState().showBookmarksOnly);
-    }
-
     if (ui.filterPresetsSelect) ui.filterPresetsSelect.addEventListener('change', handlePresetChange); // Sound in handlePresetChange
     if (ui.savePresetBtn) ui.savePresetBtn.addEventListener('click', () => { handleSavePreset(getCurrentConfig); }); // Sound in handleSavePreset
     if (ui.loadConfigBtn) ui.loadConfigBtn.addEventListener('click', () => { playSound('click_subtle'); handleLoadConfigClick(); }); // Sound for click, load sound in handleLoadConfigFile
@@ -405,67 +394,4 @@ export function setupEventListeners() {
     if (ui.toggleVizLegendBtn) { ui.toggleVizLegendBtn.addEventListener('click', () => { playSound('click_subtle'); toggleLegend(); }); }
 
     console.log("ApexUI Event Listeners Initialized.");
-}
-
-/**
- * Updates the appearance of the "Show Bookmarks Only" button.
- * @param {boolean} isActive - True if showing bookmarks only, false otherwise.
- */
-export function updateToggleBookmarksOnlyButton(isActive) {
-    const button = ui.toggleBookmarksOnlyBtn;
-    if (!button) return;
-    const iconEl = button.querySelector('i[data-lucide]');
-    const textEl = button.querySelector('span');
-
-    if (isActive) {
-        button.classList.add('active');
-        button.title = "Show all items";
-        if (iconEl) iconEl.setAttribute('data-lucide', 'star');
-        if (textEl) textEl.textContent = "Showing Bookmarks";
-    } else {
-        button.classList.remove('active');
-        button.title = "Show bookmarked items only";
-        if (iconEl) iconEl.setAttribute('data-lucide', 'star');
-        if (textEl) textEl.textContent = "Show Bookmarks Only";
-    }
-    if (typeof lucide !== 'undefined' && iconEl) {
-        try { lucide.createIcons({ nodes: [button], attrs: { 'stroke-width': 1.5 } }); }
-        catch (e) { console.error("Lucide error updating bookmark toggle button:", e); }
-    }
-}
-
-let staleBadgeTimeout = null;
-
-/**
- * Displays the stale bookmark notification badge and updates tooltip temporarily.
- * @param {string[]} removedPaths - Array of paths that were removed.
- */
-export function showStaleBookmarkNotification(removedPaths) {
-    if (!ui.toggleBookmarksOnlyBtn || !ui.staleBookmarkBadge || removedPaths.length === 0) {
-        return;
-    }
-
-    const badge = ui.staleBookmarkBadge;
-    const button = ui.toggleBookmarksOnlyBtn;
-    const originalTitle = button.title;
-
-    badge.textContent = removedPaths.length.toString();
-    badge.classList.remove('hidden');
-
-    const removedList = removedPaths.length > 5
-        ? removedPaths.slice(0, 5).join('\n') + `\n...and ${removedPaths.length - 5} more`
-        : removedPaths.join('\n');
-    button.title = `Stale bookmarks removed:\n${removedList}`;
-
-    if (staleBadgeTimeout) {
-        clearTimeout(staleBadgeTimeout);
-        staleBadgeTimeout = null;
-    }
-
-    const clickHandler = () => {
-        badge.classList.add('hidden');
-        badge.textContent = '';
-        button.removeEventListener('click', clickHandler);
-    };
-    button.addEventListener('click', clickHandler, { once: true });
 }
